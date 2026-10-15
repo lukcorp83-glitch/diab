@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Search,
@@ -11,7 +11,9 @@ import {
   Camera,
   Barcode,
   Star,
-  Clock
+  Clock,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { Haptics } from "../../lib/haptics";
 import { useMealPlateStore } from "../../stores/useMealPlateStore";
@@ -63,6 +65,83 @@ export const ProductSearch = ({
   const [activeNutrientFilter, setActiveNutrientFilter] = useState<NutrientFilter>('all');
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
   const [visibleCount, setVisibleCount] = useState(30);
+
+  // Obsługa przeciągania myszką (drag-to-scroll) oraz przycisków lewo/prawo na komputerze
+  const categoryScrollRef = useRef<HTMLDivElement>(null);
+  const [isDraggingCat, setIsDraggingCat] = useState(false);
+  const [startCatX, setStartCatX] = useState(0);
+  const [scrollLeftCat, setScrollLeftCat] = useState(0);
+  const hasMovedCatRef = useRef(false);
+
+  const handleCatMouseDown = (e: React.MouseEvent) => {
+    if (!categoryScrollRef.current) return;
+    setIsDraggingCat(true);
+    setStartCatX(e.pageX - categoryScrollRef.current.offsetLeft);
+    setScrollLeftCat(categoryScrollRef.current.scrollLeft);
+    hasMovedCatRef.current = false;
+  };
+
+  const handleCatMouseMove = (e: React.MouseEvent) => {
+    if (!isDraggingCat || !categoryScrollRef.current) return;
+    const x = e.pageX - categoryScrollRef.current.offsetLeft;
+    const walk = (x - startCatX) * 1.4;
+    if (Math.abs(walk) > 4) {
+      hasMovedCatRef.current = true;
+      e.preventDefault();
+    }
+    categoryScrollRef.current.scrollLeft = scrollLeftCat - walk;
+  };
+
+  const handleCatMouseUp = () => {
+    setIsDraggingCat(false);
+  };
+
+  const scrollCategorySide = (direction: 'left' | 'right') => {
+    if (!categoryScrollRef.current) return;
+    Haptics.light();
+    categoryScrollRef.current.scrollBy({
+      left: direction === 'left' ? -220 : 220,
+      behavior: 'smooth'
+    });
+  };
+
+  const nutrientScrollRef = useRef<HTMLDivElement>(null);
+  const [isDraggingNutrient, setIsDraggingNutrient] = useState(false);
+  const [startNutrientX, setStartNutrientX] = useState(0);
+  const [scrollLeftNutrient, setScrollLeftNutrient] = useState(0);
+  const hasMovedNutrientRef = useRef(false);
+
+  const handleNutrientMouseDown = (e: React.MouseEvent) => {
+    if (!nutrientScrollRef.current) return;
+    setIsDraggingNutrient(true);
+    setStartNutrientX(e.pageX - nutrientScrollRef.current.offsetLeft);
+    setScrollLeftNutrient(nutrientScrollRef.current.scrollLeft);
+    hasMovedNutrientRef.current = false;
+  };
+
+  const handleNutrientMouseMove = (e: React.MouseEvent) => {
+    if (!isDraggingNutrient || !nutrientScrollRef.current) return;
+    const x = e.pageX - nutrientScrollRef.current.offsetLeft;
+    const walk = (x - startNutrientX) * 1.4;
+    if (Math.abs(walk) > 4) {
+      hasMovedNutrientRef.current = true;
+      e.preventDefault();
+    }
+    nutrientScrollRef.current.scrollLeft = scrollLeftNutrient - walk;
+  };
+
+  const handleNutrientMouseUp = () => {
+    setIsDraggingNutrient(false);
+  };
+
+  const scrollNutrientSide = (direction: 'left' | 'right') => {
+    if (!nutrientScrollRef.current) return;
+    Haptics.light();
+    nutrientScrollRef.current.scrollBy({
+      left: direction === 'left' ? -180 : 180,
+      behavior: 'smooth'
+    });
+  };
 
   // Ulubione i Ostatnie produkty (zarządzane lokalnie w pamięci urządzenia)
   const [favoriteKeys, setFavoriteKeys] = useState<Set<string>>(() => new Set(getFavoriteProductKeys()));
@@ -364,89 +443,152 @@ export const ProductSearch = ({
           </div>
         ) : null}
 
-        {/* Kategorie: Ulubione ⭐, Ostatnie 🕒, Wszystkie, itp. */}
-        <div 
-          onWheel={(e) => {
-            if (e.deltaY !== 0) {
-              e.currentTarget.scrollLeft += e.deltaY;
-            }
-          }}
-          className="flex items-center gap-2 overflow-x-auto pb-2 mb-1.5 snap-x snap-mandatory scrollbar-none no-scrollbar hide-scrollbar select-none"
-        >
-          {[
-            { id: 'favorites', label: `⭐ ${t('food.tab_favorites', { defaultValue: 'Ulubione' })}`, count: favoriteKeys.size },
-            { id: 'recents', label: `🕒 ${t('food.tab_recents', { defaultValue: 'Ostatnie' })}`, count: recentProducts.length },
-            { id: 'all', label: t('food.tab_all', { defaultValue: 'Wszystkie' }) },
-            { id: 'meals', label: t('food.tab_meals', { defaultValue: 'Zestawy' }) },
-            { id: 'custom', label: t('food.tab_custom', { defaultValue: 'Własne' }) },
-            { id: 'community', label: t('food.tab_community', { defaultValue: 'Społeczność' }) },
-            { id: 'posiłki', label: t('food.tab_dishes', { defaultValue: 'Dania i Zupy' }) },
-            { id: 'zbożowe', label: t('food.tab_bakery', { defaultValue: 'Zbożowe' }) },
-            { id: 'nabiał', label: t('food.tab_dairy', { defaultValue: 'Nabiał' }) },
-            { id: 'mięso', label: t('food.tab_meat', { defaultValue: 'Mięso i Ryby' }) },
-            { id: 'owoce', label: t('food.tab_produce', { defaultValue: 'Owoce i Warzywa' }) },
-            { id: 'słodycze', label: t('food.tab_sweets', { defaultValue: 'Słodycze' }) },
-            { id: 'napoje', label: t('food.tab_drinks', { defaultValue: 'Napoje' }) }
-          ].map((cat: any) => (
-            <button
-              key={cat.id}
-              onClick={() => { setActiveCategory(cat.id); Haptics.light(); }}
-              className={cn(
-                "snap-start px-4 py-2.5 rounded-2xl text-xs font-black whitespace-nowrap transition-all border-2 cursor-pointer flex items-center gap-1.5",
-                activeCategory === cat.id
-                  ? "bg-slate-800 text-white dark:bg-accent-500 border-slate-800 dark:border-accent-500 shadow-sm"
-                  : "bg-white text-slate-500 dark:bg-slate-800/80 dark:text-slate-400 border-slate-200 dark:border-slate-700/50"
-              )}
-            >
-              <span>{cat.label}</span>
-              {typeof cat.count === 'number' && cat.count > 0 && (
-                <span className={cn(
-                  "text-[9px] px-1.5 py-0.2 rounded-full font-black",
+        {/* Kategorie: Ulubione ⭐, Ostatnie 🕒, Wszystkie, itp. z przyciskami przewijania dla desktopu */}
+        <div className="relative group/cats flex items-center w-full">
+          <button
+            type="button"
+            onClick={() => scrollCategorySide('left')}
+            className="hidden sm:flex absolute left-0 z-10 w-7 h-7 -ml-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+            title="Przewiń kategorie w lewo"
+          >
+            <ChevronLeft size={16} />
+          </button>
+
+          <div 
+            ref={categoryScrollRef}
+            onMouseDown={handleCatMouseDown}
+            onMouseMove={handleCatMouseMove}
+            onMouseUp={handleCatMouseUp}
+            onMouseLeave={handleCatMouseUp}
+            onWheel={(e) => {
+              if (e.deltaY !== 0) {
+                e.currentTarget.scrollLeft += e.deltaY;
+              }
+            }}
+            className={cn(
+              "flex items-center gap-2 overflow-x-auto pb-2 mb-1.5 snap-x snap-mandatory scrollbar-none no-scrollbar hide-scrollbar select-none w-full scroll-smooth cursor-grab",
+              isDraggingCat && "cursor-grabbing"
+            )}
+          >
+            {[
+              { id: 'favorites', label: `⭐ ${t('food.tab_favorites', { defaultValue: 'Ulubione' })}`, count: favoriteKeys.size },
+              { id: 'recents', label: `🕒 ${t('food.tab_recents', { defaultValue: 'Ostatnie' })}`, count: recentProducts.length },
+              { id: 'all', label: t('food.tab_all', { defaultValue: 'Wszystkie' }) },
+              { id: 'meals', label: t('food.tab_meals', { defaultValue: 'Zestawy' }) },
+              { id: 'custom', label: t('food.tab_custom', { defaultValue: 'Własne' }) },
+              { id: 'community', label: t('food.tab_community', { defaultValue: 'Społeczność' }) },
+              { id: 'posiłki', label: t('food.tab_dishes', { defaultValue: 'Dania i Zupy' }) },
+              { id: 'zbożowe', label: t('food.tab_bakery', { defaultValue: 'Zbożowe' }) },
+              { id: 'nabiał', label: t('food.tab_dairy', { defaultValue: 'Nabiał' }) },
+              { id: 'mięso', label: t('food.tab_meat', { defaultValue: 'Mięso i Ryby' }) },
+              { id: 'owoce', label: t('food.tab_produce', { defaultValue: 'Owoce i Warzywa' }) },
+              { id: 'słodycze', label: t('food.tab_sweets', { defaultValue: 'Słodycze' }) },
+              { id: 'napoje', label: t('food.tab_drinks', { defaultValue: 'Napoje' }) }
+            ].map((cat: any) => (
+              <button
+                key={cat.id}
+                onClick={() => {
+                  if (!hasMovedCatRef.current) {
+                    setActiveCategory(cat.id);
+                    Haptics.light();
+                  }
+                }}
+                className={cn(
+                  "snap-start px-4 py-2.5 rounded-2xl text-xs font-black whitespace-nowrap transition-all border-2 cursor-pointer flex items-center gap-1.5",
                   activeCategory === cat.id
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
-                )}>
-                  {cat.count}
-                </span>
-              )}
-            </button>
-          ))}
+                    ? "bg-slate-800 text-white dark:bg-accent-500 border-slate-800 dark:border-accent-500 shadow-sm"
+                    : "bg-white text-slate-500 dark:bg-slate-800/80 dark:text-slate-400 border-slate-200 dark:border-slate-700/50"
+                )}
+              >
+                <span>{cat.label}</span>
+                {typeof cat.count === 'number' && cat.count > 0 && (
+                  <span className={cn(
+                    "text-[9px] px-1.5 py-0.2 rounded-full font-black",
+                    activeCategory === cat.id
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                  )}>
+                    {cat.count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollCategorySide('right')}
+            className="hidden sm:flex absolute right-0 z-10 w-7 h-7 -mr-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+            title="Przewiń kategorie w prawo"
+          >
+            <ChevronRight size={16} />
+          </button>
         </div>
 
         {/* Szybkie filtry kulinarne makroskładników oraz zgodności z aktywną dietą */}
-        <div 
-          onWheel={(e) => {
-            if (e.deltaY !== 0) {
-              e.currentTarget.scrollLeft += e.deltaY;
-            }
-          }}
-          className="flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-1 scrollbar-none no-scrollbar hide-scrollbar select-none"
-        >
-          {[
-            { id: 'all', label: t('food.filter_all', { defaultValue: 'Wszystkie' }), icon: null },
-            ...(currentActiveDiet ? [{ id: 'diet_match', label: `Zgodne z dietą (${activeDietLabel})`, icon: '✨' }] : []),
-            { id: 'snack_free', label: t('food.filter_snack_free', { defaultValue: 'Lekkie (<5g W)' }), icon: '🌱' },
-            { id: 'high_protein', label: t('food.filter_high_protein', { defaultValue: 'Wysokobiałkowe (≥15g B)' }), icon: '🍗' },
-            { id: 'high_fiber', label: t('food.filter_high_fiber', { defaultValue: 'Bogate w błonnik (≥5g Bł)' }), icon: '🌾' },
-            { id: 'fast_carbs', label: t('food.filter_fast_carbs', { defaultValue: 'Szybka energia' }), icon: '⚡' },
-          ].map((f) => (
-            <button
-              key={f.id}
-              onClick={() => {
-                Haptics.selectionStart();
-                setActiveNutrientFilter(f.id as NutrientFilter);
-              }}
-              className={cn(
-                "shrink-0 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border active:scale-95 cursor-pointer",
-                activeNutrientFilter === f.id
-                  ? "bg-accent-500 text-white border-accent-600 shadow-sm"
-                  : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700/60"
-              )}
-            >
-              {f.icon && <span className="text-xs">{f.icon}</span>}
-              <span>{f.label}</span>
-            </button>
-          ))}
+        <div className="relative group/nuts flex items-center w-full">
+          <button
+            type="button"
+            onClick={() => scrollNutrientSide('left')}
+            className="hidden sm:flex absolute left-0 z-10 w-6 h-6 -ml-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+            title="Przewiń filtry w lewo"
+          >
+            <ChevronLeft size={14} />
+          </button>
+
+          <div 
+            ref={nutrientScrollRef}
+            onMouseDown={handleNutrientMouseDown}
+            onMouseMove={handleNutrientMouseMove}
+            onMouseUp={handleNutrientMouseUp}
+            onMouseLeave={handleNutrientMouseUp}
+            onWheel={(e) => {
+              if (e.deltaY !== 0) {
+                e.currentTarget.scrollLeft += e.deltaY;
+              }
+            }}
+            className={cn(
+              "flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-1 scrollbar-none no-scrollbar hide-scrollbar select-none w-full scroll-smooth cursor-grab",
+              isDraggingNutrient && "cursor-grabbing"
+            )}
+          >
+            {[
+              { id: 'all', label: t('food.filter_all', { defaultValue: 'Wszystkie' }), icon: null },
+              ...(currentActiveDiet ? [{ id: 'diet_match', label: `Zgodne z dietą (${activeDietLabel})`, icon: '✨' }] : []),
+              { id: 'snack_free', label: t('food.filter_snack_free', { defaultValue: 'Lekkie (<5g W)' }), icon: '🌱' },
+              { id: 'high_protein', label: t('food.filter_high_protein', { defaultValue: 'Wysokobiałkowe (≥15g B)' }), icon: '🍗' },
+              { id: 'high_fiber', label: t('food.filter_high_fiber', { defaultValue: 'Bogate w błonnik (≥5g Bł)' }), icon: '🌾' },
+              { id: 'fast_carbs', label: t('food.filter_fast_carbs', { defaultValue: 'Szybka energia' }), icon: '⚡' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                onClick={() => {
+                  if (!hasMovedNutrientRef.current) {
+                    Haptics.selectionStart();
+                    setActiveNutrientFilter(f.id as NutrientFilter);
+                  }
+                }}
+                className={cn(
+                  "shrink-0 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border active:scale-95 cursor-pointer",
+                  activeNutrientFilter === f.id
+                    ? "bg-accent-500 text-white border-accent-600 shadow-sm"
+                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700/60"
+                )}
+              >
+                {f.icon && <span className="text-xs">{f.icon}</span>}
+                <span>{f.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollNutrientSide('right')}
+            className="hidden sm:flex absolute right-0 z-10 w-6 h-6 -mr-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+            title="Przewiń filtry w prawo"
+          >
+            <ChevronRight size={14} />
+          </button>
         </div>
       </div>
 
