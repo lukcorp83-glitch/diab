@@ -619,7 +619,14 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  </button>
  ))}
  </div>
- <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+ <div 
+   onWheel={(e) => {
+     if (e.deltaY !== 0) {
+       e.currentTarget.scrollLeft += e.deltaY;
+     }
+   }}
+   className="flex gap-2 overflow-x-auto pb-1.5 mb-1.5 scrollbar-none no-scrollbar hide-scrollbar select-none"
+ >
  <button
  onClick={() => setActiveCategory("Wszystko")}
  className={`shrink-0 px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${activeCategory === "Wszystko" ? "bg-accent-600 text-white shadow-lg" : "bg-white dark:bg-slate-900 text-slate-400"}`}
@@ -639,7 +646,14 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  </div>
 
  {/* Szybkie filtry kulinarne makroskładników */}
- <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none items-center">
+ <div 
+   onWheel={(e) => {
+     if (e.deltaY !== 0) {
+       e.currentTarget.scrollLeft += e.deltaY;
+     }
+   }}
+   className="flex gap-1.5 overflow-x-auto pb-1.5 pt-0.5 scrollbar-none no-scrollbar hide-scrollbar items-center select-none"
+ >
    {[
      { id: 'all', label: t('food.filter_all', { defaultValue: 'Wszystkie' }), icon: null },
      ...(activeDiet ? [{ id: 'diet_match', label: `Zgodne z dietą (${getDietName(activeDiet)})`, icon: '✨' }] : []),

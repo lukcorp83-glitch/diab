@@ -365,7 +365,14 @@ export const ProductSearch = ({
         ) : null}
 
         {/* Kategorie: Ulubione ⭐, Ostatnie 🕒, Wszystkie, itp. */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 -mb-4 snap-x snap-mandatory hide-scrollbar">
+        <div 
+          onWheel={(e) => {
+            if (e.deltaY !== 0) {
+              e.currentTarget.scrollLeft += e.deltaY;
+            }
+          }}
+          className="flex items-center gap-2 overflow-x-auto pb-2 mb-1.5 snap-x snap-mandatory scrollbar-none no-scrollbar hide-scrollbar select-none"
+        >
           {[
             { id: 'favorites', label: `⭐ ${t('food.tab_favorites', { defaultValue: 'Ulubione' })}`, count: favoriteKeys.size },
             { id: 'recents', label: `🕒 ${t('food.tab_recents', { defaultValue: 'Ostatnie' })}`, count: recentProducts.length },
@@ -407,7 +414,14 @@ export const ProductSearch = ({
         </div>
 
         {/* Szybkie filtry kulinarne makroskładników oraz zgodności z aktywną dietą */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-2.5 scrollbar-none">
+        <div 
+          onWheel={(e) => {
+            if (e.deltaY !== 0) {
+              e.currentTarget.scrollLeft += e.deltaY;
+            }
+          }}
+          className="flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-1 scrollbar-none no-scrollbar hide-scrollbar select-none"
+        >
           {[
             { id: 'all', label: t('food.filter_all', { defaultValue: 'Wszystkie' }), icon: null },
             ...(currentActiveDiet ? [{ id: 'diet_match', label: `Zgodne z dietą (${activeDietLabel})`, icon: '✨' }] : []),
