@@ -380,8 +380,8 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
               setEarphoneBtnEnabled(next);
               await voiceReadoutService.setEarphoneBtnTriggerEnabled(next);
               toast.success(next 
-                ? t('auto.wlaczono_wyzwalacz_sluchawki', { defaultValue: 'Włączono: Przycisk słuchawek' }) 
-                : t('auto.wylaczono_wyzwalacz_sluchawki', { defaultValue: 'Wyłączono: Przycisk słuchawek' })
+                ? t('auto.wlaczono_wyzwalacz_sluchawki', { defaultValue: 'Włączono: Trójklik słuchawek (3x)' }) 
+                : t('auto.wylaczono_wyzwalacz_sluchawki', { defaultValue: 'Wyłączono: Trójklik słuchawek (3x)' })
               );
             }}
             className={cn(
@@ -397,10 +397,10 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
               </div>
               <div>
                 <p className="text-[11px] font-bold dark:text-white leading-tight">
-                  {t('auto.wyzwalacz_sluchawki_tytul', { defaultValue: 'Przycisk słuchawek' })}
+                  {t('auto.wyzwalacz_sluchawki_tytul', { defaultValue: 'Trójklik słuchawek (3x)' })}
                 </p>
                 <p className="text-[8px] text-slate-500 dark:text-slate-400">
-                  {t('auto.wyzwalacz_sluchawki_opis', { defaultValue: 'Dwuklik: następny utwór / play' })}
+                  {t('auto.wyzwalacz_sluchawki_opis', { defaultValue: 'Trójklik: 3x naciśnięcie (nie zakłóca piosenek)' })}
                 </p>
               </div>
             </div>

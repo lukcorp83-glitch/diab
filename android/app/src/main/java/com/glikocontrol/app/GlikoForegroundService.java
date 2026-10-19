@@ -122,26 +122,26 @@ public class GlikoForegroundService extends Service implements SensorEventListen
                             boolean earphoneBtnEnabled = prefs.getBoolean("voice_earphone_btn_enabled", true);
 
                             if (voiceEnabled && earphoneBtnEnabled) {
-                                // 1. Słuchawki TWS / Bluetooth standardowo mapują gest podwójnego kliknięcia
-                                // bezpośrednio na kod zdarzenia: Następny utwór / Poprzedni utwór / Fast Forward.
-                                if (keyCode == android.view.KeyEvent.KEYCODE_MEDIA_NEXT ||
-                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS ||
-                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ||
+                                // 1. Trójklik w słuchawkach TWS / Bluetooth:
+                                // Słuchawki bezprzewodowe mapują potrójne dotknięcie na Poprzedni utwór (PREVIOUS / REWIND)
+                                // lub wywołanie asystenta głosowego (VOICE_ASSIST).
+                                // Gest dwukliku (NEXT / FAST FORWARD) NIE jest blokowany, dzięki czemu użytkownik może normalnie zmieniać piosenki!
+                                if (keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS ||
                                     keyCode == android.view.KeyEvent.KEYCODE_MEDIA_REWIND ||
-                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD ||
-                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_STEP_FORWARD) {
+                                    keyCode == android.view.KeyEvent.KEYCODE_VOICE_ASSIST) {
 
                                     if (action == android.view.KeyEvent.ACTION_DOWN) {
                                         earphoneClickCount = 0;
                                         earphoneHandler.removeCallbacks(resetEarphoneRunnable);
-                                        android.util.Log.i("GlikoForegroundService", "Wykryto gest słuchawek (NEXT/PREV) -> natychmiastowy odczyt glikemii!");
+                                        android.util.Log.i("GlikoForegroundService", "Wykryto trójklik słuchawek TWS (PREV/ASSIST) -> uruchamiam lektora glikemii!");
                                         VoiceReadoutHelper.speakGlucose(GlikoForegroundService.this, true);
                                     }
-                                    // Zwracamy true, aby pochłonąć zdarzenie i NIE zmieniać piosenki w odtwarzaczu!
+                                    // Pochłaniamy zdarzenie trójkliku, aby nie cofało utworu w odtwarzaczu
                                     return true;
                                 }
 
                                 // 2. Słuchawki przewodowe lub piloty wysyłające sekwencję Play/Pause:
+                                // Zliczamy 3 szybkie naciśnięcia w oknie 1400 ms.
                                 if (keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
                                     keyCode == android.view.KeyEvent.KEYCODE_HEADSETHOOK ||
                                     keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PLAY ||
@@ -149,12 +149,12 @@ public class GlikoForegroundService extends Service implements SensorEventListen
 
                                     if (action == android.view.KeyEvent.ACTION_DOWN) {
                                         long now = System.currentTimeMillis();
-                                        if (now - lastEarphoneClickTime < 1200) {
+                                        if (now - lastEarphoneClickTime < 1400) {
                                             earphoneClickCount++;
-                                            if (earphoneClickCount >= 2) {
+                                            if (earphoneClickCount >= 3) {
                                                 earphoneClickCount = 0;
                                                 earphoneHandler.removeCallbacks(resetEarphoneRunnable);
-                                                android.util.Log.i("GlikoForegroundService", "Wykryto podwójne kliknięcie Play/Pause -> odczyt glikemii!");
+                                                android.util.Log.i("GlikoForegroundService", "Wykryto trójklik Play/Pause na słuchawkach -> odczyt glikemii!");
                                                 VoiceReadoutHelper.speakGlucose(GlikoForegroundService.this, true);
                                                 lastEarphoneClickTime = 0;
                                                 return true;
@@ -162,12 +162,13 @@ public class GlikoForegroundService extends Service implements SensorEventListen
                                         } else {
                                             earphoneClickCount = 1;
                                             earphoneHandler.removeCallbacks(resetEarphoneRunnable);
-                                            earphoneHandler.postDelayed(resetEarphoneRunnable, 1200);
+                                            earphoneHandler.postDelayed(resetEarphoneRunnable, 1400);
                                         }
                                         lastEarphoneClickTime = now;
                                     }
-                                    // Konsumujemy zdarzenie, chroniąc przed niepożądanym przełączeniem odtwarzania podczas podwójnego kliknięcia
-                                    return true;
+                                    if (earphoneClickCount >= 3) {
+                                        return true;
+                                    }
                                 }
                             }
                         }
