@@ -136,7 +136,9 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
           id: 'reimbursement_urgent_expiry',
           icon: <FileText size={16} className="text-rose-500 shrink-0 animate-pulse" />,
           title: diffDays > 0 
-            ? t('at_a_glance.reimbursement_urgent_title', { defaultValue: 'Pilne: Zlecenie wygasa za {{days}} dni!', days: diffDays })
+            ? (diffDays === 1
+                ? t('at_a_glance.reimbursement_urgent_title_one', { defaultValue: 'Pilne: Zlecenie wygasa za 1 dzień!' })
+                : t('at_a_glance.reimbursement_urgent_title', { defaultValue: 'Pilne: Zlecenie wygasa za {{days}} dni!', days: diffDays }))
             : t('at_a_glance.reimbursement_expired_title', { defaultValue: 'Zlecenie refundacji wygasło' }),
           desc: userSettings.reimbursementNotes
             ? `${userSettings.reimbursementNotes} • ${t('at_a_glance.reimbursement_urgent_desc', { defaultValue: 'Odnów zlecenie u lekarza' })}`
@@ -243,7 +245,9 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
         items.push({
           id: 'reimbursement_global_expiry',
           icon: <FileText size={16} className="text-indigo-400 shrink-0 animate-pulse" />,
-          title: t('at_a_glance.reimbursement_soon_title', { defaultValue: 'Refundacja: koniec za {{days}} dni', days: diffDays }),
+          title: diffDays === 1
+            ? t('at_a_glance.reimbursement_soon_title_one', { defaultValue: 'Refundacja: koniec za 1 dzień' })
+            : t('at_a_glance.reimbursement_soon_title', { defaultValue: 'Refundacja: koniec za {{days}} dni', days: diffDays }),
           desc: userSettings.reimbursementNotes
             ? `${userSettings.reimbursementNotes} • ${t('at_a_glance.reimbursement_check_desc', { defaultValue: 'Warto zaplanować odnowienie zlecenia' })}`
             : t('at_a_glance.reimbursement_check_desc', { defaultValue: 'Zbliża się koniec okresu zlecenia na zaopatrzenie' }),
@@ -542,8 +546,12 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
                   {isExpired 
                     ? (urgentName ? `${urgentName}: ${t('at_a_glance.pill_expired', { defaultValue: 'Zlecenie wygasło!' })}` : t('at_a_glance.pill_expired', { defaultValue: 'Zlecenie refundacji wygasło!' }))
                     : (urgentName 
-                        ? `${urgentName}: ${t('at_a_glance.pill_days_left', { defaultValue: 'Koniec zlecenia za {{days}} dni!', days: minDays })}`
-                        : t('at_a_glance.pill_days_left', { defaultValue: 'Zlecenie NFZ kończy się za {{days}} dni!', days: minDays })
+                        ? (minDays === 1
+                            ? t('at_a_glance.pill_item_days_left_one', { defaultValue: `${urgentName}: Koniec zlecenia za 1 dzień!`, name: urgentName })
+                            : t('at_a_glance.pill_item_days_left', { defaultValue: `${urgentName}: Koniec zlecenia za {{days}} dni!`, name: urgentName, days: minDays }))
+                        : (minDays === 1
+                            ? t('at_a_glance.pill_days_left_one', { defaultValue: 'Zlecenie NFZ kończy się za 1 dzień!' })
+                            : t('at_a_glance.pill_days_left', { defaultValue: 'Zlecenie NFZ kończy się za {{days}} dni!', days: minDays }))
                       )}
                 </p>
                 <p className="text-[9px] opacity-80 truncate font-semibold">

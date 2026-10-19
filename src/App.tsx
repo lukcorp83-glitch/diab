@@ -634,10 +634,14 @@ export default function App() {
           if (!localStorage.getItem(toastKey)) {
             localStorage.setItem(toastKey, 'true');
             toast(
-              i18n.t('at_a_glance.reimbursement_toast_30d', { 
-                defaultValue: '📋 Zlecenie refundacji: Pozostało {{days}} dni ważności. Zaplanuj wizytę u lekarza!',
-                days: diffDays
-              }),
+              diffDays === 1
+                ? i18n.t('at_a_glance.reimbursement_toast_one', {
+                    defaultValue: '📋 Zlecenie refundacji: Pozostał 1 dzień ważności. Zaplanuj wizytę u lekarza!'
+                  })
+                : i18n.t('at_a_glance.reimbursement_toast_30d', { 
+                    defaultValue: '📋 Zlecenie refundacji: Pozostało {{days}} dni ważności. Zaplanuj wizytę u lekarza!',
+                    days: diffDays
+                  }),
               { icon: '📋', duration: 7000 }
             );
           }

@@ -727,7 +727,7 @@ export const MealComposer = ({
            {satietyInfo.label}
          </span>
        </div>
-       <p className="text-[10px] font-medium text-sky-300/80 line-clamp-1">
+       <p className="text-[10px] font-medium text-sky-300/80 leading-snug break-words">
          {satietyInfo.desc}
        </p>
      </div>

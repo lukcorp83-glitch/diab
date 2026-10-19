@@ -114,38 +114,60 @@ public class GlikoForegroundService extends Service implements SensorEventListen
                     public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
                         if (mediaButtonIntent == null) return false;
                         android.view.KeyEvent keyEvent = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-                        if (keyEvent != null && keyEvent.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                        if (keyEvent != null) {
+                            int action = keyEvent.getAction();
                             int keyCode = keyEvent.getKeyCode();
                             android.content.SharedPreferences prefs = getSharedPreferences("GlikoPrefs", Context.MODE_PRIVATE);
                             boolean voiceEnabled = prefs.getBoolean("voice_readout_enabled", true);
                             boolean earphoneBtnEnabled = prefs.getBoolean("voice_earphone_btn_enabled", true);
 
                             if (voiceEnabled && earphoneBtnEnabled) {
-                                // Obsługa klawiszy słuchawek: Następna piosenka, Przewijanie, Play/Pause, Hook
+                                // 1. Słuchawki TWS / Bluetooth standardowo mapują gest podwójnego kliknięcia
+                                // bezpośrednio na kod zdarzenia: Następny utwór / Poprzedni utwór / Fast Forward.
                                 if (keyCode == android.view.KeyEvent.KEYCODE_MEDIA_NEXT ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS ||
                                     keyCode == android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ||
-                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
-                                    keyCode == android.view.KeyEvent.KEYCODE_HEADSETHOOK ||
-                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PLAY) {
+                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_REWIND ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_STEP_FORWARD) {
 
-                                    long now = System.currentTimeMillis();
-                                    if (now - lastEarphoneClickTime < 1200) {
-                                        earphoneClickCount++;
-                                        if (earphoneClickCount >= 2) {
-                                            earphoneClickCount = 0;
-                                            earphoneHandler.removeCallbacks(resetEarphoneRunnable);
-                                            if (VoiceReadoutHelper.isHeadphonesConnected(GlikoForegroundService.this)) {
-                                                android.util.Log.i("GlikoForegroundService", "Wykryto podwójne kliknięcie przycisku słuchawek -> uruchamiam lektora!");
-                                                VoiceReadoutHelper.speakGlucose(GlikoForegroundService.this, false);
+                                    if (action == android.view.KeyEvent.ACTION_DOWN) {
+                                        earphoneClickCount = 0;
+                                        earphoneHandler.removeCallbacks(resetEarphoneRunnable);
+                                        android.util.Log.i("GlikoForegroundService", "Wykryto gest słuchawek (NEXT/PREV) -> natychmiastowy odczyt glikemii!");
+                                        VoiceReadoutHelper.speakGlucose(GlikoForegroundService.this, true);
+                                    }
+                                    // Zwracamy true, aby pochłonąć zdarzenie i NIE zmieniać piosenki w odtwarzaczu!
+                                    return true;
+                                }
+
+                                // 2. Słuchawki przewodowe lub piloty wysyłające sekwencję Play/Pause:
+                                if (keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_HEADSETHOOK ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PLAY ||
+                                    keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PAUSE) {
+
+                                    if (action == android.view.KeyEvent.ACTION_DOWN) {
+                                        long now = System.currentTimeMillis();
+                                        if (now - lastEarphoneClickTime < 1200) {
+                                            earphoneClickCount++;
+                                            if (earphoneClickCount >= 2) {
+                                                earphoneClickCount = 0;
+                                                earphoneHandler.removeCallbacks(resetEarphoneRunnable);
+                                                android.util.Log.i("GlikoForegroundService", "Wykryto podwójne kliknięcie Play/Pause -> odczyt glikemii!");
+                                                VoiceReadoutHelper.speakGlucose(GlikoForegroundService.this, true);
+                                                lastEarphoneClickTime = 0;
                                                 return true;
                                             }
+                                        } else {
+                                            earphoneClickCount = 1;
+                                            earphoneHandler.removeCallbacks(resetEarphoneRunnable);
+                                            earphoneHandler.postDelayed(resetEarphoneRunnable, 1200);
                                         }
-                                    } else {
-                                        earphoneClickCount = 1;
-                                        earphoneHandler.removeCallbacks(resetEarphoneRunnable);
-                                        earphoneHandler.postDelayed(resetEarphoneRunnable, 1200);
+                                        lastEarphoneClickTime = now;
                                     }
-                                    lastEarphoneClickTime = now;
+                                    // Konsumujemy zdarzenie, chroniąc przed niepożądanym przełączeniem odtwarzania podczas podwójnego kliknięcia
+                                    return true;
                                 }
                             }
                         }
@@ -155,8 +177,12 @@ public class GlikoForegroundService extends Service implements SensorEventListen
 
                 android.media.session.PlaybackState state = new android.media.session.PlaybackState.Builder()
                         .setActions(android.media.session.PlaybackState.ACTION_PLAY_PAUSE | 
+                                    android.media.session.PlaybackState.ACTION_PLAY |
+                                    android.media.session.PlaybackState.ACTION_PAUSE |
                                     android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT | 
-                                    android.media.session.PlaybackState.ACTION_FAST_FORWARD)
+                                    android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS |
+                                    android.media.session.PlaybackState.ACTION_FAST_FORWARD |
+                                    android.media.session.PlaybackState.ACTION_REWIND)
                         .setState(android.media.session.PlaybackState.STATE_PAUSED, 0, 1.0f)
                         .build();
                 mediaSession.setPlaybackState(state);
@@ -296,6 +322,14 @@ public class GlikoForegroundService extends Service implements SensorEventListen
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && mediaSession != null) {
+            try {
+                if (!mediaSession.isActive()) {
+                    mediaSession.setActive(true);
+                }
+            } catch (Exception ignored) {}
+        }
+
         Intent notificationIntent = new Intent(this, MainActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(
                 this,

@@ -333,6 +333,19 @@ export function pluralize(count: number, singular: string, plural1: string, plur
   }
   return plural2;
 }
+
+/**
+ * Formatuje liczbę dni z poprawną deklinacją w języku polskim lub angielskim.
+ * Np. formatDays(1) -> "1 dzień"
+ *     formatDays(2) -> "2 dni"
+ *     formatDays(5) -> "5 dni"
+ */
+export function formatDays(count: number, lang: string = 'pl'): string {
+  if (lang && lang.toLowerCase().startsWith('en')) {
+    return `${count} ${count === 1 ? 'day' : 'days'}`;
+  }
+  return `${count} ${pluralize(count, 'dzień', 'dni', 'dni')}`;
+}
 export const getTimestampMs = (ts: any): number => {
   if (!ts) return 0;
   if (typeof ts === 'number') return ts;

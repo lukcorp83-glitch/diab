@@ -835,19 +835,65 @@ const saveInventoryItem = async () => {
          </p>
        </div>
      </div>
-     {settings.reimbursementEndDate && (() => {
-       const daysLeft = Math.ceil((new Date(settings.reimbursementEndDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-       return (
-         <span className={cn(
-           "text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border",
-           daysLeft <= 30
-             ? "bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse"
-             : "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
-         )}>
-           {daysLeft > 0 ? `${daysLeft} dni` : t('inventory.reimbursement_expired', { defaultValue: 'Wygasło' })}
-         </span>
-       );
-     })()}
+     <div className="flex items-center gap-1.5 flex-wrap justify-end">
+       {settings.reimbursementEndDate && (() => {
+         const daysLeft = Math.ceil((new Date(settings.reimbursementEndDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+         return (
+           <span className={cn(
+             "text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border",
+             daysLeft <= 30
+               ? "bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse"
+               : "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
+           )}>
+             {daysLeft > 0 
+               ? (daysLeft === 1 
+                   ? (i18n.language?.startsWith('en') ? '1 day' : '1 dzień') 
+                   : `${daysLeft} dni`) 
+               : t('inventory.reimbursement_expired', { defaultValue: 'Wygasło' })}
+           </span>
+         );
+       })()}
+       {(settings.reimbursementEndDate || settings.reimbursementNotes) && (
+         <button
+           type="button"
+           onClick={async () => {
+             Haptics.medium();
+             const confirmMsg = i18n.language?.startsWith('en') 
+               ? 'Are you sure you want to remove and clear this supply prescription?' 
+               : 'Czy na pewno chcesz usunąć i wyczyścić to zlecenie na zaopatrzenie?';
+             if (window.confirm(confirmMsg)) {
+               const newSettings = { 
+                 ...settings, 
+                 reimbursementEndDate: "", 
+                 reimbursementNotes: "",
+                 reimbursementTotalTranches: null,
+                 reimbursementClaimedTranches: null
+               };
+               setSettings(newSettings);
+               if (user) {
+                 await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), {
+                   reimbursementEndDate: null,
+                   reimbursementNotes: "",
+                   reimbursementTotalTranches: null,
+                   reimbursementClaimedTranches: null
+                 }, { merge: true });
+                 queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+               }
+               try {
+                 const todayStr = new Date().toISOString().split('T')[0];
+                 localStorage.removeItem(`reimbursement_pill_dismissed_${todayStr}`);
+               } catch (e) {}
+               toast.success(t('inventory.reimbursement_cleared', { defaultValue: 'Usunięto zlecenie refundacji' }));
+             }
+           }}
+           title={t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}
+           className="flex items-center gap-1 text-[9px] font-bold text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 px-2 py-0.5 rounded-lg border border-rose-500/20 transition-all cursor-pointer active:scale-95"
+         >
+           <Trash size={11} />
+           <span>{t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}</span>
+         </button>
+       )}
+     </div>
    </div>
 
    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-indigo-500/10">
@@ -1123,18 +1169,50 @@ const saveInventoryItem = async () => {
 
    return (
      <div className="mt-1 space-y-0.5">
-       <p className={cn(
-         "text-[9px] font-bold uppercase tracking-widest flex items-center gap-1 flex-wrap",
-         diffDays <= 30 ? "text-indigo-600 dark:text-indigo-400 font-black animate-pulse" : "text-slate-400"
-       )}>
-       <FileText size={10} /> {t('inventory.reimbursement_badge', { defaultValue: 'Zlecenie do:' })} {item.reimbursementEndDate}
-       <span className={cn(
-         "text-[8px] px-1.5 py-0.2 rounded-full font-mono",
-         diffDays <= 7 ? "bg-rose-500/20 text-rose-500 font-black animate-pulse" : "bg-indigo-500/10 text-indigo-500"
-       )}>
-         {diffDays > 0 ? `${diffDays}d` : t('inventory.reimbursement_expired', { defaultValue: 'Wygasło' })}
-       </span>
-     </p>
+       <div className="flex items-center justify-between gap-1 flex-wrap">
+         <p className={cn(
+           "text-[9px] font-bold uppercase tracking-widest flex items-center gap-1 flex-wrap",
+           diffDays <= 30 ? "text-indigo-600 dark:text-indigo-400 font-black animate-pulse" : "text-slate-400"
+         )}>
+           <FileText size={10} /> {t('inventory.reimbursement_badge', { defaultValue: 'Zlecenie do:' })} {item.reimbursementEndDate}
+           <span className={cn(
+             "text-[8px] px-1.5 py-0.2 rounded-full font-mono",
+             diffDays <= 7 ? "bg-rose-500/20 text-rose-500 font-black animate-pulse" : "bg-indigo-500/10 text-indigo-500"
+           )}>
+             {diffDays > 0 ? `${diffDays}d` : t('inventory.reimbursement_expired', { defaultValue: 'Wygasło' })}
+           </span>
+         </p>
+         <button
+           type="button"
+           onClick={async (e) => {
+             e.stopPropagation();
+             Haptics.medium();
+             const confirmMsg = i18n.language?.startsWith('en')
+               ? 'Remove supply prescription from this item?'
+               : 'Czy na pewno chcesz odłączyć zlecenie od tego przedmiotu?';
+             if (window.confirm(confirmMsg)) {
+               const updatedInventory = [...settings.inventory!];
+               const itemIdx = updatedInventory.findIndex((m) => m.id === item.id);
+               if (itemIdx !== -1) {
+                 updatedInventory[itemIdx].isReimbursed = false;
+                 delete updatedInventory[itemIdx].reimbursementEndDate;
+                 delete updatedInventory[itemIdx].reimbursementTotalTranches;
+                 delete updatedInventory[itemIdx].reimbursementClaimedTranches;
+                 setSettings((prev: any) => ({ ...prev, inventory: updatedInventory }));
+                 if (user) {
+                   await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { inventory: updatedInventory }, { merge: true });
+                   queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+                 }
+                 toast.success(t('inventory.reimbursement_item_cleared', { defaultValue: 'Usunięto zlecenie z przedmiotu' }));
+               }
+             }
+           }}
+           title={t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}
+           className="p-1 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 active:scale-95 transition-all cursor-pointer"
+         >
+           <X size={11} />
+         </button>
+       </div>
      {Boolean(item.reimbursementTotalTranches && item.reimbursementTotalTranches > 1) && (
        <div className="flex items-center gap-1 mt-0.5">
          <span className="text-[8px] text-slate-400 font-bold uppercase tracking-wider mr-0.5">
