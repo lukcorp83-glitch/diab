@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '6.1.0';
+export const CURRENT_VERSION = '6.1.1';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "6.1.1",
+    date: "2026-10-23",
+    title: "Trójklik Słuchawek, Zarządzanie Zleceniami NFZ i Pełna Sytość w Talerzu",
+    changes: [
+      "Wdrożono wyzwalacz Trójklik (3x) na słuchawkach do odczytu glikemii i trendu – nienaruszona standardowa zmiana piosenek przy dwukliku w odtwarzaczach muzyki (np. Spotify)",
+      "Wprowadzono opcję usuwania i odpinania zleceń na refundację NFZ w Profilu oraz bezpośrednio na kartach osprzętu w Apteczce",
+      "Poprawiono deklinację dni ważności zlecenia w języku polskim («1 dzień» zamiast «1 dni»)",
+      "Zniesiono limit ucinania tekstu wielokropkiem w widżecie szacowanej sytości i pasażu żołądkowego na Talerzu posiłku",
+      "Zaktualizowano moduł «Czy wiesz, że...» oraz sekcję wyzwalaczy powiadomień w Profilu"
+    ]
+  },
+  {
     version: "6.1.0",
     date: "2026-10-15",
     title: "Ulepszone UI, Asystent Słuchawkowy, Nowy Talerz i Widżet «W skrócie»",
@@ -67,24 +79,24 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Dodano interaktywne pigułki zliczania odebranych transz w aptece oraz eksport do Kalendarza systemowego",
       "Zaimplementowano inteligentny bilans zapasów vs zlecenia ostrzegający przed przepadnięciem transzy",
       "Dodano priorytetowe powiadomienia i alerty w pasku «W skrócie» o zbliżającym się końcu ważności zlecenia"
-    ]
-  },
-  {
-    version: "6.0.61",
-    date: "2026-10-09",
-    title: "Poprawka Wykresu Glikemii i Responsywności Talerza",
-    changes: [
-      "Naprawiono błąd wyświetlania dymka szczegółów punktu pomiaru na wykresie cukru (brakujący import cn)",
-      "Zoptymalizowano responsywność karty wskaźnika sytości i błonnika na Talerzu, eliminując nakładanie się etykiet na małych ekranach",
-      "Wdrożono asystenta kolejności spożywania produktów (sekwencjonowanie kęsów) tworzącego naturalny bufor żołądkowy",
-      "Wprowadzono zasadę «Ubierania Węglowodanów» oraz modyfikator schłodzonej skrobi (retrogradacja)",
-      "Dodano wykrywacz ukrytych cukrów w gotowych sosach i dressingach"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "6.1.1",
+    date: "2026-10-23",
+    title: "Trójklik Słuchawek, Zarządzanie Zleceniami NFZ i Pełna Sytość w Talerzu",
+    changes: [
+      "Wdrożono wyzwalacz Trójklik (3x) na słuchawkach do odczytu glikemii i trendu – nienaruszona standardowa zmiana piosenek przy dwukliku w odtwarzaczach muzyki (np. Spotify)",
+      "Wprowadzono opcję usuwania i odpinania zleceń na refundację NFZ w Profilu oraz bezpośrednio na kartach osprzętu w Apteczce",
+      "Poprawiono deklinację dni ważności zlecenia w języku polskim («1 dzień» zamiast «1 dni»)",
+      "Zniesiono limit ucinania tekstu wielokropkiem w widżecie szacowanej sytości i pasażu żołądkowego na Talerzu posiłku",
+      "Zaktualizowano moduł «Czy wiesz, że...» oraz sekcję wyzwalaczy powiadomień w Profilu"
+    ]
+  },
+  {
     version: "6.1.0",
     date: "2026-10-15",
     title: "Ulepszone UI, Asystent Słuchawkowy, Nowy Talerz i Widżet «W skrócie»",
@@ -131,18 +143,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Dodano interaktywne pigułki zliczania odebranych transz w aptece oraz eksport do Kalendarza systemowego",
       "Zaimplementowano inteligentny bilans zapasów vs zlecenia ostrzegający przed przepadnięciem transzy",
       "Dodano priorytetowe powiadomienia i alerty w pasku «W skrócie» o zbliżającym się końcu ważności zlecenia"
-    ]
-  },
-  {
-    version: "6.0.61",
-    date: "2026-10-09",
-    title: "Poprawka Wykresu Glikemii i Responsywności Talerza",
-    changes: [
-      "Naprawiono błąd wyświetlania dymka szczegółów punktu pomiaru na wykresie cukru (brakujący import cn)",
-      "Zoptymalizowano responsywność karty wskaźnika sytości i błonnika na Talerzu, eliminując nakładanie się etykiet na małych ekranach",
-      "Wdrożono asystenta kolejności spożywania produktów (sekwencjonowanie kęsów) tworzącego naturalny bufor żołądkowy",
-      "Wprowadzono zasadę «Ubierania Węglowodanów» oraz modyfikator schłodzonej skrobi (retrogradacja)",
-      "Dodano wykrywacz ukrytych cukrów w gotowych sosach i dressingach"
     ]
   }
 ];

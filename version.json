@@ -1,10 +1,10 @@
 {
-    "version": "6.1.0",
+    "version": "6.1.1",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_6.1.0_OTA.apk",
-    "buildNumber": 179,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_6.1.1_OTA.apk",
+    "buildNumber": 180,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 6.1.0: Ulepszone UI i płynność interfejsu (Google Pixel Material 3), czytanie cukrów na słuchawkach (asystent głosowy), nowe zaawansowane opcje w Talerzu (fizykochemia i sekwencjonowanie posiłków), inteligentny widżet «W skrócie» (At a Glance) oraz poprawki błędów i stabilności.",
-    "whatsNewEn": "Release 6.1.0: Improved UI and interface smoothness (Google Pixel Material 3), voice glucose readout to earphones on demand, new Plate options (meal physicochemical matrix and sequencing), smart «At a Glance» widget, and bug/stability fixes.",
-    "otaRevision": 339
+    "whatsNew": "Wydanie 6.1.1: Wdrożono trójklik słuchawek (3x) do odczytu glikemii bez zakłócania przełączania utworów (2x) w odtwarzaczach muzycznych. Dodano usuwanie i odpinanie zleceń NFZ w Profilu i Apteczce, poprawiono deklinację dni («1 dzień» zamiast «1 dni») oraz zniesiono ucinanie tekstu szacowanej sytości w Talerzu posiłku.",
+    "whatsNewEn": "Release 6.1.1: Added triple-click (3x) headphone trigger for voice glucose readout while keeping standard double-click song skipping intact. Added ability to remove and unpin supply prescriptions in Profile and Inventory, fixed Polish day declension («1 day»), and eliminated text truncation in Plate satiety estimates.",
+    "otaRevision": 340
 }
