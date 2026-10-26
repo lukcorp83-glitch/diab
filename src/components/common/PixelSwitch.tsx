@@ -54,11 +54,13 @@ export default function PixelSwitch({
     >
       <motion.span
         layout
+        data-switch-thumb="true"
         transition={{ type: "spring", stiffness: 500, damping: 30 }}
+        style={checked ? { backgroundColor: '#ffffff' } : undefined}
         className={cn(
           "pointer-events-none flex items-center justify-center rounded-full shadow-md transition-all",
           checked
-            ? "h-6 w-6 translate-x-5 bg-white text-slate-800"
+            ? "h-6 w-6 translate-x-5 bg-white text-slate-900 shadow-sm"
             : "h-4.5 w-4.5 translate-x-0.5 bg-slate-400 dark:bg-slate-300"
         )}
       >
@@ -68,8 +70,9 @@ export default function PixelSwitch({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={{ duration: 0.15 }}
+            className="flex items-center justify-center text-slate-900"
           >
-            <Check size={13} strokeWidth={3.5} className="text-slate-800" />
+            <Check size={13} strokeWidth={3.5} className="text-slate-900" />
           </motion.div>
         )}
       </motion.span>

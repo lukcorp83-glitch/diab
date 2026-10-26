@@ -465,18 +465,18 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                 transition={{ type: 'spring', damping: 30, stiffness: 300 }}
                 className={cn(
                   "w-full max-w-[360px] h-full shadow-2xl relative flex flex-col border-l z-10",
-                  theme === 'dark' ? 'bg-slate-950/95 border-white/10 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                  "bg-slate-50 dark:bg-slate-950/95 border-slate-200 dark:border-white/10 text-slate-900 dark:text-white"
                 )}
                 style={{ backdropFilter: 'blur(32px) saturate(150%)' }}
               >
                 {/* Header */}
-                <div className="p-4 border-b border-white/10 flex items-center justify-between">
+                <div className="p-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="p-2 bg-accent-500/10 rounded-xl">
                       <Bell size={18} className="text-accent-500" />
                     </div>
                     <div>
-                      <h2 className="font-black text-sm uppercase tracking-widest font-display">
+                      <h2 className="font-black text-sm uppercase tracking-widest font-display text-slate-900 dark:text-white">
                         {t('auto.centrum_powiadomien', { defaultValue: 'Centrum Powiadomień' })}
                       </h2>
                       {unreadCount > 0 && activeTab === 'list' && (
@@ -488,14 +488,14 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                   </div>
                   <button 
                     onClick={() => setIsOpen(false)}
-                    className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/5 transition-colors text-slate-500 h-9 w-9 flex items-center justify-center border border-transparent dark:hover:border-white/10"
+                    className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/5 transition-colors text-slate-500 dark:text-slate-400 h-9 w-9 flex items-center justify-center border border-transparent dark:hover:border-white/10"
                   >
                     <X size={18} />
                   </button>
                 </div>
 
                 {/* Tabs */}
-                <div className="flex border-b border-white/10 bg-slate-100/50 dark:bg-white/5 p-1.5 gap-1.5">
+                <div className="flex border-b border-slate-200 dark:border-white/10 bg-slate-100/50 dark:bg-white/5 p-1.5 gap-1.5">
                   <button
                     onClick={() => { Haptics.selection(); setActiveTab('list'); }}
                     className={cn(
@@ -575,7 +575,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex justify-between items-start">
-                                  <h4 className={cn("text-xs font-black leading-tight tracking-tight", theme === 'dark' ? 'text-white' : 'text-slate-900')}>
+                                  <h4 className="text-xs font-black leading-tight tracking-tight text-slate-900 dark:text-white">
                                     {notification.title}
                                   </h4>
                                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -597,7 +597,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                                     </button>
                                   </div>
                                 </div>
-                                <p className={cn("text-[11px] mt-1 font-medium leading-relaxed", theme === 'dark' ? 'text-slate-400' : 'text-slate-600')}>
+                                <p className="text-[11px] mt-1 font-medium leading-relaxed text-slate-600 dark:text-slate-300">
                                   {notification.message}
                                 </p>
                                 <div className="flex items-center gap-1.5 mt-2.5 text-[8px] text-slate-400 font-bold uppercase tracking-tight">
@@ -620,11 +620,11 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                   /* Tab: Settings / Toggles */
                   <div className="flex-1 overflow-y-auto p-4 space-y-4">
                     {/* Główny przełącznik powiadomień systemowych */}
-                    <div className="p-3.5 bg-accent-50 dark:bg-slate-900/60 rounded-2xl border border-accent-100 dark:border-slate-800 flex items-center justify-between">
+                    <div className="p-3.5 bg-accent-50/80 dark:bg-slate-900/60 rounded-2xl border border-accent-100 dark:border-slate-800 flex items-center justify-between">
                       <div className="flex items-center gap-2.5 pr-2">
                         <Shield className="text-accent-500 shrink-0" size={18} />
                         <div>
-                          <p className="text-xs font-black leading-tight">
+                          <p className="text-xs font-black leading-tight text-slate-900 dark:text-white">
                             {t('notif.phone_alerts_title')}
                           </p>
                           <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
@@ -649,7 +649,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                           <Volume2 size={18} />
                         </div>
                         <div>
-                          <p className="text-xs font-black leading-tight">
+                          <p className="text-xs font-black leading-tight text-slate-900 dark:text-white">
                             Dźwięk alarmu glikemii (MP3)
                           </p>
                           <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
@@ -681,7 +681,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 px-1">
                         {t('notif.categories_title')}
                       </p>
 
@@ -695,7 +695,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                               className={cn(
                                 "p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer select-none active:scale-[0.98]",
                                 isActive 
-                                  ? "bg-white/80 dark:bg-slate-900/50 border-accent-500/30 shadow-sm hover:border-accent-500/50" 
+                                  ? "bg-white/90 dark:bg-slate-900/60 border-accent-500/30 dark:border-slate-800 shadow-sm hover:border-accent-500/50" 
                                   : "bg-slate-100/50 dark:bg-slate-900/20 border-transparent opacity-60 hover:opacity-80"
                               )}
                             >
@@ -704,7 +704,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                                   {item.icon}
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-black leading-tight break-words">
+                                  <p className="text-xs font-black leading-tight break-words text-slate-900 dark:text-white">
                                     {item.title}
                                   </p>
                                   <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5 break-words">

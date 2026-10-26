@@ -520,7 +520,7 @@ body {
 :root[data-material3="true"]:not(.dark) .bg-white {
   box-shadow: 0 1px 3px 1px rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
 }
-:root[data-material3="true"].dark .bg-white,
+:root[data-material3="true"].dark .bg-white:not([data-switch-thumb]),
 :root[data-material3="true"].dark .dark\:bg-slate-900,
 :root[data-material3="true"].dark .dark\:bg-slate-800 {
   background-color: #191a20 !important;

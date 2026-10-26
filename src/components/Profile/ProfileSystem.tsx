@@ -9,7 +9,6 @@ import { updateDoc, doc, setDoc, addDoc, collection, serverTimestamp, getDocs, d
 import { db } from '../../lib/firebase';
 import { getEffectiveUid } from '../../lib/utils';
 import toast from 'react-hot-toast';
-import { Switch } from '@headlessui/react';
 import i18n from '../../i18n';
 import { dbService } from '../../services/databaseService';
 import { Capacitor } from '@capacitor/core';
