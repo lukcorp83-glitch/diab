@@ -14,13 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '6.1.1';
+export const CURRENT_VERSION = '6.1.2';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "6.1.2",
+    date: "2026-12-01",
+    title: "Widżet Cukier + IOB i Poprawki Trybu Ciemnego",
+    changes: [
+      "Dodano nowy widżet ekranu głównego Androida «Cukier + Aktywna Insulina (IOB)» wyświetlający odczyt glikemii, trend, deltę oraz ilość aktywnej insuliny (IOB)",
+      "Wdrożono pobieranie aktywnej insuliny w tle z Nightscout (devicestatus.json) oraz natychmiastową synchronizację z aplikacji i xDrip+",
+      "Wyeliminowano problem czarnej czcionki na ciemnym tle w Centrum Powiadomień (również przy motywie systemowym)",
+      "Naprawiono kontrast ptaszka w przełącznikach PixelSwitch w trybie ciemnym Material 3"
+    ]
+  },
+  {
     version: "6.1.1",
     date: "2026-10-23",
     title: "Trójklik Słuchawek, Zarządzanie Zleceniami NFZ i Pełna Sytość w Talerzu",
@@ -67,24 +78,23 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Zaimplementowano inteligentne sekwencjonowanie dań złożonych (hot dog, burger, kanapka, zapiekanka itp.) z oznaczeniem całości",
       "Wzbogacono analizę AI ze zdjęcia o detekcję matrycy fizykochemicznej i zawartości błonnika",
       "Usunięto zablokowany protokół Android Auto oraz zoptymalizowano wagę aplikacji (lazy chunking samouczka)"
-    ]
-  },
-  {
-    version: "6.0.62",
-    date: "2026-10-09",
-    title: "Harmonijkowa Edycja Apteczki i Zlecenie na Zaopatrzenie NFZ",
-    changes: [
-      "Wdrożono płynne, harmonijkowe rozwijanie edycji sprzętu (inline accordion) bezpośrednio w klikniętym kafelku Apteczki",
-      "Wprowadzono moduł zlecenia na zaopatrzenie i refundacji NFZ z szybkim wyborem cyklu (+1m, +3m, +6m)",
-      "Dodano interaktywne pigułki zliczania odebranych transz w aptece oraz eksport do Kalendarza systemowego",
-      "Zaimplementowano inteligentny bilans zapasów vs zlecenia ostrzegający przed przepadnięciem transzy",
-      "Dodano priorytetowe powiadomienia i alerty w pasku «W skrócie» o zbliżającym się końcu ważności zlecenia"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "6.1.2",
+    date: "2026-12-01",
+    title: "Widżet Cukier + IOB i Poprawki Trybu Ciemnego",
+    changes: [
+      "Dodano nowy widżet ekranu głównego Androida «Cukier + Aktywna Insulina (IOB)» wyświetlający odczyt glikemii, trend, deltę oraz ilość aktywnej insuliny (IOB)",
+      "Wdrożono pobieranie aktywnej insuliny w tle z Nightscout (devicestatus.json) oraz natychmiastową synchronizację z aplikacji i xDrip+",
+      "Wyeliminowano problem czarnej czcionki na ciemnym tle w Centrum Powiadomień (również przy motywie systemowym)",
+      "Naprawiono kontrast ptaszka w przełącznikach PixelSwitch w trybie ciemnym Material 3"
+    ]
+  },
+  {
     version: "6.1.1",
     date: "2026-10-23",
     title: "Trójklik Słuchawek, Zarządzanie Zleceniami NFZ i Pełna Sytość w Talerzu",
@@ -131,18 +141,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Zaimplementowano inteligentne sekwencjonowanie dań złożonych (hot dog, burger, kanapka, zapiekanka itp.) z oznaczeniem całości",
       "Wzbogacono analizę AI ze zdjęcia o detekcję matrycy fizykochemicznej i zawartości błonnika",
       "Usunięto zablokowany protokół Android Auto oraz zoptymalizowano wagę aplikacji (lazy chunking samouczka)"
-    ]
-  },
-  {
-    version: "6.0.62",
-    date: "2026-10-09",
-    title: "Harmonijkowa Edycja Apteczki i Zlecenie na Zaopatrzenie NFZ",
-    changes: [
-      "Wdrożono płynne, harmonijkowe rozwijanie edycji sprzętu (inline accordion) bezpośrednio w klikniętym kafelku Apteczki",
-      "Wprowadzono moduł zlecenia na zaopatrzenie i refundacji NFZ z szybkim wyborem cyklu (+1m, +3m, +6m)",
-      "Dodano interaktywne pigułki zliczania odebranych transz w aptece oraz eksport do Kalendarza systemowego",
-      "Zaimplementowano inteligentny bilans zapasów vs zlecenia ostrzegający przed przepadnięciem transzy",
-      "Dodano priorytetowe powiadomienia i alerty w pasku «W skrócie» o zbliżającym się końcu ważności zlecenia"
     ]
   }
 ];

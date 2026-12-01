@@ -1,10 +1,10 @@
 {
-    "version": "6.1.1",
+    "version": "6.1.2",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_6.1.1_OTA.apk",
-    "buildNumber": 180,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_6.1.2_OTA.apk",
+    "buildNumber": 181,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 6.1.1: Wdrożono trójklik słuchawek (3x) do odczytu glikemii bez zakłócania przełączania utworów (2x) w odtwarzaczach muzycznych. Dodano usuwanie i odpinanie zleceń NFZ w Profilu i Apteczce, poprawiono deklinację dni («1 dzień» zamiast «1 dni») oraz zniesiono ucinanie tekstu szacowanej sytości w Talerzu posiłku.",
-    "whatsNewEn": "Release 6.1.1: Added triple-click (3x) headphone trigger for voice glucose readout while keeping standard double-click song skipping intact. Added ability to remove and unpin supply prescriptions in Profile and Inventory, fixed Polish day declension («1 day»), and eliminated text truncation in Plate satiety estimates.",
-    "otaRevision": 340
+    "whatsNew": "Wydanie 6.1.2: Dodano nowy widżet na ekran główny Androida «Cukier + Aktywna Insulina (IOB)» z odczytem aktywnej insuliny z Nightscout, aplikacji oraz xDrip+. Poprawiono czytelność tekstów w Centrum Powiadomień w trybie ciemnym (w tym przy motywie systemowym) oraz kontrast znacznika w przełącznikach PixelSwitch.",
+    "whatsNewEn": "Release 6.1.2: Added a new Android home screen widget «Glucose + Active Insulin (IOB)» syncing active insulin from Nightscout, the app, and xDrip+. Fixed dark mode text contrast in the Notification Center (including system theme) and improved checkmark contrast in PixelSwitch toggles.",
+    "otaRevision": 341
 }
