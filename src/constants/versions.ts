@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '6.1.2';
+export const CURRENT_VERSION = '6.1.3';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "6.1.3",
+    date: "2026-12-01",
+    title: "Wydanie Główne: Widżet Cukier + IOB, Trójklik Słuchawek i Baza 565 Produktów",
+    changes: [
+      "Dodano nowy widżet ekranu głównego Androida «Cukier + Aktywna Insulina (IOB)» z synchronizacją IOB z Nightscout, aplikacji i xDrip+",
+      "Wdrożono wyzwalacz trójkliku słuchawek (3x) do odczytu glikemii bez zakłócania zmiany utworów przy dwukliku",
+      "Rozszerzono bazę żywności do 565 unikalnych produktów i dodano strzałki oraz przeciąganie myszką na pasku kategorii",
+      "Dodano usuwanie i odpinanie zleceń NFZ, poprawną deklinację dni («1 dzień») oraz pełny opis sytości w Talerzu",
+      "Poprawiono kontrast trybu ciemnego w Centrum Powiadomień oraz przełącznikach PixelSwitch"
+    ]
+  },
+  {
     version: "6.1.2",
     date: "2026-12-01",
     title: "Widżet Cukier + IOB i Poprawki Trybu Ciemnego",
@@ -66,24 +78,24 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Wyeliminowano narzut czasowy tłumaczeń i18n przy starcie bazy produktów oraz zoptymalizowano wyszukiwanie z wirtualizacją listy",
       "Dodano kalibrację wagową widzenia AI (Reality Anchors) z kuchennymi gramaturami odniesienia, eliminującą zawyżanie węglowodanów przy zdjęciach z bliska",
       "Wprowadzono selektywny dotykowy scrubbing na wykresie cukru – wibracje haptyczne pojawiają się tylko przy glikemii poza celem (w normie telefon nie wibruje)"
-    ]
-  },
-  {
-    version: "6.0.63",
-    date: "2026-10-14",
-    title: "Fizykochemia Posiłku i Dania Złożone",
-    changes: [
-      "Wdrożono Matrycę Fizykochemiczną Posiłku: detekcja bufora kwasowego (kiszonki/octy), błonnika żelującego (chia/owies), wolumetryki i estymacji pasażu żołądkowego",
-      "Wprowadzono wskaźnik odstępu trawiennego (okno MMC) monitorujący czas od poprzedniego posiłku",
-      "Zaimplementowano inteligentne sekwencjonowanie dań złożonych (hot dog, burger, kanapka, zapiekanka itp.) z oznaczeniem całości",
-      "Wzbogacono analizę AI ze zdjęcia o detekcję matrycy fizykochemicznej i zawartości błonnika",
-      "Usunięto zablokowany protokół Android Auto oraz zoptymalizowano wagę aplikacji (lazy chunking samouczka)"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "6.1.3",
+    date: "2026-12-01",
+    title: "Wydanie Główne: Widżet Cukier + IOB, Trójklik Słuchawek i Baza 565 Produktów",
+    changes: [
+      "Dodano nowy widżet ekranu głównego Androida «Cukier + Aktywna Insulina (IOB)» z synchronizacją IOB z Nightscout, aplikacji i xDrip+",
+      "Wdrożono wyzwalacz trójkliku słuchawek (3x) do odczytu glikemii bez zakłócania zmiany utworów przy dwukliku",
+      "Rozszerzono bazę żywności do 565 unikalnych produktów i dodano strzałki oraz przeciąganie myszką na pasku kategorii",
+      "Dodano usuwanie i odpinanie zleceń NFZ, poprawną deklinację dni («1 dzień») oraz pełny opis sytości w Talerzu",
+      "Poprawiono kontrast trybu ciemnego w Centrum Powiadomień oraz przełącznikach PixelSwitch"
+    ]
+  },
+  {
     version: "6.1.2",
     date: "2026-12-01",
     title: "Widżet Cukier + IOB i Poprawki Trybu Ciemnego",
@@ -129,18 +141,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Wyeliminowano narzut czasowy tłumaczeń i18n przy starcie bazy produktów oraz zoptymalizowano wyszukiwanie z wirtualizacją listy",
       "Dodano kalibrację wagową widzenia AI (Reality Anchors) z kuchennymi gramaturami odniesienia, eliminującą zawyżanie węglowodanów przy zdjęciach z bliska",
       "Wprowadzono selektywny dotykowy scrubbing na wykresie cukru – wibracje haptyczne pojawiają się tylko przy glikemii poza celem (w normie telefon nie wibruje)"
-    ]
-  },
-  {
-    version: "6.0.63",
-    date: "2026-10-14",
-    title: "Fizykochemia Posiłku i Dania Złożone",
-    changes: [
-      "Wdrożono Matrycę Fizykochemiczną Posiłku: detekcja bufora kwasowego (kiszonki/octy), błonnika żelującego (chia/owies), wolumetryki i estymacji pasażu żołądkowego",
-      "Wprowadzono wskaźnik odstępu trawiennego (okno MMC) monitorujący czas od poprzedniego posiłku",
-      "Zaimplementowano inteligentne sekwencjonowanie dań złożonych (hot dog, burger, kanapka, zapiekanka itp.) z oznaczeniem całości",
-      "Wzbogacono analizę AI ze zdjęcia o detekcję matrycy fizykochemicznej i zawartości błonnika",
-      "Usunięto zablokowany protokół Android Auto oraz zoptymalizowano wagę aplikacji (lazy chunking samouczka)"
     ]
   }
 ];
