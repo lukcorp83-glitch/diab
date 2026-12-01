@@ -633,11 +633,87 @@ public class NightscoutFetcher {
         }
     }
 
-    private static String fetchLatestIob(String nsUrl, String secret) {
+    public static double calculateLocalIob(Context context, double diaHours) {
+        double totalIob = 0.0;
+        long now = System.currentTimeMillis();
+        long diaMs = (long) (diaHours * 60.0 * 60.0 * 1000.0);
+        java.util.Set<Long> processedBuckets = new java.util.HashSet<>();
+
+        // 1. Z lokalnej bazy SQLite (bolusy zapisane w aplikacji lub z Nightscout)
         try {
-            if (nsUrl == null || nsUrl.isEmpty()) return null;
+            java.io.File dbFile = context.getDatabasePath("glikocontrol_dbSQLite.db");
+            if (dbFile.exists()) {
+                SQLiteDatabase db = SQLiteDatabase.openDatabase(dbFile.getPath(), null, SQLiteDatabase.OPEN_READONLY);
+                long minTs = now - diaMs;
+                Cursor cursor = db.rawQuery(
+                    "SELECT timestamp, payload FROM application_logs WHERE type = 'bolus' AND timestamp >= ? ORDER BY timestamp DESC",
+                    new String[]{String.valueOf(minTs)}
+                );
+                if (cursor != null) {
+                    while (cursor.moveToNext()) {
+                        long ts = cursor.getLong(0);
+                        String payloadStr = cursor.getString(1);
+                        double val = 0.0;
+                        if (payloadStr != null && !payloadStr.isEmpty()) {
+                            try {
+                                JSONObject obj = new JSONObject(payloadStr);
+                                val = obj.optDouble("value", obj.optDouble("insulin", 0.0));
+                                long pTs = obj.optLong("timestamp", 0);
+                                if (pTs > 0) ts = pTs;
+                            } catch (Exception ignored) {}
+                        }
+                        if (val > 0 && ts <= now && (now - ts) < diaMs) {
+                            long bucket = ts / 120000L; // 2-minutowa precyzja deduplikacji jak w utils.ts
+                            if (!processedBuckets.contains(bucket)) {
+                                processedBuckets.add(bucket);
+                                double x = (double) (now - ts) / (double) diaMs;
+                                double decay = Math.max(0.0, 1.0 - (3.0 * x * x - 2.0 * x * x * x));
+                                totalIob += val * decay;
+                            }
+                        }
+                    }
+                    cursor.close();
+                }
+                db.close();
+            }
+        } catch (Exception ignored) {}
+
+        // 2. Z bufora xDrip+ treatment_history w SharedPreferences
+        try {
+            SharedPreferences prefs = context.getSharedPreferences("GlikoWidgetPrefs", Context.MODE_PRIVATE);
+            String hist = prefs.getString("treatment_history", "");
+            if (hist != null && !hist.isEmpty()) {
+                String[] items = hist.split("\\|");
+                for (int i = items.length - 1; i >= 0; i--) {
+                    String[] parts = items[i].split(";");
+                    if (parts.length >= 3) {
+                        try {
+                            double val = Double.parseDouble(parts[0]);
+                            long ts = Long.parseLong(parts[2]);
+                            if (val > 0 && ts <= now && (now - ts) < diaMs) {
+                                long bucket = ts / 120000L;
+                                if (!processedBuckets.contains(bucket)) {
+                                    processedBuckets.add(bucket);
+                                    double x = (double) (now - ts) / (double) diaMs;
+                                    double decay = Math.max(0.0, 1.0 - (3.0 * x * x - 2.0 * x * x * x));
+                                    totalIob += val * decay;
+                                }
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+
+        return totalIob;
+    }
+
+    private static double fetchIobFromTreatments(String nsUrl, String secret, double diaHours) {
+        double totalIob = 0.0;
+        try {
+            if (nsUrl == null || nsUrl.isEmpty()) return 0.0;
             String baseUrl = nsUrl.endsWith("/") ? nsUrl.substring(0, nsUrl.length() - 1) : nsUrl;
-            String fetchUrl = baseUrl + "/api/v1/devicestatus.json?count=1";
+            String fetchUrl = baseUrl + "/api/v1/treatments.json?count=25";
             if (secret != null && !secret.isEmpty() && secret.contains("-")) {
                 fetchUrl += "&token=" + secret;
             }
@@ -679,61 +755,175 @@ public class NightscoutFetcher {
                 }
                 in.close();
 
-                JSONArray arr = new JSONArray(response.toString());
-                if (arr.length() > 0) {
-                    JSONObject ds = arr.getJSONObject(0);
-                    Double iobVal = null;
+                JSONArray treatments = new JSONArray(response.toString());
+                long now = System.currentTimeMillis();
+                long diaMs = (long) (diaHours * 60.0 * 60.0 * 1000.0);
+                java.util.Set<Long> processedBuckets = new java.util.HashSet<>();
 
-                    if (ds.has("pump") && !ds.isNull("pump")) {
-                        JSONObject pump = ds.optJSONObject("pump");
-                        if (pump != null && pump.has("iob") && !pump.isNull("iob")) {
-                            JSONObject iobObj = pump.optJSONObject("iob");
-                            if (iobObj != null) {
-                                if (iobObj.has("bolusiob") && !iobObj.isNull("bolusiob")) {
-                                    iobVal = iobObj.optDouble("bolusiob");
-                                } else if (iobObj.has("iob") && !iobObj.isNull("iob")) {
-                                    iobVal = iobObj.optDouble("iob");
+                for (int i = 0; i < treatments.length(); i++) {
+                    JSONObject t = treatments.getJSONObject(i);
+                    double insulin = t.optDouble("insulin", 0.0);
+                    if (insulin > 0) {
+                        long ts = t.optLong("mills", 0);
+                        if (ts <= 0) {
+                            String createdAt = t.optString("created_at", "");
+                            if (!createdAt.isEmpty()) {
+                                try {
+                                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
+                                    sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
+                                    Date d = sdf.parse(createdAt);
+                                    if (d != null) ts = d.getTime();
+                                } catch (Exception e) {
+                                    try {
+                                        SimpleDateFormat sdf2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+                                        sdf2.setTimeZone(TimeZone.getTimeZone("UTC"));
+                                        Date d2 = sdf2.parse(createdAt);
+                                        if (d2 != null) ts = d2.getTime();
+                                    } catch (Exception ignored) {}
                                 }
                             }
                         }
-                    }
-
-                    if (iobVal == null && ds.has("openaps") && !ds.isNull("openaps")) {
-                        JSONObject openaps = ds.optJSONObject("openaps");
-                        if (openaps != null && openaps.has("iob") && !openaps.isNull("iob")) {
-                            JSONObject iobObj = openaps.optJSONObject("iob");
-                            if (iobObj != null && iobObj.has("iob") && !iobObj.isNull("iob")) {
-                                iobVal = iobObj.optDouble("iob");
+                        if (ts > 0 && ts <= now && (now - ts) < diaMs) {
+                            long bucket = ts / 120000L;
+                            if (!processedBuckets.contains(bucket)) {
+                                processedBuckets.add(bucket);
+                                double x = (double) (now - ts) / (double) diaMs;
+                                double decay = Math.max(0.0, 1.0 - (3.0 * x * x - 2.0 * x * x * x));
+                                totalIob += insulin * decay;
                             }
                         }
                     }
+                }
+            }
+        } catch (Exception e) {
+            android.util.Log.w("GlikoControlWidget", "Błąd wyliczania IOB z treatments: " + e.getMessage());
+        }
+        return totalIob;
+    }
 
-                    if (iobVal == null && ds.has("loop") && !ds.isNull("loop")) {
-                        JSONObject loop = ds.optJSONObject("loop");
-                        if (loop != null && loop.has("iob") && !loop.isNull("iob")) {
-                            JSONObject iobObj = loop.optJSONObject("iob");
-                            if (iobObj != null && iobObj.has("iob") && !iobObj.isNull("iob")) {
-                                iobVal = iobObj.optDouble("iob");
+    private static String fetchLatestIob(Context context, String nsUrl, String secret) {
+        Double devicestatusIob = null;
+        try {
+            if (nsUrl != null && !nsUrl.isEmpty()) {
+                String baseUrl = nsUrl.endsWith("/") ? nsUrl.substring(0, nsUrl.length() - 1) : nsUrl;
+                String fetchUrl = baseUrl + "/api/v1/devicestatus.json?count=10";
+                if (secret != null && !secret.isEmpty() && secret.contains("-")) {
+                    fetchUrl += "&token=" + secret;
+                }
+
+                URL url = new URL(fetchUrl);
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; Mobile)");
+                if (secret != null && !secret.isEmpty() && !secret.contains("-")) {
+                    String secretHeader = secret.length() == 40 ? secret : getSha1(secret);
+                    conn.setRequestProperty("api-secret", secretHeader);
+                }
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(6000);
+
+                int status = conn.getResponseCode();
+                if (status == HttpURLConnection.HTTP_MOVED_TEMP
+                    || status == HttpURLConnection.HTTP_MOVED_PERM
+                    || status == HttpURLConnection.HTTP_SEE_OTHER) {
+                    String newUrl = conn.getHeaderField("Location");
+                    conn = (HttpURLConnection) new URL(newUrl).openConnection();
+                    conn.setRequestMethod("GET");
+                    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; Mobile)");
+                    if (secret != null && !secret.isEmpty() && !secret.contains("-")) {
+                        String secretHeader = secret.length() == 40 ? secret : getSha1(secret);
+                        conn.setRequestProperty("api-secret", secretHeader);
+                    }
+                    conn.setConnectTimeout(6000);
+                    conn.setReadTimeout(6000);
+                    status = conn.getResponseCode();
+                }
+
+                if (status == 200) {
+                    BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                    StringBuilder response = new StringBuilder();
+                    String inputLine;
+                    while ((inputLine = in.readLine()) != null) {
+                        response.append(inputLine);
+                    }
+                    in.close();
+
+                    JSONArray arr = new JSONArray(response.toString());
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject ds = arr.getJSONObject(i);
+                        Double candidate = null;
+
+                        if (ds.has("pump") && !ds.isNull("pump")) {
+                            JSONObject pump = ds.optJSONObject("pump");
+                            if (pump != null && pump.has("iob") && !pump.isNull("iob")) {
+                                JSONObject iobObj = pump.optJSONObject("iob");
+                                if (iobObj != null) {
+                                    if (iobObj.has("bolusiob") && !iobObj.isNull("bolusiob")) {
+                                        candidate = iobObj.optDouble("bolusiob");
+                                    } else if (iobObj.has("iob") && !iobObj.isNull("iob")) {
+                                        candidate = iobObj.optDouble("iob");
+                                    }
+                                } else {
+                                    double num = pump.optDouble("iob", Double.NaN);
+                                    if (!Double.isNaN(num)) candidate = num;
+                                }
                             }
                         }
-                    }
 
-                    if (iobVal == null && ds.has("iob") && !ds.isNull("iob")) {
-                        double directIob = ds.optDouble("iob", Double.NaN);
-                        if (!Double.isNaN(directIob)) {
-                            iobVal = directIob;
+                        if (candidate == null && ds.has("openaps") && !ds.isNull("openaps")) {
+                            JSONObject openaps = ds.optJSONObject("openaps");
+                            if (openaps != null && openaps.has("iob") && !openaps.isNull("iob")) {
+                                JSONObject iobObj = openaps.optJSONObject("iob");
+                                if (iobObj != null && iobObj.has("iob") && !iobObj.isNull("iob")) {
+                                    candidate = iobObj.optDouble("iob");
+                                } else {
+                                    double num = openaps.optDouble("iob", Double.NaN);
+                                    if (!Double.isNaN(num)) candidate = num;
+                                }
+                            }
                         }
-                    }
 
-                    if (iobVal != null && !Double.isNaN(iobVal)) {
-                        return String.format(Locale.US, "%.2f", Math.max(0.0, iobVal));
+                        if (candidate == null && ds.has("loop") && !ds.isNull("loop")) {
+                            JSONObject loop = ds.optJSONObject("loop");
+                            if (loop != null && loop.has("iob") && !loop.isNull("iob")) {
+                                JSONObject iobObj = loop.optJSONObject("iob");
+                                if (iobObj != null && iobObj.has("iob") && !iobObj.isNull("iob")) {
+                                    candidate = iobObj.optDouble("iob");
+                                }
+                            }
+                        }
+
+                        if (candidate == null && ds.has("iob") && !ds.isNull("iob")) {
+                            double directIob = ds.optDouble("iob", Double.NaN);
+                            if (!Double.isNaN(directIob)) {
+                                candidate = directIob;
+                            }
+                        }
+
+                        if (candidate != null && !Double.isNaN(candidate)) {
+                            devicestatusIob = Math.max(0.0, candidate);
+                            break;
+                        }
                     }
                 }
             }
         } catch (Exception e) {
             android.util.Log.w("GlikoControlWidget", "Błąd pobierania IOB z devicestatus: " + e.getMessage());
         }
-        return null;
+
+        double localIob = calculateLocalIob(context, 4.0);
+        if (devicestatusIob != null) {
+            // Jeśli devicestatus zgłasza 0, ale mamy świeże bolusy lokalne lub w treatments, weź wyższą wartość
+            if (devicestatusIob == 0.0 && localIob > 0.05) {
+                return String.format(Locale.US, "%.2f", localIob);
+            }
+            return String.format(Locale.US, "%.2f", devicestatusIob);
+        }
+
+        // Brak devicestatus IOB -> wyliczamy z Nightscout treatments.json + lokalnej bazy
+        double treatmentsIob = fetchIobFromTreatments(nsUrl, secret, 4.0);
+        double bestIob = Math.max(treatmentsIob, localIob);
+        return String.format(Locale.US, "%.2f", Math.max(0.0, bestIob));
     }
 
     public static void fetchAndUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -859,8 +1049,8 @@ public class NightscoutFetcher {
                                 // Sprawdzanie bolusów z pompy i start stopera przedposiłkowego w tle
                                 checkAndTriggerPumpBolusTimer(context, nsUrl, secret, sgv, arrow);
 
-                                // Pobieranie aktualnej ilości aktywnej insuliny (IOB) z devicestatus
-                                String fetchedIob = fetchLatestIob(nsUrl, secret);
+                                // Pobieranie aktualnej ilości aktywnej insuliny (IOB) z devicestatus lub treatments/SQLite
+                                String fetchedIob = fetchLatestIob(context, nsUrl, secret);
                                 if (fetchedIob != null && !fetchedIob.isEmpty()) {
                                     iobStr = fetchedIob;
                                 }
@@ -873,6 +1063,7 @@ public class NightscoutFetcher {
                                 editor.putString("widget_time", time);
                                 if (fetchedIob != null && !fetchedIob.isEmpty()) {
                                     editor.putString("widget_iob", fetchedIob);
+                                    editor.putLong("widget_iob_ts", System.currentTimeMillis());
                                 }
                                 editor.putString("widget_last_sync_time", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date()));
                                 editor.putString("widget_last_sync_status", "SUCCESS");
@@ -969,6 +1160,13 @@ public class NightscoutFetcher {
                 arrow = prefs.getString("widget_arrow", "");
                 deltaStr = prefs.getString("widget_delta", "---");
                 time = prefs.getString("widget_time", "Brak danych");
+                double localIob = calculateLocalIob(context, 4.0);
+                long iobTs = prefs.getLong("widget_iob_ts", 0);
+                boolean hasFreshNotifIob = (System.currentTimeMillis() - iobTs) < 20 * 60 * 1000L;
+                if (localIob > 0.01 || !hasFreshNotifIob) {
+                    iobStr = String.format(Locale.US, "%.2f", Math.max(0.0, localIob));
+                    prefs.edit().putString("widget_iob", iobStr).apply();
+                }
                 try {
                     int val = Integer.parseInt(glucose);
                     if (val < targetMin || val > targetMax + 40) color = Color.parseColor("#EF4444");

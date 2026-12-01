@@ -343,7 +343,21 @@ public class XDripBroadcastReceiver extends BroadcastReceiver {
             } else {
                 hist = entry;
             }
-            prefs.edit().putString("treatment_history", hist).apply();
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putString("treatment_history", hist);
+            if (insulin > 0) {
+                editor.apply();
+                double localIob = NightscoutFetcher.calculateLocalIob(context, 4.0);
+                prefs.edit()
+                    .putString("widget_iob", String.format(Locale.US, "%.2f", Math.max(0.0, localIob)))
+                    .putLong("widget_iob_ts", System.currentTimeMillis())
+                    .apply();
+                Intent widgetUpdateIob = new Intent(context, GlucoseIobWidget.class);
+                widgetUpdateIob.setAction("com.glikocontrol.app.ACTION_AUTO_UPDATE");
+                context.sendBroadcast(widgetUpdateIob);
+            } else {
+                editor.apply();
+            }
         } catch (Exception e) {
             Log.e(TAG, "Error saving treatment to SharedPreferences", e);
         }

@@ -227,6 +227,11 @@ public class GlucoseNotificationListener extends NotificationListenerService {
                 if (delta > 5) editor.putString("widget_arrow", "↑");
                 else if (delta < -5) editor.putString("widget_arrow", "↓");
                 else editor.putString("widget_arrow", "→");
+
+                if (iobValue >= 0) {
+                    editor.putString("widget_iob", String.format(java.util.Locale.US, "%.2f", iobValue));
+                    editor.putLong("widget_iob_ts", System.currentTimeMillis());
+                }
                 
                 // SAVE HISTORY FOR REACT APP TO FETCH ON STARTUP
                 String history = prefs.getString("glucose_history", "");
@@ -270,6 +275,10 @@ public class GlucoseNotificationListener extends NotificationListenerService {
                 Intent updateIntent = new Intent(this, GlucoseWidget.class);
                 updateIntent.setAction("com.glikocontrol.app.ACTION_AUTO_UPDATE");
                 sendBroadcast(updateIntent);
+
+                Intent updateIobIntent = new Intent(this, GlucoseIobWidget.class);
+                updateIobIntent.setAction("com.glikocontrol.app.ACTION_AUTO_UPDATE");
+                sendBroadcast(updateIobIntent);
                 
             } catch(Exception e) {
                 Log.e(TAG, "Failed to update widgets from NotificationListener", e);
