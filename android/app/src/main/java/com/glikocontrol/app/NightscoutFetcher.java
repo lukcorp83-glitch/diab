@@ -604,6 +604,109 @@ public class NightscoutFetcher {
         }
     }
 
+    private static String fetchLatestIob(String nsUrl, String secret) {
+        try {
+            if (nsUrl == null || nsUrl.isEmpty()) return null;
+            String baseUrl = nsUrl.endsWith("/") ? nsUrl.substring(0, nsUrl.length() - 1) : nsUrl;
+            String fetchUrl = baseUrl + "/api/v1/devicestatus.json?count=1";
+            if (secret != null && !secret.isEmpty() && secret.contains("-")) {
+                fetchUrl += "&token=" + secret;
+            }
+
+            URL url = new URL(fetchUrl);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; Mobile)");
+            if (secret != null && !secret.isEmpty() && !secret.contains("-")) {
+                String secretHeader = secret.length() == 40 ? secret : getSha1(secret);
+                conn.setRequestProperty("api-secret", secretHeader);
+            }
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(6000);
+
+            int status = conn.getResponseCode();
+            if (status == HttpURLConnection.HTTP_MOVED_TEMP
+                || status == HttpURLConnection.HTTP_MOVED_PERM
+                || status == HttpURLConnection.HTTP_SEE_OTHER) {
+                String newUrl = conn.getHeaderField("Location");
+                conn = (HttpURLConnection) new URL(newUrl).openConnection();
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; Mobile)");
+                if (secret != null && !secret.isEmpty() && !secret.contains("-")) {
+                    String secretHeader = secret.length() == 40 ? secret : getSha1(secret);
+                    conn.setRequestProperty("api-secret", secretHeader);
+                }
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(6000);
+                status = conn.getResponseCode();
+            }
+
+            if (status == 200) {
+                BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                StringBuilder response = new StringBuilder();
+                String inputLine;
+                while ((inputLine = in.readLine()) != null) {
+                    response.append(inputLine);
+                }
+                in.close();
+
+                JSONArray arr = new JSONArray(response.toString());
+                if (arr.length() > 0) {
+                    JSONObject ds = arr.getJSONObject(0);
+                    Double iobVal = null;
+
+                    if (ds.has("pump") && !ds.isNull("pump")) {
+                        JSONObject pump = ds.optJSONObject("pump");
+                        if (pump != null && pump.has("iob") && !pump.isNull("iob")) {
+                            JSONObject iobObj = pump.optJSONObject("iob");
+                            if (iobObj != null) {
+                                if (iobObj.has("bolusiob") && !iobObj.isNull("bolusiob")) {
+                                    iobVal = iobObj.optDouble("bolusiob");
+                                } else if (iobObj.has("iob") && !iobObj.isNull("iob")) {
+                                    iobVal = iobObj.optDouble("iob");
+                                }
+                            }
+                        }
+                    }
+
+                    if (iobVal == null && ds.has("openaps") && !ds.isNull("openaps")) {
+                        JSONObject openaps = ds.optJSONObject("openaps");
+                        if (openaps != null && openaps.has("iob") && !openaps.isNull("iob")) {
+                            JSONObject iobObj = openaps.optJSONObject("iob");
+                            if (iobObj != null && iobObj.has("iob") && !iobObj.isNull("iob")) {
+                                iobVal = iobObj.optDouble("iob");
+                            }
+                        }
+                    }
+
+                    if (iobVal == null && ds.has("loop") && !ds.isNull("loop")) {
+                        JSONObject loop = ds.optJSONObject("loop");
+                        if (loop != null && loop.has("iob") && !loop.isNull("iob")) {
+                            JSONObject iobObj = loop.optJSONObject("iob");
+                            if (iobObj != null && iobObj.has("iob") && !iobObj.isNull("iob")) {
+                                iobVal = iobObj.optDouble("iob");
+                            }
+                        }
+                    }
+
+                    if (iobVal == null && ds.has("iob") && !ds.isNull("iob")) {
+                        double directIob = ds.optDouble("iob", Double.NaN);
+                        if (!Double.isNaN(directIob)) {
+                            iobVal = directIob;
+                        }
+                    }
+
+                    if (iobVal != null && !Double.isNaN(iobVal)) {
+                        return String.format(Locale.US, "%.2f", Math.max(0.0, iobVal));
+                    }
+                }
+            }
+        } catch (Exception e) {
+            android.util.Log.w("GlikoControlWidget", "Błąd pobierania IOB z devicestatus: " + e.getMessage());
+        }
+        return null;
+    }
+
     public static void fetchAndUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         new Thread(() -> {
             PowerManager.WakeLock wakeLock = null;
@@ -629,6 +732,7 @@ public class NightscoutFetcher {
             String arrow = "";
             String deltaStr = "---";
             String time = "Brak danych";
+            String iobStr = prefs.getString("widget_iob", "");
             int color = Color.WHITE;
             Bitmap chartBitmap = null;
 
@@ -721,6 +825,12 @@ public class NightscoutFetcher {
                                 
                                 // Sprawdzanie bolusów z pompy i start stopera przedposiłkowego w tle
                                 checkAndTriggerPumpBolusTimer(context, nsUrl, secret, sgv, arrow);
+
+                                // Pobieranie aktualnej ilości aktywnej insuliny (IOB) z devicestatus
+                                String fetchedIob = fetchLatestIob(nsUrl, secret);
+                                if (fetchedIob != null && !fetchedIob.isEmpty()) {
+                                    iobStr = fetchedIob;
+                                }
                                 
                                 // Zapisywanie najnowszych danych do SharedPreferences
                                 SharedPreferences.Editor editor = prefs.edit();
@@ -728,6 +838,9 @@ public class NightscoutFetcher {
                                 editor.putString("widget_arrow", arrow);
                                 editor.putString("widget_delta", deltaStr);
                                 editor.putString("widget_time", time);
+                                if (fetchedIob != null && !fetchedIob.isEmpty()) {
+                                    editor.putString("widget_iob", fetchedIob);
+                                }
                                 editor.putString("widget_last_sync_time", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date()));
                                 editor.putString("widget_last_sync_status", "SUCCESS");
                                 editor.putString("widget_last_sync_error", "");
@@ -886,6 +999,28 @@ public class NightscoutFetcher {
                 PendingIntent pendingIntent = PendingIntent.getActivity(context, 101, intentMain, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 views.setOnClickPendingIntent(R.id.widget_glucose_val, pendingIntent);
                 widgetManager.updateAppWidget(pillIds, views);
+            }
+
+            // --- 1c. Aktualizacja widżetu Cukier + IOB (2x2) ---
+            int[] iobWidgetIds = widgetManager.getAppWidgetIds(new ComponentName(context, GlucoseIobWidget.class));
+            if (iobWidgetIds != null && iobWidgetIds.length > 0) {
+                RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.glucose_widget_iob);
+                views.setTextViewText(R.id.widget_glucose_val, glucose);
+                views.setTextColor(R.id.widget_glucose_val, color);
+                views.setTextViewText(R.id.widget_glucose_arrow, arrow);
+                views.setTextColor(R.id.widget_glucose_arrow, color);
+                views.setTextViewText(R.id.widget_glucose_delta, deltaStr + " mg/dL");
+                views.setTextViewText(R.id.widget_glucose_time, time);
+
+                String iobDisplay = (iobStr != null && !iobStr.isEmpty() && !"---".equals(iobStr))
+                        ? iobStr + " j"
+                        : "0.00 j";
+                views.setTextViewText(R.id.widget_iob_val, iobDisplay);
+
+                Intent intentMain = new Intent(context, MainActivity.class);
+                PendingIntent pendingIntent = PendingIntent.getActivity(context, 102, intentMain, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                views.setOnClickPendingIntent(R.id.widget_iob_container, pendingIntent);
+                widgetManager.updateAppWidget(iobWidgetIds, views);
             }
 
             // --- Aktualizacja widżetu skrótu Aparat AI (1x1) ---

@@ -734,6 +734,7 @@ export default function App() {
     }
     
     const time = new Date(current.timestamp || current.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const effectiveIob = getEffectiveIOBUtils(logs, pumpStatus, userSettings?.dia || 4);
     
     const pushToWidget = async () => {
       try {
@@ -744,14 +745,14 @@ export default function App() {
           arrow: arrow,
           delta: deltaStr,
           time: time,
-          iob: current.iob ? current.iob.toString() : ""
+          iob: Number.isFinite(effectiveIob) ? effectiveIob.toFixed(2) : (current.iob ? current.iob.toString() : "")
         });
       } catch (e) {
         console.warn("Widget pushData error:", e);
       }
     };
     pushToWidget();
-  }, [logs]);
+  }, [logs, pumpStatus, userSettings?.dia]);
   
   // Provide missing methods
   const changeTab = setActiveTab;

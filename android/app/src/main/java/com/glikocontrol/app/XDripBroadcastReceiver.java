@@ -215,6 +215,10 @@ public class XDripBroadcastReceiver extends BroadcastReceiver {
                 widgetUpdate3.setAction("com.glikocontrol.app.ACTION_AUTO_UPDATE");
                 context.sendBroadcast(widgetUpdate3);
 
+                Intent widgetUpdate4 = new Intent(context, GlucoseIobWidget.class);
+                widgetUpdate4.setAction("com.glikocontrol.app.ACTION_AUTO_UPDATE");
+                context.sendBroadcast(widgetUpdate4);
+
             } catch (Exception e) {
                 Log.e(TAG, "Failed updating SharedPreferences from xDrip broadcast", e);
             }
