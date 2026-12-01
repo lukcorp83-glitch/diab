@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Settings2, Bell, AlertTriangle, AlertCircle, Clock, Volume2, Shield, Activity, Pizza, Zap, Sparkles, Moon, Sun, Bot, Utensils, Battery, BatteryCharging, Headphones, Power, Music, Check } from 'lucide-react';
+import { Settings2, Bell, AlertTriangle, AlertCircle, Clock, Volume2, Shield, Activity, Pizza, Zap, Sparkles, Moon, Sun, Bot, Utensils, Battery, BatteryCharging, Headphones, Power, Music, Check, Vibrate } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { updateDoc, doc, setDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
@@ -14,6 +14,7 @@ import { notificationService } from '../../services/notificationService';
 import { NotificationBridge } from '../../lib/notificationBridge';
 import { voiceReadoutService } from '../../services/voiceReadoutService';
 import { useLogsStore } from '../../stores/useLogsStore';
+import { Haptics } from '../../lib/haptics';
 // import { enableNotifications, registerServiceWorker } from '../../lib/firebase';
 
 const DEFAULT_NOTIFICATION_PREFS = {
@@ -444,6 +445,91 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <Volume2 size={12} />
         {i18n.language && i18n.language.startsWith('en') ? 'Test voice' : 'Przetestuj głos'}
       </button>
+    </div>
+  </div>
+
+  {/* Dyskretne wibracje kieszonkowe */}
+  <div className="p-3.5 bg-violet-50/50 dark:bg-slate-800/60 rounded-2xl border border-violet-100 dark:border-slate-700 space-y-3 my-3">
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2.5">
+        <Vibrate className="text-violet-500 shrink-0" size={18} />
+        <div>
+          <p className="text-xs font-black text-slate-900 dark:text-white leading-tight">
+            {t('notif.discreet_haptics_title')}
+          </p>
+          <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
+            {t('notif.discreet_haptics_desc')}
+          </p>
+        </div>
+      </div>
+      <PixelSwitch
+        checked={Boolean(settings.discreetHapticsEnabled ?? (localStorage.getItem('discreet_haptics_enabled') === 'true'))}
+        activeColor="bg-violet-500"
+        onChange={async () => {
+          const currentVal = Boolean(settings.discreetHapticsEnabled ?? (localStorage.getItem('discreet_haptics_enabled') === 'true'));
+          const nextVal = !currentVal;
+          setSettings({ ...settings, discreetHapticsEnabled: nextVal });
+          localStorage.setItem('discreet_haptics_enabled', nextVal ? 'true' : 'false');
+          if (user) {
+            await setDoc(
+              doc(db, 'users', getEffectiveUid(user), 'settings', 'profile'),
+              { discreetHapticsEnabled: nextVal },
+              { merge: true }
+            );
+          }
+          if (Capacitor.isNativePlatform()) {
+            try {
+              await NotificationBridge.syncAlertPreferences({
+                hypoEnabled: Boolean(settings.notificationsEnabled ?? true) && Boolean(settings.notificationPrefs?.hypo ?? true),
+                hyperEnabled: Boolean(settings.notificationsEnabled ?? true) && Boolean(settings.notificationPrefs?.hyper ?? true),
+                targetMin: settings.targetMin || 70,
+                targetMax: settings.targetMax || 180,
+                discreetHapticsEnabled: nextVal
+              });
+            } catch (e) {}
+          }
+          if (nextVal) {
+            Haptics.discreetPattern('low');
+          }
+          toast.success(
+            nextVal ? t('notif.discreet_haptics_enabled_toast') : t('notif.discreet_haptics_disabled_toast'),
+            { icon: '📳' }
+          );
+        }}
+      />
+    </div>
+
+    <div className="grid grid-cols-1 gap-1.5 pt-2 border-t border-violet-200/50 dark:border-white/5 text-[10px]">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-slate-600 dark:text-slate-300 font-semibold">{t('notif.discreet_haptics_low')}</span>
+        <button
+          type="button"
+          onClick={() => { Haptics.discreetPattern('low'); toast('2× krótkie', { icon: '📳', duration: 1500 }); }}
+          className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+        >
+          Test 2×
+        </button>
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-slate-600 dark:text-slate-300 font-semibold">{t('notif.discreet_haptics_high')}</span>
+        <button
+          type="button"
+          onClick={() => { Haptics.discreetPattern('high'); toast('1× długie', { icon: '📳', duration: 1500 }); }}
+          className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+        >
+          Test 1×
+        </button>
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-slate-600 dark:text-slate-300 font-semibold">{t('notif.discreet_haptics_rapid')}</span>
+        <button
+          type="button"
+          onClick={() => { Haptics.discreetPattern('rapid_change'); toast('3× szybkie', { icon: '📳', duration: 1500 }); }}
+          className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+        >
+          Test 3×
+        </button>
+      </div>
     </div>
   </div>
 

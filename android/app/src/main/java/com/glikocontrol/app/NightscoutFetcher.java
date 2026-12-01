@@ -354,6 +354,35 @@ public class NightscoutFetcher {
         }
     }
 
+    private static void triggerDiscreetHapticIfNeeded(Context context, int sgv, int targetMin, int targetMax, String dir, int delta, String entryId, long entryTime) {
+        try {
+            SharedPreferences prefs = context.getSharedPreferences("GlikoWidgetPrefs", Context.MODE_PRIVATE);
+            if (!prefs.getBoolean("discreet_haptics_enabled", false)) {
+                return;
+            }
+
+            String entryKey = (entryId != null && !entryId.isEmpty()) ? entryId : String.valueOf(entryTime);
+            String lastKey = prefs.getString("discreet_haptic_last_key", "");
+            if (entryKey.equals(lastKey)) {
+                return;
+            }
+
+            String patternType = null;
+            if (sgv < targetMin) {
+                patternType = "low";
+            } else if ("DoubleUp".equals(dir) || "DoubleDown".equals(dir) || Math.abs(delta) >= 15) {
+                patternType = "rapid_change";
+            } else if (sgv > targetMax) {
+                patternType = "high";
+            }
+
+            if (patternType != null) {
+                prefs.edit().putString("discreet_haptic_last_key", entryKey).apply();
+                AndroidHapticPlugin.triggerDiscreetPattern(context, patternType);
+            }
+        } catch (Exception ignored) {}
+    }
+
     public static Bitmap createPillBadgeBitmap(Context context, String text, boolean isReady) {
         try {
             int width = 192;
@@ -808,10 +837,11 @@ public class NightscoutFetcher {
                                     color = Color.parseColor("#EF4444");
                                 }
 
+                                int delta = 0;
                                 if (jsonArray.length() > 1) {
                                     JSONObject prev = jsonArray.getJSONObject(1);
                                     if (prev.has("sgv")) {
-                                        int delta = sgv - prev.getInt("sgv");
+                                        delta = sgv - prev.getInt("sgv");
                                         deltaStr = (delta > 0 ? "+" : "") + delta;
                                     }
                                 }
@@ -822,6 +852,9 @@ public class NightscoutFetcher {
                                 
                                 // Sprawdzanie i generowanie alarmów w tle (niskiego/wysokiego cukru)
                                 checkAndTriggerAlert(context, sgv, targetMin, targetMax, latest.optString("_id", ""), timestamp);
+
+                                // Dyskretne wibracje kieszonkowe (2x krotkie, 1x dlugie, 3x szybkie)
+                                triggerDiscreetHapticIfNeeded(context, sgv, targetMin, targetMax, dir, delta, latest.optString("_id", ""), timestamp);
                                 
                                 // Sprawdzanie bolusów z pompy i start stopera przedposiłkowego w tle
                                 checkAndTriggerPumpBolusTimer(context, nsUrl, secret, sgv, arrow);

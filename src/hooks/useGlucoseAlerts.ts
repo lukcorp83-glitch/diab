@@ -63,6 +63,7 @@ export function useGlucoseAlerts(logs: LogEntry[] = [], settings?: UserSettings 
 
       const targetMin = settings?.targetMin || stored.targetMin || 70;
       const targetMax = settings?.targetMax || stored.targetMax || 180;
+      const discreetHapticsEnabled = settings?.discreetHapticsEnabled ?? (localStorage.getItem('discreet_haptics_enabled') === 'true');
 
       // Sync alert preferences with native Android SharedPreferences
       if (Capacitor.isNativePlatform()) {
@@ -70,7 +71,8 @@ export function useGlucoseAlerts(logs: LogEntry[] = [], settings?: UserSettings 
           hypoEnabled: effectiveNotificationsEnabled && effectiveHypoEnabled,
           hyperEnabled: effectiveNotificationsEnabled && effectiveHyperEnabled,
           targetMin,
-          targetMax
+          targetMax,
+          discreetHapticsEnabled
         }).catch(() => {});
       }
 
@@ -112,6 +114,28 @@ export function useGlucoseAlerts(logs: LogEntry[] = [], settings?: UserSettings 
 
       const isLow = val < targetMin;
       const isHigh = val > targetMax;
+
+      // Dyskretne wibracje kieszonkowe (2x krótkie, 1x długie, 3x szybkie) - raz na odczyt
+      if (discreetHapticsEnabled && localStorage.getItem('last_discreet_haptic_id') !== latestId) {
+        const prevRaw = glucoseLogs.length > 1
+          ? (glucoseLogs[1].value !== undefined ? glucoseLogs[1].value : (glucoseLogs[1] as any).bg)
+          : val;
+        const prevVal = typeof prevRaw === 'number' ? prevRaw : parseFloat(prevRaw || val);
+        const deltaVal = !isNaN(prevVal) ? val - prevVal : 0;
+        const trendStr = String(latest.trend || (latest as any).direction || '');
+        const isRapidChange = trendStr === 'DoubleUp' || trendStr === 'DoubleDown' || Math.abs(deltaVal) >= 15;
+
+        if (isLow) {
+          localStorage.setItem('last_discreet_haptic_id', latestId);
+          Haptics.discreetPattern('low');
+        } else if (isRapidChange) {
+          localStorage.setItem('last_discreet_haptic_id', latestId);
+          Haptics.discreetPattern('rapid_change');
+        } else if (isHigh) {
+          localStorage.setItem('last_discreet_haptic_id', latestId);
+          Haptics.discreetPattern('high');
+        }
+      }
 
       // Check specific hypo / hyper preferences
       if (isLow && !effectiveHypoEnabled) {

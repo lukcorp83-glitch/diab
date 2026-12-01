@@ -66,4 +66,47 @@ public class AndroidHapticPlugin extends Plugin {
             call.reject("Failed to trigger native heavyClick", e);
         }
     }
+
+    public static void triggerDiscreetPattern(Context context, String type) {
+        try {
+            if (context == null || type == null) return;
+            Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+            if (vibrator == null || !vibrator.hasVibrator()) return;
+
+            long[] timings;
+            switch (type) {
+                case "low":
+                    // 2x krótkie: poniżej dolnego progu
+                    timings = new long[]{0, 120, 110, 120};
+                    break;
+                case "high":
+                    // 1x długie: powyżej górnego progu
+                    timings = new long[]{0, 420};
+                    break;
+                case "rapid_change":
+                    // 3x szybkie: gwałtowna zmiana trendu
+                    timings = new long[]{0, 80, 70, 80, 70, 80};
+                    break;
+                default:
+                    return;
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(VibrationEffect.createWaveform(timings, -1));
+            } else {
+                vibrator.vibrate(timings, -1);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    @PluginMethod
+    public void playPattern(PluginCall call) {
+        try {
+            String type = call.getString("type", "low");
+            triggerDiscreetPattern(getContext(), type);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Failed to play discreet haptic pattern", e);
+        }
+    }
 }

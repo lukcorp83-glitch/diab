@@ -530,6 +530,9 @@ public class NotificationBridgePlugin extends Plugin {
             if (call.hasOption("targetMax")) {
                 editor.putString("widget_target_max", String.valueOf(call.getInt("targetMax", 180)));
             }
+            if (call.hasOption("discreetHapticsEnabled")) {
+                editor.putBoolean("discreet_haptics_enabled", call.getBoolean("discreetHapticsEnabled", false));
+            }
             if (call.hasOption("betaProgramEnabled")) {
                 editor.putBoolean("betaProgramEnabled", call.getBoolean("betaProgramEnabled", false));
                 android.content.SharedPreferences glikoPrefs = getContext().getSharedPreferences("GlikoPrefs", Context.MODE_PRIVATE);

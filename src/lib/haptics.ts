@@ -199,5 +199,19 @@ export const Haptics = {
     } else {
       safeVibrate(4);
     }
+  },
+  discreetPattern: async (type: 'low' | 'high' | 'rapid_change') => {
+    if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+      try {
+        await AndroidHaptic.playPattern({ type });
+        return;
+      } catch (ignored) {}
+    }
+    const webPatterns: Record<'low' | 'high' | 'rapid_change', number[]> = {
+      low: [120, 110, 120],
+      high: [420],
+      rapid_change: [80, 70, 80, 70, 80]
+    };
+    safeVibrate(webPatterns[type]);
   }
 };

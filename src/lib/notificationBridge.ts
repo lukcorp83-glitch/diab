@@ -10,7 +10,7 @@ export interface NotificationBridgePlugin {
   setOngoingNotificationEnabled(options: { enabled: boolean }): Promise<void>;
   startLiveTimer(options: { targetTime: number; title?: string; text?: string; id?: number }): Promise<void>;
   stopLiveTimer(options?: { id?: number }): Promise<void>;
-  syncAlertPreferences(options: { hypoEnabled: boolean; hyperEnabled: boolean; targetMin?: number; targetMax?: number }): Promise<void>;
+  syncAlertPreferences(options: { hypoEnabled: boolean; hyperEnabled: boolean; targetMin?: number; targetMax?: number; discreetHapticsEnabled?: boolean }): Promise<void>;
   triggerNativeGlucoseAlert(options: { title: string; body: string; isHigh: boolean; value: number }): Promise<void>;
   getLastAlertInfo(): Promise<{ lastAlertTime: number; lastAlertType: string }>;
   isBatteryOptimizationIgnored(): Promise<{ isIgnored: boolean }>;

@@ -177,6 +177,7 @@ export interface UserSettings {
   reservoirCapacityUnits?: number; // Pojemność zbiorniczka w pompie w jednostkach (np. 180U / 300U)
   notificationsEnabled?: boolean;
   apkSystemNotificationsEnabled?: boolean;
+  discreetHapticsEnabled?: boolean;
   notificationPrefs?: {
     hypo: boolean;
     hyper: boolean;
