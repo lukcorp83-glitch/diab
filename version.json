@@ -1,10 +1,10 @@
 {
-    "version": "6.1.3",
+    "version": "6.1.4",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_6.1.3_OTA.apk",
-    "buildNumber": 182,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_6.1.4_OTA.apk",
+    "buildNumber": 183,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 6.1.3: Nowy widżet ekranu głównego Androida «Cukier + Aktywna Insulina (IOB)», trójklik słuchawek (3x) do głosowego odczytu cukru bez zakłócania zmiany utworów (2x), usuwanie i odpinanie zleceń NFZ z poprawną deklinacją dni, rozszerzona baza 565 produktów oraz poprawki czytelności trybu ciemnego w Centrum Powiadomień i przełącznikach.",
-    "whatsNewEn": "Release 6.1.3: New Android home screen widget «Glucose + Active Insulin (IOB)», triple-click (3x) headphone trigger for voice glucose readout while preserving double-click song skipping, supply prescription removal/unpinning, expanded 565-item food database, and dark mode contrast fixes in Notification Center and toggles.",
-    "otaRevision": 342
+    "whatsNew": "Wydanie 6.1.4 (Beta): Dodano dyskretne wibracje kieszonkowe (2× krótkie poniżej progu, 1× długie powyżej progu, 3× szybkie przy gwałtownej zmianie trendu) działające również w tle oraz przyciskami testowymi w Profilu. Usprawniono odświeżanie aktywnej insuliny (IOB) na widżecie w tle bez konieczności otwierania aplikacji.",
+    "whatsNewEn": "Release 6.1.4 (Beta): Added discreet pocket vibration patterns (2× short below lower threshold, 1× long above upper threshold, 3× fast on rapid trend change) working both in foreground and background with test buttons in Profile. Improved background active insulin (IOB) widget updates without opening the app.",
+    "otaRevision": 343
 }
