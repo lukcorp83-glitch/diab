@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useLogsStore } from "../stores/useLogsStore";
 import { dailyStatsService, DailySummary } from "../services/dailyStatsService";
 import { motion, AnimatePresence } from 'motion/react';
 import { UserSettings } from '../types';
-import { Calendar, Droplets, Utensils, Syringe, ChevronDown, ChevronUp, ActivitySquare, AlertTriangle, Signal, CheckCircle2 } from 'lucide-react';
+import { Calendar, Droplets, Utensils, Syringe, ChevronDown, ChevronUp, ActivitySquare, AlertTriangle, Signal, CheckCircle2, X } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { Haptics } from '../lib/haptics';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -46,7 +48,17 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
   const logs = useLogsStore((state) => state.logs);
   const { t } = useTranslation();
   const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<{ dayKey: string; dayNum: number; monthName: string; stats: DayStats } | null>(null);
   const savedSummaries = useMemo(() => dailyStatsService.getLocalSummaries(), [logs.length]);
+
+  useEffect(() => {
+    if (!selectedDay) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedDay(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedDay]);
 
   const monthsData = useMemo(() => {
     const data: Record<string, MonthStats> = {};
@@ -542,12 +554,19 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                           );
 
                           return (
-                            <div 
-                              key={dayKey} 
+                            <motion.div
+                              key={dayKey}
+                              whileTap={hasData ? { scale: 0.94 } : undefined}
+                              onClick={() => {
+                                if (hasData && stats) {
+                                  Haptics.light();
+                                  setSelectedDay({ dayKey, dayNum: d, monthName: month.monthName, stats });
+                                }
+                              }}
                               className={cn(
-                                "min-h-[4.6rem] sm:min-h-[5.4rem] rounded-xl flex flex-col justify-between items-center relative border p-1 py-1.5 transition-all shadow-sm",
-                                hasData 
-                                  ? "bg-white dark:bg-slate-800/60 border-slate-100 dark:border-slate-700/60 hover:border-indigo-200 dark:hover:border-indigo-500/30" 
+                                "min-h-[4.6rem] sm:min-h-[5.4rem] rounded-xl flex flex-col justify-between items-center relative border p-1 py-1.5 transition-colors shadow-sm select-none",
+                                hasData
+                                  ? "bg-white dark:bg-slate-800/60 border-slate-100 dark:border-slate-700/60 hover:border-indigo-300 dark:hover:border-indigo-500/40 cursor-pointer"
                                   : "bg-slate-50/50 dark:bg-slate-800/10 border-transparent opacity-40"
                               )}
                             >
@@ -629,7 +648,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                                   )}
                                 </div>
                               )}
-                            </div>
+                            </motion.div>
                           );
                         })}
                       </div>
@@ -641,6 +660,160 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
           </div>
         );
       })}
+
+      {/* Powiększony podgląd wybranego dnia z rozmyciem tła */}
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {selectedDay && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => { Haptics.light(); setSelectedDay(null); }}
+              className="fixed inset-0 z-[120] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4"
+            >
+              <motion.div
+                initial={{ scale: 0.78, opacity: 0, y: 18 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.82, opacity: 0, y: 12 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200/80 dark:border-white/10 shadow-2xl p-6 space-y-5 relative overflow-hidden"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-indigo-500">
+                      {t('auto.podsumowanie_dnia', { defaultValue: 'Podsumowanie dnia' })}
+                    </p>
+                    <h3 className="text-xl font-black text-slate-900 dark:text-white capitalize mt-0.5">
+                      {selectedDay.dayNum} {selectedDay.monthName}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { Haptics.light(); setSelectedDay(null); }}
+                    className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-colors active:scale-90 cursor-pointer"
+                    aria-label="Zamknij"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                {/* Główne 4 metryki dnia */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/15">
+                    <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mb-1">
+                      <ActivitySquare size={14} />
+                      <span className="text-[10px] font-bold uppercase tracking-wider">
+                        {t('auto.srednia_glikemia', { defaultValue: 'Średnia glikemia' })}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-2xl font-black text-emerald-700 dark:text-emerald-400">
+                        {selectedDay.stats.avgGlucose && selectedDay.stats.avgGlucose > 0 ? selectedDay.stats.avgGlucose : '—'}
+                      </span>
+                      <span className="text-[11px] font-bold text-emerald-600/70">mg/dL</span>
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-teal-500/10 border border-teal-500/15">
+                    <div className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 mb-1">
+                      <CheckCircle2 size={14} />
+                      <span className="text-[10px] font-bold uppercase tracking-wider">
+                        {t('auto.w_normie_tir', { defaultValue: 'W normie (TIR)' })}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-2xl font-black text-teal-700 dark:text-teal-400">
+                        {selectedDay.stats.glucoseCount > 0 ? `${selectedDay.stats.tir ?? 0}%` : '—'}
+                      </span>
+                      {selectedDay.stats.glucoseCount > 0 && (
+                        <span className="text-[11px] font-bold text-teal-600/70">
+                          ({selectedDay.stats.glucoseCount} pom.)
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/15">
+                    <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 mb-1">
+                      <Utensils size={14} />
+                      <span className="text-[10px] font-bold uppercase tracking-wider">
+                        {t('auto.węglowodany', { defaultValue: 'Węglowodany' })}
+                      </span>
+                    </div>
+                    <span className="text-2xl font-black text-amber-700 dark:text-amber-500">
+                      {Math.round(selectedDay.stats.carbs)}g
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/15">
+                    <div className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 mb-1">
+                      <Syringe size={14} />
+                      <span className="text-[10px] font-bold uppercase tracking-wider">
+                        {t('auto.insulina', { defaultValue: 'Insulina' })}
+                      </span>
+                    </div>
+                    <span className="text-2xl font-black text-indigo-700 dark:text-indigo-400">
+                      {selectedDay.stats.insulin.toFixed(1)}j
+                    </span>
+                  </div>
+                </div>
+
+                {/* Pasek TIR dnia */}
+                {selectedDay.stats.glucoseCount > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <span>{t('auto.w_zakresie', { defaultValue: 'Czas w zakresie' })}</span>
+                      <span className="text-emerald-600 dark:text-emerald-400">{selectedDay.stats.tir ?? 0}%</span>
+                    </div>
+                    <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${Math.min(100, selectedDay.stats.tir ?? 0)}%` }}
+                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Odczyty poza progiem i wymiany osprzętu */}
+                {(selectedDay.stats.hypos > 0 || selectedDay.stats.hypers > 0 || selectedDay.stats.siteChange || selectedDay.stats.sensorChange) && (
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-white/5">
+                    {selectedDay.stats.hypos > 0 && (
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-black">
+                        <AlertTriangle size={13} />
+                        <span>Poniżej progu: {selectedDay.stats.hypos}×</span>
+                      </div>
+                    )}
+                    {selectedDay.stats.hypers > 0 && (
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 text-xs font-black">
+                        <ActivitySquare size={13} />
+                        <span>Powyżej progu: {selectedDay.stats.hypers}×</span>
+                      </div>
+                    )}
+                    {selectedDay.stats.siteChange && (
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 text-xs font-black">
+                        <Droplets size={13} />
+                        <span>{t('auto.wymiana_wkłucia', { defaultValue: 'Wymiana wkłucia' })}</span>
+                      </div>
+                    )}
+                    {selectedDay.stats.sensorChange && (
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-black">
+                        <Signal size={13} />
+                        <span>{t('auto.wymiana_sensora', { defaultValue: 'Wymiana sensora' })}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </div>
   );
 }
