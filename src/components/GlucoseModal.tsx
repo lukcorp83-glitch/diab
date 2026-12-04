@@ -2,8 +2,7 @@ import { getEffectiveUid, cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { dbService } from '../services/databaseService';
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { db } from '../lib/firebase';
 import { collection, addDoc, doc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { X, ChevronRight } from 'lucide-react';
@@ -11,6 +10,7 @@ import { fetchCurrentWeather } from '../services/weatherService';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { toast } from 'react-hot-toast';
+import BottomSheet from './common/BottomSheet';
 
 interface GlucoseModalProps {
  isOpen: boolean;
@@ -23,11 +23,6 @@ export default function GlucoseModal({ isOpen, onClose, user }: GlucoseModalProp
  const [value, setValue] = useState('');
  const [loading, setLoading] = useState(false);
  const [entryTime, setEntryTime] = useState('');
-
- const [mounted, setMounted] = useState(false);
- useEffect(() => {
- setMounted(true);
- }, []);
 
  // Sync date/time only on open to prevent hydration mismatches and keep it fresh
  useEffect(() => {
@@ -86,32 +81,8 @@ export default function GlucoseModal({ isOpen, onClose, user }: GlucoseModalProp
  }
  };
 
- if (!mounted || !isOpen) return null;
-
-  return createPortal(
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      onClick={onClose}
-      className="fixed inset-0 pt-safe pb-safe z-[100] flex items-end sm:items-center justify-center bg-slate-950/40 backdrop-blur-md p-2 sm:p-4"
-    >
-      <motion.div 
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ top: 0.05, bottom: 0.5 }}
-        onDragEnd={(_e, info) => {
-          if (info.offset.y > 100 || info.velocity.y > 400) {
-            onClose();
-          }
-        }}
-        initial={{ y: "20%", opacity: 0, scale: 0.95 }}
-        animate={{ y: 0, opacity: 1, scale: 1 }}
-        transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        onClick={(e) => e.stopPropagation()}
-        className="glass w-full max-w-md rounded-t-[2.5rem] sm:rounded-[3rem] p-6 sm:p-10 shadow-2xl border border-white/20 dark:border-white/10 overflow-hidden"
-      >
-        {/* Pixel Bottom Sheet Drag Handle */}
-        <div className="w-12 h-1.5 bg-slate-400/40 dark:bg-slate-500/40 rounded-full mx-auto -mt-2 mb-5 sm:hidden" />
+  return (
+    <BottomSheet isOpen={isOpen} onClose={onClose}>
 
         <div className="flex justify-between items-center mb-6 sm:mb-8">
           <div>
@@ -219,9 +190,7 @@ export default function GlucoseModal({ isOpen, onClose, user }: GlucoseModalProp
  )}
  </button>
  </div>
- </motion.div>
- </motion.div>,
- document.body
- );
+    </BottomSheet>
+  );
 }
 
