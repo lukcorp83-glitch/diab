@@ -17,7 +17,9 @@ export function NavButton({
   ecoMode?: boolean;
 }) {
   return (
-    <button
+    <motion.button
+      whileTap={ecoMode ? undefined : { scale: 0.9 }}
+      transition={{ type: "spring", stiffness: 500, damping: 30 }}
       onClick={() => {
         Haptics.light();
         onClick();
@@ -42,7 +44,6 @@ export function NavButton({
           y: active ? -1 : 0,
         }}
         transition={{ type: "spring", stiffness: 450, damping: 26 }}
-        whileTap={{ scale: 0.88 }}
         className="select-none pointer-events-none"
       >
         {React.cloneElement(icon, { size: 20 })}
@@ -53,6 +54,6 @@ export function NavButton({
       >
         {label}
       </motion.span>
-    </button>
+    </motion.button>
   );
 }

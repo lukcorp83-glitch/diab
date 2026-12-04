@@ -222,6 +222,7 @@ export function AppLayout({
       <div
         className={cn(
           "h-full h-[100dvh] max-h-[100dvh] flex flex-col transition-colors duration-500 overflow-hidden relative z-10",
+          userSettings?.ecoMode && "eco-mode",
           isShortcutMode 
             ? "bg-transparent dark:bg-transparent"
             : (userSettings?.glassmorphismEnabled
@@ -237,6 +238,7 @@ export function AppLayout({
           <MeshBackground
             lastGlucose={lastGlucoseValue}
             isGlassmorphic={userSettings?.glassmorphismEnabled || false}
+            ecoMode={userSettings?.ecoMode || false}
           />
         )}
         {!isShortcutMode && isOffline && (
@@ -305,7 +307,7 @@ export function AppLayout({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <React.Suspense fallback={<div className="w-8 h-8 rounded-full bg-slate-200 animate-pulse" />}>
+                <React.Suspense fallback={<div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />}>
                   <NotebookManager />
                 </React.Suspense>
                 <NotificationCenter userSettings={userSettings} theme={theme} setUserSettings={setUserSettings} />
@@ -392,7 +394,7 @@ export function AppLayout({
         {/* Navigation */}
         {!isShortcutMode && (
           <nav className={cn(
-            "fixed bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] left-4 right-4 glass backdrop-blur-3xl border border-black/5 dark:border-white/10 z-50 rounded-[2rem] shadow-2xl transition-all duration-300 select-none",
+            "fixed bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] left-4 right-4 glass backdrop-blur-xl border border-black/5 dark:border-white/10 z-50 rounded-[2rem] shadow-2xl transition-[transform,opacity] duration-300 select-none",
             isKeyboardOpen ? "opacity-0 pointer-events-none translate-y-24" : "opacity-100 translate-y-0"
           )}>
             <div className="max-w-md md:max-w-5xl lg:max-w-7xl mx-auto flex items-center justify-around h-20 px-2 group">
