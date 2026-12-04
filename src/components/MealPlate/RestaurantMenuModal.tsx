@@ -88,7 +88,7 @@ export default function RestaurantMenuModal({
                     {t('menu_advisor.title', { defaultValue: 'Doradca Menu Restauracji' })}
                   </h3>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {result.restaurantType ? `Kuchnia: ${result.restaurantType} • ` : ''}
+                    {result?.restaurantType ? `Kuchnia: ${result.restaurantType} • ` : ''}
                     {items.length} {t('menu_advisor.dishes_found', { defaultValue: 'rozpoznanych dań' })}
                   </p>
                 </div>
