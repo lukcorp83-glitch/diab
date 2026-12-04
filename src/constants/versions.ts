@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '6.1.4';
+export const CURRENT_VERSION = '6.1.5';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "6.1.5",
+    date: "2026-12-04",
+    title: "Płynniejsze Przejścia, Czytelniejsze Statystyki na PC i Szybsze Działanie",
+    changes: [
+      "Poprawiono układ kafelków węglowodanów i insuliny w statystykach miesięcznych na komputerze – wszystkie liczby mieszczą się teraz w swoich polach",
+      "Dodano płynne, kierunkowe przejścia między zakładkami i ulepszono reakcję przycisków na dolnym pasku",
+      "Udoskonalono okno ręcznego dodawania pomiaru cukru na telefonie – można je wygodnie zamknąć gestem przesunięcia w dół",
+      "Przyspieszono uruchamianie aplikacji i ulepszono tryb oszczędzania baterii",
+      "Wzmocniono bezpieczeństwo parowania urządzeń oraz poprawiono ogólną stabilność działania"
+    ]
+  },
+  {
     version: "6.1.4",
     date: "2026-12-02",
     title: "Dyskretne Wibracje Kieszonkowe i IOB na Widżecie w Tle",
@@ -63,24 +75,24 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Poprawiono deklinację dni ważności zlecenia w języku polskim («1 dzień» zamiast «1 dni»)",
       "Zniesiono limit ucinania tekstu wielokropkiem w widżecie szacowanej sytości i pasażu żołądkowego na Talerzu posiłku",
       "Zaktualizowano moduł «Czy wiesz, że...» oraz sekcję wyzwalaczy powiadomień w Profilu"
-    ]
-  },
-  {
-    version: "6.1.0",
-    date: "2026-10-15",
-    title: "Ulepszone UI, Asystent Słuchawkowy, Nowy Talerz i Widżet «W skrócie»",
-    changes: [
-      "Ulepszono interfejs użytkownika (UI) i płynność animacji w standardzie Google Pixel Material 3",
-      "Wdrożono asystenta słuchawkowego – głosowe czytanie poziomu cukru i trendu do słuchawek na żądanie (dwuklik włącznika telefonu lub trójklik przycisku słuchawek)",
-      "Wprowadzono nowe zaawansowane opcje w Talerzu (fizykochemia posiłków, bufor żołądkowy i sekwencjonowanie potraw)",
-      "Dodano inteligentny widżet «W skrócie» (Pixel At a Glance) ze statusem dnia i monitora odczytów",
-      "Wprowadzono poprawki błędów, automatyczną synchronizację bazy z profilu Nightscout i optymalizację stabilności"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "6.1.5",
+    date: "2026-12-04",
+    title: "Płynniejsze Przejścia, Czytelniejsze Statystyki na PC i Szybsze Działanie",
+    changes: [
+      "Poprawiono układ kafelków węglowodanów i insuliny w statystykach miesięcznych na komputerze – wszystkie liczby mieszczą się teraz w swoich polach",
+      "Dodano płynne, kierunkowe przejścia między zakładkami i ulepszono reakcję przycisków na dolnym pasku",
+      "Udoskonalono okno ręcznego dodawania pomiaru cukru na telefonie – można je wygodnie zamknąć gestem przesunięcia w dół",
+      "Przyspieszono uruchamianie aplikacji i ulepszono tryb oszczędzania baterii",
+      "Wzmocniono bezpieczeństwo parowania urządzeń oraz poprawiono ogólną stabilność działania"
+    ]
+  },
+  {
     version: "6.1.4",
     date: "2026-12-02",
     title: "Dyskretne Wibracje Kieszonkowe i IOB na Widżecie w Tle",
@@ -123,18 +135,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Poprawiono deklinację dni ważności zlecenia w języku polskim («1 dzień» zamiast «1 dni»)",
       "Zniesiono limit ucinania tekstu wielokropkiem w widżecie szacowanej sytości i pasażu żołądkowego na Talerzu posiłku",
       "Zaktualizowano moduł «Czy wiesz, że...» oraz sekcję wyzwalaczy powiadomień w Profilu"
-    ]
-  },
-  {
-    version: "6.1.0",
-    date: "2026-10-15",
-    title: "Ulepszone UI, Asystent Słuchawkowy, Nowy Talerz i Widżet «W skrócie»",
-    changes: [
-      "Ulepszono interfejs użytkownika (UI) i płynność animacji w standardzie Google Pixel Material 3",
-      "Wdrożono asystenta słuchawkowego – głosowe czytanie poziomu cukru i trendu do słuchawek na żądanie (dwuklik włącznika telefonu lub trójklik przycisku słuchawek)",
-      "Wprowadzono nowe zaawansowane opcje w Talerzu (fizykochemia posiłków, bufor żołądkowy i sekwencjonowanie potraw)",
-      "Dodano inteligentny widżet «W skrócie» (Pixel At a Glance) ze statusem dnia i monitora odczytów",
-      "Wprowadzono poprawki błędów, automatyczną synchronizację bazy z profilu Nightscout i optymalizację stabilności"
     ]
   }
 ];

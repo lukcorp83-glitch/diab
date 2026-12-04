@@ -1,10 +1,10 @@
 {
-    "version": "6.1.4",
+    "version": "6.1.5",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_6.1.4_OTA.apk",
-    "buildNumber": 183,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_6.1.5_OTA.apk",
+    "buildNumber": 184,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 6.1.4 (Beta): Dodano dyskretne wibracje kieszonkowe (2× krótkie poniżej progu, 1× długie powyżej progu, 3× szybkie przy gwałtownej zmianie trendu) działające również w tle oraz przyciskami testowymi w Profilu. Usprawniono odświeżanie aktywnej insuliny (IOB) na widżecie w tle bez konieczności otwierania aplikacji.",
-    "whatsNewEn": "Release 6.1.4 (Beta): Added discreet pocket vibration patterns (2× short below lower threshold, 1× long above upper threshold, 3× fast on rapid trend change) working both in foreground and background with test buttons in Profile. Improved background active insulin (IOB) widget updates without opening the app.",
-    "otaRevision": 343
+    "whatsNew": "Wydanie 6.1.5 (Beta): Poprawiono wygląd kafelków węglowodanów i insuliny w statystykach na komputerze (liczby mieszczą się już w swoich polach). Dodano płynniejsze przejścia między zakładkami, wygodne zamykanie okna dodawania pomiaru cukru gestem przesunięcia w dół oraz usprawniono szybkość działania i oszczędzanie baterii.",
+    "whatsNewEn": "Release 6.1.5 (Beta): Fixed carbs and insulin tile layout in desktop statistics so values fit cleanly inside their boxes. Added smoother tab transitions, swipe-down gesture to close the glucose entry window, plus faster startup, better battery saving, and improved stability.",
+    "otaRevision": 344
 }
