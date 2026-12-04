@@ -22,6 +22,9 @@ export interface NightscoutTreatment {
   insulin?: number;
   carbs?: number;
   notes?: string;
+  rate?: number;
+  duration?: number;
+  absolute?: number;
 }
 
 export async function hashSecret(secret: string): Promise<string> {

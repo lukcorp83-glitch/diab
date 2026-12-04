@@ -15,7 +15,7 @@ import { toast } from 'react-hot-toast';
 interface GlucoseModalProps {
  isOpen: boolean;
  onClose: () => void;
- 
+ user?: any;
 }
 
 export default function GlucoseModal({ isOpen, onClose, user }: GlucoseModalProps) {

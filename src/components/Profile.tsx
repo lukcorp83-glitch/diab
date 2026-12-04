@@ -247,7 +247,7 @@ const MATERIAL3_CATEGORY_THEMES: Record<string, {
 interface ProfileProps {
  
  handleLogout: () => void;
- theme: "light" | "dark";
+ theme: "light" | "dark" | "system";
  toggleTheme: () => void;
  setTab: (t: string) => void;
  initialAction?: string | null;
@@ -2175,7 +2175,7 @@ export default function Profile({
  <div className="grid grid-cols-2 gap-4">
  {SKINS.map((skin) => {
  const isUnlocked = (petData.unlockedSkins || []).includes(skin.id) ||
-   (!!skin.unlockedBy && (petData.unlockedAchievements || []).includes(skin.unlockedBy));
+   (!!skin.unlockedBy && ((petData as any).unlockedAchievements || []).includes(skin.unlockedBy));
  const isEquipped = petData.skin === skin.id;
  return (
  <div

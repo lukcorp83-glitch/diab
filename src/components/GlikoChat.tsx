@@ -1,5 +1,6 @@
 import { Haptics } from '../lib/haptics';
 import React, { useState, useEffect, useRef } from 'react';
+import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
  Send, 

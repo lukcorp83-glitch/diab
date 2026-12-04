@@ -67,10 +67,6 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
     }
   }, []);
 
-  useEffect(() => {
-    setVisibleCount(40);
-  }, [searchTerm, activeCategory, activeNutrientFilter, sortBy]);
-
  const handleOnlineSearch = async () => {
    if (!searchTerm.trim()) return;
    setIsSearchingOnline(true);
@@ -168,6 +164,10 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  const queryClient = useQueryClient();
  const [activeCategory, setActiveCategory] = useState("Wszystko");
  const [activeSource, setActiveSource] = useState<'all' | 'system' | 'own' | 'community'>('all');
+
+ useEffect(() => {
+   setVisibleCount(40);
+ }, [searchTerm, activeCategory, activeNutrientFilter, sortBy]);
 
  // Obsługa przeciągania myszką (drag-to-scroll) oraz przycisków lewo/prawo na komputerze
  const categoryScrollRef = useRef<HTMLDivElement>(null);

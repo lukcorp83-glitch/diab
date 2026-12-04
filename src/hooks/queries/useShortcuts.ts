@@ -6,7 +6,7 @@ import { getEffectiveUid } from '../../lib/utils';
 export const useShortcuts = (user: any) => {
  return useQuery({
  queryKey: ['shortcuts', user ? getEffectiveUid(user) : ''],
- queryFn: async () => {
+ queryFn: async (): Promise<any[]> => {
  if (!user) return [];
  const q = query(
  collection(

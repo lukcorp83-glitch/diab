@@ -227,8 +227,8 @@ export function DynamicActionCapsule({
   // Wersja przeglądarkowa: dotychczasowe wartości bez zmian
   const springTransition = useMemo(() => {
     return isAndroid 
-      ? { type: 'spring', stiffness: 480, damping: 36, mass: 0.8 } 
-      : { type: 'spring', stiffness: 380, damping: 32, mass: 0.8 };
+      ? { type: 'spring' as const, stiffness: 480, damping: 36, mass: 0.8 } 
+      : { type: 'spring' as const, stiffness: 380, damping: 32, mass: 0.8 };
   }, [isAndroid]);
 
   const hasUnlinked = latestUnlinked !== null && unlinkedCarbs > 0 && !isLow;

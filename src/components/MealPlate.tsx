@@ -272,7 +272,7 @@ export default function MealPlate({
  };
  const [searchError, setSearchError] = useState<string | null>(null);
  const { data: qCustomProducts = [] } = useCustomProducts(user);
- const { data: qCommunityProducts = [] } = useCommunityProducts(user);
+ const { data: qCommunityProducts = [] } = useCommunityProducts();
  const { data: savedMeals = [], isLoading: isLoadingSavedMeals } = useSavedMeals(user);
 
   const libBase = LIB_BASE;

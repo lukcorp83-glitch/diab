@@ -52,7 +52,7 @@ interface SidebarProps {
  activeTab: string;
  changeTab: (tab: string) => void;
  onAction?: (action: string) => void;
- theme: 'light' | 'dark';
+ theme: 'light' | 'dark' | 'system';
  isChildMode?: boolean;
  settings?: UserSettings;
 }

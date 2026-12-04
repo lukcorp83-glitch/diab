@@ -25,7 +25,9 @@ export interface LogEntry {
   id?: string;
   type:
     | "glucose"
+    | "sgv"
     | "meal"
+    | "carbs"
     | "bolus"
     | "basal"
     | "site_change"
@@ -61,6 +63,7 @@ export interface LogEntry {
     polyols?: number;
     protein?: number;
     fat?: number;
+    calories?: number;
     name?: string;
     items?: any[];
   };
@@ -74,6 +77,12 @@ export interface LogEntry {
   items?: any[];
   site?: string;
   glucose?: number;
+  carbs?: number;
+  calories?: number;
+  name?: string;
+  trend?: string;
+  iob?: number;
+  bolus?: number;
 }
 
 export interface PlateItem extends Product {
@@ -123,6 +132,7 @@ export interface InventoryItem {
   penCapacity?: number; // Pojemność pojedynczego pena (dla category === 'pens')
   currentPenUnits?: number; // Jednostki w aktualnie rozpoczętym penie
   reservoirCapacity?: number; // Pojemność zbiorniczka w jednostkach (np. 160, 180, 200, 300 U)
+  capacity?: number;
   isReimbursed?: boolean; // Czy sprzęt/lek korzysta ze zlecenia/refundacji
   reimbursementEndDate?: string; // Data końca okresu zlecenia/refundacji "YYYY-MM-DD"
   reimbursementTotalTranches?: number; // Liczba transz/miesięcy dla tej pozycji
@@ -156,6 +166,7 @@ export interface UserSettings {
   childPermissions?: ChildPermissions; // Granularne uprawnienia dla urządzenia dziecka (Kontrola Rodzicielska)
   parentalPin?: string;    // Kod PIN rodzica (np. "1234") do autoryzacji zablokowanych akcji
   dia?: number; // Duration of Insulin Action in hours
+  diaDurationHours?: number;
   insulinType?: string; // e.g. 'novorapid', 'fiasp', 'humalog', 'lyumjev', 'apidra'
   hourlyProfiles?: HourlyProfile[];
   customDrugDictionary?: Record<string, DrugKnowledge>; // Globalny słownik wiedzy wygenerowany przez AI

@@ -20,7 +20,7 @@ export interface RemoteAlert {
  acknowledgedAt?: number;
 }
 
-export default function RemoteAlertsListener({ }: { user: any }) {
+export default function RemoteAlertsListener({ }: { user?: any }) {
   const user = useAuthStore(state => state.user);
 
  const { t } = useTranslation();

@@ -20,7 +20,7 @@ import { useBackButton } from "../hooks/useBackButton";
 interface AGPReportProps {
  settings: UserSettings;
  onClose: () => void;
- theme: 'light' | 'dark';
+ theme: 'light' | 'dark' | 'system';
 }
 
 const getPercentile = (sortedData: number[], p: number) => {

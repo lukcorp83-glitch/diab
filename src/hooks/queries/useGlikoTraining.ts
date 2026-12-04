@@ -6,7 +6,7 @@ import { getEffectiveUid } from '../../lib/utils';
 export const useGlikoTraining = (user: any) => {
  return useQuery({
  queryKey: ['glikoTraining', user ? getEffectiveUid(user) : ''],
- queryFn: async () => {
+ queryFn: async (): Promise<any[]> => {
  if (!user) return [];
  const q = query(
  collection(

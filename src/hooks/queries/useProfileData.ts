@@ -8,7 +8,7 @@ import { UserSettings } from '../../types';
 export const usePetStatus = (user: any) => {
   return useQuery({
     queryKey: ['petStatus', user ? getEffectiveUid(user) : ''],
-    queryFn: async () => {
+    queryFn: async (): Promise<any> => {
       if (!user) return null;
       try {
         const petRef = doc(db, "users", getEffectiveUid(user), "pet", "status");
@@ -27,7 +27,7 @@ export const usePetStatus = (user: any) => {
 export const useNightscoutSettings = (user: any) => {
   return useQuery({
     queryKey: ['nightscoutSettings', user ? getEffectiveUid(user) : ''],
-    queryFn: async () => {
+    queryFn: async (): Promise<any> => {
       if (!user) return null;
       try {
         const nsSettingsRef = doc(db, "users", getEffectiveUid(user), "settings", "nightscout");
@@ -46,7 +46,7 @@ export const useNightscoutSettings = (user: any) => {
 export const useUserSettings = (user: any) => {
   return useQuery({
     queryKey: ['userSettings', user ? getEffectiveUid(user) : 'local'],
-    queryFn: async () => {
+    queryFn: async (): Promise<any> => {
       let localSettings: Partial<UserSettings> = {};
       try {
         const saved = localStorage.getItem("glikocontrol_user_settings");
@@ -94,7 +94,7 @@ export const useUserSettings = (user: any) => {
 export const usePumpStatus = (user: any) => {
   return useQuery({
     queryKey: ['pumpStatus', user ? getEffectiveUid(user) : ''],
-    queryFn: async () => {
+    queryFn: async (): Promise<any> => {
       if (!user) return null;
       const pumpRef = doc(db, "users", getEffectiveUid(user), "status", "pump");
       const d = await getDoc(pumpRef);

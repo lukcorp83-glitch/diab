@@ -47,7 +47,7 @@ interface GlucoseChartProps {
  hours: number;
  targetMin: number;
  targetMax: number;
- theme: 'light' | 'dark';
+ theme: 'light' | 'dark' | 'system';
  settings?: UserSettings;
  showLoopSimulation?: boolean;
  showMLPrediction?: boolean;

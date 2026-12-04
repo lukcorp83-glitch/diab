@@ -67,7 +67,7 @@ const safeGetStoredArray = (key: string): string[] => {
 
 interface NotificationCenterProps {
   userSettings: UserSettings | null;
-  theme: 'light' | 'dark';
+  theme: 'light' | 'dark' | 'system';
   setUserSettings?: (settings: any) => void;
 }
 

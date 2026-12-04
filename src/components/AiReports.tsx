@@ -21,7 +21,7 @@ import { toast } from 'react-hot-toast';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
-export default function AiReports({ settings, setTab}: { user: any, settings?: UserSettings, setTab?: (tab: string) => void }) {
+export default function AiReports({ settings, setTab}: { user?: any, settings?: UserSettings, setTab?: (tab: string) => void }) {
   const user = useAuthStore(state => state.user);
 
  const { t } = useTranslation();

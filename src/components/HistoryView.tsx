@@ -532,7 +532,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
  ? i18n.t('auto.posilek', { defaultValue: i18n.t('auto.posilek', { defaultValue: "Posiłek" }) })
  : log.type === "site_change"
  ? i18n.t('auto.wymiana_wklucia', { defaultValue: i18n.t('auto.wymiana_wklucia', { defaultValue: "Wymiana Wkłucia" }) })
- : log.type === "sensor_change"
+ : (log.type as string) === "sensor_change"
  ? "Wymiana Sensora"
  : "Bolus");
  if (log.isExtended) {

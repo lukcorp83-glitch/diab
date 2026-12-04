@@ -171,10 +171,10 @@ export const DEFAULT_WIDGETS: DashboardWidget[] = [
 ];
 
 interface DashboardProps {
-  logs: LogEntry[];
-  user: any;
+  logs?: LogEntry[];
+  user?: any;
   setTab: (t: string) => void;
-  theme: "light" | "dark";
+  theme: "light" | "dark" | "system";
   initialAction?: string | null;
   onClearInitialAction?: () => void;
   onAction?: (action: string) => void;
@@ -1055,7 +1055,7 @@ export default function Dashboard({
               compact={size.startsWith("1")}
             >
               {settings.childMode && (
-                 <VirtualPet user={user} logs={logs} glucose={lastG ? lastG.value : null} setTab={setTab} embedded={true} pumpStatus={pumpStatus} />
+                 <VirtualPet user={user} glucose={lastG ? lastG.value : null} setTab={setTab} embedded={true} pumpStatus={pumpStatus} />
               )}
             </GlikoSenseNeural>
           </div>
@@ -1064,7 +1064,7 @@ export default function Dashboard({
       case "daily_tir":
         return (
           <div className="glass-card !p-0 w-full h-full overflow-hidden">
-            <DailyTirWidget logs={logs} settings={settings} />
+            <DailyTirWidget settings={settings} />
           </div>
         );
 
@@ -1382,7 +1382,7 @@ export default function Dashboard({
               </div>
 
               <div className="my-2 flex-1 overflow-hidden flex flex-col justify-center">
-                <GlikoSenseTips logs={logs} pumpStatus={pumpStatus} compact={true} />
+                <GlikoSenseTips pumpStatus={pumpStatus} compact={true} />
               </div>
 
               <button
@@ -1423,7 +1423,7 @@ export default function Dashboard({
               </div>
 
               <div className="w-full text-left border-t border-slate-100 dark:border-white/5 pt-2">
-                <GlikoSenseTips logs={logs} pumpStatus={pumpStatus} />
+                <GlikoSenseTips pumpStatus={pumpStatus} />
               </div>
             </div>
           </div>
@@ -1461,14 +1461,14 @@ export default function Dashboard({
         );
 
       case "carbs_balance":
-        return <CarbsBalanceWidget logs={logs} settings={settings} size={size} setTab={setTab} onAction={onAction} />;
+        return <CarbsBalanceWidget settings={settings} size={size} setTab={setTab} onAction={onAction} />;
 
       case "hydration":
         return <HydrationWidget size={size} />;
 
       case "site_rotation":
         if (!isInsulinMode) return null;
-        return <SiteRotationWidget logs={logs} settings={settings} size={size} setTab={setTab} onAction={onAction} />;
+        return <SiteRotationWidget settings={settings} size={size} setTab={setTab} onAction={onAction} />;
 
       case "pen_tracker":
         if (settings.treatmentMode !== 'insulin') return null;
@@ -2111,7 +2111,7 @@ export default function Dashboard({
         }} />
         
         {/* Tips Section */}
-        <GlikoSenseTips logs={logs} pumpStatus={pumpStatus} />
+        <GlikoSenseTips pumpStatus={pumpStatus} />
         
         {/* Alert/Insight Section */}
         {patternInsights.length > 0 && (
@@ -2211,7 +2211,7 @@ export default function Dashboard({
           {isInsulinMode && (
             <QuickBolusWidget
               setTab={setTab}
-              lastGlucose={lastGlucoseVal}
+              lastGlucose={recentGlucoseLogs[0]?.value ?? null}
               userSettings={settings}
               iob={iob}
             />

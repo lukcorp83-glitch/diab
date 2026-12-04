@@ -12,7 +12,7 @@ import SegmentedButton from './common/SegmentedButton';
 
 interface ChartFullViewProps {
  settings: UserSettings;
- theme: 'light' | 'dark';
+ theme: 'light' | 'dark' | 'system';
  setTab: (tab: string) => void;
  pumpStatus?: any;
 }

@@ -280,7 +280,20 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       rollupOptions: {
-        external: ['@tensorflow/tfjs-backend-wasm']
+        external: ['@tensorflow/tfjs-backend-wasm'],
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (id.includes('firebase')) return 'vendor-firebase';
+            if (id.includes('recharts') || id.includes('d3-')) return 'vendor-charts';
+            if (id.includes('@tensorflow')) return 'vendor-tfjs';
+            if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion';
+            if (id.includes('@google/genai')) return 'vendor-gemini';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('@capacitor')) return 'vendor-capacitor';
+            if (id.includes('react') || id.includes('scheduler')) return 'vendor-react';
+          }
+        }
       }
     }
   };

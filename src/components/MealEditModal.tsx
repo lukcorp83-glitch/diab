@@ -93,7 +93,7 @@ export default function MealEditModal({
  const [onlineResults, setOnlineResults] = useState<Product[]>([]);
  const [isSearching, setIsSearching] = useState(false);
  const { data: customProducts = [] } = useCustomProducts(user);
- const { data: communityProducts = [] } = useCommunityProducts(user);
+ const { data: communityProducts = [] } = useCommunityProducts();
  const { data: savedMeals = [] } = useSavedMeals(user);
  const [expandedMeal, setExpandedMeal] = useState<{ meal: any; items: any[] } | null>(null);
 
