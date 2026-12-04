@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { CURRENT_VERSION } from '../constants/versions';
+import { IS_BETA_CHANNEL } from '../constants';
 
 export interface ApkDownloadInfo {
   url: string;
@@ -15,7 +16,7 @@ export interface ApkDownloadInfo {
  * pobierane w czasie rzeczywistym z GitHub Releases API lub plików konfiguracyjnych.
  */
 export async function resolveApkDownloadUrl(): Promise<ApkDownloadInfo> {
-  const isBeta = localStorage.getItem("betaProgramEnabled") === "true";
+  const isBeta = IS_BETA_CHANNEL || localStorage.getItem("betaProgramEnabled") === "true" || localStorage.getItem("gliko_beta_channel") === "true";
   const targetTag = isBeta ? 'aktualizacja-beta' : 'aktualizacja';
 
   // 1. Sprawdź GitHub Releases API (najbardziej aktualne źródło rzeczywistych plików binarnych)

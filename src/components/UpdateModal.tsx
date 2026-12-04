@@ -124,7 +124,7 @@ export default function UpdateModal() {
     localStorage.setItem("dismissedApkVersion", versionData.version);
     
     // Bezpieczne wywołanie pobierania w tle
-    const isBeta = localStorage.getItem("betaProgramEnabled") === "true";
+    const isBeta = IS_BETA_CHANNEL || localStorage.getItem("betaProgramEnabled") === "true" || localStorage.getItem("gliko_beta_channel") === "true";
     triggerApkDownload(currentApkUrl, versionData.version, isBeta);
     setDownloadStarted(true);
   };
