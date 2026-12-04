@@ -7,6 +7,7 @@ import { CURRENT_VERSION } from '../constants/versions';
 import Logo from './Logo';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import AnimatedNumber from "./common/AnimatedNumber";
 
 interface QuickStatusPopupProps {
  isOpen: boolean;
@@ -54,7 +55,7 @@ export default function QuickStatusPopup({ isOpen, onClose, lastGlucose, iob }: 
  <span className="text-[10px] font-black uppercase tracking-wider">{t('auto.glikemia', { defaultValue: 'Glikemia' })}</span>
  </div>
  <p className="text-2xl font-black tracking-tighter dark:text-white tabular-nums">
- {lastGlucose || '--'} <span className="text-xs text-slate-500">{t('auto.mg_dl', { defaultValue: 'mg/dL' })}</span>
+ {lastGlucose !== null ? <AnimatedNumber value={lastGlucose} /> : '--'} <span className="text-xs text-slate-500">{t('auto.mg_dl', { defaultValue: 'mg/dL' })}</span>
  </p>
  </div>
 

@@ -664,7 +664,8 @@ nav.fixed {
 /* Eco Mode: disable continuous CSS animations and heavy backdrop blurs to save battery */
 .eco-mode .animate-pulse,
 .eco-mode .animate-bounce,
-.eco-mode .animate-ping {
+.eco-mode .animate-ping,
+.eco-mode .skeleton-shimmer::before {
   animation: none !important;
 }
 

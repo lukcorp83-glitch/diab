@@ -9,6 +9,7 @@ import { cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import AnimatedNumber from './common/AnimatedNumber';
 
 interface StatisticsViewProps {
   settings?: UserSettings;
@@ -396,7 +397,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                   </div>
                   <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                     <span className="text-lg font-black text-emerald-700 dark:text-emerald-400 leading-none">
-                      {month.avgGlucose && month.avgGlucose > 0 ? month.avgGlucose : '—'}
+                      {month.avgGlucose && month.avgGlucose > 0 ? <AnimatedNumber value={month.avgGlucose} /> : '—'}
                     </span>
                     <span className="text-[10px] font-bold text-emerald-600/70 whitespace-nowrap">mg/dL</span>
                   </div>
@@ -410,7 +411,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                   </div>
                   <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                     <span className="text-lg font-black text-teal-700 dark:text-teal-400 leading-none">
-                      {month.glucoseCount > 0 ? `${month.tir}%` : '—'}
+                      {month.glucoseCount > 0 ? <AnimatedNumber value={month.tir ?? 0} suffix="%" /> : '—'}
                     </span>
                     <span className="text-[10px] font-bold text-teal-600/70 whitespace-nowrap" title={`${month.glucoseCount} pomiarów`}>
                       {month.glucoseCount > 0 ? `${month.glucoseCount}p` : ''}
@@ -425,7 +426,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                     <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.węglowodany', { defaultValue: i18n.t('auto.weglowodany', { defaultValue: "Węglowodany" }) })}</span>
                   </div>
                   <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-amber-700 dark:text-amber-500 leading-none">{Math.round(month.totalCarbs)}g</span>
+                    <span className="text-lg font-black text-amber-700 dark:text-amber-500 leading-none"><AnimatedNumber value={Math.round(month.totalCarbs)} suffix="g" /></span>
                     <span className="text-[10px] font-bold text-amber-600/70 whitespace-nowrap">~{Math.round(avgCarbs)}{t('auto.g_dzień', { defaultValue: i18n.t('auto.g_dzien', { defaultValue: "g/dzień" }) })}</span>
                   </div>
                 </div>
@@ -437,7 +438,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                     <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.insulina', { defaultValue: 'Insulina' })}</span>
                   </div>
                   <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-indigo-700 dark:text-indigo-500 leading-none">{month.totalInsulin.toFixed(1)}j</span>
+                    <span className="text-lg font-black text-indigo-700 dark:text-indigo-500 leading-none"><AnimatedNumber value={month.totalInsulin} decimals={1} suffix="j" /></span>
                     <span className="text-[10px] font-bold text-indigo-600/70 whitespace-nowrap">~{avgInsulin.toFixed(1)}{t('auto.j_dzień', { defaultValue: i18n.t('auto.j_dzien', { defaultValue: "j/dzień" }) })}</span>
                   </div>
                 </div>
@@ -726,7 +727,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                     </div>
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-2xl font-black text-teal-700 dark:text-teal-400">
-                        {selectedDay.stats.glucoseCount > 0 ? `${selectedDay.stats.tir ?? 0}%` : '—'}
+                        {selectedDay.stats.glucoseCount > 0 ? <AnimatedNumber value={selectedDay.stats.tir ?? 0} suffix="%" /> : '—'}
                       </span>
                       {selectedDay.stats.glucoseCount > 0 && (
                         <span className="text-[11px] font-bold text-teal-600/70">

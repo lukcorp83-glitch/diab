@@ -1608,7 +1608,9 @@ export default function Profile({
           <motion.div
             layout
             key={cat.id}
-            transition={{ type: "spring", stiffness: 350, damping: 25 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 360, damping: 26, delay: Math.min(idx * 0.018, 0.22) }}
             className="w-full relative"
           >
             <motion.div
@@ -1901,7 +1903,9 @@ export default function Profile({
  },
  { id: "notifications", label: i18n.t('auto.centrum_powiadomien', { defaultValue: "Centrum powiadomień" }), icon: <Bell size={14} />, color: "text-amber-500 bg-amber-500/10" },
  { id: "system", label: t('profile.tab_system', { defaultValue: 'Ustawienia' }), icon: <Settings size={14} />, color: "text-slate-500 bg-slate-500/10" },
- ].map((cat) => (
+ ].map((cat) => {
+ const isActiveCat = activeCategory === cat.id;
+ return (
  <button
  key={cat.id}
  onClick={() => {
@@ -1909,14 +1913,12 @@ export default function Profile({
  setActiveCategory(cat.id);
  }}
  className={cn(
- "flex items-center gap-2 px-3 py-2 text-[10px] font-bold transition-all whitespace-nowrap active:scale-95",
+ "relative flex items-center gap-2 px-3 py-2 text-[10px] font-bold transition-colors whitespace-nowrap active:scale-95",
  isMaterial ? "rounded-full" : "rounded-2xl",
- activeCategory === cat.id
+ isActiveCat
  ? isMaterial
- ? "bg-accent-500/20 text-accent-700 dark:text-accent-300 font-black shadow-xs border border-accent-500/30"
- : settings.glassmorphismEnabled
- ? "bg-white/20 dark:bg-slate-700/30 shadow-sm text-slate-900 dark:text-white border border-white/20 dark:border-white/5"
- : "bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white"
+ ? "text-accent-700 dark:text-accent-300 font-black"
+ : "text-slate-900 dark:text-white"
  : isMaterial
  ? "text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50"
  : settings.glassmorphismEnabled
@@ -1924,12 +1926,26 @@ export default function Profile({
  : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300",
  )}
  >
+ {isActiveCat && (
+   <motion.span
+     layoutId="profile-pill-active"
+     transition={{ type: "spring", stiffness: 420, damping: 32 }}
+     className={cn(
+       "absolute inset-0",
+       isMaterial
+         ? "rounded-full bg-accent-500/20 shadow-xs border border-accent-500/30"
+         : settings.glassmorphismEnabled
+         ? "rounded-2xl bg-white/20 dark:bg-slate-700/30 shadow-sm border border-white/20 dark:border-white/5"
+         : "rounded-2xl bg-white dark:bg-slate-700 shadow-sm"
+     )}
+   />
+ )}
  <span className={cn(
-   "flex items-center justify-center shrink-0 opacity-100",
+   "relative z-10 flex items-center justify-center shrink-0 opacity-100",
    isMaterial ? "p-1 rounded-full bg-transparent" : "p-1.5 rounded-xl",
    !isMaterial && cat.color
  )}>{cat.icon}</span>
- <span className="uppercase tracking-widest leading-none flex items-center gap-1.5">
+ <span className="relative z-10 uppercase tracking-widest leading-none flex items-center gap-1.5">
  {cat.label}
  {cat.id === "android" && (
  <span className={cn(
@@ -1941,7 +1957,8 @@ export default function Profile({
  )}
  </span>
  </button>
- ))}
+ );
+ })}
  </div>
  </div>
  </div>

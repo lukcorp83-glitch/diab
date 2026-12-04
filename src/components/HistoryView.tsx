@@ -268,53 +268,42 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
  </div>
 
   <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-4 no-scrollbar">
-  <button
-  onClick={() => setListFilter("all")}
-  className={cn(
-  "text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-2xl transition-all whitespace-nowrap",
-  listFilter === "all"
-  ? "bg-slate-800 text-white dark:bg-white dark:text-slate-900 shadow-sm"
-  : "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500",
-  )}
-  >
-  {t('auto.wszystkie', { defaultValue: 'Wszystkie' })}
-  </button>
-  <button
-  onClick={() => setListFilter("glucose")}
-  className={cn(
-  "text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-2xl transition-all whitespace-nowrap",
-  listFilter === "glucose"
-  ? "bg-indigo-500 text-white shadow-sm"
-  : "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500",
-  )}
-  >
-  {t('auto.tylko_glukoza', { defaultValue: 'Tylko Glukoza' })}
-  </button>
-  <button
-  onClick={() => setListFilter("treatment")}
-  className={cn(
-  "text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-2xl transition-all whitespace-nowrap",
-  listFilter === "treatment"
-  ? "bg-amber-500 text-white shadow-sm"
-  : "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500",
-  )}
-  >
-  {t('auto.posiłki_i_leki', { defaultValue: i18n.t('auto.posilki_i_leki', { defaultValue: "Posiłki i Leki" }) })}
-  </button>
-  <button
-  onClick={() => setListFilter("equipment" as any)}
-  className={cn(
-  "text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-2xl transition-all whitespace-nowrap flex items-center gap-1.5",
-  (listFilter as any) === "equipment"
-  ? "bg-teal-600 text-white shadow-sm"
-  : "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500",
-  )}
-  >
-  <Droplets size={12} /> {t('auto.osprzet', { defaultValue: 'Wymiany Osprzętu' })}
-  </button>
+  {[
+    { id: "all", label: t('auto.wszystkie', { defaultValue: 'Wszystkie' }), activeBg: "bg-slate-800 dark:bg-white", activeText: "text-white dark:text-slate-900" },
+    { id: "glucose", label: t('auto.tylko_glukoza', { defaultValue: 'Tylko Glukoza' }), activeBg: "bg-indigo-500", activeText: "text-white" },
+    { id: "treatment", label: t('auto.posiłki_i_leki', { defaultValue: i18n.t('auto.posilki_i_leki', { defaultValue: "Posiłki i Leki" }) }), activeBg: "bg-amber-500", activeText: "text-white" },
+    { id: "equipment", label: t('auto.osprzet', { defaultValue: 'Wymiany Osprzętu' }), icon: <Droplets size={12} />, activeBg: "bg-teal-600", activeText: "text-white" },
+  ].map((tab) => {
+    const isActive = (listFilter as any) === tab.id;
+    return (
+      <button
+        key={tab.id}
+        onClick={() => setListFilter(tab.id as any)}
+        className={cn(
+          "relative text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-2xl transition-colors whitespace-nowrap flex items-center gap-1.5 shrink-0",
+          isActive
+            ? tab.activeText
+            : "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500"
+        )}
+      >
+        {isActive && (
+          <motion.span
+            layoutId="history-filter-pill"
+            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+            className={cn("absolute inset-0 rounded-2xl shadow-sm", tab.activeBg)}
+          />
+        )}
+        <span className="relative z-10 flex items-center gap-1.5">
+          {tab.icon}
+          {tab.label}
+        </span>
+      </button>
+    );
+  })}
   </div>
 
   <div className="space-y-1 will-change-transform">
+  <AnimatePresence initial={false}>
   {displayedLogs.map((log, idx) => {
   const handleDeleteItem = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -593,6 +582,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   </motion.div>
   );
   })}
+  </AnimatePresence>
 
   {visibleCount < filteredLogs.length && (
     <div ref={loadMoreRef} className="py-6 flex flex-col items-center justify-center gap-2">

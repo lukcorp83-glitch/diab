@@ -1,73 +1,78 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { animate, useMotionValue } from 'motion/react';
+import React, { useEffect, useRef } from 'react';
+import { animate } from 'motion/react';
 
 interface AnimatedNumberProps {
-  value: number | string | null | undefined;
+  value: number | null | undefined;
   decimals?: number;
-  className?: string;
-  prefix?: string;
   suffix?: string;
-  duration?: number;
+  prefix?: string;
   fallback?: string;
+  duration?: number;
+  className?: string;
 }
 
+/**
+ * Lekki licznik animujący zmianę wartości liczbowej bezpośrednio w węźle DOM (bez re-renderów Reacta).
+ * Respektuje prefers-reduced-motion oraz tryb .eco-mode.
+ */
 export function AnimatedNumber({
   value,
   decimals = 0,
-  className = '',
-  prefix = '',
   suffix = '',
-  duration = 0.5,
-  fallback = '--'
+  prefix = '',
+  fallback = '--',
+  duration = 0.45,
+  className,
 }: AnimatedNumberProps) {
-  const numericValue = typeof value === 'number' ? value : (value !== null && value !== undefined ? parseFloat(String(value)) : null);
-  const isValidNumber = numericValue !== null && !isNaN(numericValue);
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const isValid = value !== null && value !== undefined && Number.isFinite(value);
+  const prevValueRef = useRef<number>(isValid ? (value as number) : 0);
 
-  const motionValue = useMotionValue(isValidNumber ? numericValue : 0);
-  const [displayValue, setDisplayValue] = useState<string>(
-    isValidNumber ? numericValue.toFixed(decimals) : fallback
-  );
-  
-  const prevValueRef = useRef<number | null>(isValidNumber ? numericValue : null);
+  const format = (num: number) => {
+    const safe = Number.isFinite(num) ? num : 0;
+    const formatted = decimals > 0 ? safe.toFixed(decimals) : Math.round(safe).toString();
+    return `${prefix}${formatted}${suffix}`;
+  };
 
   useEffect(() => {
-    if (!isValidNumber) {
-      setDisplayValue(fallback);
+    const el = spanRef.current;
+    if (!el) return;
+
+    if (value === null || value === undefined || !Number.isFinite(value)) {
+      el.textContent = fallback;
       return;
     }
 
-    // Sprawdź preferencje redukcji ruchu lub tryb eco
-    const prefersReducedMotion = typeof window !== 'undefined' && 
-      (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-eco') === 'true');
+    const target = value;
+    const from = prevValueRef.current;
+    prevValueRef.current = target;
 
-    if (prefersReducedMotion || prevValueRef.current === null) {
-      motionValue.set(numericValue);
-      setDisplayValue(numericValue.toFixed(decimals));
-      prevValueRef.current = numericValue;
+    const isEco = typeof document !== 'undefined' && document.documentElement.classList.contains('eco-mode');
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (isEco || prefersReduced || Math.abs(target - from) < 0.001) {
+      el.textContent = format(target);
       return;
     }
 
-    const controls = animate(motionValue, numericValue, {
+    const controls = animate(from, target, {
       duration,
-      ease: [0.16, 1, 0.3, 1], // snappy cubic-bezier
+      ease: [0.22, 1, 0.36, 1],
       onUpdate: (latest) => {
-        setDisplayValue(latest.toFixed(decimals));
-      }
+        if (spanRef.current) {
+          spanRef.current.textContent = format(latest);
+        }
+      },
     });
 
-    prevValueRef.current = numericValue;
     return () => controls.stop();
-  }, [numericValue, decimals, duration, fallback, isValidNumber]);
-
-  if (!isValidNumber) {
-    return <span className={className}>{prefix}{fallback}{suffix}</span>;
-  }
+  }, [value, decimals, suffix, prefix, fallback, duration]);
 
   return (
-    <span className={className}>
-      {prefix}
-      {displayValue}
-      {suffix}
+    <span ref={spanRef} className={className}>
+      {isValid ? format(value as number) : fallback}
     </span>
   );
 }

@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { SkeletonCardList } from "../common/Skeleton";
 import {
   Search,
   Loader2,
@@ -594,7 +595,9 @@ export const ProductSearch = ({
 
       <div className="flex-1 overflow-y-auto px-4 sm:px-5 pb-8 space-y-3" onScroll={handleScroll}>
         {isSearching && (
-          <div className="flex items-center justify-center p-8"><Loader2 className="animate-spin text-accent-500" size={32} /></div>
+          <div className="py-2">
+            <SkeletonCardList count={4} />
+          </div>
         )}
 
         {onlineResults.length > 0 && (

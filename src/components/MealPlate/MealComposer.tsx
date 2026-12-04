@@ -11,6 +11,7 @@ import SwipeableItem from '../SwipeableItem';
 import i18n from '../../i18n';
 import { PlateSequenceCard } from './PlateSequenceCard';
 import { CulinaryMatrixCard } from './CulinaryMatrixCard';
+import AnimatedNumber from '../common/AnimatedNumber';
 import { classifyIngredientStep, SEQUENCE_STEPS, isCompositeMealItem, COMPOSITE_STEP_INFO } from '../../lib/foodSequencing';
 
 export const MealComposer = ({
@@ -622,13 +623,19 @@ export const MealComposer = ({
  </div>
  </div>
 
- <div className="grid grid-cols-4 gap-2 mb-6 border-t border-white/10 pt-4">
+ <motion.div
+   key={`macros-${plate.length}`}
+   initial={{ scale: 0.985 }}
+   animate={{ scale: 1 }}
+   transition={{ type: "spring", stiffness: 450, damping: 24 }}
+   className="grid grid-cols-4 gap-2 mb-6 border-t border-white/10 pt-4"
+ >
  <div>
  <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
  {t('meal.carbohydrates', { defaultValue: i18n.t('auto.weglowodany', { defaultValue: "Węglowodany" }) })}
  </span>
  <span className="text-lg font-black text-accent-300">
- {totalCarbs.toFixed(1)}
+ <AnimatedNumber value={totalCarbs} decimals={1} />
  <span className="text-[9px] font-bold opacity-30 ml-1">g</span>
  </span>
  </div>
@@ -637,7 +644,7 @@ export const MealComposer = ({
  {t('meal.protein', { defaultValue: i18n.t('auto.bialko', { defaultValue: "Białko" }) })}
  </span>
  <span className="text-lg font-black text-emerald-400">
- {totalProtein.toFixed(1)}
+ <AnimatedNumber value={totalProtein} decimals={1} />
  <span className="text-[9px] font-bold opacity-30 ml-1">g</span>
  </span>
  </div>
@@ -646,7 +653,7 @@ export const MealComposer = ({
  {t('meal.fats', { defaultValue: i18n.t('auto.tluszcze', { defaultValue: "Tłuszcze" }) })}
  </span>
  <span className="text-lg font-black text-amber-400">
- {totalFat.toFixed(1)}
+ <AnimatedNumber value={totalFat} decimals={1} />
  <span className="text-[9px] font-bold opacity-30 ml-1">g</span>
  </span>
  </div>
@@ -668,7 +675,7 @@ export const MealComposer = ({
  <span className="text-[9px] font-bold opacity-30 ml-1">{t('auto.łg', { defaultValue: i18n.t('auto.lg', { defaultValue: "ŁG" }) })}</span>
  </span>
  </div>
- </div>
+ </motion.div>
 
  {/* Pigułka wskaźnika błonnika (Fiber Shield) */}
  <div className="mt-4 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
