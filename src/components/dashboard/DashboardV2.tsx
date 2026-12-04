@@ -96,40 +96,63 @@ export default function DashboardV2({
       .slice(-12);
   }, [logs, windowStart, now]);
 
-  // Obliczanie ścieżki SVG dla wykresu
+  // Obliczanie ścieżki SVG dla wykresu z osią Y i marginesami
   const svgW = 360;
-  const svgH = 112;
+  const svgH = 168;
+  const padLeft = 32;
+  const padRight = 8;
+  const padTop = 14;
+  const padBottom = 10;
+
   const minVal = useMemo(() => {
     const vals = glucosePoints.map((p) => p.val);
-    return Math.min(55, ...(vals.length ? vals : [70]));
-  }, [glucosePoints]);
+    const rawMin = Math.min(targetMin - 10, ...(vals.length ? vals : [70]));
+    return Math.max(35, Math.floor(rawMin / 10) * 10);
+  }, [glucosePoints, targetMin]);
+
   const maxVal = useMemo(() => {
     const vals = glucosePoints.map((p) => p.val);
-    return Math.max(220, ...(vals.length ? vals : [180]));
-  }, [glucosePoints]);
+    const rawMax = Math.max(targetMax + 20, ...(vals.length ? vals : [180]));
+    return Math.ceil(rawMax / 10) * 10;
+  }, [glucosePoints, targetMax]);
 
   const toX = (ts: number) => {
     const ratio = (ts - windowStart) / Math.max(1, windowMs);
-    return Math.max(6, Math.min(svgW - 6, ratio * svgW));
+    return padLeft + Math.max(0, Math.min(1, ratio)) * (svgW - padLeft - padRight);
   };
 
   const toY = (val: number) => {
     const ratio = (val - minVal) / Math.max(1, maxVal - minVal);
-    return Math.max(8, Math.min(svgH - 8, svgH - ratio * (svgH - 16) - 8));
+    const usableH = svgH - padTop - padBottom;
+    return Math.max(padTop, Math.min(svgH - padBottom, svgH - padBottom - ratio * usableH));
   };
 
   const linePath = useMemo(() => {
     if (glucosePoints.length === 0) return '';
-    return glucosePoints
-      .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${toX(p.ts).toFixed(1)} ${toY(p.val).toFixed(1)}`)
-      .join(' ');
+    if (glucosePoints.length === 1) {
+      const x = toX(glucosePoints[0].ts);
+      const y = toY(glucosePoints[0].val);
+      return `M ${x.toFixed(1)} ${y.toFixed(1)}`;
+    }
+    // Płynne łączenie punktów wygładzoną krzywą (midpoint quadratic)
+    const pts = glucosePoints.map((p) => ({ x: toX(p.ts), y: toY(p.val) }));
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const midX = (pts[i].x + pts[i + 1].x) / 2;
+      const midY = (pts[i].y + pts[i + 1].y) / 2;
+      d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${midX.toFixed(1)} ${midY.toFixed(1)}`;
+    }
+    const last = pts[pts.length - 1];
+    d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+    return d;
   }, [glucosePoints, windowStart, windowMs, minVal, maxVal]);
 
   const areaPath = useMemo(() => {
     if (glucosePoints.length < 2) return '';
     const firstX = toX(glucosePoints[0].ts).toFixed(1);
     const lastX = toX(glucosePoints[glucosePoints.length - 1].ts).toFixed(1);
-    return `${linePath} L ${lastX} ${svgH} L ${firstX} ${svgH} Z`;
+    const base = svgH - padBottom;
+    return `${linePath} L ${lastX} ${base} L ${firstX} ${base} Z`;
   }, [linePath, glucosePoints]);
 
   // Punkt pod kursorem suwaka
@@ -397,25 +420,65 @@ export default function DashboardV2({
           </div>
         </div>
 
-        {/* Wykres SVG + punkty zdarzeń */}
+        {/* Wykres SVG z osią Y, strefami kolorów i punktami zdarzeń */}
         <div className="relative w-full pt-1">
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-28 overflow-visible">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-44 overflow-visible">
             <defs>
               <linearGradient id="v2TimelineGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#6366f1" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="v2StrokeGrad" gradientUnits="userSpaceOnUse" x1="0" y1={0} x2="0" y2={svgH}>
+                <stop offset={`${Math.max(0, Math.min(1, toY(targetMax) / svgH)) * 100}%`} stopColor="#f59e0b" />
+                <stop offset={`${Math.max(0, Math.min(1, toY(targetMax) / svgH)) * 100}%`} stopColor="#10b981" />
+                <stop offset={`${Math.max(0, Math.min(1, toY(targetMin) / svgH)) * 100}%`} stopColor="#10b981" />
+                <stop offset={`${Math.max(0, Math.min(1, toY(targetMin) / svgH)) * 100}%`} stopColor="#f43f5e" />
               </linearGradient>
             </defs>
 
+            {/* Siatka i etykiety osi Y */}
+            {[maxVal, targetMax, Math.round((targetMax + targetMin) / 2), targetMin].map((tick) => {
+              const y = toY(tick);
+              const isThreshold = tick === targetMax || tick === targetMin;
+              return (
+                <g key={tick}>
+                  <line
+                    x1={padLeft}
+                    y1={y}
+                    x2={svgW - padRight}
+                    y2={y}
+                    stroke="currentColor"
+                    className={
+                      tick === targetMax
+                        ? 'text-amber-500/45'
+                        : tick === targetMin
+                          ? 'text-rose-500/45'
+                          : 'text-slate-300/40 dark:text-white/10'
+                    }
+                    strokeWidth={isThreshold ? 1.2 : 0.8}
+                    strokeDasharray={isThreshold ? '4 4' : '2 4'}
+                  />
+                  <text
+                    x={padLeft - 5}
+                    y={y + 3}
+                    textAnchor="end"
+                    className="fill-slate-400 dark:fill-slate-500 text-[9px] font-bold tabular-nums"
+                  >
+                    {tick}
+                  </text>
+                </g>
+              );
+            })}
+
             {/* Strefa docelowa */}
             <rect
-              x={0}
+              x={padLeft}
               y={toY(targetMax)}
-              width={svgW}
+              width={svgW - padLeft - padRight}
               height={Math.max(8, toY(targetMin) - toY(targetMax))}
-              rx={8}
+              rx={6}
               fill="#10b981"
-              opacity={0.09}
+              opacity={0.08}
             />
 
             {areaPath && <path d={areaPath} fill="url(#v2TimelineGrad)" />}
@@ -423,48 +486,112 @@ export default function DashboardV2({
               <path
                 d={linePath}
                 fill="none"
-                stroke="#6366f1"
-                strokeWidth={2.8}
+                stroke="url(#v2StrokeGrad)"
+                strokeWidth={3}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             )}
 
-            {scrubPoint && (
-              <>
+            {/* Kropki pojedynczych pomiarów, jeśli jest ich <= 45 */}
+            {glucosePoints.length <= 45 &&
+              glucosePoints.map((p, idx) => {
+                const dotColor =
+                  p.val < targetMin ? '#f43f5e' : p.val > targetMax ? '#f59e0b' : '#10b981';
+                return (
+                  <circle
+                    key={`${p.ts}-${idx}`}
+                    cx={toX(p.ts)}
+                    cy={toY(p.val)}
+                    r={2.5}
+                    fill={dotColor}
+                    opacity={0.85}
+                  />
+                );
+              })}
+
+            {/* Pionowe linie łączące zdarzenia z krzywą */}
+            {timelineEvents.map((ev) => {
+              const x = toX(getTs(ev.timestamp));
+              const lineColor =
+                ev.type === 'meal' ? '#f59e0b' : ev.type === 'bolus' ? '#6366f1' : '#14b8a6';
+              return (
                 <line
-                  x1={toX(scrubPoint.ts)}
-                  y1={4}
-                  x2={toX(scrubPoint.ts)}
-                  y2={svgH - 4}
-                  stroke="currentColor"
-                  className="text-slate-400 dark:text-slate-300"
-                  strokeWidth={1.5}
-                  strokeDasharray="3 3"
-                  opacity={0.6}
+                  key={`guide-${ev.id}`}
+                  x1={x}
+                  y1={padTop}
+                  x2={x}
+                  y2={svgH - padBottom}
+                  stroke={lineColor}
+                  strokeWidth={1}
+                  strokeDasharray="2 3"
+                  opacity={0.35}
                 />
-                <circle
-                  cx={toX(scrubPoint.ts)}
-                  cy={toY(scrubPoint.val)}
-                  r={5.5}
-                  fill="#6366f1"
-                  stroke="white"
-                  strokeWidth={2}
-                />
-              </>
-            )}
+              );
+            })}
+
+            {scrubPoint && (() => {
+              const cx = toX(scrubPoint.ts);
+              const cy = toY(scrubPoint.val);
+              const dotColor =
+                scrubPoint.val < targetMin ? '#f43f5e' : scrubPoint.val > targetMax ? '#f59e0b' : '#10b981';
+              const pillX = Math.max(padLeft + 22, Math.min(svgW - padRight - 22, cx));
+              const pillY = cy < 32 ? cy + 20 : cy - 16;
+              return (
+                <>
+                  <line
+                    x1={cx}
+                    y1={padTop}
+                    x2={cx}
+                    y2={svgH - padBottom}
+                    stroke="currentColor"
+                    className="text-slate-500 dark:text-slate-300"
+                    strokeWidth={1.5}
+                    strokeDasharray="3 3"
+                    opacity={0.7}
+                  />
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={6}
+                    fill={dotColor}
+                    stroke="white"
+                    strokeWidth={2.5}
+                  />
+                  <rect
+                    x={pillX - 20}
+                    y={pillY - 10}
+                    width={40}
+                    height={17}
+                    rx={8.5}
+                    fill={dotColor}
+                  />
+                  <text
+                    x={pillX}
+                    y={pillY + 2}
+                    textAnchor="middle"
+                    className="fill-white text-[10px] font-black tabular-nums"
+                  >
+                    {Math.round(scrubPoint.val)}
+                  </text>
+                </>
+              );
+            })()}
           </svg>
 
-          {/* Znaczniki wpisów bezpośrednio na osi czasu */}
-          <div className="relative h-8 border-t border-slate-200/70 dark:border-white/10 mt-1">
-            {timelineEvents.map((ev) => {
-              const leftPct = Math.max(6, Math.min(94, ((getTs(ev.timestamp) - windowStart) / Math.max(1, windowMs)) * 100));
+          {/* Znaczniki wpisów bezpośrednio na osi czasu (z przesunięciem warstw przy zagęszczeniu) */}
+          <div
+            className="relative h-10 border-t border-slate-200/70 dark:border-white/10 mt-1"
+            style={{ marginLeft: `${(padLeft / svgW) * 100}%`, marginRight: `${(padRight / svgW) * 100}%` }}
+          >
+            {timelineEvents.map((ev, idx) => {
+              const leftPct = Math.max(5, Math.min(95, ((getTs(ev.timestamp) - windowStart) / Math.max(1, windowMs)) * 100));
               const badgeStyle =
                 ev.type === 'meal'
-                  ? 'border-amber-500/30 text-amber-600 dark:text-amber-400'
+                  ? 'border-amber-500/35 text-amber-600 dark:text-amber-400'
                   : ev.type === 'bolus'
-                    ? 'border-indigo-500/30 text-indigo-600 dark:text-indigo-400'
-                    : 'border-teal-500/30 text-teal-600 dark:text-teal-400';
+                    ? 'border-indigo-500/35 text-indigo-600 dark:text-indigo-400'
+                    : 'border-teal-500/35 text-teal-600 dark:text-teal-400';
 
               return (
                 <button
@@ -474,9 +601,9 @@ export default function DashboardV2({
                     Haptics.light();
                     setSelectedEvent(ev);
                   }}
-                  style={{ left: `${leftPct}%` }}
+                  style={{ left: `${leftPct}%`, top: idx % 2 === 0 ? '-11px' : '11px' }}
                   className={cn(
-                    'absolute -top-3.5 -translate-x-1/2 px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border text-[10px] font-black shadow-sm cursor-pointer active:scale-95 transition-transform whitespace-nowrap',
+                    'absolute -translate-x-1/2 px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border text-[10px] font-black shadow-sm cursor-pointer active:scale-95 transition-transform whitespace-nowrap',
                     badgeStyle
                   )}
                 >
