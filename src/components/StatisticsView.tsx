@@ -375,58 +375,58 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                 {isExpanded ? <ChevronUp size={20} className="text-slate-400" /> : <ChevronDown size={20} className="text-slate-400" />}
               </div>
               
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {/* 1. Średnia glikemia */}
-                <div className="bg-emerald-500/10 rounded-2xl p-3 flex flex-col justify-center relative group">
-                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mb-1">
-                    <ActivitySquare size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.srednia_glikemia', { defaultValue: 'Średnia glikemia' })}</span>
+                <div className="bg-emerald-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
+                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mb-1 min-w-0">
+                    <ActivitySquare size={14} className="shrink-0" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.srednia_glikemia', { defaultValue: 'Średnia glikemia' })}</span>
                   </div>
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                     <span className="text-lg font-black text-emerald-700 dark:text-emerald-400 leading-none">
                       {month.avgGlucose && month.avgGlucose > 0 ? month.avgGlucose : '—'}
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-600/70">mg/dL</span>
+                    <span className="text-[10px] font-bold text-emerald-600/70 whitespace-nowrap">mg/dL</span>
                   </div>
                 </div>
 
                 {/* 2. TIR (Time in Range) */}
-                <div className="bg-teal-500/10 rounded-2xl p-3 flex flex-col justify-center relative group">
-                  <div className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 mb-1">
-                    <CheckCircle2 size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.w_normie_tir', { defaultValue: 'W normie (TIR)' })}</span>
+                <div className="bg-teal-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
+                  <div className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 mb-1 min-w-0">
+                    <CheckCircle2 size={14} className="shrink-0" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.w_normie_tir', { defaultValue: 'W normie (TIR)' })}</span>
                   </div>
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                     <span className="text-lg font-black text-teal-700 dark:text-teal-400 leading-none">
                       {month.glucoseCount > 0 ? `${month.tir}%` : '—'}
                     </span>
-                    <span className="text-[10px] font-bold text-teal-600/70" title={`${month.glucoseCount} pomiarów`}>
+                    <span className="text-[10px] font-bold text-teal-600/70 whitespace-nowrap" title={`${month.glucoseCount} pomiarów`}>
                       {month.glucoseCount > 0 ? `${month.glucoseCount}p` : ''}
                     </span>
                   </div>
                 </div>
 
                 {/* 3. Węglowodany */}
-                <div className="bg-amber-500/10 rounded-2xl p-3 flex flex-col justify-center relative group">
-                  <div className="flex items-center gap-1.5 text-amber-600 mb-1">
-                    <Utensils size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.węglowodany', { defaultValue: i18n.t('auto.weglowodany', { defaultValue: "Węglowodany" }) })}</span>
+                <div className="bg-amber-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
+                  <div className="flex items-center gap-1.5 text-amber-600 mb-1 min-w-0">
+                    <Utensils size={14} className="shrink-0" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.węglowodany', { defaultValue: i18n.t('auto.weglowodany', { defaultValue: "Węglowodany" }) })}</span>
                   </div>
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                     <span className="text-lg font-black text-amber-700 dark:text-amber-500 leading-none">{Math.round(month.totalCarbs)}g</span>
-                    <span className="text-[10px] font-bold text-amber-600/70">~{Math.round(avgCarbs)}{t('auto.g_dzień', { defaultValue: i18n.t('auto.g_dzien', { defaultValue: "g/dzień" }) })}</span>
+                    <span className="text-[10px] font-bold text-amber-600/70 whitespace-nowrap">~{Math.round(avgCarbs)}{t('auto.g_dzień', { defaultValue: i18n.t('auto.g_dzien', { defaultValue: "g/dzień" }) })}</span>
                   </div>
                 </div>
                 
                 {/* 4. Insulina */}
-                <div className="bg-indigo-500/10 rounded-2xl p-3 flex flex-col justify-center relative group">
-                  <div className="flex items-center gap-1.5 text-indigo-600 mb-1">
-                    <Syringe size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.insulina', { defaultValue: 'Insulina' })}</span>
+                <div className="bg-indigo-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
+                  <div className="flex items-center gap-1.5 text-indigo-600 mb-1 min-w-0">
+                    <Syringe size={14} className="shrink-0" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.insulina', { defaultValue: 'Insulina' })}</span>
                   </div>
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                     <span className="text-lg font-black text-indigo-700 dark:text-indigo-500 leading-none">{month.totalInsulin.toFixed(1)}j</span>
-                    <span className="text-[10px] font-bold text-indigo-600/70">~{avgInsulin.toFixed(1)}{t('auto.j_dzień', { defaultValue: i18n.t('auto.j_dzien', { defaultValue: "j/dzień" }) })}</span>
+                    <span className="text-[10px] font-bold text-indigo-600/70 whitespace-nowrap">~{avgInsulin.toFixed(1)}{t('auto.j_dzień', { defaultValue: i18n.t('auto.j_dzien', { defaultValue: "j/dzień" }) })}</span>
                   </div>
                 </div>
 
