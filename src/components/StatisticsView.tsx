@@ -4,7 +4,7 @@ import { useLogsStore } from "../stores/useLogsStore";
 import { dailyStatsService, DailySummary } from "../services/dailyStatsService";
 import { motion, AnimatePresence } from 'motion/react';
 import { UserSettings } from '../types';
-import { Calendar, Droplets, Utensils, Syringe, ChevronDown, ChevronUp, ActivitySquare, AlertTriangle, Signal, CheckCircle2, X } from 'lucide-react';
+import { Calendar, Droplets, Utensils, Syringe, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ActivitySquare, AlertTriangle, Signal, CheckCircle2, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { useTranslation } from "react-i18next";
@@ -56,6 +56,8 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
     if (!selectedDay) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedDay(null);
+      if (e.key === 'ArrowLeft') goToPrevDay();
+      if (e.key === 'ArrowRight') goToNextDay();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -295,6 +297,37 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
     return Object.values(data).sort((a, b) => b.monthKey.localeCompare(a.monthKey));
   }, [logs, savedSummaries, settings?.targetMin, settings?.targetMax]);
 
+  const allAvailableDays = useMemo(() => {
+    const list: { dayKey: string; dayNum: number; monthName: string; stats: DayStats }[] = [];
+    monthsData.forEach((m) => {
+      Object.entries(m.days).forEach(([dayKey, stats]) => {
+        if (stats.carbs > 0 || stats.insulin > 0 || stats.glucoseCount > 0 || stats.siteChange || stats.sensorChange) {
+          const dayNum = parseInt(dayKey.split('-')[2] || '0', 10);
+          list.push({ dayKey, dayNum, monthName: m.monthName, stats });
+        }
+      });
+    });
+    return list.sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+  }, [monthsData]);
+
+  const currentDayIdx = selectedDay
+    ? allAvailableDays.findIndex((d) => d.dayKey === selectedDay.dayKey)
+    : -1;
+  const hasPrevDay = currentDayIdx > 0;
+  const hasNextDay = currentDayIdx >= 0 && currentDayIdx < allAvailableDays.length - 1;
+
+  const goToPrevDay = () => {
+    if (!hasPrevDay) return;
+    Haptics.light();
+    setSelectedDay(allAvailableDays[currentDayIdx - 1]);
+  };
+
+  const goToNextDay = () => {
+    if (!hasNextDay) return;
+    Haptics.light();
+    setSelectedDay(allAvailableDays[currentDayIdx + 1]);
+  };
+
   // Zapisujemy zagregowane podsumowania dni do danych użytkownika (chmura Firebase i localStorage)
   const isSavingRef = useRef(false);
   useEffect(() => {
@@ -377,7 +410,10 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
           <div key={month.monthKey} className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] overflow-hidden transition-all shadow-sm">
             {/* Nagłówek i podsumowanie miesiąca */}
             <div 
-              onClick={() => setExpandedMonth(isExpanded ? null : month.monthKey)}
+              onClick={() => {
+                Haptics.light();
+                setExpandedMonth(isExpanded ? null : month.monthKey);
+              }}
               className="p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
             >
               <div className="flex justify-between items-center mb-4">
@@ -675,12 +711,23 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
               className="fixed inset-0 z-[120] bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4"
             >
               <motion.div
+                key={selectedDay.dayKey}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={{ left: hasNextDay ? 0.35 : 0.08, right: hasPrevDay ? 0.35 : 0.08 }}
+                onDragEnd={(_e, info) => {
+                  if (info.offset.x > 65 || info.velocity.x > 350) {
+                    goToPrevDay();
+                  } else if (info.offset.x < -65 || info.velocity.x < -350) {
+                    goToNextDay();
+                  }
+                }}
                 initial={{ scale: 0.78, opacity: 0, y: 18 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.82, opacity: 0, y: 12 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 28 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200/80 dark:border-white/10 shadow-2xl p-6 space-y-5 relative overflow-hidden"
+                className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200/80 dark:border-white/10 shadow-2xl p-6 space-y-5 relative overflow-hidden touch-pan-y"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -691,14 +738,34 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                       {selectedDay.dayNum} {selectedDay.monthName}
                     </h3>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => { Haptics.light(); setSelectedDay(null); }}
-                    className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-colors active:scale-90 cursor-pointer"
-                    aria-label="Zamknij"
-                  >
-                    <X size={18} />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={goToPrevDay}
+                      disabled={!hasPrevDay}
+                      className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-90 cursor-pointer"
+                      aria-label="Poprzedni dzień"
+                    >
+                      <ChevronLeft size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goToNextDay}
+                      disabled={!hasNextDay}
+                      className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-90 cursor-pointer"
+                      aria-label="Następny dzień"
+                    >
+                      <ChevronRight size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { Haptics.light(); setSelectedDay(null); }}
+                      className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-colors active:scale-90 cursor-pointer"
+                      aria-label="Zamknij"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Główne 4 metryki dnia */}

@@ -1550,7 +1550,10 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* RODO / Privacy Detail */}
  <div className="pt-6 border-t border-slate-100 dark:border-slate-800">
  <button
- onClick={() => setShowRodo(!showRodo)}
+ onClick={() => {
+   Haptics.light();
+   setShowRodo(!showRodo);
+ }}
  className="w-full flex items-center justify-between p-2 text-[10px] font-black text-slate-400 hover:text-slate-600 transition-colors uppercase tracking-[0.2em]"
  >
  <div className="flex items-center gap-2">
