@@ -15,11 +15,17 @@ service cloud.firestore {
     }
 
     function isLinkedRoot(userId) {
-      return userId != null && userId != "" && exists(/databases/$(database)/documents/users/$(userId)/linkRequests/$(request.auth.uid));
+      return isSignedIn() && userId != null && userId != "" &&
+        exists(/databases/$(database)/documents/users/$(userId)/linkRequests/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(userId)/linkRequests/$(request.auth.uid)).data.syncSecret ==
+        get(/databases/$(database)/documents/users/$(userId)).data.syncSecret;
     }
 
     function isLinkedOld(userId) {
-      return userId != null && userId != "" && exists(/databases/$(database)/documents/artifacts/diacontrolapp/users/$(userId)/linkRequests/$(request.auth.uid));
+      return isSignedIn() && userId != null && userId != "" &&
+        exists(/databases/$(database)/documents/artifacts/diacontrolapp/users/$(userId)/linkRequests/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/artifacts/diacontrolapp/users/$(userId)/linkRequests/$(request.auth.uid)).data.syncSecret ==
+        get(/databases/$(database)/documents/artifacts/diacontrolapp/users/$(userId)).data.syncSecret;
     }
 
     function canAccessUser(userId) {
@@ -35,7 +41,8 @@ service cloud.firestore {
     // ROOT LEVEL (NEW APP V4/V5)
     // ==========================================
     match /syncCodes/{codeId} {
-      allow read, write: if isSignedIn();
+      allow get, create, delete: if isSignedIn();
+      allow list, update: if false;
     }
 
     match /communityProducts/{productId} {
@@ -72,7 +79,8 @@ service cloud.firestore {
 
       match /linkRequests/{requesterUid} {
         allow read, delete: if isSignedIn() && (userId == request.auth.uid || requesterUid == request.auth.uid);
-        allow create, update: if isSignedIn() && requesterUid == request.auth.uid;
+        allow create, update: if isSignedIn() && requesterUid == request.auth.uid &&
+          request.resource.data.syncSecret == get(/databases/$(database)/documents/users/$(userId)).data.syncSecret;
       }
 
       match /{allSub=**} {
@@ -85,7 +93,8 @@ service cloud.firestore {
     // ==========================================
     match /artifacts/diacontrolapp {
       match /syncCodes/{codeId} {
-        allow read, write: if isSignedIn();
+        allow get, create, delete: if isSignedIn();
+        allow list, update: if false;
       }
 
       match /communityProducts/{productId} {
@@ -122,7 +131,8 @@ service cloud.firestore {
         
         match /linkRequests/{requesterUid} {
           allow read, delete: if isSignedIn() && (userId == request.auth.uid || requesterUid == request.auth.uid);
-          allow create, update: if isSignedIn() && requesterUid == request.auth.uid;
+          allow create, update: if isSignedIn() && requesterUid == request.auth.uid &&
+            request.resource.data.syncSecret == get(/databases/$(database)/documents/artifacts/diacontrolapp/users/$(userId)).data.syncSecret;
         }
 
         match /{allSub=**} {
