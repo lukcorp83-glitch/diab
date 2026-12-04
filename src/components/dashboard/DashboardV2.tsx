@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Droplet,
@@ -8,6 +8,9 @@ import {
   Clock,
   Edit3,
   Activity,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
 } from 'lucide-react';
 import { LogEntry, UserSettings } from '../../types';
 import { cn, getTs } from '../../lib/utils';
@@ -72,7 +75,13 @@ export default function DashboardV2({
   onEditLog,
 }: DashboardV2Props) {
   const [rangeHours, setRangeHours] = useState<TimelineRangeHours>(6);
+  const [scrubPct, setScrubPct] = useState<number>(100);
   const [selectedEvent, setSelectedEvent] = useState<LogEntry | null>(null);
+  const eventsScrollRef = useRef<HTMLDivElement>(null);
+  const isDraggingEventsRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragScrollLeftRef = useRef(0);
+  const hasDraggedEventsRef = useRef(false);
 
   const targetMin = settings.targetMin || 70;
   const targetMax = settings.targetMax || 180;
@@ -108,8 +117,45 @@ export default function DashboardV2({
         return l.type === 'meal' || l.type === 'bolus' || l.type === 'site_change' || l.type === 'sensor_change';
       })
       .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp))
-      .slice(0, 16);
+      .slice(0, 24);
   }, [logs, windowStart, now]);
+
+  const glucosePoints = useMemo(() => {
+    return (logs || [])
+      .filter((l) => (l.type === 'glucose' || (l.type as any) === 'sgv') && getTs(l.timestamp) >= windowStart && getTs(l.timestamp) <= now)
+      .map((l) => ({ ts: getTs(l.timestamp), val: Number(l.value || 0) }))
+      .filter((p) => Number.isFinite(p.val) && p.val > 0)
+      .sort((a, b) => a.ts - b.ts);
+  }, [logs, windowStart, now]);
+
+  const scrubTargetTs = windowStart + (scrubPct / 100) * windowMs;
+  const scrubPoint = useMemo(() => {
+    if (glucosePoints.length === 0) return null;
+    let best = glucosePoints[0];
+    let bestDiff = Math.abs(best.ts - scrubTargetTs);
+    for (const p of glucosePoints) {
+      const diff = Math.abs(p.ts - scrubTargetTs);
+      if (diff < bestDiff) {
+        best = p;
+        bestDiff = diff;
+      }
+    }
+    return best;
+  }, [glucosePoints, scrubTargetTs]);
+
+  const nearestScrubEvent = useMemo(() => {
+    if (!scrubPoint || timelineEvents.length === 0) return null;
+    let best: LogEntry | null = null;
+    let bestDiff = 25 * 60 * 1000;
+    for (const ev of timelineEvents) {
+      const diff = Math.abs(getTs(ev.timestamp) - scrubPoint.ts);
+      if (diff < bestDiff) {
+        best = ev;
+        bestDiff = diff;
+      }
+    }
+    return best;
+  }, [scrubPoint, timelineEvents]);
 
   const todayAvgGlucose = useMemo(() => {
     const startOfDay = new Date();
@@ -316,12 +362,14 @@ export default function DashboardV2({
         className="glass-card !p-4 space-y-3 border border-white/50 dark:border-white/10 shadow-lg"
       >
         <div className="flex items-center justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500 block">
               Oś czasu dnia
             </span>
-            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              Pełny wykres i zdarzenia z ostatnich {rangeHours}h
+            <p className="text-[11px] font-bold dark:text-white truncate">
+              {scrubPct < 98 && scrubPoint
+                ? `${new Date(scrubPoint.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • ${Math.round(scrubPoint.val)} mg/dL${nearestScrubEvent ? ` • ${formatEventLabel(nearestScrubEvent)}` : ''}`
+                : `Pełny wykres i zdarzenia z ostatnich ${rangeHours}h`}
             </p>
           </div>
 
@@ -335,6 +383,7 @@ export default function DashboardV2({
                   onClick={() => {
                     Haptics.light();
                     setRangeHours(h);
+                    setScrubPct(100);
                   }}
                   className={cn(
                     'relative px-2.5 py-1 rounded-lg text-[10px] font-black transition-colors cursor-pointer',
@@ -367,13 +416,91 @@ export default function DashboardV2({
           />
         </div>
 
-        {/* Interaktywny pasek zdarzeń w tym oknie czasu */}
+        {/* Przesuwany suwak osi czasu */}
+        <div className="pt-1 space-y-1">
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={scrubPct}
+              onChange={(e) => setScrubPct(Number(e.target.value))}
+              aria-label="Przesuń po osi czasu"
+              className="flex-1 accent-indigo-500 cursor-pointer"
+            />
+            {scrubPct < 98 && (
+              <button
+                type="button"
+                onClick={() => {
+                  Haptics.light();
+                  setScrubPct(100);
+                }}
+                className="px-2.5 py-1 rounded-xl text-[10px] font-black bg-indigo-500 text-white flex items-center gap-1 shrink-0 active:scale-95 transition-transform cursor-pointer"
+              >
+                <RotateCcw size={11} />
+                Teraz
+              </button>
+            )}
+          </div>
+          <div className="flex justify-between text-[10px] font-bold text-slate-400">
+            <span>{new Date(windowStart).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            <span>{new Date(windowStart + windowMs / 2).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            <span>Teraz</span>
+          </div>
+        </div>
+
+        {/* Interaktywny pasek zdarzeń w tym oknie czasu (przewijanie dotykiem, myszą i strzałkami) */}
         {timelineEvents.length > 0 && (
           <div className="pt-2 border-t border-slate-200/60 dark:border-white/10 space-y-1.5">
-            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block">
-              Zdarzenia na osi ({timelineEvents.length})
-            </span>
-            <div className="flex gap-2 overflow-x-auto scrollbar-none pb-1">
+            <div className="flex items-center justify-between">
+              <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
+                Zdarzenia na osi ({timelineEvents.length})
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    Haptics.light();
+                    eventsScrollRef.current?.scrollBy({ left: -180, behavior: 'smooth' });
+                  }}
+                  className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer"
+                  aria-label="Przewiń zdarzenia w lewo"
+                >
+                  <ChevronLeft size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    Haptics.light();
+                    eventsScrollRef.current?.scrollBy({ left: 180, behavior: 'smooth' });
+                  }}
+                  className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer"
+                  aria-label="Przewiń zdarzenia w prawo"
+                >
+                  <ChevronRight size={13} />
+                </button>
+              </div>
+            </div>
+            <div
+              ref={eventsScrollRef}
+              onMouseDown={(e) => {
+                if (!eventsScrollRef.current) return;
+                isDraggingEventsRef.current = true;
+                hasDraggedEventsRef.current = false;
+                dragStartXRef.current = e.pageX - eventsScrollRef.current.offsetLeft;
+                dragScrollLeftRef.current = eventsScrollRef.current.scrollLeft;
+              }}
+              onMouseMove={(e) => {
+                if (!isDraggingEventsRef.current || !eventsScrollRef.current) return;
+                const x = e.pageX - eventsScrollRef.current.offsetLeft;
+                const walk = (x - dragStartXRef.current) * 1.4;
+                if (Math.abs(walk) > 4) hasDraggedEventsRef.current = true;
+                eventsScrollRef.current.scrollLeft = dragScrollLeftRef.current - walk;
+              }}
+              onMouseUp={() => { isDraggingEventsRef.current = false; }}
+              onMouseLeave={() => { isDraggingEventsRef.current = false; }}
+              className="flex gap-2 overflow-x-auto scrollbar-none pb-1 cursor-grab active:cursor-grabbing select-none"
+            >
               {timelineEvents.map((ev) => {
                 const badgeStyle =
                   ev.type === 'meal'
@@ -387,6 +514,7 @@ export default function DashboardV2({
                     key={ev.id}
                     type="button"
                     onClick={() => {
+                      if (hasDraggedEventsRef.current) return;
                       Haptics.light();
                       setSelectedEvent(ev);
                     }}
