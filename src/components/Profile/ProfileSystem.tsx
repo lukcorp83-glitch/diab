@@ -14,10 +14,10 @@ import { dbService } from '../../services/databaseService';
 import { Capacitor } from '@capacitor/core';
 
 
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { auth } from '../../lib/firebase';
-import { APP_VERSION } from '../../constants';
-import { PWA_VERSIONS } from '../../constants/versions';
+import { APP_VERSION, IS_BETA_CHANNEL } from '../../constants';
+import { PWA_VERSIONS, CURRENT_OTA_REVISION } from '../../constants/versions';
 import { NAV_SLOT_OPTIONS, resolveNavSlot, getNavSlotIcon } from '../../constants/navSlots';
 import CloudPackageSync from '../CloudPackageSync';
 import SettingsTransfer from '../SettingsTransfer';
@@ -1440,9 +1440,63 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  onClick={async () => {
  if (navigator.vibrate) navigator.vibrate(50);
  setUpdateLoading(true);
- setCleaningResult(i18n.t('auto.czyszczenie_pamieci_podrecznej', { defaultValue: i18n.t('auto.czyszczenie_pamieci_podre', { defaultValue: "Czyszczenie pamięci podręcznej i sprawdzanie aktualizacji..." }) }));
+ setCleaningResult(i18n.t('auto.sprawdzanie_aktualizacji', { defaultValue: "Sprawdzanie dostępności aktualizacji..." }));
  
  try {
+ const isBeta = IS_BETA_CHANNEL || localStorage.getItem("betaProgramEnabled") === "true" || localStorage.getItem("gliko_beta_channel") === "true";
+ const urlsToTry = isBeta
+   ? [
+       'https://raw.githubusercontent.com/lukcorp83-glitch/diab/beta/version.json?t=' + Date.now(),
+       'https://glikocontrol.pl/version.json?t=' + Date.now()
+     ]
+   : [
+       'https://glikocontrol.pl/version.json?t=' + Date.now(),
+       'https://raw.githubusercontent.com/lukcorp83-glitch/diab/main/version.json?t=' + Date.now()
+     ];
+
+ let remoteData: any = null;
+ for (const url of urlsToTry) {
+   try {
+     const res = await fetch(url);
+     if (res.ok) {
+       const parsed = await res.json();
+       if (parsed && (parsed.version || parsed.otaRevision)) {
+         remoteData = parsed;
+         break;
+       }
+     }
+   } catch {
+     // Spróbuj kolejny adres
+   }
+ }
+
+ const isRemoteVersionNewer = (remoteVer: string, localVer: string) => {
+   if (!remoteVer || !localVer) return false;
+   const clean1 = remoteVer.replace(/^v/i, '').split('.').map(s => parseInt(s.replace(/\D+/g, ''), 10) || 0);
+   const clean2 = localVer.replace(/^v/i, '').split('.').map(s => parseInt(s.replace(/\D+/g, ''), 10) || 0);
+   for (let i = 0; i < Math.max(clean1.length, clean2.length); i++) {
+     const n1 = clean1[i] || 0;
+     const n2 = clean2[i] || 0;
+     if (n1 > n2) return true;
+     if (n1 < n2) return false;
+   }
+   return false;
+ };
+
+ if (remoteData) {
+   const hasNewerVer = isRemoteVersionNewer(remoteData.version, APP_VERSION);
+   const hasNewerOta = typeof remoteData.otaRevision === 'number' && remoteData.otaRevision > CURRENT_OTA_REVISION;
+   if (!hasNewerVer && !hasNewerOta) {
+     const latestMsg = i18n.t('auto.masz_juz_najnowsza_wersje', { defaultValue: "Masz już najnowszą wersję aplikacji!" });
+     toast.success(latestMsg);
+     setCleaningResult(latestMsg);
+     setUpdateLoading(false);
+     return;
+   }
+ }
+
+ setCleaningResult(i18n.t('auto.czyszczenie_pamieci_podrecznej', { defaultValue: i18n.t('auto.czyszczenie_pamieci_podre', { defaultValue: "Czyszczenie pamięci podręcznej i sprawdzanie aktualizacji..." }) }));
+
  // 1. Clear all Cache Storage
  if ('caches' in window) {
  const cacheNames = await caches.keys();
@@ -1509,11 +1563,14 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  )}
  />
  </button>
+ <AnimatePresence initial={false}>
  {showRodo && (
  <motion.div
  initial={{ height: 0, opacity: 0 }}
  animate={{ height: "auto", opacity: 1 }}
- className="pt-4 space-y-4 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed text-left"
+ exit={{ height: 0, opacity: 0 }}
+ transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
+ className="overflow-hidden pt-4 space-y-4 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed text-left"
  >
  <div className="p-4 bg-slate-100/50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
  <p>
@@ -1536,6 +1593,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
  </motion.div>
  )}
+ </AnimatePresence>
  </div>
  </div>
 
@@ -1633,9 +1691,20 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
       </div>
 
     {/* Modal wyboru czwartego przycisku */}
+    <AnimatePresence>
     {showNavSlotModal && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-        <div
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18 }}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 12 }}
+          transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
           className={cn(
             "w-full max-w-lg rounded-[2.5rem] p-6 shadow-2xl border max-h-[85vh] flex flex-col relative",
             settings.glassmorphismEnabled
@@ -1741,9 +1810,10 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
               </p>
             </div>
           )}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     )}
+    </AnimatePresence>
 
   </motion.div>
   </>

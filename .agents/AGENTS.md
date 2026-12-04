@@ -18,6 +18,7 @@ Te reguły definiują specyficzne procedury i standardy pracy w tym projekcie. Z
   - Nigdy nie ładuj plików instalacyjnych (np. .apk) do wnętrza paczki OTA (dist.zip lub update.zip). Powoduje to, że paczka zajmuje zbyt dużo miejsca i Capgo zwraca błąd.
   - Podczas wypakowywania plików JSON z gotowego `dist.zip`, nigdy nie nadpisuj w ciemno całego folderu `dist/` (komendą `unzip -o dist.zip -d dist/`). Używaj `unzip -o dist.zip "*.json" -d dist/`.
   - Skrypty aktualizacji OTA nie mogą używać na sztywno zakodowanych ścieżek URL dla paczek, zawsze polegaj na dynamicznym `versionData.url`.
+  - **Tagi APK dla kanałów**: W `version.json` pole `apkUrl` na gałęzi `beta` MUSI wskazywać na tag `aktualizacja-beta` (`.../releases/download/aktualizacja-beta/GlikoControl_<version>-beta_OTA.apk`), a na gałęzi `main` na tag `aktualizacja` (`.../releases/download/aktualizacja/GlikoControl_<version>_OTA.apk`), aby fallback przy limicie GitHub API nie pobierał wydania z niewłaściwego kanału.
 
 - **Wielojęzyczność (i18n)**:
   - Zawsze dodawaj nowe klucze do obu słowników jednocześnie: `src/locales/pl/translation.json` oraz `src/locales/en/translation.json`.

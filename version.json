@@ -1,7 +1,7 @@
 {
     "version": "6.1.5",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_6.1.5_OTA.apk",
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_6.1.5-beta_OTA.apk",
     "buildNumber": 184,
     "forceUpdate": false,
     "whatsNew": "Wydanie 6.1.5 (Beta): Poprawiono wygląd kafelków węglowodanów i insuliny w statystykach na komputerze (liczby mieszczą się już w swoich polach). Dodano płynniejsze przejścia między zakładkami, wygodne zamykanie okna dodawania pomiaru cukru gestem przesunięcia w dół oraz usprawniono szybkość działania i oszczędzanie baterii.",
