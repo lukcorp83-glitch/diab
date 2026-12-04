@@ -1,7 +1,7 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
 import { Haptics } from '../../lib/haptics';
+import BottomSheet from './BottomSheet';
 
 interface PixelAlertDialogProps {
   isOpen: boolean;
@@ -55,22 +55,18 @@ export const PixelAlertDialog: React.FC<PixelAlertDialogProps> = ({
   const styles = getVariantStyles();
 
   return (
-    <AnimatePresence>
-      <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-        onClick={() => {
-          Haptics.tick();
-          onClose();
-        }}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          transition={{ type: "spring", damping: 25, stiffness: 350 }}
-          className="bg-white dark:bg-slate-900 rounded-[2.25rem] p-6 max-w-sm w-full shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4 text-center relative overflow-hidden"
-          onClick={(e) => e.stopPropagation()}
-        >
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={() => {
+        Haptics.tick();
+        onClose();
+      }}
+      zIndexClass="z-50"
+      maxWidthClass="max-w-sm"
+      variant="solid"
+      noPadding
+      className="p-6 space-y-4 text-center relative"
+    >
           {Icon && (
             <div className={`w-14 h-14 rounded-full ${styles.iconBg} flex items-center justify-center mx-auto transition-transform`}>
               <Icon size={28} strokeWidth={2.2} />
@@ -116,9 +112,7 @@ export const PixelAlertDialog: React.FC<PixelAlertDialogProps> = ({
               {confirmLabel}
             </button>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+    </BottomSheet>
   );
 };
 export default PixelAlertDialog;

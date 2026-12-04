@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
+import BottomSheet from '../common/BottomSheet';
 import { 
   X, 
   Swords, 
@@ -257,24 +256,16 @@ export default function MealBattleModal({
     onClose();
   };
 
-  if (!isOpen) return null;
-
-  const modalContent = (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/75 backdrop-blur-md">
-        {/* Tło klikalne do zamknięcia */}
-        <div className="absolute inset-0 -z-10" onClick={onClose} />
-
-        <motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 40, scale: 0.96 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-t-[2.5rem] sm:rounded-[2.5rem] border border-slate-200/80 dark:border-slate-800 shadow-2xl flex flex-col h-[90vh] max-h-[92dvh] sm:h-auto sm:max-h-[88vh] overflow-hidden select-none"
-        >
-          {/* Uchwyt do przeciągania na telefonach */}
-          <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mt-3 mb-1 sm:hidden shrink-0" />
-
+  return (
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      zIndexClass="z-[120]"
+      maxWidthClass="max-w-xl"
+      variant="solid"
+      noPadding
+      className="flex flex-col h-[90vh] max-h-[92dvh] sm:h-auto sm:max-h-[88vh] select-none"
+    >
           {/* Nagłówek Modalu */}
           <div className="px-5 pt-3 pb-3 flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 shrink-0">
             <div className="flex items-center gap-2.5">
@@ -737,13 +728,6 @@ export default function MealBattleModal({
               </button>
             )}
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+    </BottomSheet>
   );
-
-  if (typeof document !== 'undefined') {
-    return createPortal(modalContent, document.body);
-  }
-  return modalContent;
 }

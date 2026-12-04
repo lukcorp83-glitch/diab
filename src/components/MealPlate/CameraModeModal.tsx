@@ -1,6 +1,5 @@
 import React from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import BottomSheet from '../common/BottomSheet';
 import { X, Utensils, BookOpen, Tag, Sparkles, ChevronRight, Camera } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
@@ -25,8 +24,6 @@ export default function CameraModeModal({
 }: CameraModeModalProps) {
   const { t } = useTranslation();
   const lastAiMealScan = useMealPlateStore(state => state.lastAiMealScan);
-
-  if (!isOpen) return null;
 
   const modes = [
     {
@@ -60,15 +57,16 @@ export default function CameraModeModal({
     }
   ];
 
-  return createPortal(
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-lg overflow-hidden rounded-[2.5rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4"
-        >
+  return (
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      zIndexClass="z-50"
+      maxWidthClass="max-w-lg"
+      variant="solid"
+      noPadding
+      className="p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+    >
           {/* Nagłówek */}
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-3">
@@ -198,9 +196,6 @@ export default function CameraModeModal({
               ⚠️ {t('camera.approximate_note', { defaultValue: 'Wszystkie dane generowane ze zdjęć mają charakter wyłącznie poglądowy.' })}
             </span>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>,
-    document.body
+    </BottomSheet>
   );
 }

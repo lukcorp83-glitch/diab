@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { LogEntry, Product } from "../types";
+import BottomSheet from "./common/BottomSheet";
 import {
  X,
  Save,
@@ -290,29 +290,18 @@ export default function MealEditModal({
  }
  };
 
-  return createPortal(
-    <div 
-      onClick={onClose}
-      className="fixed inset-0 pt-safe pb-safe z-[100] flex items-end sm:items-center justify-center p-2 sm:p-4 bg-slate-950/40 backdrop-blur-sm overflow-y-auto"
-    >
-      <motion.div
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ top: 0.05, bottom: 0.5 }}
-        onDragEnd={(_e, info) => {
-          if (info.offset.y > 100 || info.velocity.y > 400) {
-            onClose();
-          }
-        }}
-        onClick={(e) => e.stopPropagation()}
-        initial={{ opacity: 0, scale: 0.95, y: 30 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-[2.5rem] sm:rounded-[3rem] shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden mt-auto sm:my-auto max-h-[92vh] flex flex-col"
+  return (
+    <>
+      <BottomSheet
+        isOpen={true}
+        onClose={onClose}
+        zIndexClass="z-[100]"
+        maxWidthClass="max-w-md"
+        variant="solid"
+        noPadding
+        className="max-h-[92vh] flex flex-col"
       >
         <div className="p-6 space-y-6 overflow-y-auto">
-          {/* Pixel Bottom Sheet Drag Handle */}
-          <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto -mt-2 mb-2 sm:hidden shrink-0" />
 
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
@@ -701,24 +690,19 @@ export default function MealEditModal({
  </button>
  </div>
  </div>
- </motion.div>
+ </BottomSheet>
 
- <AnimatePresence>
+ <BottomSheet
+   isOpen={!!expandedMeal}
+   onClose={() => setExpandedMeal(null)}
+   zIndexClass="z-[120]"
+   maxWidthClass="max-w-md"
+   variant="solid"
+   noPadding
+   className="bg-slate-50 dark:bg-slate-900 max-h-[90vh] flex flex-col"
+ >
  {expandedMeal && (
- <motion.div
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[120] flex items-end sm:items-center justify-center bg-black/60 p-4"
- >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-50 dark:bg-slate-900 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[3rem] p-8 shadow-2xl border border-slate-200 dark:border-slate-800 will-change-transform relative scrollbar-none"
- >
+ <div className="p-6 sm:p-8 overflow-y-auto relative scrollbar-none">
  <button
  onClick={() => setExpandedMeal(null)}
  className="absolute top-6 right-6 p-2 bg-slate-200 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors z-10"
@@ -769,12 +753,10 @@ export default function MealEditModal({
  
  {t('auto.dodaj_składniki', { defaultValue: i18n.t('auto.dodaj_skladniki', { defaultValue: "Dodaj Składniki" }) })}
  </button>
- </motion.div>
- </motion.div>
+ </div>
  )}
- </AnimatePresence>
- </div>,
- document.body,
+ </BottomSheet>
+ </>
  );
 }
 

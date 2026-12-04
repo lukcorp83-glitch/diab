@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { cn } from '../../lib/utils';
+import BottomSheet from '../common/BottomSheet';
 import { 
   Activity, Apple, Zap, Signal, ShieldAlert, X, BookOpen, 
   CheckCircle2, AlertTriangle, ChevronRight, PhoneCall, 
@@ -151,9 +151,15 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
       )}
 
       {/* Modal Poradnika Awaryjnego - Pełny Pakiet Bezpieczeństwa */}
-      {showEmergencyGuide && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-5 sm:p-6 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 relative space-y-4 max-h-[90vh] overflow-y-auto">
+      <BottomSheet
+        isOpen={showEmergencyGuide}
+        onClose={() => setShowEmergencyGuide(false)}
+        zIndexClass="z-[99999]"
+        maxWidthClass="max-w-lg"
+        variant="solid"
+        noPadding
+        className="p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+      >
             
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -361,10 +367,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
               <HeartHandshake size={15} />
               {t('auto.zamknij_poradnik', { defaultValue: 'Rozumiem, zamknij' })}
             </button>
-          </div>
-        </div>,
-        document.body
-      )}
+      </BottomSheet>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
 import { X, RefreshCw, Check, AlertTriangle, Sparkles, MapPin, Shield, Layers, HelpCircle, ChevronRight, RotateCcw } from 'lucide-react';
+import BottomSheet from './common/BottomSheet';
 import { UserSettings, LogEntry } from '../types';
 import { 
   ANATOMICAL_ZONES, 
@@ -181,11 +180,16 @@ export default function SiteRotationModal({
     }
   };
 
-  if (!isOpen) return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+  return (
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      zIndexClass="z-[9999]"
+      maxWidthClass="max-w-lg"
+      variant="solid"
+      noPadding
+      className="flex flex-col max-h-[92vh]"
+    >
         
         {/* Header */}
         <div className="p-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -484,8 +488,6 @@ export default function SiteRotationModal({
           )}
         </div>
 
-      </div>
-    </div>,
-    document.body
+    </BottomSheet>
   );
 }

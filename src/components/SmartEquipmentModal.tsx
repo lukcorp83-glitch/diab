@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Droplet, Signal, Cylinder, X, Check, ArrowRight, Sparkles, MapPin, ChevronDown } from 'lucide-react';
+import BottomSheet from './common/BottomSheet';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
@@ -50,9 +51,8 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
     return ANATOMICAL_ZONES.find(z => z.id === selectedSiteId) || recommended?.zone || ANATOMICAL_ZONES[0];
   }, [selectedSiteId, recommended]);
 
-  if (!type) return null;
-
   const handleConfirmAction = () => {
+    if (!type) return;
     requireParentalAuth(userSettings, 'canEditEquipment', {
       title: type === 'sensor' ? 'Wymiana Sensora 📡' : 'Wymiana Zbiorniczka 💉',
       description: 'Modyfikacja daty osprzętu wymaga autoryzacji Opiekuna. Podaj PIN rodzica, aby zatwierdzić.',
@@ -64,21 +64,15 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
-          onClick={onClose}
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="gpu-layer will-change-transform relative w-full max-w-md bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 max-h-[90vh] flex flex-col"
-        >
+    <BottomSheet
+      isOpen={!!type}
+      onClose={onClose}
+      zIndexClass="z-[100]"
+      maxWidthClass="max-w-md"
+      variant="solid"
+      noPadding
+      className="p-6 max-h-[90vh] flex flex-col"
+    >
           <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 blur-[40px] -mr-16 -mt-16 pointer-events-none" />
           
           <button 
@@ -262,8 +256,6 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
               </button>
             </div>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+    </BottomSheet>
   );
 }

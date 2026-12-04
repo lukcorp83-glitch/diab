@@ -10,6 +10,9 @@ interface BottomSheetProps {
   children: React.ReactNode;
   className?: string;
   maxWidthClass?: string;
+  zIndexClass?: string;
+  variant?: 'glass' | 'solid';
+  noPadding?: boolean;
 }
 
 /**
@@ -24,6 +27,9 @@ export default function BottomSheet({
   children,
   className,
   maxWidthClass = 'max-w-md',
+  zIndexClass = 'z-[100]',
+  variant = 'glass',
+  noPadding = false,
 }: BottomSheetProps) {
   const dragControls = useDragControls();
   const [mounted, setMounted] = React.useState(false);
@@ -43,7 +49,10 @@ export default function BottomSheet({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 pt-safe pb-safe z-[100] flex items-end sm:items-center justify-center bg-slate-950/45 backdrop-blur-md p-2 sm:p-4"
+          className={cn(
+            'fixed inset-0 pt-safe pb-safe flex items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-md p-2 sm:p-4',
+            zIndexClass
+          )}
         >
           <motion.div
             drag="y"
@@ -63,7 +72,11 @@ export default function BottomSheet({
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              'glass w-full rounded-t-[2.5rem] sm:rounded-[3rem] p-6 sm:p-10 shadow-2xl border border-white/20 dark:border-white/10 overflow-hidden',
+              'w-full rounded-t-[2.5rem] sm:rounded-[3rem] shadow-2xl overflow-hidden',
+              variant === 'glass'
+                ? 'glass border border-white/20 dark:border-white/10'
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800',
+              !noPadding && 'p-6 sm:p-10',
               maxWidthClass,
               className
             )}
@@ -71,7 +84,10 @@ export default function BottomSheet({
             {/* Dedykowany obszar uchwytu do ściągania w dół (tylko mobile) */}
             <div
               onPointerDown={(e) => dragControls.start(e)}
-              className="sm:hidden -mt-3 pt-2 pb-4 -mx-6 px-6 flex justify-center touch-none cursor-grab active:cursor-grabbing"
+              className={cn(
+                'sm:hidden flex justify-center touch-none cursor-grab active:cursor-grabbing shrink-0',
+                noPadding ? 'pt-3 pb-1.5 px-6' : '-mt-3 pt-2 pb-4 -mx-6 px-6'
+              )}
               aria-hidden="true"
             >
               <div className="w-12 h-1.5 bg-slate-400/50 dark:bg-slate-500/50 rounded-full" />

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { motion } from "motion/react";
 import { X, Save, Trash2, Syringe, Activity, Loader2, Droplets, RefreshCw, Calendar, MapPin } from "lucide-react";
+import BottomSheet from "./common/BottomSheet";
 import { LogEntry } from "../types";
 import { db } from "../lib/firebase";
 import { doc, updateDoc, deleteDoc, setDoc } from "firebase/firestore";
@@ -212,20 +212,14 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
   };
 
  return (
- <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 isolate">
- <motion.div
- initial={{ opacity: 0 }}
- animate={{ opacity: 1 }}
- exit={{ opacity: 0 }}
- onClick={onClose}
- className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
- />
- 
- <motion.div
- initial={{ opacity: 0, scale: 0.95, y: 20 }}
- animate={{ opacity: 1, scale: 1, y: 0 }}
- exit={{ opacity: 0, scale: 0.95, y: 20 }}
- className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]"
+ <BottomSheet
+   isOpen={true}
+   onClose={onClose}
+   zIndexClass="z-[200]"
+   maxWidthClass="max-w-lg"
+   variant="solid"
+   noPadding
+   className="flex flex-col max-h-[90vh]"
  >
  {/* Header */}
  <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl shrink-0">
@@ -389,7 +383,6 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
     </>
   )}
   </div>
-  </motion.div>
- </div>
+  </BottomSheet>
  );
 }

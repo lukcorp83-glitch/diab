@@ -4,6 +4,7 @@ import { getEffectiveUid, extractInfusionSite } from "../lib/utils";
 import { requireParentalAuth } from "../lib/childPermissions";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import BottomSheet from "./common/BottomSheet";
 
 const PAGE_SIZE = 40;
 import { LogEntry } from "../types";
@@ -205,21 +206,17 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
  />
  )}
 
+ <BottomSheet
+   isOpen={!!deletingLog}
+   onClose={() => !isDeleting && setDeletingLog(null)}
+   zIndexClass="z-[250]"
+   maxWidthClass="max-w-sm"
+   variant="solid"
+   noPadding
+   className="p-6 text-center"
+ >
  {deletingLog && (
-    <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 isolate">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={() => !isDeleting && setDeletingLog(null)}
-        className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
-      />
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 15 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 shadow-2xl relative overflow-hidden border border-slate-100 dark:border-slate-800 text-center z-10"
-      >
+   <>
         <div className="w-16 h-16 bg-rose-500/10 text-rose-500 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-inner">
           <Trash2 size={28} />
         </div>
@@ -246,9 +243,9 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
             Usuń
           </button>
         </div>
-      </motion.div>
-    </div>
-  )}
+   </>
+ )}
+ </BottomSheet>
  </AnimatePresence>
 
  <div className="flex items-center gap-4 mb-4">

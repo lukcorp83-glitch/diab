@@ -19,6 +19,7 @@ import { auth } from '../../lib/firebase';
 import { APP_VERSION, IS_BETA_CHANNEL } from '../../constants';
 import { PWA_VERSIONS, CURRENT_OTA_REVISION } from '../../constants/versions';
 import { NAV_SLOT_OPTIONS, resolveNavSlot, getNavSlotIcon } from '../../constants/navSlots';
+import BottomSheet from '../common/BottomSheet';
 import CloudPackageSync from '../CloudPackageSync';
 import SettingsTransfer from '../SettingsTransfer';
 import LocalSync from '../LocalSync';
@@ -1691,27 +1692,20 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
       </div>
 
     {/* Modal wyboru czwartego przycisku */}
-    <AnimatePresence>
-    {showNavSlotModal && (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.18 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 12 }}
-          transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-          className={cn(
-            "w-full max-w-lg rounded-[2.5rem] p-6 shadow-2xl border max-h-[85vh] flex flex-col relative",
-            settings.glassmorphismEnabled
-              ? "backdrop-blur-2xl bg-white/90 dark:bg-slate-900/90 border-white/40 dark:border-white/10"
-              : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
-          )}
-        >
+    <BottomSheet
+      isOpen={showNavSlotModal}
+      onClose={() => setShowNavSlotModal(false)}
+      zIndexClass="z-50"
+      maxWidthClass="max-w-lg"
+      variant="solid"
+      noPadding
+      className={cn(
+        "p-6 max-h-[85vh] flex flex-col relative",
+        settings.glassmorphismEnabled
+          ? "backdrop-blur-2xl bg-white/90 dark:bg-slate-900/90 border-white/40 dark:border-white/10"
+          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+      )}
+    >
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="text-lg font-black dark:text-white leading-tight">
@@ -1810,10 +1804,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
               </p>
             </div>
           )}
-        </motion.div>
-      </motion.div>
-    )}
-    </AnimatePresence>
+    </BottomSheet>
 
   </motion.div>
   </>

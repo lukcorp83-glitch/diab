@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
+import BottomSheet from '../common/BottomSheet';
 import { 
   X, 
   Sparkles, 
@@ -211,17 +211,17 @@ export default function AiMealVerificationModal({
     onConfirm(finalResult);
   };
 
-  return createPortal(
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.93, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.93, y: 20 }}
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden rounded-[2.5rem] bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 shadow-2xl"
-          id="ai-meal-verification-modal"
-        >
+  return (
+    <BottomSheet
+      isOpen={true}
+      onClose={onClose}
+      zIndexClass="z-[110]"
+      maxWidthClass="max-w-lg"
+      variant="solid"
+      noPadding
+      className="max-h-[90vh] flex flex-col bg-white dark:bg-slate-950"
+    >
+      <div id="ai-meal-verification-modal" className="flex flex-col flex-1 min-h-0">
           {/* Górna belka modalu */}
           <div className="pt-5 px-6 pb-4 border-b border-slate-100 dark:border-white/5 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
@@ -466,9 +466,7 @@ export default function AiMealVerificationModal({
               <span>{t('camera.confirm_add_plate', { defaultValue: 'Zatwierdź i wrzuć na Talerz' })}</span>
             </button>
           </div>
-        </motion.div>
       </div>
-    </AnimatePresence>,
-    document.body
+    </BottomSheet>
   );
 }

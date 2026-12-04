@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { Pill, CheckCircle2, Check, Clock, Package, Syringe, Droplets, Wind, X } from 'lucide-react';
+import BottomSheet from './common/BottomSheet';
 import { Medication } from '../types';
 import { cn, getEffectiveUid } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
@@ -274,15 +274,17 @@ export default function MedicationsWidget({ medications, size }: MedicationsWidg
       </div>
 
       {/* Okno Potwierdzenia Zażycia Leku montowane bezpośrednio do document.body */}
-      {confirmingMed && typeof document !== 'undefined' && createPortal(
-        <div 
-          onClick={() => setConfirmingMed(null)}
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-150"
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs sm:max-w-sm bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150"
-          >
+      <BottomSheet
+        isOpen={!!confirmingMed}
+        onClose={() => setConfirmingMed(null)}
+        zIndexClass="z-[99999]"
+        maxWidthClass="max-w-sm"
+        variant="solid"
+        noPadding
+        className="p-5 space-y-4"
+      >
+        {confirmingMed && (
+          <>
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shadow-inner shrink-0">
                 {React.createElement(getMedicationIcon(confirmingMed.name, confirmingMed.dosage), { size: 22 })}
@@ -335,10 +337,9 @@ export default function MedicationsWidget({ medications, size }: MedicationsWidg
                 {t('auto.potwierdz', { defaultValue: 'Potwierdź' })}
               </button>
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </>
+        )}
+      </BottomSheet>
     </div>
   );
 }
