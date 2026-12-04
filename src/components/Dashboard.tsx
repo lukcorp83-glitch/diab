@@ -80,6 +80,7 @@ import WeatherWidget from "./WeatherWidget";
 import DailyTirWidget from "./DailyTirWidget";
 import GlikoSenseIcon from "./GlikoSenseIcon";
 import DidYouKnowWidget from "./DidYouKnowWidget";
+const DashboardV2 = React.lazy(() => import('./dashboard/DashboardV2'));
 import { MLAnalyzer } from "../services/mlSugarAnalyzer";
 import { db } from "../lib/firebase";
 import { dbService } from "../services/databaseService";
@@ -473,6 +474,20 @@ export default function Dashboard({
   useEffect(() => {
     localStorage.setItem('glikosfera_layout_mode_v6', layoutMode);
   }, [layoutMode]);
+
+  const [useV2Layout, setUseV2Layout] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('gliko_dashboard_v2') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('gliko_dashboard_v2', String(useV2Layout));
+    } catch {}
+  }, [useV2Layout]);
 
   const [isEditingLayout, setIsEditingLayout] = useState(false);
   const [movingWidgetId, setMovingWidgetId] = useState<string | null>(null);
@@ -1556,6 +1571,71 @@ export default function Dashboard({
         />
       )}
 
+      {/* Przełącznik Klasyczny / Dashboard 2.0 (Beta) */}
+      <div className="px-2 flex justify-end">
+        <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/70 dark:border-white/10 shadow-sm">
+          <button
+            type="button"
+            onClick={() => {
+              Haptics.light();
+              setUseV2Layout(false);
+            }}
+            className={cn(
+              "relative px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer",
+              !useV2Layout ? "text-white" : "text-slate-500 dark:text-slate-400"
+            )}
+          >
+            {!useV2Layout && (
+              <motion.span
+                layoutId="dashboard-version-pill"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                className="absolute inset-0 rounded-xl bg-slate-800 dark:bg-accent-600 shadow-sm"
+              />
+            )}
+            <span className="relative z-10">Klasyczny</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              Haptics.light();
+              setUseV2Layout(true);
+            }}
+            className={cn(
+              "relative px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1",
+              useV2Layout ? "text-white" : "text-slate-500 dark:text-slate-400"
+            )}
+          >
+            {useV2Layout && (
+              <motion.span
+                layoutId="dashboard-version-pill"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                className="absolute inset-0 rounded-xl bg-indigo-500 shadow-sm"
+              />
+            )}
+            <span className="relative z-10">Nowy 2.0</span>
+          </button>
+        </div>
+      </div>
+
+      {useV2Layout ? (
+        <React.Suspense fallback={<div className="h-64 rounded-[2.5rem] bg-slate-200/50 dark:bg-slate-800/40 animate-pulse" />}>
+          <DashboardV2
+            logs={logs}
+            settings={settings}
+            lastG={lastG}
+            iob={iob}
+            todayStats={todayStats}
+            tir={tir}
+            trend={trend}
+            isInsulinMode={isInsulinMode}
+            setTab={setTab}
+            onOpenGlucoseModal={() => setIsGlucoseModalOpen(true)}
+            onEditLog={(log) => setEditingLog(log)}
+          />
+        </React.Suspense>
+      ) : (
+      <>
+
       {/* Pasek Pigułek - Linia 1 (Hydratacja, Pogoda, Bateria, Zbiornik) */}
       <div className="px-2 flex gap-2 overflow-x-auto scrollbar-none pb-1 mt-2">
          {!(settings.atAGlanceEnabled ?? true) && (
@@ -2291,6 +2371,8 @@ export default function Dashboard({
       </div>
 
 
+      </>
+      )}
       </>
       )}
 
