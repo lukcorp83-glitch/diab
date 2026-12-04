@@ -6,7 +6,6 @@ import {
   Syringe,
   Radio,
   Clock,
-  RotateCcw,
   Edit3,
   Activity,
 } from 'lucide-react';
@@ -15,6 +14,7 @@ import { cn, getTs } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
 import AnimatedNumber from '../common/AnimatedNumber';
 import BottomSheet from '../common/BottomSheet';
+import GlucoseChart from '../GlucoseChart';
 import { useAppStore } from '../../stores/useAppStore';
 
 interface DashboardV2Props {
@@ -26,12 +26,36 @@ interface DashboardV2Props {
   tir: { low: number; inRange: number; high: number };
   trend: { text?: string; label?: string; deltaText?: string; color?: string };
   isInsulinMode: boolean;
+  pumpStatus?: any;
   setTab: (t: string) => void;
   onOpenGlucoseModal: () => void;
   onEditLog: (log: LogEntry) => void;
 }
 
 type TimelineRangeHours = 3 | 6 | 12 | 24;
+
+function formatRemainingTime(remainingMs: number): { label: string; expired: boolean } {
+  if (remainingMs <= 0) {
+    const overdueH = Math.max(1, Math.floor(Math.abs(remainingMs) / 3600000));
+    const days = Math.floor(overdueH / 24);
+    const hours = overdueH % 24;
+    return {
+      label: days > 0 ? `Po terminie +${days}d ${hours}h` : `Po terminie +${hours}h`,
+      expired: true,
+    };
+  }
+  const totalHours = Math.floor(remainingMs / 3600000);
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  if (days > 0) {
+    return { label: `Za ${days}d ${hours}h`, expired: false };
+  }
+  if (totalHours > 0) {
+    return { label: `Za ${totalHours}h`, expired: false };
+  }
+  const mins = Math.max(1, Math.floor(remainingMs / 60000));
+  return { label: `Za ${mins} min`, expired: false };
+}
 
 export default function DashboardV2({
   logs,
@@ -42,12 +66,12 @@ export default function DashboardV2({
   tir,
   trend,
   isInsulinMode,
+  pumpStatus,
   setTab,
   onOpenGlucoseModal,
   onEditLog,
 }: DashboardV2Props) {
-  const [rangeHours, setRangeHours] = useState<TimelineRangeHours>(12);
-  const [scrubPct, setScrubPct] = useState<number>(100);
+  const [rangeHours, setRangeHours] = useState<TimelineRangeHours>(6);
   const [selectedEvent, setSelectedEvent] = useState<LogEntry | null>(null);
 
   const targetMin = settings.targetMin || 70;
@@ -56,7 +80,7 @@ export default function DashboardV2({
   const windowMs = rangeHours * 60 * 60 * 1000;
   const windowStart = now - windowMs;
 
-  // Szacowanie aktywnych węglowodanów (COB) z posiłków z ostatnich 3.5h (liniowe wchłanianie)
+  // Szacowanie aktywnych węglowodanów (COB) z posiłków z ostatnich 3.5h
   const cob = useMemo(() => {
     const cobWindowMs = 3.5 * 60 * 60 * 1000;
     let total = 0;
@@ -75,15 +99,6 @@ export default function DashboardV2({
     return Math.round(total);
   }, [logs, now]);
 
-  // Punkty glukozy w wybranym oknie czasu (posortowane rosnąco)
-  const glucosePoints = useMemo(() => {
-    return (logs || [])
-      .filter((l) => (l.type === 'glucose' || (l.type as any) === 'sgv') && getTs(l.timestamp) >= windowStart && getTs(l.timestamp) <= now)
-      .map((l) => ({ ts: getTs(l.timestamp), val: Number(l.value || 0) }))
-      .filter((p) => Number.isFinite(p.val) && p.val > 0)
-      .sort((a, b) => a.ts - b.ts);
-  }, [logs, windowStart, now]);
-
   // Zdarzenia na osi czasu (posiłki, dawki, wymiany osprzętu)
   const timelineEvents = useMemo(() => {
     return (logs || [])
@@ -92,98 +107,21 @@ export default function DashboardV2({
         if (ts < windowStart || ts > now) return false;
         return l.type === 'meal' || l.type === 'bolus' || l.type === 'site_change' || l.type === 'sensor_change';
       })
-      .sort((a, b) => getTs(a.timestamp) - getTs(b.timestamp))
-      .slice(-12);
+      .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp))
+      .slice(0, 16);
   }, [logs, windowStart, now]);
 
-  // Obliczanie ścieżki SVG dla wykresu z osią Y i marginesami
-  const svgW = 360;
-  const svgH = 168;
-  const padLeft = 32;
-  const padRight = 8;
-  const padTop = 14;
-  const padBottom = 10;
-
-  const minVal = useMemo(() => {
-    const vals = glucosePoints.map((p) => p.val);
-    const rawMin = Math.min(targetMin - 10, ...(vals.length ? vals : [70]));
-    return Math.max(35, Math.floor(rawMin / 10) * 10);
-  }, [glucosePoints, targetMin]);
-
-  const maxVal = useMemo(() => {
-    const vals = glucosePoints.map((p) => p.val);
-    const rawMax = Math.max(targetMax + 20, ...(vals.length ? vals : [180]));
-    return Math.ceil(rawMax / 10) * 10;
-  }, [glucosePoints, targetMax]);
-
-  const toX = (ts: number) => {
-    const ratio = (ts - windowStart) / Math.max(1, windowMs);
-    return padLeft + Math.max(0, Math.min(1, ratio)) * (svgW - padLeft - padRight);
-  };
-
-  const toY = (val: number) => {
-    const ratio = (val - minVal) / Math.max(1, maxVal - minVal);
-    const usableH = svgH - padTop - padBottom;
-    return Math.max(padTop, Math.min(svgH - padBottom, svgH - padBottom - ratio * usableH));
-  };
-
-  const linePath = useMemo(() => {
-    if (glucosePoints.length === 0) return '';
-    if (glucosePoints.length === 1) {
-      const x = toX(glucosePoints[0].ts);
-      const y = toY(glucosePoints[0].val);
-      return `M ${x.toFixed(1)} ${y.toFixed(1)}`;
-    }
-    // Płynne łączenie punktów wygładzoną krzywą (midpoint quadratic)
-    const pts = glucosePoints.map((p) => ({ x: toX(p.ts), y: toY(p.val) }));
-    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-    for (let i = 1; i < pts.length - 1; i++) {
-      const midX = (pts[i].x + pts[i + 1].x) / 2;
-      const midY = (pts[i].y + pts[i + 1].y) / 2;
-      d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${midX.toFixed(1)} ${midY.toFixed(1)}`;
-    }
-    const last = pts[pts.length - 1];
-    d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
-    return d;
-  }, [glucosePoints, windowStart, windowMs, minVal, maxVal]);
-
-  const areaPath = useMemo(() => {
-    if (glucosePoints.length < 2) return '';
-    const firstX = toX(glucosePoints[0].ts).toFixed(1);
-    const lastX = toX(glucosePoints[glucosePoints.length - 1].ts).toFixed(1);
-    const base = svgH - padBottom;
-    return `${linePath} L ${lastX} ${base} L ${firstX} ${base} Z`;
-  }, [linePath, glucosePoints]);
-
-  // Punkt pod kursorem suwaka
-  const scrubTargetTs = windowStart + (scrubPct / 100) * windowMs;
-  const scrubPoint = useMemo(() => {
-    if (glucosePoints.length === 0) return null;
-    let best = glucosePoints[0];
-    let bestDiff = Math.abs(best.ts - scrubTargetTs);
-    for (const p of glucosePoints) {
-      const diff = Math.abs(p.ts - scrubTargetTs);
-      if (diff < bestDiff) {
-        best = p;
-        bestDiff = diff;
-      }
-    }
-    return best;
-  }, [glucosePoints, scrubTargetTs]);
-
-  const nearestEvent = useMemo(() => {
-    if (!scrubPoint || timelineEvents.length === 0) return null;
-    let best: LogEntry | null = null;
-    let bestDiff = 25 * 60 * 1000; // max 25 min od punktu
-    for (const ev of timelineEvents) {
-      const diff = Math.abs(getTs(ev.timestamp) - scrubPoint.ts);
-      if (diff < bestDiff) {
-        best = ev;
-        bestDiff = diff;
-      }
-    }
-    return best;
-  }, [scrubPoint, timelineEvents]);
+  const todayAvgGlucose = useMemo(() => {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const todayStart = startOfDay.getTime();
+    const todayVals = (logs || [])
+      .filter((l) => (l.type === 'glucose' || (l.type as any) === 'sgv') && getTs(l.timestamp) >= todayStart)
+      .map((l) => Number(l.value || 0))
+      .filter((v) => Number.isFinite(v) && v > 0);
+    if (todayVals.length === 0) return 0;
+    return Math.round(todayVals.reduce((s, v) => s + v, 0) / todayVals.length);
+  }, [logs]);
 
   const currentGlucose = lastG ? Math.round(Number(lastG.value || 0)) : null;
   const lastAgeMin = lastG ? Math.max(0, Math.round((now - getTs(lastG.timestamp)) / 60000)) : null;
@@ -206,32 +144,32 @@ export default function DashboardV2({
           ? 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]'
           : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]';
 
-  // Czas osprzętu
-  const sensorStartRaw = (settings as any).sensorChangeDate || (settings as any).sensorStartDate;
-  const sensorHours = sensorStartRaw
-    ? Math.max(0, Math.floor((now - Number(sensorStartRaw)) / 3600000))
-    : null;
-  const siteHours = settings.infusionSetChangeDate
-    ? Math.max(0, Math.floor((now - Number(settings.infusionSetChangeDate)) / 3600000))
-    : null;
+  // Czas do końca Sensora i Wkłucia
+  const sensorStartRaw =
+    Number((settings as any).sensorChangeDate || localStorage.getItem('sensorChangeDate') || 0) || null;
+  const sensorTotalMs = (settings.sensorDurationDays || 10) * 24 * 60 * 60 * 1000;
+  const sensorRemainingMs = sensorStartRaw ? sensorStartRaw + sensorTotalMs - now : null;
+  const sensorInfo = sensorRemainingMs !== null ? formatRemainingTime(sensorRemainingMs) : null;
+  const sensorProgress =
+    sensorRemainingMs !== null
+      ? Math.max(0, Math.min(100, (sensorRemainingMs / sensorTotalMs) * 100))
+      : 0;
 
-  const todayAvgGlucose = useMemo(() => {
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
-    const todayStart = startOfDay.getTime();
-    const todayVals = (logs || [])
-      .filter((l) => (l.type === 'glucose' || (l.type as any) === 'sgv') && getTs(l.timestamp) >= todayStart)
-      .map((l) => Number(l.value || 0))
-      .filter((v) => Number.isFinite(v) && v > 0);
-    if (todayVals.length === 0) return 0;
-    return Math.round(todayVals.reduce((s, v) => s + v, 0) / todayVals.length);
-  }, [logs]);
+  const siteStartRaw =
+    Number(settings.infusionSetChangeDate || localStorage.getItem('infusionSetChangeDate') || 0) || null;
+  const siteTotalMs = (settings.infusionSetDurationDays || 3) * 24 * 60 * 60 * 1000;
+  const siteRemainingMs = siteStartRaw ? siteStartRaw + siteTotalMs - now : null;
+  const siteInfo = siteRemainingMs !== null ? formatRemainingTime(siteRemainingMs) : null;
+  const siteProgress =
+    siteRemainingMs !== null
+      ? Math.max(0, Math.min(100, (siteRemainingMs / siteTotalMs) * 100))
+      : 0;
 
   const formatEventLabel = (ev: LogEntry) => {
     if (ev.type === 'meal') return `🍽️ ${Math.round(Number(ev.value || 0))}g`;
     if (ev.type === 'bolus') return `💉 ${Number(ev.value || 0).toFixed(1)}j`;
-    if (ev.type === 'sensor_change') return '📡';
-    return '💧';
+    if (ev.type === 'sensor_change') return '📡 Sensor';
+    return '💧 Wkłucie';
   };
 
   return (
@@ -370,7 +308,7 @@ export default function DashboardV2({
         </div>
       )}
 
-      {/* 3. INTERAKTYWNA OŚ CZASU DNIA */}
+      {/* 3. PEŁNY WYKRES + OŚ ZDARZEŃ DNIA */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -378,14 +316,12 @@ export default function DashboardV2({
         className="glass-card !p-4 space-y-3 border border-white/50 dark:border-white/10 shadow-lg"
       >
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
+          <div>
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500 block">
               Oś czasu dnia
             </span>
-            <p className="text-xs font-bold dark:text-white truncate mt-0.5">
-              {scrubPoint
-                ? `${new Date(scrubPoint.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • ${Math.round(scrubPoint.val)} mg/dL${nearestEvent ? ` • ${formatEventLabel(nearestEvent)}` : ''}`
-                : 'Brak odczytów w wybranym oknie czasu'}
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              Pełny wykres i zdarzenia z ostatnich {rangeHours}h
             </p>
           </div>
 
@@ -399,10 +335,9 @@ export default function DashboardV2({
                   onClick={() => {
                     Haptics.light();
                     setRangeHours(h);
-                    setScrubPct(100);
                   }}
                   className={cn(
-                    'relative px-2 py-1 rounded-lg text-[10px] font-black transition-colors cursor-pointer',
+                    'relative px-2.5 py-1 rounded-lg text-[10px] font-black transition-colors cursor-pointer',
                     active ? 'text-white' : 'text-slate-500 dark:text-slate-400'
                   )}
                 >
@@ -420,258 +355,140 @@ export default function DashboardV2({
           </div>
         </div>
 
-        {/* Wykres SVG z osią Y, strefami kolorów i punktami zdarzeń */}
-        <div className="relative w-full pt-1">
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-44 overflow-visible">
-            <defs>
-              <linearGradient id="v2TimelineGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="v2StrokeGrad" gradientUnits="userSpaceOnUse" x1="0" y1={0} x2="0" y2={svgH}>
-                <stop offset={`${Math.max(0, Math.min(1, toY(targetMax) / svgH)) * 100}%`} stopColor="#f59e0b" />
-                <stop offset={`${Math.max(0, Math.min(1, toY(targetMax) / svgH)) * 100}%`} stopColor="#10b981" />
-                <stop offset={`${Math.max(0, Math.min(1, toY(targetMin) / svgH)) * 100}%`} stopColor="#10b981" />
-                <stop offset={`${Math.max(0, Math.min(1, toY(targetMin) / svgH)) * 100}%`} stopColor="#f43f5e" />
-              </linearGradient>
-            </defs>
+        {/* Pełny, czytelny GlucoseChart z aplikacji */}
+        <div className="w-full">
+          <GlucoseChart
+            hours={rangeHours}
+            targetMin={targetMin}
+            targetMax={targetMax}
+            theme={settings.theme || 'system'}
+            settings={settings}
+            pumpStatus={pumpStatus}
+          />
+        </div>
 
-            {/* Siatka i etykiety osi Y */}
-            {[maxVal, targetMax, Math.round((targetMax + targetMin) / 2), targetMin].map((tick) => {
-              const y = toY(tick);
-              const isThreshold = tick === targetMax || tick === targetMin;
-              return (
-                <g key={tick}>
-                  <line
-                    x1={padLeft}
-                    y1={y}
-                    x2={svgW - padRight}
-                    y2={y}
-                    stroke="currentColor"
-                    className={
-                      tick === targetMax
-                        ? 'text-amber-500/45'
-                        : tick === targetMin
-                          ? 'text-rose-500/45'
-                          : 'text-slate-300/40 dark:text-white/10'
-                    }
-                    strokeWidth={isThreshold ? 1.2 : 0.8}
-                    strokeDasharray={isThreshold ? '4 4' : '2 4'}
-                  />
-                  <text
-                    x={padLeft - 5}
-                    y={y + 3}
-                    textAnchor="end"
-                    className="fill-slate-400 dark:fill-slate-500 text-[9px] font-bold tabular-nums"
-                  >
-                    {tick}
-                  </text>
-                </g>
-              );
-            })}
+        {/* Interaktywny pasek zdarzeń w tym oknie czasu */}
+        {timelineEvents.length > 0 && (
+          <div className="pt-2 border-t border-slate-200/60 dark:border-white/10 space-y-1.5">
+            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block">
+              Zdarzenia na osi ({timelineEvents.length})
+            </span>
+            <div className="flex gap-2 overflow-x-auto scrollbar-none pb-1">
+              {timelineEvents.map((ev) => {
+                const badgeStyle =
+                  ev.type === 'meal'
+                    ? 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-amber-400'
+                    : ev.type === 'bolus'
+                      ? 'bg-indigo-500/10 border-indigo-500/25 text-indigo-600 dark:text-indigo-400'
+                      : 'bg-teal-500/10 border-teal-500/25 text-teal-600 dark:text-teal-400';
 
-            {/* Strefa docelowa */}
-            <rect
-              x={padLeft}
-              y={toY(targetMax)}
-              width={svgW - padLeft - padRight}
-              height={Math.max(8, toY(targetMin) - toY(targetMax))}
-              rx={6}
-              fill="#10b981"
-              opacity={0.08}
-            />
-
-            {areaPath && <path d={areaPath} fill="url(#v2TimelineGrad)" />}
-            {linePath && (
-              <path
-                d={linePath}
-                fill="none"
-                stroke="url(#v2StrokeGrad)"
-                strokeWidth={3}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            )}
-
-            {/* Kropki pojedynczych pomiarów, jeśli jest ich <= 45 */}
-            {glucosePoints.length <= 45 &&
-              glucosePoints.map((p, idx) => {
-                const dotColor =
-                  p.val < targetMin ? '#f43f5e' : p.val > targetMax ? '#f59e0b' : '#10b981';
                 return (
-                  <circle
-                    key={`${p.ts}-${idx}`}
-                    cx={toX(p.ts)}
-                    cy={toY(p.val)}
-                    r={2.5}
-                    fill={dotColor}
-                    opacity={0.85}
-                  />
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => {
+                      Haptics.light();
+                      setSelectedEvent(ev);
+                    }}
+                    className={cn(
+                      'shrink-0 px-3 py-1.5 rounded-2xl border text-[10px] font-black flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer',
+                      badgeStyle
+                    )}
+                  >
+                    <span className="opacity-70 tabular-nums">
+                      {new Date(getTs(ev.timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                    <span>{formatEventLabel(ev)}</span>
+                  </button>
                 );
               })}
-
-            {/* Pionowe linie łączące zdarzenia z krzywą */}
-            {timelineEvents.map((ev) => {
-              const x = toX(getTs(ev.timestamp));
-              const lineColor =
-                ev.type === 'meal' ? '#f59e0b' : ev.type === 'bolus' ? '#6366f1' : '#14b8a6';
-              return (
-                <line
-                  key={`guide-${ev.id}`}
-                  x1={x}
-                  y1={padTop}
-                  x2={x}
-                  y2={svgH - padBottom}
-                  stroke={lineColor}
-                  strokeWidth={1}
-                  strokeDasharray="2 3"
-                  opacity={0.35}
-                />
-              );
-            })}
-
-            {scrubPoint && (() => {
-              const cx = toX(scrubPoint.ts);
-              const cy = toY(scrubPoint.val);
-              const dotColor =
-                scrubPoint.val < targetMin ? '#f43f5e' : scrubPoint.val > targetMax ? '#f59e0b' : '#10b981';
-              const pillX = Math.max(padLeft + 22, Math.min(svgW - padRight - 22, cx));
-              const pillY = cy < 32 ? cy + 20 : cy - 16;
-              return (
-                <>
-                  <line
-                    x1={cx}
-                    y1={padTop}
-                    x2={cx}
-                    y2={svgH - padBottom}
-                    stroke="currentColor"
-                    className="text-slate-500 dark:text-slate-300"
-                    strokeWidth={1.5}
-                    strokeDasharray="3 3"
-                    opacity={0.7}
-                  />
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={6}
-                    fill={dotColor}
-                    stroke="white"
-                    strokeWidth={2.5}
-                  />
-                  <rect
-                    x={pillX - 20}
-                    y={pillY - 10}
-                    width={40}
-                    height={17}
-                    rx={8.5}
-                    fill={dotColor}
-                  />
-                  <text
-                    x={pillX}
-                    y={pillY + 2}
-                    textAnchor="middle"
-                    className="fill-white text-[10px] font-black tabular-nums"
-                  >
-                    {Math.round(scrubPoint.val)}
-                  </text>
-                </>
-              );
-            })()}
-          </svg>
-
-          {/* Znaczniki wpisów bezpośrednio na osi czasu (z przesunięciem warstw przy zagęszczeniu) */}
-          <div
-            className="relative h-10 border-t border-slate-200/70 dark:border-white/10 mt-1"
-            style={{ marginLeft: `${(padLeft / svgW) * 100}%`, marginRight: `${(padRight / svgW) * 100}%` }}
-          >
-            {timelineEvents.map((ev, idx) => {
-              const leftPct = Math.max(5, Math.min(95, ((getTs(ev.timestamp) - windowStart) / Math.max(1, windowMs)) * 100));
-              const badgeStyle =
-                ev.type === 'meal'
-                  ? 'border-amber-500/35 text-amber-600 dark:text-amber-400'
-                  : ev.type === 'bolus'
-                    ? 'border-indigo-500/35 text-indigo-600 dark:text-indigo-400'
-                    : 'border-teal-500/35 text-teal-600 dark:text-teal-400';
-
-              return (
-                <button
-                  key={ev.id}
-                  type="button"
-                  onClick={() => {
-                    Haptics.light();
-                    setSelectedEvent(ev);
-                  }}
-                  style={{ left: `${leftPct}%`, top: idx % 2 === 0 ? '-11px' : '11px' }}
-                  className={cn(
-                    'absolute -translate-x-1/2 px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border text-[10px] font-black shadow-sm cursor-pointer active:scale-95 transition-transform whitespace-nowrap',
-                    badgeStyle
-                  )}
-                >
-                  {formatEventLabel(ev)}
-                </button>
-              );
-            })}
+            </div>
           </div>
-        </div>
-
-        {/* Suwak przeszukiwania osi czasu */}
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={scrubPct}
-              onChange={(e) => setScrubPct(Number(e.target.value))}
-              aria-label="Przesuń po osi czasu"
-              className="flex-1 accent-indigo-500 cursor-pointer"
-            />
-            {scrubPct < 98 && (
-              <button
-                type="button"
-                onClick={() => {
-                  Haptics.light();
-                  setScrubPct(100);
-                }}
-                className="px-2.5 py-1 rounded-xl text-[10px] font-black bg-indigo-500 text-white flex items-center gap-1 shrink-0 active:scale-95 transition-transform cursor-pointer"
-              >
-                <RotateCcw size={11} />
-                Teraz
-              </button>
-            )}
-          </div>
-          <div className="flex justify-between text-[10px] font-bold text-slate-400">
-            <span>{new Date(windowStart).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-            <span>{new Date(windowStart + windowMs / 2).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-            <span>Teraz</span>
-          </div>
-        </div>
+        )}
       </motion.div>
 
-      {/* 4. STAN OSPRZĘTU */}
+      {/* 4. STAN OSPRZĘTU — ODLICZANIE CZASU DO KOŃCA */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="glass-card !p-3.5 flex items-center gap-3 border border-white/50 dark:border-white/5">
-          <div className="w-9 h-9 rounded-2xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
-            <Radio size={17} />
+        <div
+          onClick={() => {
+            Haptics.light();
+            useAppStore.getState().setInitialAction('devices');
+            setTab('profile');
+          }}
+          className="glass-card !p-3.5 space-y-2 border border-white/50 dark:border-white/5 cursor-pointer active:scale-[0.98] transition-transform"
+        >
+          <div className="flex items-center gap-2.5">
+            <div
+              className={cn(
+                'w-9 h-9 rounded-2xl flex items-center justify-center shrink-0',
+                sensorInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-indigo-500/15 text-indigo-500'
+              )}
+            >
+              <Radio size={17} />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
+                Sensor (do końca)
+              </span>
+              <span
+                className={cn(
+                  'text-xs font-black truncate block',
+                  sensorInfo?.expired ? 'text-rose-500' : 'dark:text-white'
+                )}
+              >
+                {sensorInfo ? sensorInfo.label : 'Brak daty'}
+              </span>
+            </div>
           </div>
-          <div className="min-w-0">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">Sensor</span>
-            <span className="text-xs font-black dark:text-white truncate block">
-              {sensorHours !== null ? `${Math.floor(sensorHours / 24) + 1} dzień (${sensorHours}h)` : 'Brak daty'}
-            </span>
-          </div>
+          {sensorInfo && (
+            <div className="h-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+              <div
+                className={cn('h-full rounded-full', sensorInfo.expired ? 'bg-rose-500' : 'bg-indigo-500')}
+                style={{ width: `${sensorProgress}%` }}
+              />
+            </div>
+          )}
         </div>
 
-        <div className="glass-card !p-3.5 flex items-center gap-3 border border-white/50 dark:border-white/5">
-          <div className="w-9 h-9 rounded-2xl bg-teal-500/15 text-teal-500 flex items-center justify-center shrink-0">
-            <Droplet size={17} />
+        <div
+          onClick={() => {
+            Haptics.light();
+            useAppStore.getState().setInitialAction('devices');
+            setTab('profile');
+          }}
+          className="glass-card !p-3.5 space-y-2 border border-white/50 dark:border-white/5 cursor-pointer active:scale-[0.98] transition-transform"
+        >
+          <div className="flex items-center gap-2.5">
+            <div
+              className={cn(
+                'w-9 h-9 rounded-2xl flex items-center justify-center shrink-0',
+                siteInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-teal-500/15 text-teal-500'
+              )}
+            >
+              <Droplet size={17} />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
+                Wkłucie (do końca)
+              </span>
+              <span
+                className={cn(
+                  'text-xs font-black truncate block',
+                  siteInfo?.expired ? 'text-rose-500' : 'dark:text-white'
+                )}
+              >
+                {siteInfo ? siteInfo.label : 'Brak daty'}
+              </span>
+            </div>
           </div>
-          <div className="min-w-0">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">Wkłucie</span>
-            <span className="text-xs font-black dark:text-white truncate block">
-              {siteHours !== null ? `${siteHours}h temu` : 'Brak daty'}
-            </span>
-          </div>
+          {siteInfo && (
+            <div className="h-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+              <div
+                className={cn('h-full rounded-full', siteInfo.expired ? 'bg-rose-500' : 'bg-teal-500')}
+                style={{ width: `${siteProgress}%` }}
+              />
+            </div>
+          )}
         </div>
       </div>
 

@@ -1617,25 +1617,6 @@ export default function Dashboard({
         </div>
       </div>
 
-      {useV2Layout ? (
-        <React.Suspense fallback={<div className="h-64 rounded-[2.5rem] bg-slate-200/50 dark:bg-slate-800/40 animate-pulse" />}>
-          <DashboardV2
-            logs={logs}
-            settings={settings}
-            lastG={lastG}
-            iob={iob}
-            todayStats={todayStats}
-            tir={tir}
-            trend={trend}
-            isInsulinMode={isInsulinMode}
-            setTab={setTab}
-            onOpenGlucoseModal={() => setIsGlucoseModalOpen(true)}
-            onEditLog={(log) => setEditingLog(log)}
-          />
-        </React.Suspense>
-      ) : (
-      <>
-
       {/* Pasek Pigułek - Linia 1 (Hydratacja, Pogoda, Bateria, Zbiornik) */}
       <div className="px-2 flex gap-2 overflow-x-auto scrollbar-none pb-1 mt-2">
          {!(settings.atAGlanceEnabled ?? true) && (
@@ -1750,6 +1731,26 @@ export default function Dashboard({
              );
            })}
       </div>
+
+      {useV2Layout ? (
+        <React.Suspense fallback={<div className="h-64 rounded-[2.5rem] bg-slate-200/50 dark:bg-slate-800/40 animate-pulse" />}>
+          <DashboardV2
+            logs={logs}
+            settings={settings}
+            lastG={lastG}
+            iob={iob}
+            todayStats={todayStats}
+            tir={tir}
+            trend={trend}
+            isInsulinMode={isInsulinMode}
+            pumpStatus={pumpStatus}
+            setTab={setTab}
+            onOpenGlucoseModal={() => setIsGlucoseModalOpen(true)}
+            onEditLog={(log) => setEditingLog(log)}
+          />
+        </React.Suspense>
+      ) : (
+      <>
 
       <div className="relative flex items-center justify-center px-2 min-h-[40px]">
         <div className="absolute left-2 flex items-baseline gap-2 z-10 pointer-events-none">
