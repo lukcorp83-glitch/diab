@@ -197,6 +197,19 @@ export function AppLayout({
     }
   };
 
+  const tabOrder = ['chart', 'dashboard', 'database', 'meal', 'ai', 'profile'];
+  const prevTabRef = React.useRef<string>(activeTab);
+  const tabDirection = React.useMemo(() => {
+    const prevIdx = tabOrder.indexOf(prevTabRef.current);
+    const nextIdx = tabOrder.indexOf(activeTab);
+    if (prevIdx === -1 || nextIdx === -1 || prevIdx === nextIdx) return 1;
+    return nextIdx > prevIdx ? 1 : -1;
+  }, [activeTab]);
+
+  React.useEffect(() => {
+    prevTabRef.current = activeTab;
+  }, [activeTab]);
+
   const handleQuickAdd = async (s: any) => {
     if (s.carbs > 0) {
       if (!user) return;
@@ -384,12 +397,15 @@ export function AppLayout({
           ref={mainRef}
           className="flex-1 max-w-md md:max-w-5xl lg:max-w-7xl mx-auto w-full relative overflow-y-auto overscroll-y-auto overflow-x-hidden no-scrollbar"
         >
-          <div
+          <motion.div
             key={activeTab}
-            className="w-full min-h-full p-4 pb-32 flex flex-col animate-in fade-in duration-100"
+            initial={userSettings?.ecoMode ? false : { x: tabDirection * 16, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={userSettings?.ecoMode ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full min-h-full p-4 pb-32 flex flex-col"
           >
             {children}
-          </div>
+          </motion.div>
         </main>
         {/* Navigation */}
         {!isShortcutMode && (
