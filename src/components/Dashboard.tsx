@@ -1609,7 +1609,7 @@ export default function Dashboard({
               <motion.span
                 layoutId="dashboard-version-pill"
                 transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-xl bg-indigo-500 shadow-sm"
+                className="absolute inset-0 rounded-xl bg-accent-500 shadow-sm"
               />
             )}
             <span className="relative z-10">Nowy 2.0</span>

@@ -29,7 +29,7 @@ interface GlikoWidgetProps {
   compact?: boolean;
 }
 
-const FloatingTrendArrow = ({ trend }: { trend: NonNullable<GlikoWidgetProps['trend']> }) => {
+export const FloatingTrendArrow = ({ trend }: { trend: { icon?: React.ReactNode; color?: string; direction?: string } }) => {
   const dir = trend.direction || '';
   const isUp = dir === 'UP' || dir === 'UP_FAST';
   const isDown = dir === 'DOWN' || dir === 'DOWN_FAST';
