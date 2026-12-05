@@ -14,13 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '6.1.6';
+export const CURRENT_VERSION = '7.0.1';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.1",
+    date: "2026-12-05",
+    title: "Nowy Ekran Główny 2.0 (Podgląd) z Interaktywną Osią Czasu",
+    changes: [
+      "Dodano przełącznik «Klasyczny / Nowy 2.0» na górze ekranu głównego – możesz swobodnie testować nowy układ i wracać do poprzedniego w dowolnej chwili",
+      "Nowy widok łączy czytelniejszą Kartę Stanu (odczyt, trend, IOB, COB i pasek dzisiejszego zakresu) z paskiem 4 szybkich akcji pod kciukiem",
+      "Wpięto pełny wykres (3h / 6h / 12h / 24h) z przesuwanym suwakiem Osi Czasu oraz przewijanym paskiem zdarzeń dnia otwierającym szybki podgląd i edycję",
+      "Karty Sensora i Wkłucia odliczają teraz pozostały czas do końca działania, a paski pigułek z normalnej wersji są widoczne w obu układach"
+    ]
+  },
+  {
     version: "6.1.6",
     date: "2026-12-04",
     title: "Powiększany Podgląd Dnia, Wysuwane Okna i Płynniejsze Animacje",
@@ -64,23 +75,23 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Rozszerzono bazę żywności do 565 unikalnych produktów i dodano strzałki oraz przeciąganie myszką na pasku kategorii",
       "Dodano usuwanie i odpinanie zleceń NFZ, poprawną deklinację dni («1 dzień») oraz pełny opis sytości w Talerzu",
       "Poprawiono kontrast trybu ciemnego w Centrum Powiadomień oraz przełącznikach PixelSwitch"
-    ]
-  },
-  {
-    version: "6.1.2",
-    date: "2026-12-01",
-    title: "Widżet Cukier + IOB i Poprawki Trybu Ciemnego",
-    changes: [
-      "Dodano nowy widżet ekranu głównego Androida «Cukier + Aktywna Insulina (IOB)» wyświetlający odczyt glikemii, trend, deltę oraz ilość aktywnej insuliny (IOB)",
-      "Wdrożono pobieranie aktywnej insuliny w tle z Nightscout (devicestatus.json) oraz natychmiastową synchronizację z aplikacji i xDrip+",
-      "Wyeliminowano problem czarnej czcionki na ciemnym tle w Centrum Powiadomień (również przy motywie systemowym)",
-      "Naprawiono kontrast ptaszka w przełącznikach PixelSwitch w trybie ciemnym Material 3"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.1",
+    date: "2026-12-05",
+    title: "Nowy Ekran Główny 2.0 (Podgląd) z Interaktywną Osią Czasu",
+    changes: [
+      "Dodano przełącznik «Klasyczny / Nowy 2.0» na górze ekranu głównego – możesz swobodnie testować nowy układ i wracać do poprzedniego w dowolnej chwili",
+      "Nowy widok łączy czytelniejszą Kartę Stanu (odczyt, trend, IOB, COB i pasek dzisiejszego zakresu) z paskiem 4 szybkich akcji pod kciukiem",
+      "Wpięto pełny wykres (3h / 6h / 12h / 24h) z przesuwanym suwakiem Osi Czasu oraz przewijanym paskiem zdarzeń dnia otwierającym szybki podgląd i edycję",
+      "Karty Sensora i Wkłucia odliczają teraz pozostały czas do końca działania, a paski pigułek z normalnej wersji są widoczne w obu układach"
+    ]
+  },
+  {
     version: "6.1.6",
     date: "2026-12-04",
     title: "Powiększany Podgląd Dnia, Wysuwane Okna i Płynniejsze Animacje",
@@ -124,17 +135,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Rozszerzono bazę żywności do 565 unikalnych produktów i dodano strzałki oraz przeciąganie myszką na pasku kategorii",
       "Dodano usuwanie i odpinanie zleceń NFZ, poprawną deklinację dni («1 dzień») oraz pełny opis sytości w Talerzu",
       "Poprawiono kontrast trybu ciemnego w Centrum Powiadomień oraz przełącznikach PixelSwitch"
-    ]
-  },
-  {
-    version: "6.1.2",
-    date: "2026-12-01",
-    title: "Widżet Cukier + IOB i Poprawki Trybu Ciemnego",
-    changes: [
-      "Dodano nowy widżet ekranu głównego Androida «Cukier + Aktywna Insulina (IOB)» wyświetlający odczyt glikemii, trend, deltę oraz ilość aktywnej insuliny (IOB)",
-      "Wdrożono pobieranie aktywnej insuliny w tle z Nightscout (devicestatus.json) oraz natychmiastową synchronizację z aplikacji i xDrip+",
-      "Wyeliminowano problem czarnej czcionki na ciemnym tle w Centrum Powiadomień (również przy motywie systemowym)",
-      "Naprawiono kontrast ptaszka w przełącznikach PixelSwitch w trybie ciemnym Material 3"
     ]
   }
 ];

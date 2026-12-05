@@ -1,10 +1,10 @@
 {
-    "version": "6.1.6",
+    "version": "7.0.1",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_6.1.6-beta_OTA.apk",
-    "buildNumber": 185,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.1-beta_OTA.apk",
+    "buildNumber": 186,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 6.1.6 (Beta): Dodano powiększany podgląd dnia w Statystykach z rozmyciem tła oraz wygodne przechodzenie między dniami gestem przesunięcia palcem. Ujednolicono wysuwane z dołu okna z zamykaniem gestem w całej aplikacji, poprawiono sprawdzanie aktualizacji (bez zbędnego przeładowywania, gdy masz już najnowszą wersję) oraz dodano płynne animacje liczb, filtrów i kafelków.",
-    "whatsNewEn": "Release 6.1.6 (Beta): Added an expandable day summary card in Statistics with background blur and swipe navigation between days. Unified bottom sheets with swipe-to-dismiss across the app, improved update checking so it notifies when you are already up to date, and added smooth animations for numbers, filters, and tiles.",
-    "otaRevision": 345
+    "whatsNew": "Wydanie 7.0.1 (Beta): Wprowadzono podglądowy Nowy Ekran Główny 2.0 z możliwością przełączania między widokiem Klasycznym a Nowym 2.0 w dowolnym momencie. Nowy widok łączy Kartę Stanu, pasek 4 szybkich akcji, pełny wykres z zakresem 3h–24h, przesuwany suwak Osi Czasu, klikalne zdarzenia dnia oraz odliczanie czasu do końca sensora i wkłucia – przy zachowaniu wszystkich pasków pigułek.",
+    "whatsNewEn": "Release 7.0.1 (Beta): Introduced the opt-in Dashboard 2.0 preview with instant switching between Classic and New 2.0 views. The new layout combines the Status Hero Card, 4 quick actions, full 3h–24h glucose chart, interactive timeline scrubber slider, clickable day events, and remaining time countdowns for sensor and infusion set – while keeping all status pills visible.",
+    "otaRevision": 346
 }
