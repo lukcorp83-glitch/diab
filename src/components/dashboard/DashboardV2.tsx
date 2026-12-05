@@ -77,7 +77,7 @@ export default function DashboardV2({
   lastG,
   iob,
   todayStats: _todayStats,
-  tir,
+  tir: _tir,
   trend,
   isInsulinMode,
   pumpStatus,
@@ -184,7 +184,7 @@ export default function DashboardV2({
     return best;
   }, [scrubPoint, timelineEvents]);
 
-  const todayAvgGlucose = useMemo(() => {
+  const { todayAvgGlucose, todayTir } = useMemo(() => {
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
     const todayStart = startOfDay.getTime();
@@ -192,9 +192,33 @@ export default function DashboardV2({
       .filter((l) => (l.type === 'glucose' || (l.type as any) === 'sgv') && getTs(l.timestamp) >= todayStart)
       .map((l) => Number(l.value || 0))
       .filter((v) => Number.isFinite(v) && v > 0);
-    if (todayVals.length === 0) return 0;
-    return Math.round(todayVals.reduce((s, v) => s + v, 0) / todayVals.length);
-  }, [logs]);
+    if (todayVals.length === 0) {
+      return {
+        todayAvgGlucose: 0,
+        todayTir: { hasData: false, low: 0, inRange: 0, high: 0 },
+      };
+    }
+    let lowCount = 0;
+    let highCount = 0;
+    let inRangeCount = 0;
+    let sum = 0;
+    for (const v of todayVals) {
+      sum += v;
+      if (v < targetMin) lowCount++;
+      else if (v > targetMax) highCount++;
+      else inRangeCount++;
+    }
+    const total = todayVals.length;
+    return {
+      todayAvgGlucose: Math.round(sum / total),
+      todayTir: {
+        hasData: true,
+        low: Math.round((lowCount / total) * 100),
+        inRange: Math.round((inRangeCount / total) * 100),
+        high: Math.round((highCount / total) * 100),
+      },
+    };
+  }, [logs, targetMin, targetMax]);
 
   const currentGlucose = lastG ? Math.round(Number(lastG.value || 0)) : null;
   const lastAgeMin = lastG ? Math.max(0, Math.round((now - getTs(lastG.timestamp)) / 60000)) : null;
@@ -345,16 +369,16 @@ export default function DashboardV2({
           <div className="flex justify-between items-center text-[11px]">
             <span className="font-bold uppercase tracking-wider text-slate-400">Dzisiaj w zakresie</span>
             <span className="font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
-              <AnimatedNumber value={tir.inRange} suffix="%" />{' '}
+              {todayTir.hasData ? <AnimatedNumber value={todayTir.inRange} suffix="%" /> : '—'}{' '}
               <span className="text-slate-400 font-semibold">
                 {todayAvgGlucose > 0 ? `• śr. ${todayAvgGlucose}` : ''}
               </span>
             </span>
           </div>
           <div className="h-2.5 rounded-full bg-slate-200/70 dark:bg-slate-800/80 overflow-hidden flex p-0.5 gap-0.5">
-            {tir.low > 0 && <div className="h-full rounded-full bg-rose-500 transition-all duration-500" style={{ width: `${tir.low}%` }} />}
-            <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${Math.max(2, tir.inRange)}%` }} />
-            {tir.high > 0 && <div className="h-full rounded-full bg-amber-500 transition-all duration-500" style={{ width: `${tir.high}%` }} />}
+            {todayTir.low > 0 && <div className="h-full rounded-full bg-rose-500 transition-all duration-500" style={{ width: `${todayTir.low}%` }} />}
+            {todayTir.hasData && <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${Math.max(2, todayTir.inRange)}%` }} />}
+            {todayTir.high > 0 && <div className="h-full rounded-full bg-amber-500 transition-all duration-500" style={{ width: `${todayTir.high}%` }} />}
           </div>
         </div>
       </motion.div>
