@@ -626,98 +626,78 @@ export default function DashboardV2({
         )}
       </motion.div>
 
-      {/* 4. STAN OSPRZĘTU — ODLICZANIE CZASU DO KOŃCA */}
+      {/* 4. STAN OSPRZĘTU — IDENTYCZNY UKŁAD I WYRÓWNANIE NA KAŻDYM EKRANIE */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.12 }}
-        className="grid grid-cols-2 gap-2.5"
+        className="grid grid-cols-2 gap-2.5 items-stretch"
       >
-        <motion.div
-          whileTap={{ scale: 0.96 }}
-          transition={{ type: 'spring', stiffness: 460, damping: 26 }}
-          onClick={() => {
-            Haptics.light();
-            useAppStore.getState().setInitialAction('devices');
-            setTab('profile');
-          }}
-          className={cn(cardSurface, '!p-3.5 space-y-2 rounded-[1.75rem] cursor-pointer')}
-        >
-          <div className="flex items-center gap-2.5">
-            <div
-              className={cn(
-                'w-9 h-9 rounded-2xl flex items-center justify-center shrink-0',
-                sensorInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-accent-500/15 text-accent-500'
-              )}
-            >
-              <Radio size={17} />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
-                Sensor (do końca)
-              </span>
-              <span
+        {[
+          {
+            id: 'sensor',
+            title: 'Sensor',
+            info: sensorInfo,
+            progress: sensorProgress,
+            icon: <Radio size={17} />,
+            iconTone: 'bg-accent-500/15 text-accent-500',
+            barTone: 'bg-accent-500',
+          },
+          {
+            id: 'site',
+            title: 'Wkłucie',
+            info: siteInfo,
+            progress: siteProgress,
+            icon: <Droplet size={17} />,
+            iconTone: 'bg-teal-500/15 text-teal-500',
+            barTone: 'bg-teal-500',
+          },
+        ].map((item) => (
+          <motion.div
+            key={item.id}
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 26 }}
+            onClick={() => {
+              Haptics.light();
+              useAppStore.getState().setInitialAction('devices');
+              setTab('profile');
+            }}
+            className={cn(cardSurface, '!p-3.5 h-full flex flex-col justify-between gap-2.5 rounded-[1.75rem] cursor-pointer')}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
                 className={cn(
-                  'text-xs font-black truncate block',
-                  sensorInfo?.expired ? 'text-rose-500' : 'dark:text-white'
+                  'w-9 h-9 rounded-2xl flex items-center justify-center shrink-0',
+                  item.info?.expired ? 'bg-rose-500/15 text-rose-500' : item.iconTone
                 )}
               >
-                {sensorInfo ? sensorInfo.label : 'Brak daty'}
-              </span>
+                {item.icon}
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block whitespace-nowrap truncate leading-tight">
+                  {item.title} • do końca
+                </span>
+                <span
+                  className={cn(
+                    'text-xs font-black block whitespace-nowrap truncate tabular-nums leading-tight mt-0.5',
+                    item.info?.expired ? 'text-rose-500' : 'dark:text-white'
+                  )}
+                >
+                  {item.info ? item.info.label : 'Brak daty'}
+                </span>
+              </div>
             </div>
-          </div>
-          {sensorInfo && (
-            <div className="h-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden mt-auto">
               <div
-                className={cn('h-full rounded-full transition-all duration-500', sensorInfo.expired ? 'bg-rose-500' : 'bg-accent-500')}
-                style={{ width: `${sensorProgress}%` }}
-              />
-            </div>
-          )}
-        </motion.div>
-
-        <motion.div
-          whileTap={{ scale: 0.96 }}
-          transition={{ type: 'spring', stiffness: 460, damping: 26 }}
-          onClick={() => {
-            Haptics.light();
-            useAppStore.getState().setInitialAction('devices');
-            setTab('profile');
-          }}
-          className={cn(cardSurface, '!p-3.5 space-y-2 rounded-[1.75rem] cursor-pointer')}
-        >
-          <div className="flex items-center gap-2.5">
-            <div
-              className={cn(
-                'w-9 h-9 rounded-2xl flex items-center justify-center shrink-0',
-                siteInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-teal-500/15 text-teal-500'
-              )}
-            >
-              <Droplet size={17} />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">
-                Wkłucie (do końca)
-              </span>
-              <span
                 className={cn(
-                  'text-xs font-black truncate block',
-                  siteInfo?.expired ? 'text-rose-500' : 'dark:text-white'
+                  'h-full rounded-full transition-all duration-500',
+                  item.info?.expired ? 'bg-rose-500' : item.barTone
                 )}
-              >
-                {siteInfo ? siteInfo.label : 'Brak daty'}
-              </span>
-            </div>
-          </div>
-          {siteInfo && (
-            <div className="h-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
-              <div
-                className={cn('h-full rounded-full transition-all duration-500', siteInfo.expired ? 'bg-rose-500' : 'bg-teal-500')}
-                style={{ width: `${siteProgress}%` }}
+                style={{ width: `${item.info ? item.progress : 0}%` }}
               />
             </div>
-          )}
-        </motion.div>
+          </motion.div>
+        ))}
       </motion.div>
 
       {/* 5. SZYBKIE SKRÓTY POSIŁKÓW JEDNYM KLIKNIĘCIEM */}
