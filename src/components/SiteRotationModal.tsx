@@ -20,6 +20,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import { notificationService } from '../services/notificationService';
+import { dbService } from '../services/databaseService';
 
 interface SiteRotationModalProps {
   isOpen: boolean;
@@ -129,7 +130,6 @@ export default function SiteRotationModal({
         const docRef = await addDoc(collection(db, 'users', uid, 'logs'), siteLog);
         siteLog.id = docRef.id;
       }
-      const { dbService } = await import('../services/databaseService');
       await dbService.saveLog(siteLog);
       window.dispatchEvent(new CustomEvent('localLogAdd', { detail: siteLog }));
       window.dispatchEvent(new CustomEvent('localLogAddBatch', { detail: [siteLog] }));

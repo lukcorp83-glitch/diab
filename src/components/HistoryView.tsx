@@ -25,6 +25,7 @@ import { cn } from "../lib/utils";
 import SwipeableItem from "./SwipeableItem";
 import { db } from "../lib/firebase";
 import { deleteLocalLog } from "../lib/localLogs";
+import { dbService } from "../services/databaseService";
 import { doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { toast } from "react-hot-toast";
 import { Haptics } from "../lib/haptics";
@@ -117,7 +118,6 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
      window.dispatchEvent(new CustomEvent('localLogDelete', { detail: { id: targetId, nsId: logNsId } }));
 
      // 2. Usuń z SQLite
-     const { dbService } = await import('../services/databaseService');
      if (logId) await dbService.deleteLog(logId).catch(() => {});
      if (logNsId && logNsId !== logId) await dbService.deleteLog(logNsId).catch(() => {});
 

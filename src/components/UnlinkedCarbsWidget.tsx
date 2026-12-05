@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
 import { dbService } from "../services/databaseService";
+import { geminiService } from "../services/gemini";
 import { toast } from "react-hot-toast";
 import { getEffectiveUid, cn } from "../lib/utils";
 import { db } from "../lib/firebase";
@@ -144,7 +145,6 @@ export default function UnlinkedCarbsWidget({ user: propUser, onAddCarbs, onClos
     const toastId = toast.loading(t('auto.ai_szuka_informacji_o_posilku', { defaultValue: 'AI analizuje posiłek i wylicza makroskładniki...' }));
 
     try {
-      const { geminiService } = await import('../services/gemini');
       const prompt = `Pacjent zjadł "${mealName}". Wiemy, że porcja ta zawiera DOKŁADNIE ${carbs}g węglowodanów.
 Na podstawie typowych proporcji makroskładników dla "${mealName}", oszacuj ile gramów białka i tłuszczu zjadł w tej porcji, oraz podaj Indeks Glikemiczny (IG).
 Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):

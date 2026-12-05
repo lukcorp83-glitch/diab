@@ -141,7 +141,6 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
       window.dispatchEvent(new CustomEvent('localLogDelete', { detail: { id: eid, nsId } }));
 
       // 2. Trwałe usunięcie z lokalnej bazy SQLite
-      const { dbService } = await import('../services/databaseService');
       await dbService.deleteLog(eid).catch(() => {});
       if (nsId && nsId !== eid) {
         await dbService.deleteLog(nsId).catch(() => {});
