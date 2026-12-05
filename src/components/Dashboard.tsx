@@ -1744,6 +1744,8 @@ export default function Dashboard({
             trend={trend}
             isInsulinMode={isInsulinMode}
             pumpStatus={pumpStatus}
+            shortcuts={shortcuts}
+            user={user}
             setTab={setTab}
             onOpenGlucoseModal={() => setIsGlucoseModalOpen(true)}
             onEditLog={(log) => setEditingLog(log)}

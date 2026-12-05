@@ -19,6 +19,7 @@ import AnimatedNumber from '../common/AnimatedNumber';
 import BottomSheet from '../common/BottomSheet';
 import GlucoseChart from '../GlucoseChart';
 import { FloatingTrendArrow } from '../GlikoWidget';
+import ShortcutsWidget from './widgets/ShortcutsWidget';
 import { useAppStore } from '../../stores/useAppStore';
 
 interface DashboardV2Props {
@@ -38,6 +39,8 @@ interface DashboardV2Props {
   };
   isInsulinMode: boolean;
   pumpStatus?: any;
+  shortcuts?: any[];
+  user?: any;
   setTab: (t: string) => void;
   onOpenGlucoseModal: () => void;
   onEditLog: (log: LogEntry) => void;
@@ -78,6 +81,8 @@ export default function DashboardV2({
   trend,
   isInsulinMode,
   pumpStatus,
+  shortcuts = [],
+  user,
   setTab,
   onOpenGlucoseModal,
   onEditLog,
@@ -690,6 +695,23 @@ export default function DashboardV2({
           )}
         </motion.div>
       </motion.div>
+
+      {/* 5. SZYBKIE SKRÓTY POSIŁKÓW JEDNYM KLIKNIĘCIEM */}
+      {!settings.followerMode && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.16 }}
+        >
+          <ShortcutsWidget
+            shortcuts={shortcuts}
+            user={user}
+            setTab={setTab}
+            isEditingLayout={false}
+            size="2x1"
+          />
+        </motion.div>
+      )}
 
       {/* Podgląd zdarzenia z osi czasu w BottomSheet */}
       <BottomSheet
