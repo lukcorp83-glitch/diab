@@ -109,9 +109,10 @@ const ApkInstaller = registerPlugin<ApkInstallerPluginInterface>('ApkInstaller')
 export async function triggerApkDownload(url: string, version?: string, isBetaCustom?: boolean): Promise<{ inAppDownload: boolean; success: boolean }> {
   const isBeta = typeof isBetaCustom === 'boolean' 
     ? isBetaCustom 
-    : (localStorage.getItem("betaProgramEnabled") === "true");
+    : (IS_BETA_CHANNEL || localStorage.getItem("betaProgramEnabled") === "true" || localStorage.getItem("gliko_beta_channel") === "true");
 
-  const effectiveVersion = version || CURRENT_VERSION;
+  const rawVersion = version || CURRENT_VERSION;
+  const effectiveVersion = rawVersion.replace(/^v/i, '').replace(/-beta$/i, '');
 
   if (Capacitor.isNativePlatform()) {
     try {

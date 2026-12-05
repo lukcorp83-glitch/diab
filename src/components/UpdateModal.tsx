@@ -19,7 +19,7 @@ export default function UpdateModal() {
   const [apkInfo, setApkInfo] = useState<ApkDownloadInfo | null>(null);
 
   useEffect(() => {
-    const checkUpdate = async () => {
+    const checkUpdate = async (forceOpenFromNotif = false) => {
       try {
         const isBeta = IS_BETA_CHANNEL || localStorage.getItem("betaProgramEnabled") === "true" || localStorage.getItem("gliko_beta_channel") === "true";
         
@@ -78,7 +78,18 @@ export default function UpdateModal() {
           return false;
         };
 
+        const effectiveApkVersion = (resolvedApk?.version || data.version || '').replace(/^v/i, '').replace(/-beta$/i, '');
+        if (effectiveApkVersion) {
+          data.version = effectiveApkVersion;
+        }
+
         const isNewApkVersion = compareVersions(data.version, CURRENT_VERSION);
+
+        if (forceOpenFromNotif) {
+          setVersionData(data);
+          setShow(true);
+          return;
+        }
 
         if (isNewApkVersion && dismissed !== data.version) {
           // Wyślij powiadomienie push / lokalne w belce powiadomień Androida natychmiast
@@ -107,12 +118,20 @@ export default function UpdateModal() {
       }
     };
 
+    const handleOpenFromNotification = () => {
+      checkUpdate(true);
+    };
+    window.addEventListener('glikocontrol_open_update_modal', handleOpenFromNotification);
+
     // Sprawdzenie dostępności aktualizacji po załadowaniu
-    setTimeout(checkUpdate, 2000);
+    setTimeout(() => checkUpdate(false), 2000);
     
     // Sprawdzaj dostępność aktualizacji co 5 minut w tle
-    const intervalId = setInterval(checkUpdate, 5 * 60 * 1000);
-    return () => clearInterval(intervalId);
+    const intervalId = setInterval(() => checkUpdate(false), 5 * 60 * 1000);
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('glikocontrol_open_update_modal', handleOpenFromNotification);
+    };
   }, []);
 
   if (!show || !versionData) return null;
@@ -121,11 +140,12 @@ export default function UpdateModal() {
 
   const handleDownloadApk = async () => {
     Haptics.success();
-    localStorage.setItem("dismissedApkVersion", versionData.version);
+    const targetVersion = apkInfo?.version || versionData.version;
+    localStorage.setItem("dismissedApkVersion", targetVersion);
     
     // Bezpieczne wywołanie pobierania w tle
     const isBeta = IS_BETA_CHANNEL || localStorage.getItem("betaProgramEnabled") === "true" || localStorage.getItem("gliko_beta_channel") === "true";
-    triggerApkDownload(currentApkUrl, versionData.version, isBeta);
+    triggerApkDownload(currentApkUrl, targetVersion, isBeta);
     setDownloadStarted(true);
   };
 

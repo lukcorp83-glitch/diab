@@ -28,7 +28,10 @@ public class ApkInstallerPlugin extends Plugin {
     @PluginMethod
     public void downloadAndInstall(PluginCall call) {
         String url = call.getString("url");
-        String version = call.getString("version", "update");
+        String rawVersion = call.getString("version", "update");
+        String version = rawVersion != null
+            ? rawVersion.replaceAll("(?i)^v", "").replaceAll("(?i)-beta$", "")
+            : "update";
         boolean isBeta = Boolean.TRUE.equals(call.getBoolean("isBeta", false));
 
         if (url == null || url.trim().isEmpty()) {

@@ -4610,7 +4610,7 @@ export default function Profile({
     onClick={() => {
       Haptics.success();
       localStorage.setItem("dismissedApkVersion", apkVersion);
-      triggerApkDownload(apkUrl);
+      triggerApkDownload(apkUrl, apkVersion);
       toast.success(
         i18n.language?.startsWith('en')
           ? 'APK download started! In Chrome, accept "Download anyway".'

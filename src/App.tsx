@@ -1181,6 +1181,14 @@ export default function App() {
             if (notification.id) {
               await LocalNotifications.cancel({ notifications: [{ id: notification.id }] }).catch(() => {});
             }
+          } else if (extra?.action === 'open_update' || notification?.id === 888) {
+            try {
+              localStorage.removeItem('dismissedApkVersion');
+            } catch {}
+            window.dispatchEvent(new CustomEvent('glikocontrol_open_update_modal', { detail: extra?.version }));
+            if (notification?.id) {
+              await LocalNotifications.cancel({ notifications: [{ id: notification.id }] }).catch(() => {});
+            }
           }
         } catch (err) {
           console.error('[App] Błąd obsługi akcji powiadomienia:', err);
