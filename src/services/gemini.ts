@@ -35,6 +35,137 @@ export const GEMINI_FALLBACK_MODELS = [
   "gemini-2.0-flash"
 ];
 
+export function isGemini4Model(model: string): boolean {
+  return model.startsWith("gemini-4-");
+}
+
+function extractInteractionText(interaction: any): string {
+  if (typeof interaction?.output_text === "string" && interaction.output_text) {
+    return interaction.output_text;
+  }
+  if (Array.isArray(interaction?.outputs)) {
+    return interaction.outputs
+      .filter((o: any) => o?.type === "text" && typeof o?.text === "string")
+      .map((o: any) => o.text)
+      .join("");
+  }
+  return "";
+}
+
+function toInteractionInput(contents: any): any {
+  if (typeof contents === "string") return contents;
+  if (!Array.isArray(contents)) return String(contents ?? "");
+
+  return contents.map((msg: any) => {
+    const parts = Array.isArray(msg?.parts) ? msg.parts : [];
+    const hasMedia = parts.some((p: any) => p?.inlineData);
+    const content = hasMedia
+      ? parts
+          .map((p: any) => {
+            if (p?.text) return { type: "text", text: p.text };
+            if (p?.inlineData) {
+              return {
+                type: "image",
+                data: p.inlineData.data,
+                mime_type: p.inlineData.mimeType || "image/jpeg",
+              };
+            }
+            return null;
+          })
+          .filter(Boolean)
+      : parts
+          .map((p: any) => p?.text || "")
+          .filter(Boolean)
+          .join("\n");
+
+    return {
+      role: msg?.role === "model" ? "model" : "user",
+      content,
+    };
+  });
+}
+
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit,
+  timeoutMs: number = 15000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(new Error("Timeout_Proxy_AI")), timeoutMs);
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+async function callDirectGeminiModel(
+  client: GoogleGenAI,
+  params: {
+    model: string;
+    contents: any;
+    systemInstruction?: string;
+    temperature?: number;
+    responseMimeType?: string;
+    thinkingLevel?: "minimal" | "low" | "medium" | "high";
+    timeoutMs?: number;
+  }
+): Promise<string> {
+  const {
+    model,
+    contents,
+    systemInstruction,
+    temperature,
+    responseMimeType,
+    thinkingLevel = "low",
+    timeoutMs = 25000,
+  } = params;
+
+  const requestPromise = isGemini4Model(model)
+    ? client.interactions
+        .create({
+          model: model as any,
+          input: toInteractionInput(contents),
+          ...(systemInstruction ? { system_instruction: systemInstruction } : {}),
+          ...(responseMimeType ? { response_mime_type: responseMimeType } : {}),
+          generation_config: {
+            thinking_level: thinkingLevel,
+            ...(temperature !== undefined ? { temperature } : {}),
+          },
+        })
+        .then((res) => extractInteractionText(res))
+    : client.models
+        .generateContent({
+          model,
+          contents,
+          ...(systemInstruction || temperature !== undefined || responseMimeType
+            ? {
+                config: {
+                  ...(systemInstruction ? { systemInstruction } : {}),
+                  ...(temperature !== undefined ? { temperature } : {}),
+                  ...(responseMimeType ? { responseMimeType } : {}),
+                },
+              }
+            : {}),
+        })
+        .then((res) => res?.text || "");
+
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      requestPromise,
+      new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("Timeout_AI")), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+}
+
 import { GoogleGenAI } from "@google/genai";
 import { clampSafeBolus } from "../lib/physiologicalSafety";
 import i18n from "../i18n";
@@ -181,7 +312,7 @@ export const geminiService = {
       for (const model of modelsToTry) {
         try {
           console.log(i18n.t('auto.proba_uzycia_modelu_proxy', { defaultValue: "Próba użycia modelu (Proxy): {{var0}}...", var0: model }));
-          const response = await fetch(CLOUDFLARE_WORKER_URL!, {
+          const response = await fetchWithTimeout(CLOUDFLARE_WORKER_URL!, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -242,23 +373,17 @@ export const geminiService = {
           console.log(i18n.t('auto.proba_uzycia_modelu_var0', { defaultValue: "Próba użycia modelu: {{var0}}...", var0: model }));
 
           // Race the actual call against a Rejecting Promise wrapped in timeout
-          const result = await Promise.race([
-            client.models.generateContent({
-              model: model,
-              contents: contents,
-            }),
-            new Promise<never>((_, reject) => {
-              const id = setTimeout(() => {
-                clearTimeout(id);
-                reject(new Error("Timeout_AI"));
-              }, 125000);
-            }),
-          ]);
+          const text = await callDirectGeminiModel(client, {
+            model,
+            contents,
+            thinkingLevel: "low",
+            timeoutMs: 90000,
+          });
 
         clearTimeout(timeoutId);
         recordModelSuccess(model);
         console.log(`Sukces z modelem: ${model}`);
-        return result.text || "";
+        return text || "";
       } catch (error: any) {
         lastError = error;
         console.warn(i18n.t('auto.blad_dla_modelu_var0', { defaultValue: "Błąd dla modelu {{var0}}:", var0: model }), error);
@@ -727,20 +852,22 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
         ...(baseUrlToTest ? { baseUrl: baseUrlToTest } : {}),
       });
 
-      let response = null;
+      let responseText = "";
       for (const model of GEMINI_FALLBACK_MODELS) {
         try {
-          response = await client.models.generateContent({
-            model: model,
+          responseText = await callDirectGeminiModel(client, {
+            model,
             contents: "Ping",
+            thinkingLevel: "low",
+            timeoutMs: 15000,
           });
-          if (response && response.text) break;
+          if (responseText) break;
         } catch (e) {
           console.warn(`Test connection for model ${model} failed, trying next...`, e);
         }
       }
 
-      if (response && response.text) {
+      if (responseText) {
         return { success: true };
       }
       return { success: false, error: "Brak odpowiedzi z API Gemini" };
@@ -858,7 +985,7 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
     if (isProxyUrl && creds.key === "proxy") {
       for (const model of GEMINI_FALLBACK_MODELS) {
         try {
-          const response = await fetch(creds.baseUrl!, {
+          const response = await fetchWithTimeout(creds.baseUrl!, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -893,18 +1020,18 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
     const client = await getClient();
     for (const model of GEMINI_FALLBACK_MODELS) {
       try {
-        const response = await client.models.generateContent({
-          model: model,
+        const text = await callDirectGeminiModel(client, {
+          model,
           contents: fullHistory,
-          config: {
-            systemInstruction: systemInstruction,
-            temperature: 0.8,
-          },
+          systemInstruction,
+          temperature: 0.8,
+          thinkingLevel: "low",
+          timeoutMs: 25000,
         });
-        if (response && response.text) {
+        if (text) {
           recordModelSuccess(model);
           console.log(`SmartPet sukces z modelem (Direct): ${model}`);
-          return response.text;
+          return text;
         }
       } catch (error) {
         console.warn(`SmartPet direct model ${model} failed, trying next...`, error);
@@ -1209,7 +1336,7 @@ Odpowiedz TYLKO czystym JSON-em:
     if (isProxyUrl && creds.key === "proxy") {
       for (const model of GEMINI_FALLBACK_MODELS) {
         try {
-          const response = await fetch(creds.baseUrl!, {
+          const response = await fetchWithTimeout(creds.baseUrl!, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -1247,20 +1374,19 @@ Odpowiedz TYLKO czystym JSON-em:
 
     for (const model of modelsToTry) {
       try {
-        const response = await client.models.generateContent({
-          model: model,
+        const text = await callDirectGeminiModel(client, {
+          model,
           contents: fullContents,
-          config: {
-            systemInstruction: systemInstruction,
-            temperature: 0.15,
-          },
+          systemInstruction,
+          temperature: 0.15,
+          thinkingLevel: "low",
+          timeoutMs: 25000,
         });
-        if (response && response.text) {
+        if (text) {
           recordModelSuccess(model);
           console.log(`Assistant sukces z modelem (Direct): ${model}`);
-          return response.text;
+          return text;
         }
-        return i18n.t('gemini.response_generation_failed', { defaultValue: i18n.t('auto.nie_udalo_mi_sie_wygenero', { defaultValue: "Nie udało mi się wygenerować odpowiedzi." }) });
       } catch (error) {
         console.warn(i18n.t('auto.assistant_blad_dla_modelu', { defaultValue: "Assistant - błąd dla modelu {{var0}}:", var0: model }), error);
         lastError = error;
@@ -1297,7 +1423,7 @@ Format JSON:
       if (isProxyUrl && creds.key === "proxy") {
         for (const model of GEMINI_FALLBACK_MODELS) {
           try {
-            const response = await fetch(creds.baseUrl!, {
+            const response = await fetchWithTimeout(creds.baseUrl!, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -1330,18 +1456,18 @@ Format JSON:
         const client = await getClient();
         for (const model of GEMINI_FALLBACK_MODELS) {
           try {
-            const response = await client.models.generateContent({
-              model: model,
+            const resultText = await callDirectGeminiModel(client, {
+              model,
               contents: prompt,
-              config: {
-                temperature: 0.2,
-                responseMimeType: "application/json",
-              },
+              temperature: 0.2,
+              responseMimeType: "application/json",
+              thinkingLevel: "low",
+              timeoutMs: 20000,
             });
-            if (response && response.text) {
+            if (resultText) {
               recordModelSuccess(model);
               console.log(`searchFood sukces z modelem (Direct): ${model}`);
-              text = response.text;
+              text = resultText;
               break;
             }
           } catch (e) {
