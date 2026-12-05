@@ -1,10 +1,10 @@
 {
-    "version": "7.0.1",
+    "version": "7.0.2",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.1-beta_OTA.apk",
-    "buildNumber": 186,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.2-beta_OTA.apk",
+    "buildNumber": 187,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.1 (Beta): Wprowadzono podglądowy Nowy Ekran Główny 2.0 z możliwością przełączania między widokiem Klasycznym a Nowym 2.0 w dowolnym momencie. Nowy widok łączy Kartę Stanu, pasek 4 szybkich akcji, pełny wykres z zakresem 3h–24h, przesuwany suwak Osi Czasu, klikalne zdarzenia dnia oraz odliczanie czasu do końca sensora i wkłucia – przy zachowaniu wszystkich pasków pigułek.",
-    "whatsNewEn": "Release 7.0.1 (Beta): Introduced the opt-in Dashboard 2.0 preview with instant switching between Classic and New 2.0 views. The new layout combines the Status Hero Card, 4 quick actions, full 3h–24h glucose chart, interactive timeline scrubber slider, clickable day events, and remaining time countdowns for sensor and infusion set – while keeping all status pills visible.",
-    "otaRevision": 346
+    "whatsNew": "Wydanie 7.0.2 (Beta): W Nowym Ekranie Głównym 2.0 dodano pełną obsługę wszystkich motywów (Szkło, Material 3, OLED, tryb Eco oraz kolor akcentu), animowaną Smart Strzałkę trendu ze starego ekranu, karuzelę szybkich skrótów posiłków jednym kliknięciem oraz poprawiono wyliczanie dzisiejszego czasu w zakresie (TIR) wyłącznie z dzisiejszych pomiarów. Usprawniono także stabilność i tłumaczenia asystenta GlikoSense.",
+    "whatsNewEn": "Release 7.0.2 (Beta): Updated Dashboard 2.0 with full support for all app themes (Glass, Material 3, OLED, Eco Mode, and custom accent color), the animated Smart Trend Arrow, a one-tap quick meal shortcuts carousel, and accurate today-only Time in Range (TIR) calculation. Also improved GlikoSense assistant reliability and translations.",
+    "otaRevision": 347
 }

@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.1';
+export const CURRENT_VERSION = '7.0.2';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.2",
+    date: "2026-12-05",
+    title: "Motywy i Smart Strzałka w Dashboard 2.0, Skróty Posiłków i Dokładny TIR Dnia",
+    changes: [
+      "Dostosowano Nowy Ekran Główny 2.0 do wszystkich motywów aplikacji (Szkło, Material 3, OLED, tryb Eco i kolor akcentu) wraz z pixelowymi animacjami",
+      "Przywrócono animowaną Smart Strzałkę trendu bezpośrednio obok głównego odczytu w Dashboard 2.0",
+      "Dodano karuzelę szybkich skrótów posiłków jednym kliknięciem w Dashboard 2.0",
+      "Poprawiono wyliczanie dzisiejszego czasu w zakresie (TIR), aby pokazywał wyłącznie odczyty z dzisiejszego dnia",
+      "Usprawniono obsługę błędów i tłumaczenia w module GlikoSense"
+    ]
+  },
+  {
     version: "7.0.1",
     date: "2026-12-05",
     title: "Nowy Ekran Główny 2.0 (Podgląd) z Interaktywną Osią Czasu",
@@ -63,24 +75,24 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Dodano dyskretne wibracje kieszonkowe (2× krótkie poniżej dolnego progu, 1× długie powyżej górnego progu, 3× szybkie przy gwałtownej zmianie trendu) działające na otwartej aplikacji i w tle Androida",
       "Dodano kartę konfiguracji dyskretnych wibracji w Profilu z legendą kodów oraz przyciskami testowymi (Test 2×, Test 1×, Test 3×)",
       "Usprawniono aktualizację aktywnej insuliny (IOB) na widżecie w tle bez otwierania aplikacji (odczyt devicestatus.json, wyliczanie z treatments.json, SQLite oraz xDrip+ i powiadomień)"
-    ]
-  },
-  {
-    version: "6.1.3",
-    date: "2026-12-01",
-    title: "Wydanie Główne: Widżet Cukier + IOB, Trójklik Słuchawek i Baza 565 Produktów",
-    changes: [
-      "Dodano nowy widżet ekranu głównego Androida «Cukier + Aktywna Insulina (IOB)» z synchronizacją IOB z Nightscout, aplikacji i xDrip+",
-      "Wdrożono wyzwalacz trójkliku słuchawek (3x) do odczytu glikemii bez zakłócania zmiany utworów przy dwukliku",
-      "Rozszerzono bazę żywności do 565 unikalnych produktów i dodano strzałki oraz przeciąganie myszką na pasku kategorii",
-      "Dodano usuwanie i odpinanie zleceń NFZ, poprawną deklinację dni («1 dzień») oraz pełny opis sytości w Talerzu",
-      "Poprawiono kontrast trybu ciemnego w Centrum Powiadomień oraz przełącznikach PixelSwitch"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.2",
+    date: "2026-12-05",
+    title: "Motywy i Smart Strzałka w Dashboard 2.0, Skróty Posiłków i Dokładny TIR Dnia",
+    changes: [
+      "Dostosowano Nowy Ekran Główny 2.0 do wszystkich motywów aplikacji (Szkło, Material 3, OLED, tryb Eco i kolor akcentu) wraz z pixelowymi animacjami",
+      "Przywrócono animowaną Smart Strzałkę trendu bezpośrednio obok głównego odczytu w Dashboard 2.0",
+      "Dodano karuzelę szybkich skrótów posiłków jednym kliknięciem w Dashboard 2.0",
+      "Poprawiono wyliczanie dzisiejszego czasu w zakresie (TIR), aby pokazywał wyłącznie odczyty z dzisiejszego dnia",
+      "Usprawniono obsługę błędów i tłumaczenia w module GlikoSense"
+    ]
+  },
+  {
     version: "7.0.1",
     date: "2026-12-05",
     title: "Nowy Ekran Główny 2.0 (Podgląd) z Interaktywną Osią Czasu",
@@ -123,18 +135,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Dodano dyskretne wibracje kieszonkowe (2× krótkie poniżej dolnego progu, 1× długie powyżej górnego progu, 3× szybkie przy gwałtownej zmianie trendu) działające na otwartej aplikacji i w tle Androida",
       "Dodano kartę konfiguracji dyskretnych wibracji w Profilu z legendą kodów oraz przyciskami testowymi (Test 2×, Test 1×, Test 3×)",
       "Usprawniono aktualizację aktywnej insuliny (IOB) na widżecie w tle bez otwierania aplikacji (odczyt devicestatus.json, wyliczanie z treatments.json, SQLite oraz xDrip+ i powiadomień)"
-    ]
-  },
-  {
-    version: "6.1.3",
-    date: "2026-12-01",
-    title: "Wydanie Główne: Widżet Cukier + IOB, Trójklik Słuchawek i Baza 565 Produktów",
-    changes: [
-      "Dodano nowy widżet ekranu głównego Androida «Cukier + Aktywna Insulina (IOB)» z synchronizacją IOB z Nightscout, aplikacji i xDrip+",
-      "Wdrożono wyzwalacz trójkliku słuchawek (3x) do odczytu glikemii bez zakłócania zmiany utworów przy dwukliku",
-      "Rozszerzono bazę żywności do 565 unikalnych produktów i dodano strzałki oraz przeciąganie myszką na pasku kategorii",
-      "Dodano usuwanie i odpinanie zleceń NFZ, poprawną deklinację dni («1 dzień») oraz pełny opis sytości w Talerzu",
-      "Poprawiono kontrast trybu ciemnego w Centrum Powiadomień oraz przełącznikach PixelSwitch"
     ]
   }
 ];
