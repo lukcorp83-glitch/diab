@@ -12,6 +12,7 @@ import i18n from '../../i18n';
 import { Capacitor } from '@capacitor/core';
 import { notificationService } from '../../services/notificationService';
 import { NotificationBridge } from '../../lib/notificationBridge';
+import { playLowGlucoseSound } from '../../lib/audioUtils';
 import { voiceReadoutService } from '../../services/voiceReadoutService';
 import { useLogsStore } from '../../stores/useLogsStore';
 import { Haptics } from '../../lib/haptics';
@@ -267,7 +268,6 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         }
         if (Capacitor.isNativePlatform()) {
           try {
-            const { NotificationBridge } = await import('../../lib/notificationBridge');
             await NotificationBridge.setOngoingNotificationEnabled({ enabled: targetState });
           } catch (e) {
             console.warn("Failed setting ongoing notification on Android:", e);
@@ -293,7 +293,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
     </div>
     <button
       onClick={() => {
-        import('../../lib/audioUtils').then(m => m.playLowGlucoseSound());
+        playLowGlucoseSound();
         toast.success('Odtwarzam testowy dźwięk MP3!', { icon: '🔊' });
       }}
       className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all active:scale-95 shrink-0"

@@ -498,7 +498,6 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
 
      if (Capacitor.isNativePlatform()) {
        try {
-         const { NotificationBridge } = await import('../../lib/notificationBridge');
          await NotificationBridge.setOngoingNotificationEnabled({ enabled: targetState });
        } catch (e) {
          console.warn("Failed setting ongoing notification on Android:", e);
@@ -536,7 +535,6 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
       onClick={async () => {
         Haptics.light();
         try {
-          const { NotificationBridge } = await import('../../lib/notificationBridge');
           await NotificationBridge.openDreamSettings();
           toast.success(
             i18n.language.startsWith('pl')

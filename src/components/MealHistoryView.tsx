@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/utils";
 import SwipeableItem from "./SwipeableItem";
 import { db } from "../lib/firebase";
+import { deleteLocalLog } from "../lib/localLogs";
 import { doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { Haptics } from "../lib/haptics";
 import { getEffectiveUid } from "../lib/utils";
@@ -147,7 +148,6 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
       }
 
       // 3. Trwałe usunięcie z IndexedDB
-      const { deleteLocalLog } = await import('../lib/localLogs');
       await deleteLocalLog(eid).catch(() => {});
       if (nsId && nsId !== eid) {
         await deleteLocalLog(nsId).catch(() => {});

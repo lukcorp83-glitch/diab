@@ -1,4 +1,5 @@
 import { Haptics } from '../lib/haptics';
+import { safeJsonParse } from '../lib/utils';
 import { useAuthStore } from '../stores/useAuthStore';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useLogsStore } from "../stores/useLogsStore";
@@ -101,10 +102,9 @@ export default function GlikoAssistant({
  const [input, setInput] = useState('');
  const [isListening, setIsListening] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
- const [voiceEnabled, setVoiceEnabled] = useState(() => {
- const saved = localStorage.getItem('gliko_assistant_voice');
- return saved !== null ? JSON.parse(saved) : false;
- });
+ const [voiceEnabled, setVoiceEnabled] = useState(() =>
+   safeJsonParse<boolean>(localStorage.getItem('gliko_assistant_voice'), false)
+ );
  const [isSpeaking, setIsSpeaking] = useState(false);
  const [imageError, setImageError] = useState<string | null>(null);
  

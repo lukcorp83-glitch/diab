@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { Lightbulb, TrendingUp, TrendingDown, Clock, Info, CheckCircle2, AlertCircle, Activity, Sparkles, X, Zap } from 'lucide-react';
 import GlikoSenseIcon from './GlikoSenseIcon';
 import { LogEntry } from '../types';
-import { cn, calculateIOB, calculateCOB, getEffectiveIOB } from '../lib/utils';
+import { cn, calculateIOB, calculateCOB, getEffectiveIOB, safeJsonParse } from '../lib/utils';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -12,8 +12,7 @@ export default function GlikoSenseTips({ pumpStatus, compact = false }: { pumpSt
  const logs = useLogsStore((state) => state.logs);
  const { t } = useTranslation();
  const [dismissedTips, setDismissedTips] = React.useState<string[]>(() => {
- const saved = localStorage.getItem('dismissed_tips');
- return saved ? JSON.parse(saved) : [];
+   return safeJsonParse<string[]>(localStorage.getItem('dismissed_tips'), []);
  });
 
  const tips = useMemo(() => {

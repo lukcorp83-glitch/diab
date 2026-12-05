@@ -24,6 +24,7 @@ import {
 import { cn } from "../lib/utils";
 import SwipeableItem from "./SwipeableItem";
 import { db } from "../lib/firebase";
+import { deleteLocalLog } from "../lib/localLogs";
 import { doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { toast } from "react-hot-toast";
 import { Haptics } from "../lib/haptics";
@@ -121,7 +122,6 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
      if (logNsId && logNsId !== logId) await dbService.deleteLog(logNsId).catch(() => {});
 
      // 3. Usuń z IndexedDB
-     const { deleteLocalLog } = await import('../lib/localLogs');
      if (logId) await deleteLocalLog(logId).catch(() => {});
      if (logNsId && logNsId !== logId) await deleteLocalLog(logNsId).catch(() => {});
 

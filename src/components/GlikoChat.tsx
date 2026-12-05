@@ -1,4 +1,5 @@
 import { Haptics } from '../lib/haptics';
+import { safeJsonParse } from '../lib/utils';
 import React, { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'motion/react';
@@ -55,10 +56,9 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  const [isListening, setIsListening] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
  const [isSpeaking, setIsSpeaking] = useState(false);
- const [voiceEnabled, setVoiceEnabled] = useState(() => {
- const saved = localStorage.getItem('gliko_voice_enabled');
- return saved !== null ? JSON.parse(saved) : true;
- });
+ const [voiceEnabled, setVoiceEnabled] = useState(() =>
+   safeJsonParse<boolean>(localStorage.getItem('gliko_voice_enabled'), true)
+ );
  const [imageError, setImageError] = useState<string | null>(null);
  const recognitionRef = useRef<any>(null);
 
@@ -286,8 +286,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  );
  };
  const [messages, setMessages] = useState<Message[]>(() => {
- const saved = localStorage.getItem('gliko_chat_history');
- return saved ? JSON.parse(saved) : [
+ const defaultMessages: Message[] = [
  {
  id: 'initial',
  role: 'model',
@@ -295,6 +294,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  timestamp: Date.now()
  }
  ];
+ return safeJsonParse<Message[]>(localStorage.getItem('gliko_chat_history'), defaultMessages);
  });
  const [input, setInput] = useState('');
  const [isTyping, setIsTyping] = useState(false);

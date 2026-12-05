@@ -4,7 +4,7 @@ import GlucoseChart from "./GlucoseChart";
 import { Haptics } from "../lib/haptics";
 import GlikoSenseIcon from "./GlikoSenseIcon";
 import { Activity, Apple, Droplets, Signal, Syringe, Waves } from "lucide-react";
-import { cn } from "../lib/utils";
+import { cn, safeJsonParse } from "../lib/utils";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -32,24 +32,17 @@ export default function ChartFullView({ settings,
  localStorage.setItem('glikosfera_chart_range', range.toString());
  }, [range]);
  
- const [showLoopSimulation, setShowLoopSimulation] = useState(() => {
- const saved = localStorage.getItem('glikosfera_loop_simulation');
- return saved ? JSON.parse(saved) : true;
- });
+ const [showLoopSimulation, setShowLoopSimulation] = useState(() =>
+   safeJsonParse<boolean>(localStorage.getItem('glikosfera_loop_simulation'), true)
+ );
  
- const [showBasal, setShowBasal] = useState(() => {
-   try {
-     const saved = localStorage.getItem('glikosfera_chart_basal');
-     return saved !== null ? JSON.parse(saved) : true;
-   } catch (_) {
-     return true;
-   }
- });
+ const [showBasal, setShowBasal] = useState(() =>
+   safeJsonParse<boolean>(localStorage.getItem('glikosfera_chart_basal'), true)
+ );
 
- const [showMLPrediction, setShowMLPrediction] = useState(() => {
- const saved = localStorage.getItem('glikosfera_ml_prediction');
- return saved ? JSON.parse(saved) : true;
- });
+ const [showMLPrediction, setShowMLPrediction] = useState(() =>
+   safeJsonParse<boolean>(localStorage.getItem('glikosfera_ml_prediction'), true)
+ );
 
  useEffect(() => {
  localStorage.setItem('glikosfera_loop_simulation', JSON.stringify(showLoopSimulation));

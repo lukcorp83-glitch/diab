@@ -55,7 +55,7 @@ import {
   GripVertical,
   Move
 } from "lucide-react";
-import { cn, calculateIOB, getEffectiveIOB } from "../lib/utils";
+import { cn, calculateIOB, getEffectiveIOB, safeJsonParse } from "../lib/utils";
 import { getActualDailyBasal } from "../lib/nightscoutUtils";
 import { toast } from "react-hot-toast";
 import { APP_VERSION } from "../constants";
@@ -360,14 +360,12 @@ export default function Dashboard({
   }
 
   const [range, setRange] = useState(3);
-  const [showLoopSimulation, setShowLoopSimulation] = useState(() => {
-    const saved = localStorage.getItem('glikosfera_loop_simulation');
-    return saved ? JSON.parse(saved) : true;
-  });
-  const [showMLPrediction, setShowMLPrediction] = useState(() => {
-    const saved = localStorage.getItem('glikosfera_ml_prediction');
-    return saved ? JSON.parse(saved) : true;
-  });
+  const [showLoopSimulation, setShowLoopSimulation] = useState(() =>
+    safeJsonParse<boolean>(localStorage.getItem('glikosfera_loop_simulation'), true)
+  );
+  const [showMLPrediction, setShowMLPrediction] = useState(() =>
+    safeJsonParse<boolean>(localStorage.getItem('glikosfera_ml_prediction'), true)
+  );
 
   useEffect(() => {
     localStorage.setItem('glikosfera_loop_simulation', JSON.stringify(showLoopSimulation));

@@ -91,7 +91,7 @@ import {
  ExternalLink,
 } from "lucide-react";
 import { resolveApkDownloadUrl, triggerApkDownload } from "../utils/apkDownloader";
-import { db, auth, onConnectionChange } from "../lib/firebase";
+import { db, auth, onConnectionChange, testConnection } from "../lib/firebase";
 import { deleteUser } from "firebase/auth";
 import {
  doc,
@@ -4054,7 +4054,7 @@ export default function Profile({
  </div>
  <div
  onClick={() => {
- import('../lib/firebase').then(m => m.testConnection());
+ testConnection();
  toast(t('auto.testowanie_polaczenia_cloud', { defaultValue: 'Testowanie połączenia Cloud...' }), { icon: '☁️' });
  }}
  className={cn(
