@@ -1,10 +1,10 @@
 {
-    "version": "7.0.2",
+    "version": "7.0.3",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.2-beta_OTA.apk",
-    "buildNumber": 187,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.3-beta_OTA.apk",
+    "buildNumber": 188,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.2 (Beta): W Nowym Ekranie Głównym 2.0 dodano pełną obsługę wszystkich motywów (Szkło, Material 3, OLED, tryb Eco oraz kolor akcentu), animowaną Smart Strzałkę trendu ze starego ekranu, karuzelę szybkich skrótów posiłków jednym kliknięciem oraz poprawiono wyliczanie dzisiejszego czasu w zakresie (TIR) wyłącznie z dzisiejszych pomiarów. Usprawniono także stabilność i tłumaczenia asystenta GlikoSense.",
-    "whatsNewEn": "Release 7.0.2 (Beta): Updated Dashboard 2.0 with full support for all app themes (Glass, Material 3, OLED, Eco Mode, and custom accent color), the animated Smart Trend Arrow, a one-tap quick meal shortcuts carousel, and accurate today-only Time in Range (TIR) calculation. Also improved GlikoSense assistant reliability and translations.",
-    "otaRevision": 347
+    "whatsNew": "Wydanie 7.0.3 (Beta): Dodano wsparcie dla nowego modelu Gemini 4 Hydrogen jako domyślnego silnika asystenta AI oraz zaktualizowano listę modeli zapasowych (m.in. Gemini 3.8 Flash). Ujednolicono także wyświetlanie nazwy aktywnego modelu w oknach czatu i asystenta.",
+    "whatsNewEn": "Release 7.0.3 (Beta): Added support for the new Gemini 4 Hydrogen model as the default AI assistant engine and updated the fallback model list (including Gemini 3.8 Flash). Also unified active model name formatting across chat and assistant views.",
+    "otaRevision": 348
 }

@@ -14,13 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.2';
+export const CURRENT_VERSION = '7.0.3';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.3",
+    date: "2026-12-05",
+    title: "Wsparcie dla Gemini 4 Hydrogen i Nowe Modele AI",
+    changes: [
+      "Dodano obsługę najnowszego modelu Gemini 4 Hydrogen jako domyślnego silnika AI dla asystenta i czatu",
+      "Zaktualizowano listę modeli zapasowych (m.in. o Gemini 3.8 Flash)",
+      "Ujednolicono formatowanie i wyświetlanie nazwy aktywnego modelu AI w interfejsie"
+    ]
+  },
+  {
     version: "7.0.2",
     date: "2026-12-05",
     title: "Motywy i Smart Strzałka w Dashboard 2.0, Skróty Posiłków i Dokładny TIR Dnia",
@@ -65,22 +75,22 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Udoskonalono okno ręcznego dodawania pomiaru cukru na telefonie – można je wygodnie zamknąć gestem przesunięcia w dół",
       "Przyspieszono uruchamianie aplikacji i ulepszono tryb oszczędzania baterii",
       "Wzmocniono bezpieczeństwo parowania urządzeń oraz poprawiono ogólną stabilność działania"
-    ]
-  },
-  {
-    version: "6.1.4",
-    date: "2026-12-02",
-    title: "Dyskretne Wibracje Kieszonkowe i IOB na Widżecie w Tle",
-    changes: [
-      "Dodano dyskretne wibracje kieszonkowe (2× krótkie poniżej dolnego progu, 1× długie powyżej górnego progu, 3× szybkie przy gwałtownej zmianie trendu) działające na otwartej aplikacji i w tle Androida",
-      "Dodano kartę konfiguracji dyskretnych wibracji w Profilu z legendą kodów oraz przyciskami testowymi (Test 2×, Test 1×, Test 3×)",
-      "Usprawniono aktualizację aktywnej insuliny (IOB) na widżecie w tle bez otwierania aplikacji (odczyt devicestatus.json, wyliczanie z treatments.json, SQLite oraz xDrip+ i powiadomień)"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.3",
+    date: "2026-12-05",
+    title: "Wsparcie dla Gemini 4 Hydrogen i Nowe Modele AI",
+    changes: [
+      "Dodano obsługę najnowszego modelu Gemini 4 Hydrogen jako domyślnego silnika AI dla asystenta i czatu",
+      "Zaktualizowano listę modeli zapasowych (m.in. o Gemini 3.8 Flash)",
+      "Ujednolicono formatowanie i wyświetlanie nazwy aktywnego modelu AI w interfejsie"
+    ]
+  },
+  {
     version: "7.0.2",
     date: "2026-12-05",
     title: "Motywy i Smart Strzałka w Dashboard 2.0, Skróty Posiłków i Dokładny TIR Dnia",
@@ -125,16 +135,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Udoskonalono okno ręcznego dodawania pomiaru cukru na telefonie – można je wygodnie zamknąć gestem przesunięcia w dół",
       "Przyspieszono uruchamianie aplikacji i ulepszono tryb oszczędzania baterii",
       "Wzmocniono bezpieczeństwo parowania urządzeń oraz poprawiono ogólną stabilność działania"
-    ]
-  },
-  {
-    version: "6.1.4",
-    date: "2026-12-02",
-    title: "Dyskretne Wibracje Kieszonkowe i IOB na Widżecie w Tle",
-    changes: [
-      "Dodano dyskretne wibracje kieszonkowe (2× krótkie poniżej dolnego progu, 1× długie powyżej górnego progu, 3× szybkie przy gwałtownej zmianie trendu) działające na otwartej aplikacji i w tle Androida",
-      "Dodano kartę konfiguracji dyskretnych wibracji w Profilu z legendą kodów oraz przyciskami testowymi (Test 2×, Test 1×, Test 3×)",
-      "Usprawniono aktualizację aktywnej insuliny (IOB) na widżecie w tle bez otwierania aplikacji (odczyt devicestatus.json, wyliczanie z treatments.json, SQLite oraz xDrip+ i powiadomień)"
     ]
   }
 ];

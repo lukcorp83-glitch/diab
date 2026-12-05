@@ -1,3 +1,22 @@
+export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
+
+export function getLastAiModel(): string {
+  try {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('glikocontrol_last_ai_model') || DEFAULT_GEMINI_MODEL;
+    }
+  } catch (e) {}
+  return DEFAULT_GEMINI_MODEL;
+}
+
+export function formatGeminiModelName(model: string): string {
+  if (!model) return 'Gemini';
+  return model
+    .split('-')
+    .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1) : ''))
+    .join(' ');
+}
+
 export function recordModelSuccess(model: string) {
   try {
     if (typeof window !== 'undefined') {
@@ -8,12 +27,12 @@ export function recordModelSuccess(model: string) {
 }
 
 export const GEMINI_FALLBACK_MODELS = [
+  "gemini-4-hydrogen",
+  "gemini-3.8-flash",
   "gemini-3.6-flash",
-  "gemini-2.5-flash",
   "gemini-3.5-flash-lite",
-  "gemini-2.0-flash",
-  "gemini-1.5-flash",
-  "gemini-1.5-pro"
+  "gemini-2.5-flash",
+  "gemini-2.0-flash"
 ];
 
 import { GoogleGenAI } from "@google/genai";
@@ -738,8 +757,8 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
     const isProxy =
       creds.baseUrl === "https://diacontrol-ai.pixelozapolska.workers.dev";
 
-    const lastModel = (typeof window !== 'undefined' ? localStorage.getItem('glikocontrol_last_ai_model') : null) || 'gemini-3.6-flash';
-    const formattedModel = lastModel.replace('gemini-', 'Gemini ').replace('-flash', ' Flash').replace('-pro', ' Pro');
+    const lastModel = getLastAiModel();
+    const formattedModel = formatGeminiModelName(lastModel);
     if (hasKey)
       return {
         type: "custom",

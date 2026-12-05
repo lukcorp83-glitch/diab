@@ -21,7 +21,7 @@ import {
  VolumeX,
  ArrowRight
 } from 'lucide-react';
-import { geminiService } from '../services/gemini';
+import { geminiService, getLastAiModel, formatGeminiModelName } from '../services/gemini';
 import { cn } from '../lib/utils';
 import { Capacitor } from '@capacitor/core';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
@@ -42,7 +42,7 @@ interface Message {
 export default function GlikoChat({ petData, settings }: { petData: any, settings?: any }) {
  const { t } = useTranslation();
  const isKidMode = settings?.childMode ?? true;
-  const [activeAiModel, setActiveAiModel] = useState(() => (typeof window !== 'undefined' ? localStorage.getItem('glikocontrol_last_ai_model') : null) || 'gemini-3.6-flash');
+  const [activeAiModel, setActiveAiModel] = useState(() => getLastAiModel());
 
   useEffect(() => {
     const handleModelUsed = (e: any) => {
@@ -433,7 +433,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-[10px] font-black uppercase tracking-wider text-white bg-black/25 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/20 shadow-sm">
-                ⚡ {activeAiModel.replace('gemini-', 'Gemini ').replace('-flash', ' Flash').replace('-pro', ' Pro')}
+                ⚡ {formatGeminiModelName(activeAiModel)}
               </span>
             </div>
           </div>

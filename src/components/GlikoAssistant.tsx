@@ -20,7 +20,7 @@ import {
  ArrowRight,
  X
 } from 'lucide-react';
-import { geminiService } from '../services/gemini';
+import { geminiService, getLastAiModel, formatGeminiModelName } from '../services/gemini';
 import { cn, getTrendInfo } from '../lib/utils';
 import { LogEntry, UserSettings, AssistantMessage } from '../types';
 import { SKINS, ACCESSORIES } from '../data/petDatabase';
@@ -61,7 +61,7 @@ export default function GlikoAssistant({
   const currentBg = glEntry?.value ? Math.round(glEntry.value) : null;
   const currentTrend = glEntry?.direction || glEntry?.trend || null;
 
-  const [activeAiModel, setActiveAiModel] = useState(() => (typeof window !== 'undefined' ? localStorage.getItem('glikocontrol_last_ai_model') : null) || 'gemini-3.6-flash');
+  const [activeAiModel, setActiveAiModel] = useState(() => getLastAiModel());
 
   useEffect(() => {
     const handleModelUsed = (e: any) => {
@@ -359,7 +359,7 @@ export default function GlikoAssistant({
               <div className="flex items-center flex-wrap gap-1.5 mt-0.5">
                 <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 dark:bg-indigo-500/20 px-2 py-0.5 rounded-full border border-indigo-500/20 shadow-sm flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  ⚡ {activeAiModel.replace('gemini-', 'Gemini ').replace('-flash', ' Flash').replace('-pro', ' Pro')}
+                  ⚡ {formatGeminiModelName(activeAiModel)}
                 </span>
                 {currentBg !== null && (() => {
                   const trendInfo = getTrendInfo(currentTrend, t);
