@@ -10,14 +10,14 @@ const workerDictEN: Record<string, string> = {
   "auto.glikosense_wykryl_ze_twoj_metabolizm": "🧬 GlikoSense detected that your carbohydrate and insulin metabolism matches the profile: \"{{label}}\". I have updated the digestion curve model!",
   "auto.wydaje_mi_sie_ze_weglowod": "💡 It seems to me that carbohydrates are now absorbed into your blood quite quickly. A portion of, for example, 50g can have a big impact!",
   "auto.to_co_zjadles_uwalnia_sie": "💡 What you ate, in my opinion, is released very calmly and without spikes. Good for us!",
-  "auto.masz_w_tym_momencie_podwy": "💉 You currently have increased sensitivity to insulin. Try to approach any potential corrections more gently.",
+  "auto.masz_w_tym_momencie_podwy": "💉 Current readings show a stronger response to active insulin in your recent log history.",
   "auto.poranne_wstawanie_twoj_or": "🌅 Waking up early... Your body activates the Dawn Phenomenon. I note that lately this has been frequent for you.",
   "auto.prawdopodobnie_organizm_b": "🌅 Your body is probably waking you up with morning hormones. The so-called dawn phenomenon, we grow even without eating.",
-  "auto.uwaga_ostatnio_miales_hip": "🔄 Attention! Recently you had hypoglycemia, so I can see how your body started to fight by releasing glucose reserves (the so-called Somogyi effect). Be gentle with corrections.",
-  "auto.miales_przed_chwila_glebo": "🔄 You just had a deep drop. This sudden rise is a post-dip rebound. Watch out for a strong correction, so it doesn't fall again!",
-  "auto.w_moim_cenniku_twojego_uo": "💪 According to my analysis of your insulin resistance, there is a slight block. Expect a slightly reduced bodily response to doses.",
-  "auto.moje_ukryte_wagi_mowia_ze": "📉 My hidden scales say that you should be doubly careful with doses in the near future. You will lower your sugar more effectively!",
-  "auto.jest_wysoko_ale_uwaga_ust": "📉 It is high, but beware! Guard against insulin stacking, you already have an active dose built up. It only requires a moment of patience.",
+  "auto.uwaga_ostatnio_miales_hip": "🔄 Note: after a recent low reading, the chart shows a sharper upward rebound pattern in your log data.",
+  "auto.miales_przed_chwila_glebo": "🔄 A deeper dip appeared earlier on the chart, followed by a rapid upward rebound.",
+  "auto.w_moim_cenniku_twojego_uo": "💪 Recent log patterns show a slower response to registered insulin entries.",
+  "auto.moje_ukryte_wagi_mowia_ze": "📉 Recent patterns indicate a stronger downward shift per unit in your logged data.",
+  "auto.jest_wysoko_ale_uwaga_ust": "📉 Readings remain elevated, while active insulin (IOB) is already present in your recent log entries.",
   "auto.widze_spokojna_i_udana_no": "🌙 I see a calm and successful night. Parameters cut off like from a string for sleep!",
   "auto.oho_poszlismy_wyzej_niz_z": "📈 Oh, we went higher than I expected! Sugar seems to be looking for a new place to rest, you need to react.",
   "auto.cukier_zapikowal_ostrzej": "📉 Sugar plummeted more sharply than one might expect! I recommend quickly securing yourself with carbohydrates.",
@@ -38,7 +38,9 @@ const workerDictEN: Record<string, string> = {
   "auto.zbyt_malo_danych_dla_glik": "Too little data for GlikoSense.",
   "raw.opor": "🚨 My estimates show you have a slight resistance (I was off by {{bias}} mg/dL low). Any stress or emotions?",
   "raw.wegle": "🚀 I warn you! You have a lot of carbs built up to eat ({{cob}}g), but no insulin coverage, and it's going up. Act!",
-  "raw.utknal": "🚨 WARNING! Sugar is stuck high and not going down even with {{bolus}}u of insulin over 4 hours. You might want to check the infusion site, the cannula might be bent!"
+  "raw.utknal": "🚨 WARNING! Sugar is stuck high and not going down even with {{bolus}}u of insulin over 4 hours. You might want to check the infusion site, the cannula might be bent!",
+  "raw.weather_hot": "🌡️ High ambient temperature ({{temp}}°C) was included in the data context, as heat often coincides with faster changes in readings.",
+  "raw.weather_cold": "❄️ Low ambient temperature ({{temp}}°C) was included in the data context, as cold weather often coincides with slower shifts in readings."
 };
 
 const i18n = { 
@@ -1244,8 +1246,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     insights.push(predictionPhrases[Math.floor(Math.random() * predictionPhrases.length)]);
     
     if (weatherTemp !== null && weatherBgModifier !== 0) {
-        if (weatherTemp > 25) insights.push(`🌡️ Uwzględniłem upał (${weatherTemp}°C) w mojej analizie. Insulina w takich warunkach zazwyczaj działa mocniej.`);
-        else if (weatherTemp < 5) insights.push(`❄️ Uwzględniłem niską temperaturę (${weatherTemp}°C). Chłód może powodować wolniejsze wchłanianie insuliny.`);
+        if (weatherTemp > 25) insights.push(i18n.t('raw.weather_hot', { temp: weatherTemp, defaultValue: `🌡️ Uwzględniłem wysoką temperaturę (${weatherTemp}°C) w kontekście danych – upał często zbiega się z szybszymi zmianami odczytów.` }));
+        else if (weatherTemp < 5) insights.push(i18n.t('raw.weather_cold', { temp: weatherTemp, defaultValue: `❄️ Uwzględniłem niską temperaturę (${weatherTemp}°C) w kontekście danych – chłód często zbiega się z wolniejszymi zmianami odczytów.` }));
     }
     
     if (Math.round(currentCob) > 0 || currentIob > 0.05 || Math.round(currentPob) > 0 || Math.round(currentFob) > 0) {
@@ -1261,7 +1263,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     if (carbSensitivity > 30) insights.push(i18n.t('auto.wydaje_mi_sie_ze_weglowodany_d', { defaultValue: i18n.t('auto.wydaje_mi_sie_ze_weglowod', { defaultValue: i18n.t('auto.wydaje_mi_sie_ze_weglowod', { defaultValue: "💡 Wydaje mi się, że węglowodany dość szybko wchłaniają się teraz u Ciebie do krwi. Porcja np. 50g może mieć duży wpływ!" }) }) }));
     else if (carbSensitivity > 10) insights.push(i18n.t('auto.to_co_zjadles_uwalnia_sie_moim', { defaultValue: i18n.t('auto.to_co_zjadles_uwalnia_sie', { defaultValue: i18n.t('auto.to_co_zjadles_uwalnia_sie', { defaultValue: "💡 To co zjadłeś, uwalnia się moim zdaniem bardzo spokojnie i bez skoków. Dobra nasza!" }) }) }));
 
-    if (insulinSensitivity < -30) insights.push(i18n.t('auto.masz_w_tym_momencie_podwyzszon', { defaultValue: i18n.t('auto.masz_w_tym_momencie_podwy', { defaultValue: i18n.t('auto.masz_w_tym_momencie_podwy', { defaultValue: "💉 Masz w tym momencie podwyższoną wrażliwość na insulinę. Postaraj się delikatniej podejść do ewentualnych korekt." }) }) }));
+    if (insulinSensitivity < -30) insights.push(i18n.t('auto.masz_w_tym_momencie_podwyzszon', { defaultValue: i18n.t('auto.masz_w_tym_momencie_podwy', { defaultValue: "💉 Bieżące dane w dzienniku pokazują silniejszą reakcję na aktywną insulinę w tle." }) }));
 
     if (avgBias > 15) {
         insights.push(i18n.t('raw.opor', { bias: Math.round(avgBias), defaultValue: `🚨 Z moich szacunków wynika, że wystąpiła lekka oporność lub niedoszacowanie (byłem o ${Math.round(avgBias)} mg/dL w błędzie w dół). Jakieś emocje, stres?` }));
@@ -1281,16 +1283,16 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const twoHoursAgoMs = latestTimeMs - (2 * 60 * 60 * 1000);
     const recentHypos = sorted.filter(l => (l.type === 'glucose' && (l.value || l.bg) < 70 && (l.timestamp || new Date(l.createdAt).getTime()) >= twoHoursAgoMs));
     if (rules.somogyiEnabled && recentHypos.length > 0 && lastTrendNum > 3) {
-        insights.push(i18n.t('auto.uwaga_ostatnio_miales_hipo_wie', { defaultValue: i18n.t('auto.uwaga_ostatnio_miales_hip', { defaultValue: i18n.t('auto.uwaga_ostatnio_miales_hip', { defaultValue: "🔄 Uwaga! Ostatnio miałeś hipo, więc widzę jak Twój organizm zaczął walczyć wypuszczając zapasy glukozy (tzw. efekt Somogyi). Powoli z korektami." }) }) }));
+        insights.push(i18n.t('auto.uwaga_ostatnio_miales_hipo_wie', { defaultValue: i18n.t('auto.uwaga_ostatnio_miales_hip', { defaultValue: "🔄 Po wcześniejszym niskim odczycie na wykresie widać wyraźniejszy trend wzrostowy (tzw. odbicie w danych historycznych)." }) }));
     } else if (recentHypos.length > 0 && lastTrendNum > 6) {
-        insights.push(i18n.t('auto.miales_przed_chwila_gleboki_sp', { defaultValue: i18n.t('auto.miales_przed_chwila_glebo', { defaultValue: i18n.t('auto.miales_przed_chwila_glebo', { defaultValue: "🔄 Miałeś przed chwilą głęboki spadek. Ten gwałtowny wzrost to odbicie po-hipowe. Uważnie z potężną korektą, by znów nie spaść!" }) }) }));
+        insights.push(i18n.t('auto.miales_przed_chwila_gleboki_sp', { defaultValue: i18n.t('auto.miales_przed_chwila_glebo', { defaultValue: "🔄 Na wykresie odnotowano wcześniej głębszy spadek, po którym nastąpił szybki ruch odczytów w górę." }) }));
     }
 
-    if (rules.insulinResistanceMultiplier && rules.insulinResistanceMultiplier > 1.1) insights.push(i18n.t('auto.w_moim_cenniku_twojego_uodporn', { defaultValue: i18n.t('auto.w_moim_cenniku_twojego_uo', { defaultValue: i18n.t('auto.w_moim_cenniku_twojego_uo', { defaultValue: "💪 Z moich analiz insulinooporności wynika, że występuje u Ciebie lekka blokada na insulinę. Licz się z trochę słabszą reakcją organizmu na dawki." }) }) }));
-    else if (rules.insulinResistanceMultiplier && rules.insulinResistanceMultiplier < 0.9) insights.push(i18n.t('auto.moje_ukryte_wagi_mowia_ze_powi', { defaultValue: i18n.t('auto.moje_ukryte_wagi_mowia_ze', { defaultValue: i18n.t('auto.moje_ukryte_wagi_mowia_ze', { defaultValue: "📉 Moje ukryte wagi mówią, że powinieneś w najbliższym czasie być podwójnie ostrożny z dawkami. Będziesz zbijał cukier skuteczniej!" }) }) }));
+    if (rules.insulinResistanceMultiplier && rules.insulinResistanceMultiplier > 1.1) insights.push(i18n.t('auto.w_moim_cenniku_twojego_uodporn', { defaultValue: i18n.t('auto.w_moim_cenniku_twojego_uo', { defaultValue: "💪 W ostatnich wpisach z dziennika widoczna jest nieco wolniejsza odpowiedź wykresu na zarejestrowane jednostki." }) }));
+    else if (rules.insulinResistanceMultiplier && rules.insulinResistanceMultiplier < 0.9) insights.push(i18n.t('auto.moje_ukryte_wagi_mowia_ze_powi', { defaultValue: i18n.t('auto.moje_ukryte_wagi_mowia_ze', { defaultValue: "📉 Ostatnie wzorce w dzienniku wskazują na silniejszy spadek odczytów po zarejestrowanych wpisach." }) }));
 
     if (latestBg > 160 && currentIob > 1.5 && predictedNextHour > 160) {
-        insights.push(i18n.t('auto.jest_wysoko_ale_uwaga_ustrzez', { defaultValue: i18n.t('auto.jest_wysoko_ale_uwaga_ust', { defaultValue: i18n.t('auto.jest_wysoko_ale_uwaga_ust', { defaultValue: "📉 Jest wysoko, ale uwaga! Ustrzeż się nawarstwienia insuliny, masz już zgromadzoną u siebie aktywną porcję. Wymaga to tylko chwili cierpliwości." }) }) }));
+        insights.push(i18n.t('auto.jest_wysoko_ale_uwaga_ustrzez', { defaultValue: i18n.t('auto.jest_wysoko_ale_uwaga_ust', { defaultValue: "📉 Odczyty utrzymują się wyżej, ale w dzienniku jest już zarejestrowana aktywna insulina w tle (IOB)." }) }));
     }
 
     if ((lastHourDec > 23 || lastHourDec < 5) && Math.abs(lastTrendNum) < 3 && latestBg > 90 && latestBg < 140) {

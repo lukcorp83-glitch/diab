@@ -223,6 +223,12 @@ export const MLAnalyzer = {
         reject(new Error("GlikoSense Worker timeout"));
       }, mode === 'quick' ? 35000 : 90000);
 
+      worker.onerror = (err) => {
+        clearTimeout(timeoutId);
+        worker.terminate();
+        reject(new Error(err?.message || "GlikoSense Worker error"));
+      };
+
       worker.onmessage = (e) => {
         clearTimeout(timeoutId);
         const { type, payload, value, key, error } = e.data;
