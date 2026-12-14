@@ -1110,7 +1110,8 @@ export default function Dashboard({
               onClick={() => { 
                 if (!isEditingLayout) {
                   Haptics.light();
-                  useAppStore.getState().setInitialAction('devices'); setTab('profile');
+                  try { sessionStorage.setItem('gliko_devices_subtab', 'inventory'); } catch {}
+                    useAppStore.getState().setInitialAction('devices'); setTab('profile');
                 }
               }}
               className={cn("glass-card flex flex-col justify-between relative overflow-hidden cursor-pointer transition-all w-full h-full", isSensCompact ? "!p-3.5 min-h-[120px]" : "!p-5 min-h-[140px]")}
@@ -1197,7 +1198,8 @@ export default function Dashboard({
               onClick={() => { 
                 if (!isEditingLayout) {
                   Haptics.light();
-                  useAppStore.getState().setInitialAction('devices'); setTab('profile');
+                  try { sessionStorage.setItem('gliko_devices_subtab', 'inventory'); } catch {}
+                    useAppStore.getState().setInitialAction('devices'); setTab('profile');
                 }
               }}
               className={cn("glass-card flex flex-col justify-between relative overflow-hidden cursor-pointer transition-all w-full h-full", isInfCompact ? "!p-3.5 min-h-[120px]" : "!p-5 min-h-[140px]")}
@@ -1569,9 +1571,9 @@ export default function Dashboard({
         />
       )}
 
-      {/* Przełącznik Klasyczny / Dashboard 2.0 (Beta) */}
-      <div className="px-2 flex justify-end">
-        <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/70 dark:border-white/10 shadow-sm">
+      {/* Przełącznik Klasyczny / Dashboard 2.0 (dyskretny) */}
+      <div className="px-2 flex justify-end mb-1">
+        <div className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-200/60 dark:bg-white/[0.06]">
           <button
             type="button"
             onClick={() => {
@@ -1579,7 +1581,7 @@ export default function Dashboard({
               setUseV2Layout(false);
             }}
             className={cn(
-              "relative px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer",
+              "relative px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-colors cursor-pointer",
               !useV2Layout ? "text-white" : "text-slate-500 dark:text-slate-400"
             )}
           >
@@ -1587,7 +1589,7 @@ export default function Dashboard({
               <motion.span
                 layoutId="dashboard-version-pill"
                 transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-xl bg-slate-800 dark:bg-accent-600 shadow-sm"
+                className="absolute inset-0 rounded-lg bg-slate-800 dark:bg-accent-600"
               />
             )}
             <span className="relative z-10">Klasyczny</span>
@@ -1599,7 +1601,7 @@ export default function Dashboard({
               setUseV2Layout(true);
             }}
             className={cn(
-              "relative px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1",
+              "relative px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1",
               useV2Layout ? "text-white" : "text-slate-500 dark:text-slate-400"
             )}
           >
@@ -1607,7 +1609,7 @@ export default function Dashboard({
               <motion.span
                 layoutId="dashboard-version-pill"
                 transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-xl bg-accent-500 shadow-sm"
+                className="absolute inset-0 rounded-lg bg-accent-500"
               />
             )}
             <span className="relative z-10">Nowy 2.0</span>
@@ -1653,7 +1655,15 @@ export default function Dashboard({
                    bgClass = "bg-amber-500/10 border-amber-500/20";
                  }
                  return (
-                   <div className={`relative overflow-hidden shrink-0 flex items-center px-3 py-1.5 rounded-[1rem] border text-[11px] font-black uppercase tracking-wider shadow-sm transition-colors ${bgClass} ${colorClass}`}>
+                   <div
+                      onClick={() => {
+                        Haptics.light();
+                        try { sessionStorage.setItem('gliko_devices_subtab', 'changes'); } catch {}
+                        useAppStore.getState().setInitialAction('devices');
+                        setTab('profile');
+                      }}
+                      className={`relative overflow-hidden shrink-0 flex items-center px-3 py-1.5 rounded-[1rem] border text-[11px] font-black uppercase tracking-wider shadow-sm transition-colors cursor-pointer active:scale-95 ${bgClass} ${colorClass}`}
+                    >
                      <div className={`absolute left-0 top-0 bottom-0 transition-all duration-500 ${fillClass}`} style={{ width: `${bat}%` }} />
                      <div className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
                        <Zap size={12} className={bat < 25 ? "animate-pulse" : ""} />
@@ -1682,7 +1692,15 @@ export default function Dashboard({
                  const maxCapacity = resItem?.reservoirCapacity || resItem?.capacity || settings?.reservoirCapacityUnits || 300;
                  const percent = Math.min(100, (res / maxCapacity) * 100);
                  return (
-                   <div className={`relative overflow-hidden shrink-0 flex items-center px-3 py-1.5 rounded-[1rem] border text-[11px] font-black uppercase tracking-wider shadow-sm transition-colors ${bgClass} ${colorClass}`}>
+                   <div
+                      onClick={() => {
+                        Haptics.light();
+                        try { sessionStorage.setItem('gliko_devices_subtab', 'changes'); } catch {}
+                        useAppStore.getState().setInitialAction('devices');
+                        setTab('profile');
+                      }}
+                      className={`relative overflow-hidden shrink-0 flex items-center px-3 py-1.5 rounded-[1rem] border text-[11px] font-black uppercase tracking-wider shadow-sm transition-colors cursor-pointer active:scale-95 ${bgClass} ${colorClass}`}
+                    >
                      <div className={`absolute left-0 top-0 bottom-0 transition-all duration-500 ${fillClass}`} style={{ width: `${percent}%` }} />
                      <div className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
                        <Cylinder size={12} className={res <= 20 ? "animate-pulse" : ""} />
@@ -1714,7 +1732,8 @@ export default function Dashboard({
                  key={item.id} 
                  onClick={() => {
                    Haptics.light();
-                   useAppStore.getState().setInitialAction('devices'); setTab('profile');
+                   try { sessionStorage.setItem('gliko_devices_subtab', 'inventory'); } catch {}
+                    useAppStore.getState().setInitialAction('devices'); setTab('profile');
                  }}
                  className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-[1rem] border text-[11px] font-black uppercase tracking-widest shadow-sm transition-colors cursor-pointer active:scale-95 ${bgClass} ${colorClass}`}
                >

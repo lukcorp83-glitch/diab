@@ -14,12 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.4';
+export const CURRENT_VERSION = '7.0.5';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.5",
+    date: "2026-12-14",
+    title: "Karuzela 2.0 (Kroki, Nawodnienie), Leki 1-Tap i Nowe Zakładki «Połączenia»",
+    changes: [
+      "Dodano poziomą karuzelę w Dashboard 2.0: Kroki dzisiaj, Bilans dnia, Nawodnienie (+250 ml), Miejsce wkłucia oraz Aktywność",
+      "Dodano warunkową kartę Leków w Dashboard 2.0 oraz przypomnienia o lekach 1-tap na górnym pasku «W skrócie»",
+      "Osadzono Dziennik bezpośrednio w menu «Więcej» z górnym paskiem skrótów i dodano strzałki przewijania paska na komputerze",
+      "Odświeżono wygląd i sprężyste animacje przełącznika zakładek (SegmentedButton) w Osprzęcie, Ustawieniach i Połączeniach",
+      "Przemianowano «Integracje» na «Połączenia» z podziałem na 3 zakładki (Chmura, Na telefonie, Serwer i AI) oraz podpięto bezpośrednie skoki z pigułek do Osprzętu"
+    ]
+  },
   {
     version: "7.0.4",
     date: "2026-12-14",
@@ -64,22 +76,22 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Wpięto pełny wykres (3h / 6h / 12h / 24h) z przesuwanym suwakiem Osi Czasu oraz przewijanym paskiem zdarzeń dnia otwierającym szybki podgląd i edycję",
       "Karty Sensora i Wkłucia odliczają teraz pozostały czas do końca działania, a paski pigułek z normalnej wersji są widoczne w obu układach"
     ]
-  },
-  {
-    version: "6.1.6",
-    date: "2026-12-04",
-    title: "Powiększany Podgląd Dnia, Wysuwane Okna i Płynniejsze Animacje",
-    changes: [
-      "Dodano powiększany podgląd dnia w Statystykach z rozmyciem tła oraz przechodzeniem między dniami gestem przesunięcia w bok lub strzałkami",
-      "Ujednolicono wysuwane z dołu okna z możliwością zamknięcia gestem przesunięcia w dół w całej aplikacji",
-      "Poprawiono działanie przycisku sprawdzania aktualizacji – gdy masz już najnowszą wersję, aplikacja wyświetla jasny komunikat bez zbędnego przeładowywania",
-      "Dodano płynne animowanie liczb w statystykach i na Talerzu, przesuwające się podświetlenie filtrów w Historii i Profilu oraz karty ładowania przy wyszukiwaniu produktów",
-      "Dodano spójną, delikatną reakcję wibracyjną podczas przełączania filtrów i rozwijania sekcji"
-    ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.5",
+    date: "2026-12-14",
+    title: "Karuzela 2.0 (Kroki, Nawodnienie), Leki 1-Tap i Nowe Zakładki «Połączenia»",
+    changes: [
+      "Dodano poziomą karuzelę w Dashboard 2.0: Kroki dzisiaj, Bilans dnia, Nawodnienie (+250 ml), Miejsce wkłucia oraz Aktywność",
+      "Dodano warunkową kartę Leków w Dashboard 2.0 oraz przypomnienia o lekach 1-tap na górnym pasku «W skrócie»",
+      "Osadzono Dziennik bezpośrednio w menu «Więcej» z górnym paskiem skrótów i dodano strzałki przewijania paska na komputerze",
+      "Odświeżono wygląd i sprężyste animacje przełącznika zakładek (SegmentedButton) oraz przemianowano «Integracje» na «Połączenia» (3 zakładki)",
+      "Usunięto 4 nieużywane uprawnienia Health Connect z AndroidManifest.xml"
+    ]
+  },
   {
     version: "7.0.4",
     date: "2026-12-14",
@@ -124,18 +136,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Nowy widok łączy czytelniejszą Kartę Stanu (odczyt, trend, IOB, COB i pasek dzisiejszego zakresu) z paskiem 4 szybkich akcji pod kciukiem",
       "Wpięto pełny wykres (3h / 6h / 12h / 24h) z przesuwanym suwakiem Osi Czasu oraz przewijanym paskiem zdarzeń dnia otwierającym szybki podgląd i edycję",
       "Karty Sensora i Wkłucia odliczają teraz pozostały czas do końca działania, a paski pigułek z normalnej wersji są widoczne w obu układach"
-    ]
-  },
-  {
-    version: "6.1.6",
-    date: "2026-12-04",
-    title: "Powiększany Podgląd Dnia, Wysuwane Okna i Płynniejsze Animacje",
-    changes: [
-      "Dodano powiększany podgląd dnia w Statystykach z rozmyciem tła oraz przechodzeniem między dniami gestem przesunięcia w bok lub strzałkami",
-      "Ujednolicono wysuwane z dołu okna z możliwością zamknięcia gestem przesunięcia w dół w całej aplikacji",
-      "Poprawiono działanie przycisku sprawdzania aktualizacji – gdy masz już najnowszą wersję, aplikacja wyświetla jasny komunikat bez zbędnego przeładowywania",
-      "Dodano płynne animowanie liczb w statystykach i na Talerzu, przesuwające się podświetlenie filtrów w Historii i Profilu oraz karty ładowania przy wyszukiwaniu produktów",
-      "Dodano spójną, delikatną reakcję wibracyjną podczas przełączania filtrów i rozwijania sekcji"
     ]
   }
 ];

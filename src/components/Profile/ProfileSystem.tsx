@@ -43,7 +43,21 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  const [showNavSlotModal, setShowNavSlotModal] = useState(false);
  const [systemTab, setSystemTab] = useState<'general' | 'appearance' | 'data'>('general');
 
- const isFirebaseConnected = true; // Placeholder for now
+ const isOffline = useAppStore((state) => state.isOffline);
+ const [isBrowserOnline, setIsBrowserOnline] = useState<boolean>(() =>
+   typeof navigator !== 'undefined' ? navigator.onLine : true
+ );
+ useEffect(() => {
+   const handleOnline = () => setIsBrowserOnline(true);
+   const handleOffline = () => setIsBrowserOnline(false);
+   window.addEventListener('online', handleOnline);
+   window.addEventListener('offline', handleOffline);
+   return () => {
+     window.removeEventListener('online', handleOnline);
+     window.removeEventListener('offline', handleOffline);
+   };
+ }, []);
+ const isFirebaseConnected = !isOffline && isBrowserOnline;
 
  
  // Note: any local states or functions from Profile.tsx that were used here

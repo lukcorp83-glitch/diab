@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Droplet,
@@ -11,15 +11,24 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
+  Footprints,
+  Dumbbell,
+  MapPin,
+  Plus,
+  BarChart2,
 } from 'lucide-react';
 import { LogEntry, UserSettings } from '../../types';
-import { cn, getTs } from '../../lib/utils';
+import { cn, getTs, extractInfusionSite, safeJsonParse } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
+import { healthService } from '../../services/healthService';
 import AnimatedNumber from '../common/AnimatedNumber';
 import BottomSheet from '../common/BottomSheet';
+import SegmentedButton from '../common/SegmentedButton';
 import GlucoseChart from '../GlucoseChart';
+import GlikoSenseIcon from '../GlikoSenseIcon';
 import { FloatingTrendArrow } from '../GlikoWidget';
 import ShortcutsWidget from './widgets/ShortcutsWidget';
+import MedicationsWidget from '../MedicationsWidget';
 import { useAppStore } from '../../stores/useAppStore';
 
 interface DashboardV2Props {
@@ -88,6 +97,18 @@ export default function DashboardV2({
   onEditLog,
 }: DashboardV2Props) {
   const [rangeHours, setRangeHours] = useState<TimelineRangeHours>(6);
+  const [showMLPrediction, setShowMLPrediction] = useState<boolean>(() => {
+    try {
+      return safeJsonParse<boolean>(localStorage.getItem('glikosfera_ml_prediction'), true);
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('glikosfera_ml_prediction', JSON.stringify(showMLPrediction));
+    } catch (_) {}
+  }, [showMLPrediction]);
   const [scrubPct, setScrubPct] = useState<number>(100);
   const [selectedEvent, setSelectedEvent] = useState<LogEntry | null>(null);
   const eventsScrollRef = useRef<HTMLDivElement>(null);
@@ -96,18 +117,145 @@ export default function DashboardV2({
   const dragScrollLeftRef = useRef(0);
   const hasDraggedEventsRef = useRef(false);
 
+  const widgetsCarouselRef = useRef<HTMLDivElement>(null);
+  const isDraggingWidgetsRef = useRef(false);
+  const hasDraggedWidgetsRef = useRef(false);
+  const widgetsDragStartXRef = useRef(0);
+  const widgetsDragScrollLeftRef = useRef(0);
+
+  const todayKey = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const parseHydrationGlasses = (raw: string | null): number => {
+    if (!raw) return 0;
+    const parsed = parseInt(raw, 10);
+    if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+    return parsed >= 50 ? Math.round(parsed / 250) : parsed;
+  };
+  const [waterGlasses, setWaterGlasses] = useState<number>(() => {
+    try {
+      return parseHydrationGlasses(
+        localStorage.getItem(`glikosense_hydration_${new Date().toISOString().split('T')[0]}`)
+      );
+    } catch {
+      return 0;
+    }
+  });
+  const waterMl = waterGlasses * 250;
+  const [stepsCount, setStepsCount] = useState<number | null>(() => {
+    try {
+      const saved = localStorage.getItem(`glikocontrol_steps_${new Date().toISOString().split('T')[0]}`);
+      return saved !== null ? parseInt(saved, 10) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const syncWater = () => {
+      try {
+        const saved = localStorage.getItem(`glikosense_hydration_${todayKey}`);
+        setWaterGlasses(parseHydrationGlasses(saved));
+      } catch {}
+    };
+    window.addEventListener('storage', syncWater);
+    window.addEventListener('hydration_updated', syncWater);
+    return () => {
+      window.removeEventListener('storage', syncWater);
+      window.removeEventListener('hydration_updated', syncWater);
+    };
+  }, [todayKey]);
+
+  useEffect(() => {
+    let mounted = true;
+    const unsubscribeCloud = healthService.listenToCloudSteps(user, todayKey, (cloudSteps) => {
+      if (mounted && typeof cloudSteps === 'number') {
+        setStepsCount(cloudSteps);
+      }
+    });
+    const fetchSteps = async () => {
+      try {
+        if (healthService.isAvailable()) {
+          const hasAccess = await healthService.requestAuthorization();
+          if (hasAccess) {
+            const count = await healthService.getStepsLast24h();
+            if (mounted && count !== null && count >= 0) {
+              setStepsCount(count);
+              healthService.syncStepsToCloud(user, count, false, todayKey);
+            }
+          }
+        }
+      } catch {}
+    };
+    fetchSteps();
+    return () => {
+      mounted = false;
+      if (typeof unsubscribeCloud === 'function') unsubscribeCloud();
+    };
+  }, [user, todayKey]);
+
+  const handleAddWaterGlass = () => {
+    Haptics.light();
+    const nextGlasses = Math.max(0, waterGlasses + 1);
+    setWaterGlasses(nextGlasses);
+    try {
+      localStorage.setItem(`glikosense_hydration_${todayKey}`, String(nextGlasses));
+      window.dispatchEvent(new Event('hydration_updated'));
+    } catch {}
+  };
+
+  const todaySummary = useMemo(() => {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const startMs = startOfDay.getTime();
+    let carbs = Number(_todayStats?.carbs || 0);
+    let insulin = Number(_todayStats?.insulin || 0);
+    let activityMins = 0;
+    let lastSiteName = '';
+
+    const sortedSiteLogs = logs
+      .filter((l) => l.type === 'site_change')
+      .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp));
+    if (sortedSiteLogs.length > 0) {
+      lastSiteName = extractInfusionSite(sortedSiteLogs[0].notes || '') || sortedSiteLogs[0].notes || '';
+    }
+
+    for (const l of logs) {
+      const ts = getTs(l.timestamp);
+      if (ts < startMs) continue;
+      if (l.type === 'activity') {
+        activityMins += Number(l.value || 0);
+      }
+      if (!_todayStats?.carbs && l.type === 'meal') {
+        carbs += Number(l.value || 0);
+      }
+      if (!_todayStats?.insulin && (l.type === 'bolus' || (l.type as string) === 'insulin')) {
+        insulin += Number(l.value || 0);
+      }
+    }
+
+    return {
+      carbs: Math.round(carbs),
+      insulin: Number(insulin.toFixed(1)),
+      activityMins: Math.round(activityMins),
+      lastSiteName,
+    };
+  }, [logs, _todayStats]);
+
   const isGlass = Boolean(settings.glassmorphismEnabled) && !settings.ecoMode;
   const isMaterial =
     Boolean(settings.material3Enabled) ||
     (typeof window !== 'undefined' && localStorage.getItem('material3Enabled') === 'true');
 
   const cardSurface = cn(
-    'glass-card transition-all',
+    'transition-[transform,background-color,box-shadow] duration-200 border-0',
     isGlass
-      ? 'backdrop-blur-xl bg-white/25 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset'
+      ? 'backdrop-blur-xl bg-white/75 dark:bg-slate-900/55 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.16),0_3px_8px_-3px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.09)]'
       : isMaterial
-        ? 'border border-slate-200/70 dark:border-white/10 shadow-md'
-        : 'bg-white/90 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800 shadow-lg'
+        ? 'bg-white/95 dark:bg-slate-900/80 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.15),0_3px_8px_-3px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.08)]'
+        : 'bg-white/95 dark:bg-slate-900/75 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.15),0_3px_8px_-3px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.08)]'
+  );
+  const interactiveCardSurface = cn(
+    cardSurface,
+    'hover:-translate-y-0.5 active:shadow-[0_5px_12px_-5px_rgba(15,23,42,0.16)] dark:active:shadow-[0_6px_14px_-6px_rgba(0,0,0,0.65)]'
   );
 
   const targetMin = settings.targetMin || 70;
@@ -232,15 +380,6 @@ export default function DashboardV2({
           ? 'text-amber-500'
           : 'text-emerald-500';
 
-  const statusBorderLeft =
-    currentGlucose === null
-      ? 'border-l-slate-400'
-      : currentGlucose < targetMin
-        ? 'border-l-rose-500'
-        : currentGlucose > targetMax
-          ? 'border-l-amber-500'
-          : 'border-l-emerald-500';
-
   const statusDot =
     currentGlucose === null
       ? 'bg-slate-400'
@@ -280,29 +419,25 @@ export default function DashboardV2({
 
   return (
     <div className="space-y-4">
-      {/* 1. GÓRNA KARTA STANU (HERO CARD) ze Smart Strzałką i obsługą motywów */}
+      {/* 1. OTWARTA SCENA STANU (BEZ RAMKI) ze Smart Strzałką i obsługą motywów */}
       <motion.div
-        initial={{ opacity: 0, y: 14, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-        whileTap={{ scale: 0.985 }}
+        whileTap={{ scale: 0.99 }}
         onClick={() => {
           Haptics.light();
           setTab('chart');
         }}
-        className={cn(
-          cardSurface,
-          '!p-5 space-y-4 rounded-[2.25rem] border-l-[6px] relative overflow-hidden cursor-pointer breath',
-          statusBorderLeft
-        )}
+        className="px-1.5 pt-1 pb-2 space-y-4 relative overflow-visible cursor-pointer"
       >
         {/* Subtelna poświata tła (wyłączana w trybie Eco) */}
         {!settings.ecoMode && (
           <motion.div
-            animate={{ scale: [1, 1.18, 1], opacity: [0.08, 0.16, 0.08] }}
-            transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+            animate={{ scale: [1, 1.15, 1], opacity: [0.12, 0.22, 0.12] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
             className={cn(
-              'pointer-events-none absolute -top-20 -right-20 w-52 h-52 rounded-full blur-3xl',
+              'pointer-events-none absolute -top-10 left-4 w-56 h-36 rounded-full blur-3xl',
               currentGlucose !== null && currentGlucose > targetMax
                 ? 'bg-amber-500'
                 : currentGlucose !== null && currentGlucose < targetMin
@@ -316,19 +451,19 @@ export default function DashboardV2({
           <div>
             <div className="flex items-center gap-2">
               <span className={cn('w-2 h-2 rounded-full', statusDot)} />
-              <span className={cn('text-[10px] font-black uppercase tracking-[0.2em]', statusTone)}>
+              <span className={cn('text-[10px] font-black uppercase tracking-[0.22em]', statusTone)}>
                 Stan odczytów
               </span>
             </div>
 
-            <div className="flex items-center gap-3 mt-1.5">
-              <span className="text-5xl font-black tracking-tight dark:text-white tabular-nums font-display leading-none">
+            <div className="flex items-center gap-3.5 mt-2">
+              <span className="text-6xl font-black tracking-tighter dark:text-white tabular-nums font-display leading-none">
                 {currentGlucose !== null ? <AnimatedNumber value={currentGlucose} /> : '--'}
               </span>
 
-              {/* Nasza Smart Strzałka ze starego ekranu */}
+              {/* Nasza Smart Strzałka */}
               {trend?.icon && (
-                <div className="flex items-center justify-center p-2 rounded-2xl bg-slate-100/70 dark:bg-white/10 shadow-inner">
+                <div className="flex items-center justify-center p-2.5 rounded-2xl bg-slate-200/60 dark:bg-white/10">
                   <FloatingTrendArrow trend={trend} />
                 </div>
               )}
@@ -345,27 +480,43 @@ export default function DashboardV2({
             </div>
 
             {lastAgeMin !== null && (
-              <p className="text-[10px] font-bold text-slate-400 mt-1.5 flex items-center gap-1">
+              <p className="text-[10px] font-bold text-slate-400 mt-2 flex items-center gap-1">
                 <Clock size={11} />
                 {lastAgeMin === 0 ? 'Przed chwilą' : `${lastAgeMin} min temu`} • zakres {targetMin}–{targetMax}
               </p>
             )}
           </div>
 
-          <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <div className="flex flex-col items-end gap-1.5 shrink-0 pt-1">
             {isInsulinMode && (
-              <span className="px-3 py-1 rounded-2xl text-[11px] font-black bg-accent-500/15 text-accent-600 dark:text-accent-400 border border-accent-500/20 tabular-nums">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  Haptics.light();
+                  setTab('bolus');
+                }}
+                className="px-3 py-1 rounded-full text-[11px] font-black bg-accent-500/15 text-accent-600 dark:text-accent-400 tabular-nums cursor-pointer hover:brightness-95 active:scale-95 transition-transform"
+              >
                 IOB <AnimatedNumber value={iob} decimals={1} suffix="j" />
-              </span>
+              </button>
             )}
-            <span className="px-3 py-1 rounded-2xl text-[11px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 tabular-nums">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                Haptics.light();
+                setTab('meal');
+              }}
+              className="px-3 py-1 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 tabular-nums cursor-pointer hover:brightness-95 active:scale-95 transition-transform"
+            >
               COB <AnimatedNumber value={cob} suffix="g" />
-            </span>
+            </button>
           </div>
         </div>
 
-        {/* Pasek dzisiejszego zakresu */}
-        <div className="space-y-1.5 pt-2 border-t border-slate-200/60 dark:border-white/10 relative z-10">
+        {/* Pasek dzisiejszego zakresu (bezramkowy) */}
+        <div className="space-y-1.5 pt-1 relative z-10">
           <div className="flex justify-between items-center text-[11px]">
             <span className="font-bold uppercase tracking-wider text-slate-400">Dzisiaj w zakresie</span>
             <span className="font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
@@ -375,7 +526,7 @@ export default function DashboardV2({
               </span>
             </span>
           </div>
-          <div className="h-2.5 rounded-full bg-slate-200/70 dark:bg-slate-800/80 overflow-hidden flex p-0.5 gap-0.5">
+          <div className="h-2 rounded-full bg-slate-200/70 dark:bg-white/[0.07] overflow-hidden flex gap-0.5">
             {todayTir.low > 0 && <div className="h-full rounded-full bg-rose-500 transition-all duration-500" style={{ width: `${todayTir.low}%` }} />}
             {todayTir.hasData && <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${Math.max(2, todayTir.inRange)}%` }} />}
             {todayTir.high > 0 && <div className="h-full rounded-full bg-amber-500 transition-all duration-500" style={{ width: `${todayTir.high}%` }} />}
@@ -383,36 +534,36 @@ export default function DashboardV2({
         </div>
       </motion.div>
 
-      {/* 2. PASEK 4 SZYBKICH AKCJI POD KCIUKIEM (pixelowa sprężyna) */}
+      {/* 2. PASEK 4 SZYBKICH AKCJI (LEKKIE IKONY BEZ RAMEK) */}
       {!settings.followerMode && (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.04 }}
-          className="grid grid-cols-4 gap-2"
+          className="grid grid-cols-4 gap-2 px-1"
         >
           {[
             {
               label: 'Pomiar',
-              icon: <Activity size={16} />,
+              icon: <Activity size={18} />,
               badgeClass: 'bg-rose-500/15 text-rose-500',
               onClick: onOpenGlucoseModal,
             },
             {
               label: 'Posiłek',
-              icon: <Utensils size={16} />,
+              icon: <Utensils size={18} />,
               badgeClass: 'bg-amber-500/15 text-amber-500',
               onClick: () => setTab('meal'),
             },
             {
               label: isInsulinMode ? 'Dawka' : 'Dziennik',
-              icon: <Syringe size={16} />,
+              icon: <Syringe size={18} />,
               badgeClass: 'bg-accent-500/15 text-accent-500',
               onClick: () => setTab(isInsulinMode ? 'bolus' : 'history'),
             },
             {
               label: 'Osprzęt',
-              icon: <Radio size={16} />,
+              icon: <Radio size={18} />,
               badgeClass: 'bg-teal-500/15 text-teal-500',
               onClick: () => {
                 useAppStore.getState().setInitialAction('devices');
@@ -423,34 +574,31 @@ export default function DashboardV2({
             <motion.button
               key={btn.label}
               type="button"
-              whileTap={{ scale: 0.92 }}
+              whileTap={{ scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 460, damping: 25 }}
               onClick={() => {
                 Haptics.light();
                 btn.onClick();
               }}
-              className={cn(
-                cardSurface,
-                '!p-3 rounded-[1.5rem] flex flex-col items-center gap-1.5 cursor-pointer select-none'
-              )}
+              className="py-2 rounded-2xl flex flex-col items-center gap-1.5 cursor-pointer select-none hover:bg-slate-200/40 dark:hover:bg-white/[0.04] transition-colors"
             >
-              <span className={cn('w-8 h-8 rounded-xl flex items-center justify-center', btn.badgeClass)}>
+              <span className={cn('w-12 h-12 rounded-2xl flex items-center justify-center', btn.badgeClass)}>
                 {btn.icon}
               </span>
-              <span className="text-[11px] font-black dark:text-white tracking-tight">{btn.label}</span>
+              <span className="text-[11px] font-black dark:text-slate-200 tracking-tight">{btn.label}</span>
             </motion.button>
           ))}
         </motion.div>
       )}
 
-      {/* 3. PEŁNY WYKRES + PRZESUWANA OŚ CZASU DNIA */}
+      {/* 3. PEŁNY WYKRES + PRZESUWANA OŚ CZASU DNIA (WTUPIONY BEZ RAMKI) */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.08 }}
-        className={cn(cardSurface, '!p-4 space-y-3 rounded-[2.25rem]')}
+        className="px-1 py-1 space-y-3"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-accent-500 block">
               Oś czasu dnia
@@ -462,34 +610,42 @@ export default function DashboardV2({
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-white/10 shrink-0">
-            {([3, 6, 12, 24] as TimelineRangeHours[]).map((h) => {
-              const active = rangeHours === h;
-              return (
-                <button
-                  key={h}
-                  type="button"
-                  onClick={() => {
-                    Haptics.light();
-                    setRangeHours(h);
-                    setScrubPct(100);
-                  }}
-                  className={cn(
-                    'relative px-2.5 py-1 rounded-lg text-[10px] font-black transition-colors cursor-pointer',
-                    active ? 'text-white' : 'text-slate-500 dark:text-slate-400'
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="timeline-range-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-accent-500 shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10">{h}h</span>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={() => {
+                Haptics.selection();
+                setShowMLPrediction((prev) => !prev);
+              }}
+              aria-pressed={showMLPrediction}
+              className={cn(
+                'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-tight transition-all cursor-pointer',
+                showMLPrediction
+                  ? 'bg-accent-500/15 text-accent-600 dark:text-accent-400 shadow-sm'
+                  : 'bg-slate-200/60 dark:bg-white/[0.06] text-slate-400 dark:text-slate-500'
+              )}
+              title={showMLPrediction ? 'Wyłącz prognozę GlikoSense na wykresie' : 'Włącz prognozę GlikoSense na wykresie'}
+            >
+              <GlikoSenseIcon size={13} isAnalyzing={showMLPrediction} />
+              <span>GlikoSense</span>
+              <span className="opacity-80">{showMLPrediction ? 'ON' : 'OFF'}</span>
+            </motion.button>
+
+            <SegmentedButton
+              size="sm"
+              value={rangeHours}
+              onChange={(val) => {
+                Haptics.light();
+                setRangeHours(val as TimelineRangeHours);
+                setScrubPct(100);
+              }}
+              options={([3, 6, 12, 24] as TimelineRangeHours[]).map((h) => ({
+                value: h,
+                label: `${h}h`,
+              }))}
+              className="shrink-0"
+            />
           </div>
         </div>
 
@@ -501,6 +657,7 @@ export default function DashboardV2({
             targetMax={targetMax}
             theme={settings.theme || 'system'}
             settings={settings}
+            showMLPrediction={showMLPrediction}
             pumpStatus={pumpStatus}
           />
         </div>
@@ -659,10 +816,11 @@ export default function DashboardV2({
             transition={{ type: 'spring', stiffness: 460, damping: 26 }}
             onClick={() => {
               Haptics.light();
+              try { sessionStorage.setItem('gliko_devices_subtab', 'changes'); } catch {}
               useAppStore.getState().setInitialAction('devices');
               setTab('profile');
             }}
-            className={cn(cardSurface, '!p-3.5 h-full flex flex-col justify-between gap-2.5 rounded-[1.75rem] cursor-pointer')}
+            className={cn(interactiveCardSurface, '!p-3.5 h-full flex flex-col justify-between gap-2.5 rounded-[1.75rem] cursor-pointer')}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div
@@ -700,7 +858,257 @@ export default function DashboardV2({
         ))}
       </motion.div>
 
-      {/* 5. SZYBKIE SKRÓTY POSIŁKÓW JEDNYM KLIKNIĘCIEM */}
+      {/* 5. POZIOMA KARUZELA DODATKOWYCH WIDŻETÓW 2.0 */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.14 }}
+        className="space-y-2"
+      >
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+            Podsumowanie i nawyki
+          </span>
+          <div className="hidden sm:flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                Haptics.tick();
+                widgetsCarouselRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
+              }}
+              aria-label="Przewiń karty w lewo"
+              className="w-7 h-7 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                Haptics.tick();
+                widgetsCarouselRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
+              }}
+              aria-label="Przewiń karty w prawo"
+              className="w-7 h-7 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref={widgetsCarouselRef}
+          onWheel={(e) => {
+            if (widgetsCarouselRef.current && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+              widgetsCarouselRef.current.scrollLeft += e.deltaY;
+            }
+          }}
+          onMouseDown={(e) => {
+            if (!widgetsCarouselRef.current) return;
+            isDraggingWidgetsRef.current = true;
+            hasDraggedWidgetsRef.current = false;
+            widgetsDragStartXRef.current = e.pageX - widgetsCarouselRef.current.offsetLeft;
+            widgetsDragScrollLeftRef.current = widgetsCarouselRef.current.scrollLeft;
+          }}
+          onMouseMove={(e) => {
+            if (!isDraggingWidgetsRef.current || !widgetsCarouselRef.current) return;
+            const x = e.pageX - widgetsCarouselRef.current.offsetLeft;
+            const walk = (x - widgetsDragStartXRef.current) * 1.4;
+            if (Math.abs(walk) > 5) hasDraggedWidgetsRef.current = true;
+            widgetsCarouselRef.current.scrollLeft = widgetsDragScrollLeftRef.current - walk;
+          }}
+          onMouseUp={() => {
+            isDraggingWidgetsRef.current = false;
+            setTimeout(() => { hasDraggedWidgetsRef.current = false; }, 40);
+          }}
+          onMouseLeave={() => { isDraggingWidgetsRef.current = false; }}
+          className="flex gap-2.5 overflow-x-auto scrollbar-none snap-x snap-mandatory pt-3 pb-6 px-3 -mt-2 -mb-5 -mx-3 cursor-grab active:cursor-grabbing select-none"
+        >
+          {/* Karta 1: Kroki */}
+          <motion.div
+            whileTap={{ scale: 0.97 }}
+            onClick={() => {
+              if (hasDraggedWidgetsRef.current) return;
+              Haptics.light();
+              useAppStore.getState().setInitialAction('training');
+              setTab('profile');
+            }}
+            className={cn(interactiveCardSurface, 'w-[215px] sm:w-[235px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2.5 cursor-pointer')}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                <Footprints size={17} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
+                  Kroki dzisiaj
+                </span>
+                <span className="text-sm font-black dark:text-white tabular-nums block truncate mt-0.5">
+                  {stepsCount !== null ? stepsCount.toLocaleString() : '—'}
+                  <span className="text-[10px] font-bold text-slate-400 ml-1">/ 8 000</span>
+                </span>
+              </div>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                style={{ width: `${Math.min(100, Math.round(((stepsCount || 0) / 8000) * 100))}%` }}
+              />
+            </div>
+          </motion.div>
+
+          {/* Karta 2: Bilans Dnia */}
+          <motion.div
+            whileTap={{ scale: 0.97 }}
+            onClick={() => {
+              if (hasDraggedWidgetsRef.current) return;
+              Haptics.light();
+              useAppStore.getState().setInitialAction('stats');
+              setTab('profile');
+            }}
+            className={cn(interactiveCardSurface, 'w-[225px] sm:w-[245px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2 cursor-pointer')}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-2xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+                <BarChart2 size={17} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
+                  Bilans dnia
+                </span>
+                <div className="flex items-center gap-2.5 mt-0.5">
+                  <span className="text-xs font-black dark:text-white tabular-nums">
+                    {todaySummary.carbs}g W
+                  </span>
+                  {isInsulinMode && (
+                    <span className="text-xs font-black text-accent-600 dark:text-accent-400 tabular-nums">
+                      • {todaySummary.insulin}j
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold text-slate-400 truncate">
+              Stuknij, aby otworzyć statystyki →
+            </span>
+          </motion.div>
+
+          {/* Karta 3: Nawodnienie */}
+          <div
+            className={cn(cardSurface, 'w-[225px] sm:w-[245px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2.5')}
+          >
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-2xl bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+                  <Droplet size={17} />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
+                    Nawodnienie
+                  </span>
+                  <span className="text-sm font-black dark:text-white tabular-nums block truncate mt-0.5">
+                    {waterMl} <span className="text-[10px] font-bold text-slate-400">/ 2000 ml</span>
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAddWaterGlass();
+                }}
+                className="shrink-0 px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[10px] font-black flex items-center gap-1 cursor-pointer active:scale-90 transition-transform"
+              >
+                <Plus size={12} />
+                250
+              </button>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-sky-500 transition-all duration-500"
+                style={{ width: `${Math.min(100, Math.round((waterMl / 2000) * 100))}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Karta 4: Rotacja miejsc wkłucia */}
+          {isInsulinMode && (
+            <motion.div
+              whileTap={{ scale: 0.97 }}
+              onClick={() => {
+                if (hasDraggedWidgetsRef.current) return;
+                Haptics.light();
+                try { sessionStorage.setItem('gliko_devices_subtab', 'changes'); } catch {}
+                useAppStore.getState().setInitialAction('devices');
+                setTab('profile');
+              }}
+              className={cn(interactiveCardSurface, 'w-[215px] sm:w-[235px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2 cursor-pointer')}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-2xl bg-teal-500/15 text-teal-500 flex items-center justify-center shrink-0">
+                  <MapPin size={17} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
+                    Miejsce wkłucia
+                  </span>
+                  <span className="text-xs font-black dark:text-white block truncate mt-0.5">
+                    {todaySummary.lastSiteName || 'Brak zapisu'}
+                  </span>
+                </div>
+              </div>
+              <span className="text-[10px] font-bold text-slate-400 truncate">
+                Zmień w Osprzęcie →
+              </span>
+            </motion.div>
+          )}
+
+          {/* Karta 5: Trening / Aktywność */}
+          <motion.div
+            whileTap={{ scale: 0.97 }}
+            onClick={() => {
+              if (hasDraggedWidgetsRef.current) return;
+              Haptics.light();
+              useAppStore.getState().setInitialAction('training');
+              setTab('profile');
+            }}
+            className={cn(interactiveCardSurface, 'w-[215px] sm:w-[235px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2 cursor-pointer')}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-2xl bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
+                <Dumbbell size={17} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
+                  Aktywność dzisiaj
+                </span>
+                <span className="text-sm font-black dark:text-white tabular-nums block truncate mt-0.5">
+                  {todaySummary.activityMins > 0 ? `${todaySummary.activityMins} min` : 'Brak wpisów'}
+                </span>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold text-slate-400 truncate">
+              Otwórz moduł treningu →
+            </span>
+          </motion.div>
+        </div>
+      </motion.div>
+
+      {/* 6. WARUNKOWA KARTA LEKÓW (tylko gdy użytkownik ma dodane leki) */}
+      {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.14 }}
+        >
+          <MedicationsWidget
+            medications={settings.medications}
+            size="2x1"
+            borderless
+          />
+        </motion.div>
+      )}
+
+      {/* 6. SZYBKIE SKRÓTY POSIŁKÓW JEDNYM KLIKNIĘCIEM */}
       {!settings.followerMode && (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -713,6 +1121,7 @@ export default function DashboardV2({
             setTab={setTab}
             isEditingLayout={false}
             size="2x1"
+            borderless
           />
         </motion.div>
       )}

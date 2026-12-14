@@ -1,10 +1,10 @@
 {
-    "version": "7.0.4",
+    "version": "7.0.5",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.4-beta_OTA.apk",
-    "buildNumber": 189,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.5-beta_OTA.apk",
+    "buildNumber": 190,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.4 (Beta): Znacząco przyspieszono responsywność interfejsu, płynność przewijania długich list i dopasowanie czatu do klawiatury mobilnej. Dodano szybki dostęp do Dziennika w sekcji «Więcej» (w siatce i górnym pasku), podzielono Osprzęt na 2 zakładki (Wymiany / Apteczka i Zlecenia), uporządkowano Ustawienia w 3 zakładkach (Ogólne / Wygląd / Dane i System) oraz usunięto zbędne duplikaty.",
-    "whatsNewEn": "Release 7.0.4 (Beta): Significantly improved UI responsiveness, long-list scrolling smoothness, and mobile keyboard viewport adaptation. Added a quick History/Logbook shortcut in the «More» section (both grid and top bar), split Supplies into 2 tabs (Changes / Inventory & Orders), organized Settings into 3 tabs (General / Appearance / Data & System), and removed redundant duplicates.",
-    "otaRevision": 349
+    "whatsNew": "Wydanie 7.0.5 (Beta): Wprowadzono poziomą karuzelę nawyków w Dashboard 2.0 (Kroki, Bilans dnia, Nawodnienie +250 ml, Miejsce wkłucia, Aktywność), warunkową kartę Leków oraz przypomnienia o lekach 1-tap na górnym pasku. Osadzono Dziennik w menu «Więcej» z górnym paskiem skrótów (wraz ze strzałkami przewijania na PC), odświeżono animacje zakładek, przemianowano «Integracje» na «Połączenia» (z podziałem na 3 zakładki: Chmura / Na telefonie / Serwer i AI) oraz usunięto zbędne uprawnienia Health Connect.",
+    "whatsNewEn": "Release 7.0.5 (Beta): Added a horizontal habit carousel in Dashboard 2.0 (Steps, Daily Balance, Hydration +250 ml, Infusion Site, Activity), conditional Medications card, and 1-tap medication reminders in the top bar. Embedded Logbook inside «More» with the top quick-switch bar (including desktop scroll arrows), refreshed tab animations, renamed «Integrations» to «Connections» (split into 3 tabs: Cloud / On Phone / Server & AI), and removed unused Health Connect permissions.",
+    "otaRevision": 350
 }

@@ -18,7 +18,8 @@ export default function ShortcutsWidget({
   user,
   setTab,
   onAction,
-  size
+  size,
+  borderless = false
 }: any) {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -107,7 +108,12 @@ export default function ShortcutsWidget({
             setTab("profile");
           }
         }}
-        className="glass-card !p-6 flex flex-col justify-center items-center text-center cursor-pointer border border-white/50 dark:border-white/5 shadow-lg w-full min-h-[140px]"
+        className={cn(
+          "flex flex-col justify-center items-center text-center cursor-pointer w-full min-h-[140px]",
+          borderless
+            ? "rounded-[2rem] bg-white/95 dark:bg-slate-900/75 backdrop-blur-md shadow-[0_10px_24px_-10px_rgba(15,23,42,0.15),0_3px_8px_-3px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.08)] hover:-translate-y-0.5 active:scale-[0.985] transition-[transform,box-shadow] duration-200 p-5"
+            : "glass-card !p-6 border border-white/50 dark:border-white/5 shadow-lg"
+        )}
       >
         <span className="text-2xl mb-1">🍔</span>
         <h4 className="text-[10px] font-black uppercase tracking-wider leading-none mb-1">{t('auto.brak_szybkich_skrotow', { defaultValue: 'Brak Szybkich Skrótów' })}</h4>
@@ -117,7 +123,12 @@ export default function ShortcutsWidget({
   }
 
   return (
-    <div className="glass-card !p-6 flex flex-col justify-between gap-3 border border-white/50 dark:border-white/5 shadow-lg w-full h-full relative group/widget overflow-hidden">
+    <div className={cn(
+      "flex flex-col justify-between gap-3 w-full h-full relative group/widget overflow-hidden",
+      borderless
+        ? "rounded-[2rem] bg-white/95 dark:bg-slate-900/75 backdrop-blur-md shadow-[0_10px_24px_-10px_rgba(15,23,42,0.15),0_3px_8px_-3px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.08)] p-4 sm:p-5"
+        : "glass-card !p-6 border border-white/50 dark:border-white/5 shadow-lg"
+    )}>
       <div className="flex justify-between items-center px-1 shrink-0">
         <div className="flex items-center gap-2">
           <h4 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] font-display">{t('auto.szybkie_skroty_naglowek', { defaultValue: 'SZYBKIE SKRÓTY' })}</h4>

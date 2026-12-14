@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Trash2, Check, Zap, Info, Calculator, Utensils, AlertTriangle, Leaf, Settings, Activity, Loader2, Star, Clock, Sparkles } from 'lucide-react';
 import { Haptics } from '../../lib/haptics';
-import { cn, getMealAbsorptionTime } from '../../lib/utils';
+import { cn, getMealAbsorptionTime, sanitizeHtml } from '../../lib/utils';
 import { getProductName } from '../FoodDatabase';
 import SwipeableItem from '../SwipeableItem';
 import i18n from '../../i18n';
@@ -822,7 +822,7 @@ export const MealComposer = ({
  initial={{ opacity: 0, height: 0 }}
  animate={{ opacity: 1, height: "auto" }}
  className="mt-4 p-4 bg-accent-950 border border-accent-800 rounded-2xl text-[12px] leading-relaxed text-accent-50 font-medium tracking-wide"
- dangerouslySetInnerHTML={{ __html: analysis }}
+ dangerouslySetInnerHTML={{ __html: sanitizeHtml(analysis) }}
  />
  )}
 

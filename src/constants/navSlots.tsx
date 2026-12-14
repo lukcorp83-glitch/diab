@@ -117,7 +117,7 @@ export const NAV_SLOT_OPTIONS: NavSlotOption[] = [
     tab: 'profile',
     category: 'api',
     labelKey: 'profile.tab_api',
-    defaultLabel: 'Integracje',
+    defaultLabel: 'Połączenia',
     iconName: 'Globe',
   },
   {

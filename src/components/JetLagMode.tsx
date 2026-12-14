@@ -6,7 +6,7 @@ import {
   Luggage, CheckCircle2 
 } from 'lucide-react';
 import { geminiService } from '../services/gemini';
-import { cn } from '../lib/utils';
+import { cn, sanitizeHtml } from '../lib/utils';
 import { useTranslation } from "react-i18next";
 import i18n from '../i18n';
 
@@ -247,7 +247,7 @@ Zasady formatowania:
               [&>h3]:text-sm [&>h3]:font-black [&>h3]:text-slate-800 dark:[&>h3]:text-slate-100 [&>h3]:mt-4 [&>h3]:mb-2
               [&>ul]:space-y-2 [&>ul>li]:bg-slate-50 dark:[&>ul>li]:bg-slate-950/80 [&>ul>li]:p-3 [&>ul>li]:rounded-xl 
               [&>ul>li]:border [&>ul>li]:border-slate-200 dark:[&>ul>li]:border-slate-800 [&>ul>li]:text-slate-700 dark:[&>ul>li]:text-slate-300"
-              dangerouslySetInnerHTML={{ __html: plan }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(plan) }}
             />
 
             {/* Medical Disclaimer Banner */}

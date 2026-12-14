@@ -456,3 +456,12 @@ export function getTrendInfo(trendRaw?: string | null, t?: (key: string, opts?: 
 
   return { arrow: '→', label: '' };
 }
+
+export function sanitizeHtml(html: string): string {
+  if (!html || typeof html !== 'string') return '';
+  return html
+    .replace(/<(script|iframe|object|embed|form|meta|base)[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(script|iframe|object|embed|form|meta|base)[^>]*\/?>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|src)\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, '$1="#"');
+}

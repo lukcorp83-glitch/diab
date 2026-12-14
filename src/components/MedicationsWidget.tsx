@@ -16,6 +16,7 @@ import { recordMedicationTaken } from '../lib/medicationManager';
 interface MedicationsWidgetProps {
   medications: Medication[];
   size: string;
+  borderless?: boolean;
 }
 
 const PILL_THEMES = [
@@ -74,7 +75,7 @@ const getMedicationIcon = (name: string = '', dosage: string = '') => {
   return Pill;
 };
 
-export default function MedicationsWidget({ medications, size }: MedicationsWidgetProps) {
+export default function MedicationsWidget({ medications, size, borderless = false }: MedicationsWidgetProps) {
   const { t } = useTranslation();
   const user = useAuthStore(state => state.user);
   const queryClient = useQueryClient();
@@ -137,7 +138,12 @@ export default function MedicationsWidget({ medications, size }: MedicationsWidg
   const todayStr = new Date().toISOString().split('T')[0];
 
   return (
-    <div className="w-full h-full flex flex-col p-4 overflow-hidden relative">
+    <div className={cn(
+      "w-full h-full flex flex-col overflow-hidden relative",
+      borderless
+        ? "rounded-[2rem] bg-white/95 dark:bg-slate-900/75 backdrop-blur-md shadow-[0_10px_24px_-10px_rgba(15,23,42,0.15),0_3px_8px_-3px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.08)] p-4"
+        : "p-4"
+    )}>
       {/* Nagłówek widżetu */}
       <div className="flex items-center justify-between mb-3 shrink-0">
         <div className="flex items-center gap-2">
@@ -191,11 +197,14 @@ export default function MedicationsWidget({ medications, size }: MedicationsWidg
             <div 
               key={med.id} 
               className={cn(
-                "p-3 rounded-2xl border transition-all flex items-center justify-between gap-2.5",
+                "p-3 rounded-2xl transition-colors flex items-center justify-between gap-2.5",
+                borderless ? "" : "border",
                 isTimeNow && !isTakenToday
-                  ? cn(theme.borderActive, "shadow-sm")
+                  ? cn(theme.borderActive, !borderless && "shadow-sm")
                   : isTakenToday
                   ? "bg-slate-50/60 dark:bg-slate-900/40 border-slate-200/50 dark:border-slate-800/40 opacity-75"
+                  : borderless
+                  ? "bg-white/70 dark:bg-white/[0.05]"
                   : "bg-slate-50 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/60"
               )}
             >

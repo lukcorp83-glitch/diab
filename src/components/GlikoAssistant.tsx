@@ -21,7 +21,7 @@ import {
  X
 } from 'lucide-react';
 import { geminiService, getLastAiModel, formatGeminiModelName } from '../services/gemini';
-import { cn, getTrendInfo } from '../lib/utils';
+import { cn, getTrendInfo, sanitizeHtml } from '../lib/utils';
 import { LogEntry, UserSettings, AssistantMessage } from '../types';
 import { SKINS, ACCESSORIES } from '../data/petDatabase';
 import { Capacitor } from '@capacitor/core';
@@ -482,7 +482,7 @@ export default function GlikoAssistant({
  isUser ? "[&_p]:text-slate-900 dark:[&_p]:text-slate-100" : "dark:prose-invert",
  !isChild && "font-sans"
  )}
- dangerouslySetInnerHTML={{ __html: msgText }}
+ dangerouslySetInnerHTML={{ __html: sanitizeHtml(msgText) }}
  />
  
  {message.appAction && (

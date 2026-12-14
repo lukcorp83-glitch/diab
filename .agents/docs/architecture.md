@@ -508,6 +508,15 @@ Ten dokument służy optymalizacji pamięci (tokenów) sztucznej inteligencji. Z
   - `src/App.tsx`, `src/components/app/AppLayout.tsx`, `src/components/app/AppContent.tsx`: zastąpiono globalne wywołania `useAppStore()` selektorami `useShallow`, eliminując zbędne re-rendery całego drzewa aplikacji przy zmianach niezwiązanych pól stanu; przełączanie zakładek `changeTab` owinięto w `React.startTransition`.
   - `src/index.css`: dodano globalne `touch-action: manipulation` dla elementów interaktywnych, klasę `.cv-auto` (`content-visibility: auto; contain-intrinsic-size: auto 84px;`), zawężono `transition: all` w `.pixel-inset-group` i `.pixel-slider`, a w `.eco-mode` rozszerzono wyłączanie `backdrop-filter` na `.backdrop-blur-lg` i `.backdrop-blur-md`.
   - `src/components/FoodDatabase.tsx`, `src/components/MealPlate/ProductSearch.tsx`, `src/components/HistoryView.tsx`: dodano `useDeferredValue` dla pól wyszukiwania, `useMemo` dla filtrowania i sortowania w `FoodDatabase.tsx`, `React.startTransition` na zmianie filtrów w `HistoryView.tsx` oraz klasę `.cv-auto` na kartach długich list.
+- **Rozbudowa UI, Zakładki i Dashboard 2.0 (v7.0.4 – v7.0.5)**:
+  - `src/components/common/SegmentedButton.tsx`: odświeżono styl pigułki z akcentem kolorystycznym `accent-500`, unikalnym `useId()` dla `layoutId` oraz płynną animacją przełączania wraz z `AnimatePresence mode="wait"` w sekcjach.
+  - `src/components/Profile.tsx`, `src/components/Profile/ProfileSystem.tsx`, `src/components/ApiIntegration.tsx`:
+    - Osadzono **Dziennik** (`HistoryView`) bezpośrednio w menu „Więcej” (`Profile.tsx`) oraz w górnym pasku szybkich pigułek (wraz ze strzałkami `<` / `>`, drag-to-scroll i obsługą kółka myszy na PC).
+    - Podzielono sekcję **Osprzęt** na 2 zakładki (`Wymiany` / `Apteczka i Zlecenia`), **Ustawienia** (`ProfileSystem`) na 3 zakładki (`Ogólne` / `Wygląd` / `Dane i System`, usuwając zdublowane i niedziałające przyciski) oraz przemianowano **Integracje** na **Połączenia** (`Chmura` / `Na telefonie` / `Serwer i AI`).
+  - `src/components/dashboard/DashboardV2.tsx`, `src/components/dashboard/AtAGlance.tsx`, `src/components/Dashboard.tsx`:
+    - Dodano spójną poziomą karuzelę 2.0 (`Podsumowanie i nawyki`: Kroki dzisiaj, Bilans dnia, Nawodnienie `+250 ml`, Miejsce wkłucia, Aktywność), warunkową kartę Leków (`MedicationsWidget`), przypomnienia o lekach 1-tap w `AtAGlance` (`med.reminders` + `recordMedicationTaken`) oraz bezpośrednie skoki z pigułek do właściwych zakładek Osprzętu (`gliko_devices_subtab`).
+  - `android/app/src/main/AndroidManifest.xml`: usunięto 4 nieużywane uprawnienia Health Connect (`WRITE_STEPS`, `READ_TOTAL_CALORIES_BURNED`, `READ_ACTIVE_CALORIES_BURNED`, `READ_EXERCISE`).
+
 
 
 

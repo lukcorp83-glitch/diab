@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AlertTriangle, Loader2, Sparkles, Thermometer, Clock, Syringe, Search, Activity } from 'lucide-react';
 import { geminiService } from '../services/gemini';
-import { cn } from '../lib/utils';
+import { cn, sanitizeHtml } from '../lib/utils';
 import { LogEntry } from '../types';
 import { useTranslation } from "react-i18next";
 
@@ -203,7 +203,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  [&>p]:text-slate-700 dark:[&>p]:text-slate-300 [&>p]:leading-relaxed [&>strong]:text-slate-900 dark:[&>strong]:text-white
  [&>ul]:space-y-2 [&>ul>li]:bg-white/50 dark:[&>ul>li]:bg-[#0f0f0f]/50 [&>ul>li]:p-4 [&>ul>li]:rounded-2xl 
  [&>ul>li]:border [&>ul>li]:border-rose-100 dark:[&>ul>li]:border-rose-900/30"
- dangerouslySetInnerHTML={{ __html: result }}
+ dangerouslySetInnerHTML={{ __html: sanitizeHtml(result) }}
  />
  </motion.div>
  )}

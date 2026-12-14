@@ -493,7 +493,14 @@ export default function Profile({
  const [cleaning, setCleaning] = useState(false);
  const [cleaningResult, setCleaningResult] = useState<string | null>(null);
   const [tdiInputValue, setTdiInputValue] = useState<string>("");
-  const [devicesSubTab, setDevicesSubTab] = useState<"changes" | "inventory">("changes");
+  const [apiSubTab, setApiSubTab] = useState<"cloud" | "local" | "server">("cloud");
+  const [devicesSubTab, setDevicesSubTab] = useState<"changes" | "inventory">(() => {
+    try {
+      return sessionStorage.getItem("gliko_devices_subtab") === "inventory" ? "inventory" : "changes";
+    } catch {
+      return "changes";
+    }
+  });
 
  const storeCategory = useAppStore((state) => state.profileCategory);
  const setStoreCategory = useAppStore((state) => state.setProfileCategory);
@@ -501,6 +508,18 @@ export default function Profile({
  const setActiveCategory = (cat: string | null) => {
    setStoreCategory(cat);
  };
+
+  useEffect(() => {
+    if (activeCategory === "devices") {
+      try {
+        const requested = sessionStorage.getItem("gliko_devices_subtab");
+        if (requested === "inventory" || requested === "changes") {
+          setDevicesSubTab(requested);
+          sessionStorage.removeItem("gliko_devices_subtab");
+        }
+      } catch {}
+    }
+  }, [activeCategory]);
 
  useBackButton(activeCategory !== null, () => setActiveCategory(null), 10);
  const isMaterial = Boolean(settings.material3Enabled) || (typeof window !== 'undefined' && localStorage.getItem("material3Enabled") === "true");
@@ -717,8 +736,8 @@ export default function Profile({
  },
  {
  id: "api",
- label: i18n.t('auto.integracje', { defaultValue: 'Integracje' }),
- sub: i18n.t('auto.api_i_chmura', { defaultValue: "API & Chmura" }),
+ label: t('profile.tab_api', { defaultValue: 'Połączenia' }),
+ sub: i18n.t('auto.nightscout_xdrip_health', { defaultValue: "Nightscout, xDrip & API" }),
  icon: <Globe size={24} />,
  color: "bg-sky-500",
  },
@@ -1933,7 +1952,7 @@ export default function Profile({
  },
  { id: "food", label: i18n.t('auto.skróty', { defaultValue: i18n.t('auto.skroty', { defaultValue: "Skróty" }) }), icon: <Utensils size={14} />, color: "text-amber-500 bg-amber-500/10" },
  { id: "meds", label: i18n.t('auto.leki', { defaultValue: 'Leki' }), icon: <Pill size={14} />, color: "text-teal-500 bg-teal-500/10" },
- { id: "api", label: i18n.t('auto.api', { defaultValue: 'API' }), icon: <Globe size={14} />, color: "text-sky-500 bg-sky-500/10" },
+ { id: "api", label: t('profile.tab_api', { defaultValue: 'Połączenia' }), icon: <Globe size={14} />, color: "text-sky-500 bg-sky-500/10" },
  { id: "pairing", label: i18n.t('auto.parowanie', { defaultValue: 'Parowanie' }), icon: <Share2 size={14} />, color: "text-blue-500 bg-blue-500/10" },
  {
  id: "android",
@@ -4120,7 +4139,38 @@ export default function Profile({
  animate={{ opacity: 1, y: 0 }}
  className="pb-20 space-y-4"
  >
- <ApiIntegration />
+ <SegmentedButton
+   value={apiSubTab}
+   onChange={(val) => setApiSubTab(val as "cloud" | "local" | "server")}
+   options={[
+     {
+       value: "cloud",
+       label: t('auto.polaczenia_chmura', { defaultValue: 'Chmura' }),
+       icon: <Cloud size={14} />,
+     },
+     {
+       value: "local",
+       label: t('auto.polaczenia_lokalne', { defaultValue: 'Na telefonie' }),
+       icon: <Smartphone size={14} />,
+     },
+     {
+       value: "server",
+       label: t('auto.polaczenia_serwer', { defaultValue: 'Serwer i AI' }),
+       icon: <Network size={14} />,
+     },
+   ]}
+ />
+
+ <AnimatePresence mode="wait" initial={false}>
+ {apiSubTab === "cloud" && (
+ <motion.div
+   key="api-cloud"
+   initial={{ opacity: 0, y: 8 }}
+   animate={{ opacity: 1, y: 0 }}
+   exit={{ opacity: 0, y: -6 }}
+   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+   className="space-y-4"
+ >
  <div
  className={cn(
  "rounded-[2.5rem] p-6 border shadow-xl space-y-4",
@@ -4368,6 +4418,33 @@ export default function Profile({
  </div>
  )}
  </div>
+ </div>
+ </motion.div>
+ )}
+
+ {apiSubTab === "local" && (
+ <motion.div
+   key="api-local"
+   initial={{ opacity: 0, y: 8 }}
+   animate={{ opacity: 1, y: 0 }}
+   exit={{ opacity: 0, y: -6 }}
+   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+   className="space-y-4"
+ >
+   <ApiIntegration mode="local" />
+ </motion.div>
+ )}
+
+ {apiSubTab === "server" && (
+ <motion.div
+   key="api-server"
+   initial={{ opacity: 0, y: 8 }}
+   animate={{ opacity: 1, y: 0 }}
+   exit={{ opacity: 0, y: -6 }}
+   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+   className="space-y-4"
+ >
+ <ApiIntegration mode="server" />
  {/* Health Connect Integration Card */}
  {Capacitor.isNativePlatform() && (
  <div
@@ -4637,7 +4714,9 @@ export default function Profile({
  </details>
  </div>
  </div>
- </div>
+ </motion.div>
+ )}
+ </AnimatePresence>
  </motion.div>
  )}
  {activeCategory === "diets" && (

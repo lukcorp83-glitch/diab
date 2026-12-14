@@ -1,5 +1,5 @@
 import { useAuthStore } from '../stores/useAuthStore';
-import { getEffectiveUid, cn } from '../lib/utils';
+import { getEffectiveUid, cn, sanitizeHtml } from '../lib/utils';
 import { useLogsStore } from "../stores/useLogsStore";
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -510,7 +510,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
  <div 
  className="text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed prose prose-sm dark:prose-invert max-w-none"
- dangerouslySetInnerHTML={{ __html: report.content }}
+ dangerouslySetInnerHTML={{ __html: sanitizeHtml(report.content) }}
  />
  </div>
  </motion.div>

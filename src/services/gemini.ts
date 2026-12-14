@@ -703,8 +703,8 @@ Zadanie:
    - "fast": szybki skok glikemii w 40-60 minut (np. makarony z sosem pomidorowym, naleśniki, biały ryż, desery).
    - "delayed": opóźniony wyrzut cukru po 2.5-4h z powodu dużej ilości tłuszczu i białka (efekt pizzy, burgera, żeberek, sera).
    - "stable": stabilne, powolne wchłanianie (dania z dużą ilością warzyw, błonnika, ryb/drobiu z oliwą).
-4. Podaj konkretną wskazówkę podania insuliny ("bolusAdvice"), np. "Podaj bolus standardowy 10-15 min przed posiłkiem", "Zalecany bolus dwufazowy / przedłużony (np. 50% od razu, 50% na 3-4 godziny)", "Znikoma ilość węglowodanów - ostrożnie z dawką".
-5. Określ ocenę bezpieczeństwa ("safetyRating"): "safe" (bezpieczne), "medium" (umiarkowane), "challenging" (wymagające uwagi / bolusa łączonego).
+4. Podaj krótki, techniczny opis dynamiki wchłaniania dania ("bolusAdvice") wyłącznie pod kątem czasu pasażu i składników (BEZ zaleceń medycznych, BEZ zwrotów typu "podaj bolus" czy "zalecana dawka"), np. "Szybkie uwalnianie węglowodanów (40-60 min)", "Wydłużone wchłanianie przez udział tłuszczu i białka (3-4h)", "Niska zawartość węglowodanów".
+5. Określ kategorię profilu glikemicznego ("safetyRating"): "safe" (łagodny profil), "medium" (umiarkowany), "challenging" (złożony profil tłuszczowo-białkowy).
 
 Zwróć odpowiedź WYŁĄCZNIE jako poprawny format JSON (bez markdownu):
 {

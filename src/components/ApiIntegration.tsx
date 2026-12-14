@@ -5,7 +5,7 @@ import { db } from '../lib/firebase';
 import { doc, setDoc, getDoc, deleteDoc } from 'firebase/firestore';
 import { Network, Copy, RefreshCw, CheckCircle2, BellRing, HelpCircle, ChevronDown, ChevronUp, ShieldAlert, Smartphone, Radio } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { getEffectiveUid } from '../lib/utils';
+import { getEffectiveUid, cn } from '../lib/utils';
 import { NotificationBridge } from '../lib/notificationBridge';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
@@ -26,7 +26,7 @@ function generateRandomSecret() {
  return result;
 }
 
-export default function ApiIntegration({ user: propUser }: { user?: any } = {}) {
+export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?: any; mode?: 'all' | 'local' | 'server' } = {}) {
   const storeUser = useAuthStore(state => state.user);
   const user = propUser || storeUser;
 
@@ -218,6 +218,7 @@ export default function ApiIntegration({ user: propUser }: { user?: any } = {}) 
 
  return (
  <>
+ {mode !== 'local' && (
  <div className="flex flex-col gap-3 p-5 bg-gradient-to-tr from-accent-50 to-indigo-50 dark:from-accent-900/10 dark:to-indigo-900/10 rounded-3xl border border-accent-100 dark:border-accent-800/30">
  <div className="flex items-center gap-3 mb-2">
  <Network className="text-indigo-500" size={24} />
@@ -311,9 +312,12 @@ export default function ApiIntegration({ user: propUser }: { user?: any } = {}) 
  </button>
  )}
  </div>
+ )}
 
   {/* KARTA METODA 2: TRANSMISJA LOKALNA XDRIP+ (BROADCAST INTENTS) */}
-  <div className="mt-4 flex flex-col gap-3 p-5 bg-gradient-to-tr from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-3xl border border-amber-200 dark:border-amber-800/30">
+  {mode !== 'server' && (
+  <>
+  <div className={cn("flex flex-col gap-3 p-5 bg-gradient-to-tr from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-3xl border border-amber-200 dark:border-amber-800/30", mode === 'all' && "mt-4")}>
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
         <Radio className="text-amber-500 animate-pulse" size={24} />
@@ -536,6 +540,8 @@ export default function ApiIntegration({ user: propUser }: { user?: any } = {}) 
  </div>
  )}
  </div>
+ </>
+ )}
  </>
  );
 }

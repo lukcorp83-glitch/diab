@@ -17,12 +17,14 @@ import {
   AlertCircle,
   MoonStar,
   TrendingDown,
-  Volume2
+  Volume2,
+  Pill
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Haptics } from '../../lib/haptics';
 import { getPreBolusTimerState, PreBolusTimerState, normalizeTrendToArrow } from '../../services/preBolusService';
 import { voiceReadoutService } from '../../services/voiceReadoutService';
+import { recordMedicationTaken } from '../../lib/medicationManager';
 import { LogEntry, UserSettings } from '../../types';
 import { cn } from '../../lib/utils';
 
@@ -40,6 +42,7 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
   const [preBolusState, setPreBolusState] = useState<PreBolusTimerState>(() => getPreBolusTimerState());
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [activeIndex, setActiveIndex] = useState(0);
+  const [medTakenTick, setMedTakenTick] = useState(0);
   const [dismissedReimbursementBanner, setDismissedReimbursementBanner] = useState<boolean>(() => {
     try {
       const todayStr = new Date().toISOString().split('T')[0];
@@ -210,6 +213,44 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
         badge: `${reservoirVal.toFixed(0)}j`,
         badgeColor: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20'
       });
+    }
+
+    // 3b. Przypomnienia o lekach (jeśli zbliża się lub minęła zaplanowana pora i lek nie był jeszcze odznaczony dzisiaj)
+    if (Array.isArray(userSettings?.medications) && userSettings.medications.length > 0 && !userSettings?.followerMode) {
+      const todayStr = currentDate.toISOString().split('T')[0];
+      const nowMins = currentDate.getHours() * 60 + currentDate.getMinutes();
+      let takenMap: Record<string, string> = {};
+      try {
+        const saved = localStorage.getItem('glikosense_taken_meds');
+        if (saved) takenMap = JSON.parse(saved);
+      } catch {}
+
+      for (const med of userSettings.medications) {
+        if (!med?.id || !med?.name || !med.active) continue;
+        if (med.lastTakenDate === todayStr || takenMap[med.id] === todayStr) continue;
+        const timesList: string[] = Array.isArray(med.reminders) ? med.reminders : [];
+        const dueTime = timesList.find((timeStr) => {
+          const parts = String(timeStr).split(':');
+          if (parts.length < 2) return false;
+          const mMins = Number(parts[0]) * 60 + Number(parts[1]);
+          return !Number.isNaN(mMins) && nowMins >= mMins - 30;
+        });
+        if (dueTime) {
+          items.push({
+            id: `med_due_${med.id}`,
+            icon: <Pill size={16} className="text-teal-500 shrink-0 animate-pulse" />,
+            title: `${med.name}${med.dosage ? ` • ${med.dosage}` : ''}`,
+            desc: t('at_a_glance.med_due_desc', { defaultValue: 'Zaplanowano na {{time}} — stuknij, aby oznaczyć przyjęcie', time: dueTime }),
+            action: async () => {
+              Haptics.success();
+              await recordMedicationTaken(med.id);
+              setMedTakenTick((v) => v + 1);
+            },
+            badge: dueTime,
+            badgeColor: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/30',
+          });
+        }
+      }
     }
 
     // 4. Zbliżająca się wymiana osprzętu
@@ -395,7 +436,7 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
     }
 
     return items;
-  }, [preBolusState, equipmentStatus, latestGlucose, userSettings, isInsulinMode, pumpStatus, todayStats, t, setTab]);
+  }, [preBolusState, equipmentStatus, latestGlucose, userSettings, isInsulinMode, pumpStatus, todayStats, t, setTab, currentDate, medTakenTick]);
 
   // Śledzenie przewijania karuzeli dla wskaźników stron (kropek)
   const handleScroll = () => {
