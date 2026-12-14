@@ -2,10 +2,10 @@ import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Settings2, Activity, Globe, Signal, Apple, Baby, Utensils, CloudRain, Moon, Sun, RefreshCw, Lock as LucideLock, Sparkles, Network, ChevronRight, Info, Cloud, ShieldCheck, LogOut, Play, History, Bell, AlertTriangle, AlertCircle, Clock, Volume2, Shield, Palette, Layers, Monitor, RotateCcw, Smartphone, Zap, FileJson, Share2, Search, Database, FlaskConical, MessageSquare, Check, X, Download } from 'lucide-react';
+import { Settings2, Activity, Globe, Signal, Apple, Baby, Utensils, CloudRain, Moon, Sun, RefreshCw, Lock as LucideLock, Sparkles, ChevronRight, Info, Cloud, ShieldCheck, LogOut, History, Bell, AlertTriangle, AlertCircle, Clock, Volume2, Shield, Palette, Layers, Monitor, RotateCcw, Smartphone, Zap, FileJson, Share2, Search, Database, FlaskConical, MessageSquare, Check, X, Download } from 'lucide-react';
 import { resolveApkDownloadUrl, triggerApkDownload } from '../../utils/apkDownloader';
 import { cn } from '../../lib/utils';
-import { updateDoc, doc, setDoc, addDoc, collection, serverTimestamp, getDocs, deleteDoc } from 'firebase/firestore';
+import { updateDoc, doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { getEffectiveUid } from '../../lib/utils';
 import toast from 'react-hot-toast';
@@ -20,6 +20,7 @@ import { APP_VERSION, IS_BETA_CHANNEL } from '../../constants';
 import { PWA_VERSIONS, CURRENT_OTA_REVISION } from '../../constants/versions';
 import { NAV_SLOT_OPTIONS, resolveNavSlot, getNavSlotIcon } from '../../constants/navSlots';
 import BottomSheet from '../common/BottomSheet';
+import SegmentedButton from '../common/SegmentedButton';
 import CloudPackageSync from '../CloudPackageSync';
 import SettingsTransfer from '../SettingsTransfer';
 import LocalSync from '../LocalSync';
@@ -27,7 +28,6 @@ import { Settings } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
 import { useLogsStore } from '../../stores/useLogsStore';
 import { useAppStore } from '../../stores/useAppStore';
-import { geminiService } from '../../services/gemini';
 import { Haptics } from '../../lib/haptics';
 import { NotificationBridge } from '../../lib/notificationBridge';
 import PixelSwitch from '../common/PixelSwitch';
@@ -37,198 +37,13 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  const queryClient = useQueryClient();
 
  const logs = useLogsStore((state: any) => state.logs || []);
- const [cleaning, setCleaning] = useState(false);
  const [updateLoading, setUpdateLoading] = useState(false);
  const [cleaningResult, setCleaningResult] = useState<any>(null);
  const [showRodo, setShowRodo] = useState(false);
  const [showNavSlotModal, setShowNavSlotModal] = useState(false);
+ const [systemTab, setSystemTab] = useState<'general' | 'appearance' | 'data'>('general');
 
- const normalizeName = (name: string) =>
- name
- .toLowerCase()
- .trim()
- .replace(/[^a-z0-9]/g, "");
-
- const repairGIWithAI = async () => {
- if (cleaning) return;
- setCleaning(true);
- Haptics.medium();
- setCleaningResult(i18n.t('auto.skanowanie_i_audyt_bazy_produk', { defaultValue: i18n.t('auto.skanowanie_i_audyt_bazy_p', { defaultValue: "Skanowanie i audyt bazy produktów (AI)..." }) }));
-
- try {
- const uid = getEffectiveUid(user);
- const toFix: { id: string; name: string; coll: string; current: any }[] =
- [];
- const seenNames = new Map<string, string>(); // normalized name -> source:id
- const duplicatesToDelete: { id: string; coll: string }[] = [];
- let totalChecked = 0;
-
- // 1. Skan w produktach społecznościowych - najpierw budujemy bazę wzorcową
- const commRef = collection(
- db,
- "communityProducts",
- );
- const commSnap = await getDocs(commRef);
- totalChecked += commSnap.docs.length;
- for (const docSnap of commSnap.docs) {
- const data = docSnap.data();
- if (data.name) {
- const normalized = normalizeName(data.name);
- if (!seenNames.has(normalized)) {
- seenNames.set(normalized, `community:${docSnap.id}`);
- toFix.push({
- id: docSnap.id,
- name: data.name,
- coll: "community",
- current: data,
- });
- } else {
- // Jeśli baza społeczności ma duplikaty wewnętrzne, możemy je oznaczyć do usunięcia
- // - system pozwoli na to tylko jeśli użytkownik ma uprawnienia, ale zazwyczaj pomijamy je w audycie
- console.log(i18n.t('auto.zignorowano_duplikat_w_sp', { defaultValue: "Zignorowano duplikat w społeczności: {{var0}}", var0: data.name }));
- }
- }
- }
-
- // 2. Skan we własnych produktach - usuwamy te, które już są w społeczności lub się powtarzają
- const userRef = collection(
- db,
- "users",
- uid,
- "customProducts",
- );
- const userSnap = await getDocs(userRef);
- totalChecked += userSnap.docs.length;
- for (const docSnap of userSnap.docs) {
- const data = docSnap.data();
- if (data.name) {
- const normalized = normalizeName(data.name);
- // Sprawdzamy czy nazwa już występuje (niezależnie czy w społeczności czy we własnych dodanych wyżej)
- if (seenNames.has(normalized)) {
- duplicatesToDelete.push({ id: docSnap.id, coll: "custom" });
- } else {
- seenNames.set(normalized, `custom:${docSnap.id}`);
- toFix.push({
- id: docSnap.id,
- name: data.name,
- coll: "custom",
- current: data,
- });
- }
- }
- }
-
- if (duplicatesToDelete.length > 0) {
- setCleaningResult(
- `Znaleziono ${duplicatesToDelete.length} duplikatów. Usuwanie zbędnych wpisów...`,
- );
- for (const dup of duplicatesToDelete) {
- const targetRef = doc(
- db,
- "users",
- uid,
- "customProducts",
- dup.id,
- );
- try {
- await deleteDoc(targetRef);
- } catch (e) {
- console.error("Delete failed for duplicate", dup.id, e);
- }
- Haptics.light();
- }
- }
-
- if (toFix.length === 0) {
- setCleaningResult(
- `Przeskanowano ${totalChecked} produktów. Baza jest czysta.`,
- );
- setTimeout(() => setCleaningResult(null), 5000);
- setCleaning(false);
- return;
- }
-
- setCleaningResult(
- `Audyt AI dla ${toFix.length} produktów... Sprawdzam IG, ŁG oraz makroskładniki.`,
- );
-
- // Batching 8 at a time for better performance and context window
- for (let i = 0; i < toFix.length; i += 8) {
- const batch = toFix.slice(i, i + 8);
- const batchDetails = batch
- .map(
- (b) =>
- i18n.t('auto.var0_obecnie_ig_var1_lg_v', { defaultValue: "{{var0}} (Obecnie: IG={{var1}}, ŁG={{var2}}, W={{var3}}, B={{var4}}, T={{var5}})", var0: b.name, var1: b.current.gi, var2: b.current.gl, var3: b.current.carbs, var4: b.current.protein, var5: b.current.fat }),
- )
- .join("; ");
-
- const prompt = i18n.t('auto.jestes_ekspertem_dietetyk', { defaultValue: "Jesteś ekspertem dietetyki. Zweryfikuj i popraw parametry dla 100g następujących produktów: [{{var0}}]. \n ZADANIA: \n 1. Podaj poprawny Indeks Glikemiczny (IG - 0-100).\n 2. Podaj poprawny Ładunek Glikemiczny (ŁG - dla 100g).\n 3. Sprawdź poprawność makroskładników (Węglowodany, Białka, Tłuszcze w g/100g). Jeśli obecne wartości są błędne (np. 0 carbs dla ryżu), popraw je.\n \n Zwróć wynik jako JSON (mapa nazw): \n {\n \"nazwa_produktu\": {\n \"gi\": liczba,\n \"gl\": liczba,\n \"carbs\": liczba,\n \"protein\": liczba,\n \"fat\": liczba\n }\n }. \n Używaj TYLKO JSON. Wartości muszą być liczbami. Produkty mięsne/tłuste mają IG bliskie 0.", var0: batchDetails });
-
- try {
- const result = await geminiService.generateContent(prompt);
- const jsonMatch = result.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
- if (jsonMatch) {
- const mapping = JSON.parse(jsonMatch[0]);
- for (const item of batch) {
- const audit = mapping[item.name];
- if (audit && typeof audit === "object") {
- const targetRef =
- item.coll === "custom"
- ? doc(
- db,
- "users",
- uid,
- "customProducts",
- item.id,
- )
- : doc(
- db,
- "communityProducts",
- item.id,
- );
-
- const updates: any = {};
- if (typeof audit.gi === "number") updates.gi = audit.gi;
- if (typeof audit.gl === "number") updates.gl = audit.gl;
- if (typeof audit.carbs === "number")
- updates.carbs = audit.carbs;
- if (typeof audit.protein === "number")
- updates.protein = audit.protein;
- if (typeof audit.fat === "number") updates.fat = audit.fat;
-
- if (Object.keys(updates).length > 0) {
- await updateDoc(targetRef, updates);
- }
- }
- }
- }
- } catch (e) {
- console.error("AI Audit batch failed", e);
- }
-
- const progress = Math.min(
- 100,
- Math.round(((i + batch.length) / toFix.length) * 100),
- );
- setCleaningResult(
- `Analiza i naprawa: ${progress}% (${i + batch.length}/${toFix.length})...`,
- );
- }
-
- setCleaningResult(
- `Sukces! Przeanalizowano i zweryfikowano ${toFix.length} produktów.`,
- );
- toast.success(`Zakończono inteligentny audyt ${toFix.length} produktów.`);
- setTimeout(() => setCleaningResult(null), 5000);
- } catch (err) {
- console.error(err);
- setCleaningResult(i18n.t('auto.blad_podczas_inteligentnej_nap', { defaultValue: i18n.t('auto.blad_podczas_inteligentne', { defaultValue: "Błąd podczas inteligentnej naprawy." }) }));
- } finally {
- setCleaning(false);
- }
- }
  const isFirebaseConnected = true; // Placeholder for now
- const setActiveCategory = (c: any) => {}; // Placeholder if it just navigates
 
  
  // Note: any local states or functions from Profile.tsx that were used here
@@ -241,6 +56,38 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  initial={{ opacity: 0, x: -20 }}
  animate={{ opacity: 1, x: 0 }}
  className="space-y-4 pb-20"
+ >
+ <SegmentedButton
+   value={systemTab}
+   onChange={(val) => setSystemTab(val as 'general' | 'appearance' | 'data')}
+   options={[
+     {
+       value: 'general',
+       label: t('system.tab_general', { defaultValue: 'Ogólne' }),
+       icon: <Settings size={14} />,
+     },
+     {
+       value: 'appearance',
+       label: t('system.tab_appearance', { defaultValue: 'Wygląd' }),
+       icon: <Palette size={14} />,
+     },
+     {
+       value: 'data',
+       label: t('system.tab_data', { defaultValue: 'Dane i System' }),
+       icon: <Database size={14} />,
+     },
+   ]}
+ />
+
+ <AnimatePresence mode="wait" initial={false}>
+ {systemTab === 'general' && (
+ <motion.div
+   key="system-general"
+   initial={{ opacity: 0, y: 8 }}
+   animate={{ opacity: 1, y: 0 }}
+   exit={{ opacity: 0, y: -6 }}
+   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+   className="space-y-4"
  >
  {/* Follower Mode (Tryb Obserwatora) */}
  <div
@@ -762,7 +609,19 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  />
  </div>
  </div>
+ </div>
+ </motion.div>
+ )}
 
+ {systemTab === 'appearance' && (
+ <motion.div
+   key="system-appearance"
+   initial={{ opacity: 0, y: 8 }}
+   animate={{ opacity: 1, y: 0 }}
+   exit={{ opacity: 0, y: -6 }}
+   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+   className="space-y-4"
+ >
  {/* Visual Appearance Cards */}
  <div
  className={cn(
@@ -1088,7 +947,18 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
             </div>
           </div>
         </div>
+        </motion.div>
+        )}
 
+ {systemTab === 'data' && (
+ <motion.div
+   key="system-data"
+   initial={{ opacity: 0, y: 8 }}
+   animate={{ opacity: 1, y: 0 }}
+   exit={{ opacity: 0, y: -6 }}
+   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+   className="space-y-4"
+ >
  {/* Program Testów Beta OTA */}
  <div
  className={cn(
@@ -1175,22 +1045,6 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
 
  {/* Data Management Section */}
  <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-6">
- <button
- onClick={() => setActiveCategory("pairing")}
- className="w-full flex items-center justify-between p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] active:scale-95 transition-all shadow-sm group"
- >
- <div className="flex items-center gap-4">
- <div className="p-3 bg-indigo-500/10 text-indigo-500 rounded-2xl group-hover:bg-indigo-500/20 transition-colors">
- <Network size={20} />
- </div>
- <div className="text-left">
- <h3 className="text-[13px] font-black dark:text-white">{t('auto.parowanie_urządzenia', { defaultValue: i18n.t('auto.parowanie_urzadzenia', { defaultValue: "Parowanie / Urządzenia" }) })}</h3>
- <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">{t('auto.połącz_telefony_rodziny_websocket', { defaultValue: i18n.t('auto.polacz_telefony_rodziny_w', { defaultValue: "Połącz telefony rodziny (WebSocket)" }) })}</p>
- </div>
- </div>
- <ChevronRight size={18} className="text-slate-300 dark:text-slate-600 group-hover:text-indigo-500 transition-colors" />
- </button>
-
  <CloudPackageSync
  user={user}
  settings={settings}
@@ -1335,38 +1189,6 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  <button
- onClick={() => {
- Haptics.light();
- localStorage.removeItem("appliedOtaRevision");
- localStorage.removeItem("dismissedOtaRevision");
- localStorage.removeItem("dismissedApkVersion");
- toast.success(i18n.t('auto.wyszukiwanie_aktualizacji', { defaultValue: 'Wyszukiwanie aktualizacji...' }));
- setTimeout(() => window.location.reload(), 1000);
- }}
- className={cn(
- "w-full p-4 rounded-2xl flex items-center justify-between text-left transition-all active:scale-95 group",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
- )}
- >
- <div className="flex items-center gap-3">
- <div className="p-2 rounded-2xl bg-indigo-500/10 text-indigo-500">
- <RefreshCw size={16} />
- </div>
- <div>
- <p className="text-[10px] font-black dark:text-white uppercase tracking-tight">
- {t('auto.wymus_aktualizacje_ota', { defaultValue: 'Wymuś Aktualizację OTA' })}
- </p>
- <p className="text-[9px] text-slate-500 dark:text-slate-400 font-medium mt-1">
- {t('auto.wyszukuje_nowe_poprawki_i_restartuje', { defaultValue: 'Wyszukuje nowe poprawki na serwerze i restartuje aplikację' })}
- </p>
- </div>
- </div>
- <ChevronRight size={18} className="text-slate-300 dark:text-slate-600 group-hover:text-indigo-500 transition-colors" />
- </button>
-
- <button
  onClick={async () => {
  Haptics.success();
  try {
@@ -1415,26 +1237,6 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </button>
 
  <div className="flex flex-col gap-3">
- <div className="flex flex-col gap-2 p-2">
- <button
- onClick={repairGIWithAI}
- disabled={cleaning}
- className="w-full bg-accent-500 hover:bg-accent-600 text-white py-6 rounded-[2rem] font-black text-[11px] uppercase tracking-[0.2em] shadow-xl shadow-accent-500/20 active:scale-95 transition-all flex items-center justify-center gap-3"
- >
- {cleaning ? (
- <Loader2 className="animate-spin" size={18} />
- ) : (
- <Play size={18} fill="currentColor" />
- )}
- 
- {t('auto.start_audytu_ig_łg_i_duplikaty', { defaultValue: i18n.t('auto.start_audytu_ig_lg_i_dupl', { defaultValue: "START AUDYTU: IG, ŁG i DUPLIKATY" }) })}
- </button>
- <p className="text-[9px] text-slate-400 dark:text-slate-500 dark:text-slate-400 font-bold px-4 text-center leading-relaxed">
- 
- {t('auto.inteligentny_system_ai_przeskanuje_', { defaultValue: i18n.t('auto.inteligentny_system_ai_pr', { defaultValue: "Inteligentny system AI przeskanuje Twoją bazę produktów, naprawi błędne wartości Indeksu i Ładunku Glikemicznego oraz usunie powtarzające się pozycje." }) })}
- </p>
- </div>
-
  <button
  onClick={async () => {
  if (navigator.vibrate) navigator.vibrate(50);
@@ -1597,7 +1399,6 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  )}
  </AnimatePresence>
  </div>
- </div>
 
  {/* Logout Card */}
  <div className="bg-rose-500/10 p-8 rounded-[2.5rem] border border-rose-500/20 text-center space-y-4 shadow-xl">
@@ -1691,6 +1492,9 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
           ))}
         </div>
       </div>
+      </motion.div>
+      )}
+      </AnimatePresence>
 
     {/* Modal wyboru czwartego przycisku */}
     <BottomSheet

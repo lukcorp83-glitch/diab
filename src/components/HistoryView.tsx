@@ -280,7 +280,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
         key={tab.id}
         onClick={() => {
           Haptics.light();
-          setListFilter(tab.id as any);
+          React.startTransition(() => setListFilter(tab.id as any));
         }}
         className={cn(
           "relative text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-2xl transition-colors whitespace-nowrap flex items-center gap-1.5 shrink-0",
@@ -323,6 +323,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   return (
   <motion.div
   key={`${log.id}-${idx}`}
+  className="cv-auto"
   initial={{ opacity: 0, y: 10 }}
   animate={{ opacity: 1, y: 0 }}
   transition={{ delay: Math.min((idx % PAGE_SIZE) * 0.02, 0.2), duration: 0.15 }}
@@ -337,7 +338,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
     setEditingLog(log);
   }}
   className={cn(
-  "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4 rounded-[2rem] flex items-center gap-4 group hover:border-slate-300 dark:hover:border-slate-700 transition-all mb-2 cursor-pointer relative overflow-hidden",
+  "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4 rounded-[2rem] flex items-center gap-4 group hover:border-slate-300 dark:hover:border-slate-700 transition-colors mb-2 cursor-pointer relative overflow-hidden",
   (log.type === "meal" ||
   log.type === "bolus" ||
   (log.type as any) === "insulin") &&

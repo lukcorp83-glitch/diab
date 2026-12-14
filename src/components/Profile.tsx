@@ -133,9 +133,11 @@ import ProfileSystem from "./Profile/ProfileSystem";
 import TreatmentModeSelector from "./Profile/TreatmentModeSelector";
 import SiteRotationWidget from './SiteRotationWidget';
 import StatisticsView from "./StatisticsView";
+import HistoryView from "./HistoryView";
 import Diets from "./Diets";
 import TutorialView from "./TutorialView";
 import GlikoTraining from "./GlikoTraining";
+import SegmentedButton from "./common/SegmentedButton";
 import { ConnectedDevice } from "../hooks/useGlikoServer";
 import { useTranslation } from "react-i18next";
 import i18n from '../i18n';
@@ -175,6 +177,12 @@ const MATERIAL3_CATEGORY_THEMES: Record<string, {
     iconBg: "bg-teal-500/15 dark:bg-teal-400/20",
     iconColor: "text-teal-600 dark:text-teal-300",
     border: "border-teal-400/40 dark:border-teal-500/40",
+  },
+  history: {
+    bg: "bg-sky-50/70 dark:bg-sky-950/25",
+    iconBg: "bg-sky-500/15 dark:bg-sky-400/20",
+    iconColor: "text-sky-600 dark:text-sky-300",
+    border: "border-sky-400/40 dark:border-sky-500/40",
   },
   shop: {
     bg: "bg-amber-50/70 dark:bg-amber-950/25",
@@ -485,6 +493,7 @@ export default function Profile({
  const [cleaning, setCleaning] = useState(false);
  const [cleaningResult, setCleaningResult] = useState<string | null>(null);
   const [tdiInputValue, setTdiInputValue] = useState<string>("");
+  const [devicesSubTab, setDevicesSubTab] = useState<"changes" | "inventory">("changes");
 
  const storeCategory = useAppStore((state) => state.profileCategory);
  const setStoreCategory = useAppStore((state) => state.setProfileCategory);
@@ -497,6 +506,7 @@ export default function Profile({
  const isMaterial = Boolean(settings.material3Enabled) || (typeof window !== 'undefined' && localStorage.getItem("material3Enabled") === "true");
 
  const topMenuRef = useRef<HTMLDivElement>(null);
+ const hasMovedTopMenuRef = useRef(false);
  useEffect(() => {
  const slider = topMenuRef.current;
  if (!slider) return;
@@ -505,6 +515,7 @@ export default function Profile({
  let scrollLeft: number;
  const mouseDown = (e: MouseEvent) => {
  isDown = true;
+ hasMovedTopMenuRef.current = false;
  slider.classList.add('cursor-grabbing');
  startX = e.pageX - slider.offsetLeft;
  scrollLeft = slider.scrollLeft;
@@ -516,12 +527,16 @@ export default function Profile({
  const mouseUp = () => {
  isDown = false;
  slider.classList.remove('cursor-grabbing');
+ setTimeout(() => { hasMovedTopMenuRef.current = false; }, 50);
  };
  const mouseMove = (e: MouseEvent) => {
  if (!isDown) return;
- e.preventDefault();
  const x = e.pageX - slider.offsetLeft;
- const walk = (x - startX) * 2; // scroll-fast
+ if (Math.abs(x - startX) > 6) {
+   hasMovedTopMenuRef.current = true;
+ }
+ e.preventDefault();
+ const walk = (x - startX) * 1.6;
  slider.scrollLeft = scrollLeft - walk;
  };
  slider.addEventListener('mousedown', mouseDown);
@@ -678,6 +693,13 @@ export default function Profile({
  sub: i18n.t('auto.miesieczne', { defaultValue: i18n.t('auto.miesieczne', { defaultValue: "Miesięczne" }) }),
  icon: <BarChart2 size={24} />,
  color: "bg-indigo-600",
+ },
+ {
+ id: "history",
+ label: t('sidebar.items.history_list', { defaultValue: 'Dziennik' }),
+ sub: i18n.t('auto.wpisy_i_historia', { defaultValue: 'Wpisy & Historia' }),
+ icon: <History size={24} />,
+ color: "bg-sky-500",
  },
  {
  id: "food",
@@ -1275,7 +1297,7 @@ export default function Profile({
  <motion.div
  initial={{ opacity: 0 }}
  animate={{ opacity: 1 }}
- className="space-y-4 relative min-h-[calc(100vh-8rem)]"
+ className="space-y-4 relative min-h-[calc(100dvh-8rem)]"
  >
  {settings.childMode && (
  <>
@@ -1634,7 +1656,7 @@ export default function Profile({
                 setActiveCategory(cat.id);
               }}
               className={cn(
-                "w-full h-32 flex flex-col p-4 transition-all duration-300 relative overflow-hidden group select-none cursor-pointer",
+                "w-full h-32 flex flex-col p-4 transition-[transform,background-color,border-color,box-shadow] duration-200 relative overflow-hidden group select-none cursor-pointer",
                 isMaterial
                   ? cn(
                       "rounded-[2rem] border-2 shadow-xs active:shadow-inner",
@@ -1642,14 +1664,14 @@ export default function Profile({
                       mTheme.border
                     )
                   : settings.glassmorphismEnabled
-                  ? "rounded-[1.75rem] backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
+                  ? "rounded-[1.75rem] backdrop-blur-md bg-white/30 dark:bg-white/10 shadow-md border border-white/50 dark:border-white/10"
                   : "rounded-[1.75rem] bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50",
                 !isEditingTiles &&
                   (isMaterial
                     ? "hover:brightness-95 dark:hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.96]"
                     : settings.glassmorphismEnabled
-                    ? "hover:bg-white/10 dark:hover:bg-white/5 hover:shadow-xl hover:-translate-y-1"
-                    : "hover:bg-white dark:hover:bg-slate-800 hover:shadow-xl hover:-translate-y-1"),
+                    ? "hover:bg-white/20 dark:hover:bg-white/15 hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.96]"
+                    : "hover:bg-white dark:hover:bg-slate-800 hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.96]"),
                 isEditingTiles && !isSelectedForMove &&
                   "border-2 border-dashed border-indigo-500/40 dark:border-indigo-400/40 bg-indigo-500/5 shadow-md",
                 isSelectedForMove &&
@@ -1811,14 +1833,26 @@ export default function Profile({
    transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
    className="pb-20 touch-pan-y"
  >
+ <div className="relative flex items-center gap-1.5 mb-6">
+ <button
+   type="button"
+   onClick={() => {
+     Haptics.tick();
+     topMenuRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
+   }}
+   aria-label="Przewiń menu w lewo"
+   className="hidden sm:flex shrink-0 w-9 h-9 items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white shadow-sm active:scale-95 transition-colors"
+ >
+   <ChevronLeft size={16} />
+ </button>
  <div 
  ref={topMenuRef}
  onWheel={(e) => {
- if (topMenuRef.current) {
+ if (topMenuRef.current && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
  topMenuRef.current.scrollLeft += e.deltaY;
  }
  }}
- className="mb-6 -mx-2 px-2 overflow-x-auto scrollbar-none select-none"
+ className="flex-1 min-w-0 px-1 overflow-x-auto scrollbar-none select-none cursor-grab active:cursor-grabbing"
  >
  <div className="flex gap-2">
  <button
@@ -1891,6 +1925,12 @@ export default function Profile({
  icon: <BarChart2 size={14} />,
  color: "text-indigo-600 bg-indigo-600/10",
  },
+ {
+ id: "history",
+ label: t('sidebar.items.history_list', { defaultValue: 'Dziennik' }),
+ icon: <History size={14} />,
+ color: "text-sky-500 bg-sky-500/10",
+ },
  { id: "food", label: i18n.t('auto.skróty', { defaultValue: i18n.t('auto.skroty', { defaultValue: "Skróty" }) }), icon: <Utensils size={14} />, color: "text-amber-500 bg-amber-500/10" },
  { id: "meds", label: i18n.t('auto.leki', { defaultValue: 'Leki' }), icon: <Pill size={14} />, color: "text-teal-500 bg-teal-500/10" },
  { id: "api", label: i18n.t('auto.api', { defaultValue: 'API' }), icon: <Globe size={14} />, color: "text-sky-500 bg-sky-500/10" },
@@ -1909,6 +1949,7 @@ export default function Profile({
  <button
  key={cat.id}
  onClick={() => {
+ if (hasMovedTopMenuRef.current) return;
  Haptics.light();
  setActiveCategory(cat.id);
  }}
@@ -1961,6 +2002,18 @@ export default function Profile({
  })}
  </div>
  </div>
+ </div>
+ <button
+   type="button"
+   onClick={() => {
+     Haptics.tick();
+     topMenuRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
+   }}
+   aria-label="Przewiń menu w prawo"
+   className="hidden sm:flex shrink-0 w-9 h-9 items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white shadow-sm active:scale-95 transition-colors"
+ >
+   <ChevronRight size={16} />
+ </button>
  </div>
  {activeCategory === "account" && (
  <motion.div
@@ -2922,11 +2975,48 @@ export default function Profile({
  {activeCategory === "notifications" && <ProfileNotifications user={user} settings={settings} setSettings={setSettings} />}
  {activeCategory === "devices" && (
          <div className="space-y-6">
-         {/* Sekcja 1: Apteczka i Magazyn Zapasów */}
-         <ProfileInventory user={user} settings={settings} setSettings={setSettings} />
+         <SegmentedButton
+           value={devicesSubTab}
+           onChange={(val) => setDevicesSubTab(val as "changes" | "inventory")}
+           options={[
+             {
+               value: "changes",
+               label: t('auto.wymiana_osprzetu_tab', { defaultValue: 'Wymiany' }),
+               icon: <RefreshCw size={14} />,
+             },
+             {
+               value: "inventory",
+               label: t('auto.apteczka_i_zlecenia_tab', { defaultValue: 'Apteczka i Zlecenia' }),
+               icon: <Box size={14} />,
+             },
+           ]}
+         />
 
-         {/* Sekcja 2: Wymiana Osprzętu */}
-         <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
+        <AnimatePresence mode="wait" initial={false}>
+        {/* Sekcja 1: Apteczka i Magazyn Zapasów */}
+        {devicesSubTab === "inventory" && (
+          <motion.div
+            key="devices-inventory"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <ProfileInventory user={user} settings={settings} setSettings={setSettings} />
+          </motion.div>
+        )}
+
+        {/* Sekcja 2: Wymiana Osprzętu */}
+        {devicesSubTab === "changes" && (
+        <motion.div
+          key="devices-changes"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-6"
+        >
+         <div>
            <div className="flex items-center justify-between mb-4">
              <div className="flex items-center gap-3">
                <div className="p-2.5 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-2xl">
@@ -3681,6 +3771,9 @@ export default function Profile({
  
  {t('auto.zapisz_wszystkie_ustawienia_osprzęt', { defaultValue: i18n.t('auto.zapisz_wszystkie_ustawien', { defaultValue: "Zapisz Wszystkie Ustawienia Osprzętu" }) })}
  </button>
+         </motion.div>
+         )}
+         </AnimatePresence>
  </div>
  )}
  {activeCategory === "food" && (
@@ -4563,6 +4656,15 @@ export default function Profile({
  className="pb-20 space-y-4"
  >
  <StatisticsView settings={settings} />
+ </motion.div>
+ )}
+ {activeCategory === "history" && (
+ <motion.div
+ initial={{ opacity: 0, x: -20 }}
+ animate={{ opacity: 1, x: 0 }}
+ className="pb-20 space-y-4"
+ >
+ <HistoryView onBack={() => setActiveCategory(null)} settings={settings} />
  </motion.div>
  )}
  {activeCategory === "android" && (

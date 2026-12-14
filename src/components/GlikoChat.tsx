@@ -415,7 +415,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  ];
 
  return (
- <div className="flex flex-col h-[calc(100vh-140px)] landscape:h-[calc(100vh-80px)] md:h-[75vh] w-full max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-[2rem] md:rounded-[2.5rem] shadow-2xl overflow-hidden border-4 border-indigo-100 dark:border-indigo-900/30">
+ <div className="flex flex-col h-[calc(100dvh-140px)] landscape:h-[calc(100dvh-80px)] md:h-[75dvh] w-full max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-[2rem] md:rounded-[2.5rem] shadow-2xl overflow-hidden border-4 border-indigo-100 dark:border-indigo-900/30">
  {/* Header */}
  <div className="p-3 landscape:py-2 md:p-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-between shadow-lg relative overflow-hidden shrink-0">
  {/* Animated bubbles in the background */}

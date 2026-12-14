@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useDeferredValue } from "react";
 import { useTranslation } from "react-i18next";
 import { SkeletonCardList } from "../common/Skeleton";
 import {
@@ -65,6 +65,7 @@ export const ProductSearch = ({
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeNutrientFilter, setActiveNutrientFilter] = useState<NutrientFilter>('all');
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [visibleCount, setVisibleCount] = useState(30);
 
   // Obsługa przeciągania myszką (drag-to-scroll) oraz przycisków lewo/prawo na komputerze
@@ -313,7 +314,7 @@ export const ProductSearch = ({
       base = base.filter((p: Product) => ((p.gi || 0) >= 65) || ((p.carbs || 0) >= 20) || (p.category || '').toLowerCase().includes('owoce') || (p.category || '').toLowerCase().includes('napoje'));
     }
 
-    const rawTerm = searchTerm.trim();
+    const rawTerm = deferredSearchTerm.trim();
     if (!rawTerm) {
       if (activeCategory === "recents") {
         return base;
@@ -367,7 +368,7 @@ export const ProductSearch = ({
       if (aLen !== bLen) return aLen - bLen;
       return (a.nameNorm || '').localeCompare(b.nameNorm || '', 'pl');
     }).map(item => item.product);
-  }, [allLocal, activeCategory, searchTerm, activeNutrientFilter, favoriteKeys, recentProducts, currentActiveDiet]);
+  }, [allLocal, activeCategory, deferredSearchTerm, activeNutrientFilter, favoriteKeys, recentProducts, currentActiveDiet]);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     handleScrollHaptics?.(e);
@@ -684,7 +685,7 @@ export const ProductSearch = ({
               return (
                 <div
                   key={(p.id || p.name || 'item') + "-" + i}
-                  className="animate-in fade-in duration-100"
+                  className="animate-in fade-in duration-100 cv-auto"
                 >
                   <div
                     onClick={() => {

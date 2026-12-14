@@ -499,4 +499,15 @@ Ten dokument służy optymalizacji pamięci (tokenów) sztucznej inteligencji. Z
     - W `fetchDeviceStatus` (`nightscout.ts`): jeśli w `devicestatus.json` brakuje `currentbasal` (lub wynosi 0), aplikacja automatycznie pobiera aktywny profil z `/api/v1/profile.json` i uzupełnia pole `data.basal.rate`.
     - W `nightscout.worker.ts`: pobieranie profilu włączono do równoległego zapytania `Promise.allSettled([entries, treatments, devicestatus, profile])`, dzięki czemu synchronizacja w tle natychmiast zasila `PumpStatusCard` i stan pompy właściwą wartością bazy bez dodatkowych opóźnień.
   - **Obsługa Mikrodawkowań w `PumpStatusCard.tsx`**: Wartości bazy mniejsze niż 1 j/h (np. `0.100`) są formatowane z 3 miejscami po przecinku (`toFixed(3)`), zachowując dokładność mikrodawkowań pediatrycznych zgodną z odczytem strony Nightscout.
+- **Odporność Budowania APK w CI (Eliminacja HTTP 429 z Maven Central — `android/build.gradle`, `.github/workflows/deploy.yml`)**:
+  - **Diagnoza**: Współdzielone adresy IP runnerów GitHub Actions bywają limitowane (`429 Too Many Requests`) przez `repo.maven.apache.org` podczas pobierania zależności Gradle na świeżym runnerze bez cache'a.
+  - **Rozwiązanie**:
+    - W `android/build.gradle` (`buildscript.repositories` i `allprojects.repositories`) dodano oficjalny mirror Google Cloud Storage dla Maven Central (`https://maven-central.storage-download.googleapis.com/maven2/`) przed `mavenCentral()` (jako fallback).
+    - W `.github/workflows/deploy.yml` (job `build-apk`) dodano krok `gradle/actions/setup-gradle@v4` przed `./gradlew assembleRelease` w celu automatycznego cachowania wrappera Gradle i pobranych zależności.
+- **Optymalizacja Responsywności UI (Zustand `useShallow`, `content-visibility: auto`, `useDeferredValue`, `startTransition`)**:
+  - `src/App.tsx`, `src/components/app/AppLayout.tsx`, `src/components/app/AppContent.tsx`: zastąpiono globalne wywołania `useAppStore()` selektorami `useShallow`, eliminując zbędne re-rendery całego drzewa aplikacji przy zmianach niezwiązanych pól stanu; przełączanie zakładek `changeTab` owinięto w `React.startTransition`.
+  - `src/index.css`: dodano globalne `touch-action: manipulation` dla elementów interaktywnych, klasę `.cv-auto` (`content-visibility: auto; contain-intrinsic-size: auto 84px;`), zawężono `transition: all` w `.pixel-inset-group` i `.pixel-slider`, a w `.eco-mode` rozszerzono wyłączanie `backdrop-filter` na `.backdrop-blur-lg` i `.backdrop-blur-md`.
+  - `src/components/FoodDatabase.tsx`, `src/components/MealPlate/ProductSearch.tsx`, `src/components/HistoryView.tsx`: dodano `useDeferredValue` dla pól wyszukiwania, `useMemo` dla filtrowania i sortowania w `FoodDatabase.tsx`, `React.startTransition` na zmianie filtrów w `HistoryView.tsx` oraz klasę `.cv-auto` na kartach długich list.
+
+
 

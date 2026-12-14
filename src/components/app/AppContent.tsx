@@ -2,6 +2,7 @@ import { useAuthStore } from "../../stores/useAuthStore";
 import { useUserSettings, usePetStatus, useNightscoutSettings } from "../../hooks/queries/useProfileData";
 import { useLogsStore } from "../../stores/useLogsStore";
 import { useAppStore } from '../../stores/useAppStore';
+import { useShallow } from 'zustand/react/shallow';
 import React from 'react';
 import { cn } from "../../lib/utils";
 import { useMealPlateStore } from "../../stores/useMealPlateStore";
@@ -56,7 +57,15 @@ export const AppContent = (props: any) => {
     setInitialAction,
     syncStatus,
     isShortcutMode
-  } = useAppStore();
+  } = useAppStore(useShallow((s) => ({
+    activeTab: s.activeTab,
+    setActiveTab: s.setActiveTab,
+    theme: s.theme,
+    initialAction: s.initialAction,
+    setInitialAction: s.setInitialAction,
+    syncStatus: s.syncStatus,
+    isShortcutMode: s.isShortcutMode,
+  })));
   const rawSharedPlate = useMealPlateStore((state) => state.plate);
   const sharedPlate = Array.isArray(rawSharedPlate) ? rawSharedPlate : [];
   const setSharedPlate = useMealPlateStore((state) => state.setPlate);

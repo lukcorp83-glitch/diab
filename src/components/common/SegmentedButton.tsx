@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
@@ -15,6 +15,7 @@ interface SegmentedButtonProps<T extends string | number> {
   onChange: (val: T) => void;
   className?: string;
   size?: 'sm' | 'md';
+  layoutId?: string;
 }
 
 export default function SegmentedButton<T extends string | number>({
@@ -23,11 +24,15 @@ export default function SegmentedButton<T extends string | number>({
   onChange,
   className,
   size = 'md',
+  layoutId,
 }: SegmentedButtonProps<T>) {
+  const autoId = useId();
+  const indicatorId = layoutId || `segmented-indicator-${autoId}`;
+
   return (
     <div
       className={cn(
-        "relative flex items-center p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/60 dark:border-slate-700/60 select-none",
+        "relative flex items-center gap-1 p-1.5 rounded-2xl bg-slate-100/95 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800/80 shadow-inner select-none",
         className
       )}
     >
@@ -44,8 +49,8 @@ export default function SegmentedButton<T extends string | number>({
               }
             }}
             className={cn(
-              "relative z-10 flex-1 flex items-center justify-center gap-1.5 rounded-full transition-colors font-black text-center uppercase tracking-tight",
-              size === 'sm' ? "py-1.5 px-2 text-[10px]" : "py-2.5 px-3 text-xs",
+              "relative z-10 flex-1 flex items-center justify-center gap-1.5 rounded-xl transition-colors duration-200 font-black text-center uppercase tracking-tight active:scale-[0.97]",
+              size === 'sm' ? "py-2 px-2.5 text-[10px]" : "py-2.5 px-3 text-[11px]",
               isSelected
                 ? "text-slate-900 dark:text-white"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -53,20 +58,27 @@ export default function SegmentedButton<T extends string | number>({
           >
             {isSelected && (
               <motion.div
-                layoutId="segmented-indicator"
+                layoutId={indicatorId}
                 transition={{
                   type: "spring",
-                  stiffness: 480,
-                  damping: 32,
-                  mass: 0.6
+                  stiffness: 420,
+                  damping: 30,
+                  mass: 0.7
                 }}
-                className="absolute inset-0 bg-white dark:bg-slate-700 rounded-full shadow-xs border border-black/5 dark:border-white/10 z-[-1]"
+                className="absolute inset-0 bg-white dark:bg-slate-800 rounded-xl shadow-md shadow-accent-500/10 border border-accent-500/20 ring-1 ring-black/5 dark:ring-white/10 z-[-1]"
               />
             )}
             {option.icon && (
-              <span className="shrink-0">{option.icon}</span>
+              <span
+                className={cn(
+                  "shrink-0 transition-transform duration-200",
+                  isSelected ? "text-accent-600 dark:text-accent-400 scale-110" : "opacity-75"
+                )}
+              >
+                {option.icon}
+              </span>
             )}
-            <span>{option.label}</span>
+            <span className="truncate">{option.label}</span>
           </button>
         );
       })}

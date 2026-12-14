@@ -1,4 +1,5 @@
 import { useAppStore } from '../../stores/useAppStore';
+import { useShallow } from 'zustand/react/shallow';
 import React from 'react';
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { cn } from "../../lib/utils";
@@ -107,7 +108,30 @@ export function AppLayout({
     setProfileCategory,
     showBedsideClock,
     setShowBedsideClock
-  } = useAppStore();
+  } = useAppStore(useShallow((s) => ({
+    theme: s.theme,
+    isShortcutMode: s.isShortcutMode,
+    isOffline: s.isOffline,
+    authError: s.authError,
+    isSidebarOpen: s.isSidebarOpen,
+    setIsSidebarOpen: s.setIsSidebarOpen,
+    activeTab: s.activeTab,
+    direction: s.direction,
+    showTutorial: s.showTutorial,
+    setShowTutorial: s.setShowTutorial,
+    showPrivacyPopup: s.showPrivacyPopup,
+    setShowPrivacyPopup: s.setShowPrivacyPopup,
+    showChangelog: s.showChangelog,
+    setShowChangelog: s.setShowChangelog,
+    showStatusPopup: s.showStatusPopup,
+    setShowStatusPopup: s.setShowStatusPopup,
+    isKeyboardOpen: s.isKeyboardOpen,
+    setInitialAction: s.setInitialAction,
+    profileCategory: s.profileCategory,
+    setProfileCategory: s.setProfileCategory,
+    showBedsideClock: s.showBedsideClock,
+    setShowBedsideClock: s.setShowBedsideClock,
+  })));
   const { t } = useTranslation();
   const rawSharedPlate = useMealPlateStore((state) => state.plate);
   const sharedPlate = Array.isArray(rawSharedPlate) ? rawSharedPlate : [];
@@ -278,7 +302,7 @@ export function AppLayout({
         )}
         {/* Header */}
         {!isShortcutMode && (
-          <header className="bg-white/40 dark:bg-[#020617]/40 backdrop-blur-2xl p-4 sticky top-0 z-40 border-b border-black/5 dark:border-white/5 pt-12 transition-all">
+          <header className="bg-white/40 dark:bg-[#020617]/40 backdrop-blur-lg p-4 sticky top-0 z-40 border-b border-black/5 dark:border-white/5 pt-12 transition-colors">
             <div className="flex justify-between items-center max-w-md md:max-w-5xl lg:max-w-7xl mx-auto">
               <div className="flex items-center gap-4">
                 <button

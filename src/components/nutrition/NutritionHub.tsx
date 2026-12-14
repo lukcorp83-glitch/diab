@@ -73,7 +73,7 @@ export default function NutritionHub({
   ];
 
   return (
-    <div className="w-full min-h-screen pb-36 flex flex-col">
+    <div className="w-full min-h-dvh pb-36 flex flex-col">
       {/* Pływający górny przełącznik zakładek (Segmented Control) */}
       <div className="sticky top-0 z-40 px-2 sm:px-4 pt-2.5 sm:pt-4 pb-2 sm:pb-3 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 transition-colors">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-1 sm:gap-2">

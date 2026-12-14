@@ -175,6 +175,9 @@ jobs:
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android.keystore
           echo "✅ Keystore gotowy"
 
+      - name: 🐘 Setup Gradle (cache)
+        uses: gradle/actions/setup-gradle@v4
+
       - name: 🏗️ Build APK Release
         run: |
           cd android

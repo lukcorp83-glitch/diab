@@ -27,7 +27,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
  public render() {
  if (this.state.hasError) {
  return (
- <div className="p-4 bg-rose-50 text-rose-500 min-h-screen text-xs font-mono flex flex-col items-center justify-center">
+ <div className="p-4 bg-rose-50 text-rose-500 min-h-dvh text-xs font-mono flex flex-col items-center justify-center">
  <h1 className="font-bold text-lg mb-4">{i18n.t('auto.aplikacja_napotkala_blad', { defaultValue: i18n.t('auto.aplikacja_napotkala_blad', { defaultValue: "Aplikacja napotkała błąd" }) })}</h1>
  <p>{this.state.errorMessage}</p>
  <button 

@@ -13,6 +13,7 @@ import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useAuthStore } from './stores/useAuthStore';
 import { useAppStore } from './stores/useAppStore';
+import { useShallow } from 'zustand/react/shallow';
 import {
   Zap, Sun, Moon, LogIn, Facebook,
 } from "lucide-react";
@@ -101,7 +102,52 @@ export default function App() {
     setDirection, setIsSidebarOpen, setIsKeyboardOpen,
     email, setEmail, password, setPassword, assistantMessages, setAssistantMessages,
     isAssistantTyping, setIsAssistantTyping, wsDevices, setWsDevices, mealProgress, setMealProgress
-  } = useAppStore();
+  } = useAppStore(useShallow((s) => ({
+    showSplash: s.showSplash,
+    isShortcutMode: s.isShortcutMode,
+    activeTab: s.activeTab,
+    authError: s.authError,
+    theme: s.theme,
+    initialAction: s.initialAction,
+    isOffline: s.isOffline,
+    syncStatus: s.syncStatus,
+    showTutorial: s.showTutorial,
+    showChangelog: s.showChangelog,
+    showPrivacyPopup: s.showPrivacyPopup,
+    showStatusPopup: s.showStatusPopup,
+    privacyLoading: s.privacyLoading,
+    direction: s.direction,
+    isSidebarOpen: s.isSidebarOpen,
+    isKeyboardOpen: s.isKeyboardOpen,
+    setShowSplash: s.setShowSplash,
+    setIsShortcutMode: s.setIsShortcutMode,
+    setActiveTab: s.setActiveTab,
+    setAuthError: s.setAuthError,
+    setTheme: s.setTheme,
+    setInitialAction: s.setInitialAction,
+    setIsOffline: s.setIsOffline,
+    setSyncStatus: s.setSyncStatus,
+    setShowTutorial: s.setShowTutorial,
+    setShowChangelog: s.setShowChangelog,
+    setShowPrivacyPopup: s.setShowPrivacyPopup,
+    setShowStatusPopup: s.setShowStatusPopup,
+    setPrivacyLoading: s.setPrivacyLoading,
+    setDirection: s.setDirection,
+    setIsSidebarOpen: s.setIsSidebarOpen,
+    setIsKeyboardOpen: s.setIsKeyboardOpen,
+    email: s.email,
+    setEmail: s.setEmail,
+    password: s.password,
+    setPassword: s.setPassword,
+    assistantMessages: s.assistantMessages,
+    setAssistantMessages: s.setAssistantMessages,
+    isAssistantTyping: s.isAssistantTyping,
+    setIsAssistantTyping: s.setIsAssistantTyping,
+    wsDevices: s.wsDevices,
+    setWsDevices: s.setWsDevices,
+    mealProgress: s.mealProgress,
+    setMealProgress: s.setMealProgress,
+  })));
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { user, loading, initAuthListener } = useAuthStore();
@@ -755,7 +801,7 @@ export default function App() {
   }, [logs, pumpStatus, userSettings?.dia]);
   
   // Provide missing methods
-  const changeTab = setActiveTab;
+  const changeTab = (tab: any) => React.startTransition(() => setActiveTab(tab));
   const kickDevice = () => {};
   const getEffectiveIOB = () => getEffectiveIOBUtils(logs, pumpStatus, userSettings?.dia || 4);
   const handleAcceptPrivacy = () => {

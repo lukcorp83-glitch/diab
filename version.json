@@ -1,10 +1,10 @@
 {
-    "version": "7.0.3",
+    "version": "7.0.4",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.3-beta_OTA.apk",
-    "buildNumber": 188,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.4-beta_OTA.apk",
+    "buildNumber": 189,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.3 (Beta): Dodano wsparcie dla nowego modelu Gemini 4 Hydrogen jako domyślnego silnika asystenta AI oraz zaktualizowano listę modeli zapasowych (m.in. Gemini 3.8 Flash). Ujednolicono także wyświetlanie nazwy aktywnego modelu w oknach czatu i asystenta.",
-    "whatsNewEn": "Release 7.0.3 (Beta): Added support for the new Gemini 4 Hydrogen model as the default AI assistant engine and updated the fallback model list (including Gemini 3.8 Flash). Also unified active model name formatting across chat and assistant views.",
-    "otaRevision": 348
+    "whatsNew": "Wydanie 7.0.4 (Beta): Znacząco przyspieszono responsywność interfejsu, płynność przewijania długich list i dopasowanie czatu do klawiatury mobilnej. Dodano szybki dostęp do Dziennika w sekcji «Więcej» (w siatce i górnym pasku), podzielono Osprzęt na 2 zakładki (Wymiany / Apteczka i Zlecenia), uporządkowano Ustawienia w 3 zakładkach (Ogólne / Wygląd / Dane i System) oraz usunięto zbędne duplikaty.",
+    "whatsNewEn": "Release 7.0.4 (Beta): Significantly improved UI responsiveness, long-list scrolling smoothness, and mobile keyboard viewport adaptation. Added a quick History/Logbook shortcut in the «More» section (both grid and top bar), split Supplies into 2 tabs (Changes / Inventory & Orders), organized Settings into 3 tabs (General / Appearance / Data & System), and removed redundant duplicates.",
+    "otaRevision": 349
 }

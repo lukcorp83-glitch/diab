@@ -1,6 +1,6 @@
 import { useAuthStore } from '../stores/useAuthStore';
 import { getEffectiveUid } from '../lib/utils';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo, useDeferredValue } from "react";
 import { useQueryClient } from '@tanstack/react-query';
 import { useCustomProducts, useCommunityProducts } from '../hooks/queries/useFoodDatabase';
 import { useSavedMeals } from '../hooks/queries/useSavedMeals';
@@ -327,51 +327,53 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  };
 
   const libBase = LIB_BASE;
+  const deferredSearchTerm = useDeferredValue(searchTerm);
 
-  const allProducts = [...customProducts, ...communityProducts, ...aiSearchResults, ...libBase];
- const uniqueProducts = Array.from(
- new Map(
- allProducts
- .filter((item) => item && item.name)
- .map((item) => [getProductName(item, i18n.language).toLowerCase(), item]),
- ).values(),
- );
- const filtered = uniqueProducts.filter((p) => {
- const searchLower = searchTerm.toLowerCase();
- const displayName = getProductName(p, i18n.language).toLowerCase();
- 
- const matchesSearch = displayName.includes(searchLower) ||
- (p.name && p.name.toLowerCase().includes(searchLower)) ||
- (p.namePl && p.namePl.toLowerCase().includes(searchLower)) ||
- (p.nameEn && p.nameEn.toLowerCase().includes(searchLower));
- const matchesCategory =
- activeCategory === "Wszystko" || p.category === activeCategory;
- 
-  let matchesSource = true;
-  const isOwn = Boolean(p.isCustom) || p.author === user?.uid || p.author === getEffectiveUid(user);
-  const isCommunity = Boolean(p.isCommunity);
- const isSystem = !p.author && !isCommunity;
+  const uniqueProducts = useMemo(() => {
+    const allProducts = [...customProducts, ...communityProducts, ...aiSearchResults, ...libBase];
+    return Array.from(
+      new Map(
+        allProducts
+          .filter((item) => item && item.name)
+          .map((item) => [getProductName(item, i18n.language).toLowerCase(), item]),
+      ).values(),
+    );
+  }, [customProducts, communityProducts, aiSearchResults, libBase, i18n.language]);
 
-  let matchesNutrient = true;
-  if (activeNutrientFilter === 'diet_match' && activeDiet) {
-    matchesNutrient = isProductDietFriendly(p, activeDiet);
-  } else if (activeNutrientFilter === 'snack_free') {
-    matchesNutrient = (p.carbs || 0) <= 5;
-  } else if (activeNutrientFilter === 'high_protein') {
-    matchesNutrient = (p.protein || 0) >= 15;
-  } else if (activeNutrientFilter === 'high_fiber') {
-    matchesNutrient = ((p as any).fiber || 0) >= 5;
-  } else if (activeNutrientFilter === 'fast_carbs') {
-    matchesNutrient = ((p.gi || 0) >= 65) || ((p.carbs || 0) >= 20) || p.category === 'Owoce' || p.category === 'Napoje';
-  }
+  const filtered = useMemo(() => {
+    const searchLower = deferredSearchTerm.toLowerCase();
+    return uniqueProducts.filter((p) => {
+      const displayName = getProductName(p, i18n.language).toLowerCase();
 
-  return matchesSearch && matchesCategory && matchesSource && matchesNutrient;
- }).sort((a, b) => {
-    if (sortBy === 'date_desc') return (b.createdAt || b.timestamp || 0) - (a.createdAt || a.timestamp || 0);
-    if (sortBy === 'carbs_desc') return (b.carbs || 0) - (a.carbs || 0);
-    if (sortBy === 'carbs_asc') return (a.carbs || 0) - (b.carbs || 0);
-    return getProductName(a, i18n.language).localeCompare(getProductName(b, i18n.language), 'pl');
-  });
+      const matchesSearch = !searchLower ||
+        displayName.includes(searchLower) ||
+        (p.name && p.name.toLowerCase().includes(searchLower)) ||
+        (p.namePl && p.namePl.toLowerCase().includes(searchLower)) ||
+        (p.nameEn && p.nameEn.toLowerCase().includes(searchLower));
+      const matchesCategory =
+        activeCategory === "Wszystko" || p.category === activeCategory;
+
+      let matchesNutrient = true;
+      if (activeNutrientFilter === 'diet_match' && activeDiet) {
+        matchesNutrient = isProductDietFriendly(p, activeDiet);
+      } else if (activeNutrientFilter === 'snack_free') {
+        matchesNutrient = (p.carbs || 0) <= 5;
+      } else if (activeNutrientFilter === 'high_protein') {
+        matchesNutrient = (p.protein || 0) >= 15;
+      } else if (activeNutrientFilter === 'high_fiber') {
+        matchesNutrient = ((p as any).fiber || 0) >= 5;
+      } else if (activeNutrientFilter === 'fast_carbs') {
+        matchesNutrient = ((p.gi || 0) >= 65) || ((p.carbs || 0) >= 20) || p.category === 'Owoce' || p.category === 'Napoje';
+      }
+
+      return matchesSearch && matchesCategory && matchesNutrient;
+    }).sort((a, b) => {
+      if (sortBy === 'date_desc') return (b.createdAt || b.timestamp || 0) - (a.createdAt || a.timestamp || 0);
+      if (sortBy === 'carbs_desc') return (b.carbs || 0) - (a.carbs || 0);
+      if (sortBy === 'carbs_asc') return (a.carbs || 0) - (b.carbs || 0);
+      return getProductName(a, i18n.language).localeCompare(getProductName(b, i18n.language), 'pl');
+    });
+  }, [uniqueProducts, deferredSearchTerm, activeCategory, activeNutrientFilter, activeDiet, sortBy, i18n.language]);
 
  return (
  <motion.div
@@ -901,6 +903,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  return (
  <motion.div
  key={itemKey}
+ className="cv-auto"
  initial={{ opacity: 0, y: 10 }}
  animate={{ opacity: 1, y: 0 }}
  exit={{ opacity: 0, scale: 0.95 }}
@@ -930,6 +933,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  return (
  <motion.div
  key={itemKey}
+ className="cv-auto"
  initial={{ opacity: 0, y: 10 }}
  animate={{ opacity: 1, y: 0 }}
  exit={{ opacity: 0, scale: 0.95 }}

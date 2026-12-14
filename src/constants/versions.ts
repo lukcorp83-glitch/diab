@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.3';
+export const CURRENT_VERSION = '7.0.4';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.4",
+    date: "2026-12-14",
+    title: "Wyższa Responsywność, Zakładki w Osprzęcie i Ustawieniach oraz Skrót Dziennika",
+    changes: [
+      "Przyspieszono responsywność interfejsu, płynność przewijania długich list w Historii i Bazie Produktów oraz nieblokujące wyszukiwanie",
+      "Poprawiono dopasowanie czatu AI i widoków mobilnych do klawiatury ekranowej (100dvh) oraz spójną reakcję kafelków na dotyk",
+      "Dodano kafelek «Dziennik» w sekcji «Więcej» oraz w jej górnym pasku szybkich akcji obok Statystyk",
+      "Podzielono sekcję Osprzęt na dwie zakładki: «Wymiany» (od razu pod ręką) oraz «Apteczka i Zlecenia»",
+      "Uporządkowano Ustawienia w 3 czytelne zakładki («Ogólne», «Wygląd», «Dane i System») oraz usunięto zdublowane i zbędne przyciski"
+    ]
+  },
+  {
     version: "7.0.3",
     date: "2026-12-05",
     title: "Wsparcie dla Gemini 4 Hydrogen i Nowe Modele AI",
@@ -63,24 +75,25 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Poprawiono działanie przycisku sprawdzania aktualizacji – gdy masz już najnowszą wersję, aplikacja wyświetla jasny komunikat bez zbędnego przeładowywania",
       "Dodano płynne animowanie liczb w statystykach i na Talerzu, przesuwające się podświetlenie filtrów w Historii i Profilu oraz karty ładowania przy wyszukiwaniu produktów",
       "Dodano spójną, delikatną reakcję wibracyjną podczas przełączania filtrów i rozwijania sekcji"
-    ]
-  },
-  {
-    version: "6.1.5",
-    date: "2026-12-04",
-    title: "Płynniejsze Przejścia, Czytelniejsze Statystyki na PC i Szybsze Działanie",
-    changes: [
-      "Poprawiono układ kafelków węglowodanów i insuliny w statystykach miesięcznych na komputerze – wszystkie liczby mieszczą się teraz w swoich polach",
-      "Dodano płynne, kierunkowe przejścia między zakładkami i ulepszono reakcję przycisków na dolnym pasku",
-      "Udoskonalono okno ręcznego dodawania pomiaru cukru na telefonie – można je wygodnie zamknąć gestem przesunięcia w dół",
-      "Przyspieszono uruchamianie aplikacji i ulepszono tryb oszczędzania baterii",
-      "Wzmocniono bezpieczeństwo parowania urządzeń oraz poprawiono ogólną stabilność działania"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.4",
+    date: "2026-12-14",
+    title: "Wyższa Responsywność, Zakładki w Osprzęcie i Ustawieniach oraz Skrót Dziennika",
+    changes: [
+      "Przyspieszono responsywność interfejsu, płynność przewijania długich list w Historii i Bazie Produktów oraz nieblokujące wyszukiwanie",
+      "Poprawiono dopasowanie czatu AI i widoków mobilnych do klawiatury ekranowej (100dvh) oraz spójną reakcję kafelków na dotyk",
+      "Dodano kafelek «Dziennik» w sekcji «Więcej» oraz w jej górnym pasku szybkich akcji obok Statystyk",
+      "Podzielono sekcję Osprzęt na dwie zakładki: «Wymiany» (od razu pod ręką) oraz «Apteczka i Zlecenia»",
+      "Uporządkowano Ustawienia w 3 czytelne zakładki («Ogólne», «Wygląd», «Dane i System») oraz usunięto zdublowane i zbędne przyciski",
+      "Poprawiono niezawodność budowania paczek Androida w GitHub Actions (mirror Maven Central i cache Gradle)"
+    ]
+  },
+  {
     version: "7.0.3",
     date: "2026-12-05",
     title: "Wsparcie dla Gemini 4 Hydrogen i Nowe Modele AI",
@@ -123,18 +136,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Poprawiono działanie przycisku sprawdzania aktualizacji – gdy masz już najnowszą wersję, aplikacja wyświetla jasny komunikat bez zbędnego przeładowywania",
       "Dodano płynne animowanie liczb w statystykach i na Talerzu, przesuwające się podświetlenie filtrów w Historii i Profilu oraz karty ładowania przy wyszukiwaniu produktów",
       "Dodano spójną, delikatną reakcję wibracyjną podczas przełączania filtrów i rozwijania sekcji"
-    ]
-  },
-  {
-    version: "6.1.5",
-    date: "2026-12-04",
-    title: "Płynniejsze Przejścia, Czytelniejsze Statystyki na PC i Szybsze Działanie",
-    changes: [
-      "Poprawiono układ kafelków węglowodanów i insuliny w statystykach miesięcznych na komputerze – wszystkie liczby mieszczą się teraz w swoich polach",
-      "Dodano płynne, kierunkowe przejścia między zakładkami i ulepszono reakcję przycisków na dolnym pasku",
-      "Udoskonalono okno ręcznego dodawania pomiaru cukru na telefonie – można je wygodnie zamknąć gestem przesunięcia w dół",
-      "Przyspieszono uruchamianie aplikacji i ulepszono tryb oszczędzania baterii",
-      "Wzmocniono bezpieczeństwo parowania urządzeń oraz poprawiono ogólną stabilność działania"
     ]
   }
 ];
