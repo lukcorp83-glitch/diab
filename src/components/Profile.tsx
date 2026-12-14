@@ -8,6 +8,7 @@ import { Haptics } from "../lib/haptics";
 import { healthService } from "../services/healthService";
 import { toast } from "react-hot-toast";
 import { getEffectiveUid, cn, isNativeApp, extractInfusionSite } from "../lib/utils";
+import ApkDownloadProgressBar from "./common/ApkDownloadProgressBar";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { usePetStatus, useNightscoutSettings } from '../hooks/queries/useProfileData';
 import { useShortcuts } from "../hooks/queries/useShortcuts";
@@ -426,21 +427,39 @@ export default function Profile({
      }
      geminiService.resetClient();
 
-     const result = await geminiService.testConnection(val || undefined);
+     const result = await geminiService.testConnection(val || undefined) as {
+       success: boolean;
+       model?: string;
+       message?: string;
+       error?: string;
+       fallbackReason?: string;
+     };
      if (result.success) {
-       toast.success(i18n.t('auto.polaczenie_udane', { defaultValue: "Połączenie z API Gemini udane!" }), { icon: "✅" });
+       const modelLabel = result.model ? ` (${result.model})` : '';
+       setGeminiTestDiag(
+         result.fallbackReason
+           ? `Aktywny model: ${result.model || 'OK'}. Wcześniejsze modele odrzucone: ${result.fallbackReason}`
+           : `Aktywny model: ${result.model || result.message || 'OK'}`
+       );
+       toast.success(
+         `${i18n.t('auto.polaczenie_udane', { defaultValue: "Połączenie z API Gemini udane!" })}${modelLabel}`,
+         { icon: "✅", duration: 4500 }
+       );
      } else {
+       setGeminiTestDiag(result.fallbackReason || result.error || 'Brak odpowiedzi z API Gemini');
        toast.error(result.error || i18n.t('auto.blad_klucza', { defaultValue: "Błąd klucza lub połączenia" }), { icon: "❌" });
      }
      const updatedStatus = await geminiService.getAiStatus();
      setAiStatus(updatedStatus);
    } catch (e: any) {
+     setGeminiTestDiag(String(e?.message || e || 'Błąd połączenia'));
      toast.error(i18n.t('auto.blad_klucza', { defaultValue: "Błąd klucza lub połączenia" }), { icon: "❌" });
    } finally {
      setIsTestingKey(false);
    }
  };
  const [isFirebaseConnected, setIsFirebaseConnected] = useState(false);
+ const [geminiTestDiag, setGeminiTestDiag] = useState<string | null>(null);
  const [isInIframe, setIsInIframe] = useState(false);
  useEffect(() => {
  try {
@@ -846,6 +865,7 @@ export default function Profile({
  const [showRodo, setShowRodo] = useState(false);
  const [apkVersion, setApkVersion] = useState<string>(CURRENT_VERSION);
  const [apkUrl, setApkUrl] = useState<string>("https://github.com/lukcorp83-glitch/diab/releases");
+ const [apkDownloadStarted, setApkDownloadStarted] = useState(false);
  useEffect(() => {
    resolveApkDownloadUrl().then(info => {
      if (info.version) setApkVersion(info.version);
@@ -4691,6 +4711,11 @@ export default function Profile({
  {t('auto.testuj_połączenie', { defaultValue: i18n.t('auto.testuj_polaczenie', { defaultValue: "Testuj Połączenie" }) })}
  </button>
  </div>
+ {geminiTestDiag && (
+   <div className="mt-2 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[10.5px] font-mono text-slate-700 dark:text-slate-300 break-words leading-relaxed">
+     {geminiTestDiag}
+   </div>
+ )}
  <details className="mt-4 group bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden text-left shadow-sm">
  <summary className="p-4 cursor-pointer text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex justify-between items-center outline-none select-none list-none [&::-webkit-details-marker]:hidden">
  <span>{i18n.language.startsWith('pl') ? 'Jak uzyskać darmowy klucz API?' : 'How to get a free API key?'}</span>
@@ -4792,6 +4817,7 @@ export default function Profile({
       Haptics.success();
       localStorage.setItem("dismissedApkVersion", apkVersion);
       triggerApkDownload(apkUrl, apkVersion);
+      setApkDownloadStarted(true);
       toast.success(
         i18n.language?.startsWith('en')
           ? 'APK download started! In Chrome, accept "Download anyway".'
@@ -4804,6 +4830,8 @@ export default function Profile({
     <Download size={20} />
     {t('auto.pobierz_apk', { defaultValue: 'Pobierz APK' })} ({apkVersion})
   </button>
+
+  <ApkDownloadProgressBar active={apkDownloadStarted} className="mb-3" />
 
   {/* Wskazówka o instalacji / 99% / Safe Browsing */}
   <div className="p-3.5 bg-amber-500/10 dark:bg-amber-500/15 rounded-2xl border border-amber-500/25 text-left space-y-2 mb-2">

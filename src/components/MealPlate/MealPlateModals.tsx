@@ -7,15 +7,13 @@ import { MealScanner } from './BarcodeScanner';
 import { Product } from '../../types';
 import { cn } from "../../lib/utils";
 import { Haptics } from "../../lib/haptics";
-import { geminiService } from "../../services/gemini";
-import { useAppStore } from "../../stores/useAppStore";
 import toast from "react-hot-toast";
 import { dbService } from "../../services/databaseService";
 
 export const MealPlateModals = (props: any) => {
  const { t } = useTranslation();
  const {
- labelFileInputRef, setIsAnalyzingLabel, unrecognizedBarcode, 
+ labelFileInputRef, onProcessLabelImage, onScanLabel, unrecognizedBarcode, 
  setUnrecognizedBarcode, openWeightModal, isAnalyzingLabel,
  isScannerOpen, handleCloseScanner, scannerRef, customProducts,
  setIsSearching, isWeightModalOpen, setIsWeightModalOpen,
@@ -43,38 +41,8 @@ export const MealPlateModals = (props: any) => {
  const reader = new FileReader();
  reader.onload = async (ev) => {
  const dataUrl = ev.target?.result as string;
- setIsAnalyzingLabel(true);
- useAppStore.getState().startAiScan({
-   mode: 'label',
-   imagePreview: dataUrl,
-   title: t('camera.scanning_label_title', { defaultValue: 'Odczyt etykiety odżywczej' }),
-   subtitle: t('camera.scanning_label_subtitle', { defaultValue: 'Przetwarzanie tabeli makroskładników na 100g...' })
- });
- try {
- const result = await geminiService.analyzeNutritionLabel(dataUrl);
- const product: Product = {
- id: `scan_${unrecognizedBarcode || Date.now()}`,
- name: result.name || "Rozpoznany Produkt (AI)",
- namePl: result.name || "Rozpoznany Produkt (AI)",
- nameEn: result.name || "Recognized Product (AI)",
- carbs: result.carbs || 0,
- protein: result.protein || 0,
- fat: result.fat || 0,
- gi: result.gi || 50,
- category: "Skanowane",
- barcode: unrecognizedBarcode || "",
- isCustom: true
- };
- if (unrecognizedBarcode) {
-   dbService.saveFoodProduct(product).catch(() => {});
- }
- setUnrecognizedBarcode(null);
- openWeightModal(product);
- } catch (err) {
- toast.error(t('auto.blad_ai_podczas_odczytu_etyk', { defaultValue: 'Błąd AI podczas odczytu etykiety' }));
- } finally {
- useAppStore.getState().stopAiScan();
- setIsAnalyzingLabel(false);
+ if (dataUrl && onProcessLabelImage) {
+   await onProcessLabelImage(dataUrl);
  }
  };
  reader.readAsDataURL(file);
@@ -97,7 +65,7 @@ export const MealPlateModals = (props: any) => {
  
  <div className="flex flex-col gap-3">
  <button
- onClick={() => labelFileInputRef.current?.click()}
+ onClick={() => (onScanLabel ? onScanLabel() : labelFileInputRef.current?.click())}
  className="bg-accent-500 text-white rounded-2xl p-4 font-black uppercase text-xs active:scale-95 transition-all flex justify-center items-center gap-2 shadow-lg shadow-accent-500/20"
  >
  <Camera size={18} />

@@ -14,12 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.5';
+export const CURRENT_VERSION = '7.0.6';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.6",
+    date: "2026-12-14",
+    title: "Dashboard 2.0: Pasek Talerza, Rozsuwane Skróty 4+4, Nowa Historia i Pasek Pobierania",
+    changes: [
+      "Odświeżono Dashboard 2.0: unoszące się karty bez ramek, przełącznik zakresu (3h/6h/12h/24h), GlikoSense ON/OFF i pełny ekran na wykresie",
+      "Uproszczono dolny pasek w trybie 2.0 do samego Talerza (płynnie rozsuwana w lewo kapsuła) i dodano powrót «← Pulpit» w nagłówku",
+      "Dodano rozsuwany pasek szybkich akcji (4 główne ikony + 4 w wysuwanym rzędzie, edycja kolejności i 2 własne sloty «+»)",
+      "Zsynchronizowano nawodnienie (1 szklanka = 250 ml) między górną pigułką a karuzelą oraz dodano przycisk «-»",
+      "Odświeżono Historię (wyszukiwarka, filtr dni, nagłówki dat, czystsze karty), Bazę produktów, Czat AI i Centrum Powiadomień (9+, Wstecz, Wyczyść wszystko)",
+      "Dodano pasek postępu pobierania aktualizacji, skanowanie etykiet z aparatu oraz diagnostykę testu klucza Gemini AI"
+    ]
+  },
   {
     version: "7.0.5",
     date: "2026-12-14",
@@ -65,21 +78,23 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Poprawiono wyliczanie dzisiejszego czasu w zakresie (TIR), aby pokazywał wyłącznie odczyty z dzisiejszego dnia",
       "Usprawniono obsługę błędów i tłumaczenia w module GlikoSense"
     ]
-  },
-  {
-    version: "7.0.1",
-    date: "2026-12-05",
-    title: "Nowy Ekran Główny 2.0 (Podgląd) z Interaktywną Osią Czasu",
-    changes: [
-      "Dodano przełącznik «Klasyczny / Nowy 2.0» na górze ekranu głównego – możesz swobodnie testować nowy układ i wracać do poprzedniego w dowolnej chwili",
-      "Nowy widok łączy czytelniejszą Kartę Stanu (odczyt, trend, IOB, COB i pasek dzisiejszego zakresu) z paskiem 4 szybkich akcji pod kciukiem",
-      "Wpięto pełny wykres (3h / 6h / 12h / 24h) z przesuwanym suwakiem Osi Czasu oraz przewijanym paskiem zdarzeń dnia otwierającym szybki podgląd i edycję",
-      "Karty Sensora i Wkłucia odliczają teraz pozostały czas do końca działania, a paski pigułek z normalnej wersji są widoczne w obu układach"
-    ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.6",
+    date: "2026-12-14",
+    title: "Dashboard 2.0: Pasek Talerza, Rozsuwane Skróty 4+4, Nowa Historia i Pasek Pobierania",
+    changes: [
+      "Odświeżono Dashboard 2.0: unoszące się karty bez ramek, przełącznik zakresu (3h/6h/12h/24h), GlikoSense ON/OFF i pełny ekran na wykresie",
+      "Uproszczono dolny pasek w trybie 2.0 do samego Talerza (płynnie rozsuwana w lewo kapsuła) i dodano powrót «← Pulpit» w nagłówku",
+      "Dodano rozsuwany pasek szybkich akcji (4 główne ikony + 4 w wysuwanym rzędzie, edycja kolejności i 2 własne sloty «+»)",
+      "Zsynchronizowano nawodnienie (1 szklanka = 250 ml) między górną pigułką a karuzelą oraz dodano przycisk «-»",
+      "Odświeżono Historię (wyszukiwarka, filtr dni, nagłówki dat, czystsze karty), Bazę produktów, Czat AI i Centrum Powiadomień (9+, Wstecz, Wyczyść wszystko)",
+      "Dodano natywny pasek postępu pobierania pliku APK (Android DownloadManager), skanowanie etykiet z aparatu oraz diagnostykę testu klucza Gemini AI"
+    ]
+  },
   {
     version: "7.0.5",
     date: "2026-12-14",
@@ -125,17 +140,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Dodano karuzelę szybkich skrótów posiłków jednym kliknięciem w Dashboard 2.0",
       "Poprawiono wyliczanie dzisiejszego czasu w zakresie (TIR), aby pokazywał wyłącznie odczyty z dzisiejszego dnia",
       "Usprawniono obsługę błędów i tłumaczenia w module GlikoSense"
-    ]
-  },
-  {
-    version: "7.0.1",
-    date: "2026-12-05",
-    title: "Nowy Ekran Główny 2.0 (Podgląd) z Interaktywną Osią Czasu",
-    changes: [
-      "Dodano przełącznik «Klasyczny / Nowy 2.0» na górze ekranu głównego – możesz swobodnie testować nowy układ i wracać do poprzedniego w dowolnej chwili",
-      "Nowy widok łączy czytelniejszą Kartę Stanu (odczyt, trend, IOB, COB i pasek dzisiejszego zakresu) z paskiem 4 szybkich akcji pod kciukiem",
-      "Wpięto pełny wykres (3h / 6h / 12h / 24h) z przesuwanym suwakiem Osi Czasu oraz przewijanym paskiem zdarzeń dnia otwierającym szybki podgląd i edycję",
-      "Karty Sensora i Wkłucia odliczają teraz pozostały czas do końca działania, a paski pigułek z normalnej wersji są widoczne w obu układach"
     ]
   }
 ];

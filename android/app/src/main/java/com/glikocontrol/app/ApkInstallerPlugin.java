@@ -108,9 +108,27 @@ public class ApkInstallerPlugin extends Plugin {
                 if (DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(action)) {
                     long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
                     if (id == currentDownloadId && id != -1) {
-                        Log.d(TAG, "Pobieranie APK ukończone pomyślnie. Rozpoczynanie instalacji...");
-                        openApkInstaller(targetApkFile);
-                        
+                        DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
+                        boolean isSuccess = true;
+                        if (dm != null) {
+                            DownloadManager.Query q = new DownloadManager.Query();
+                            q.setFilterById(currentDownloadId);
+                            try (Cursor c = dm.query(q)) {
+                                if (c != null && c.moveToFirst()) {
+                                    int statusIdx = c.getColumnIndex(DownloadManager.COLUMN_STATUS);
+                                    if (statusIdx != -1) {
+                                        isSuccess = c.getInt(statusIdx) == DownloadManager.STATUS_SUCCESSFUL;
+                                    }
+                                }
+                            } catch (Exception ignored) {}
+                        }
+                        if (isSuccess) {
+                            Log.d(TAG, "Pobieranie APK ukończone pomyślnie. Rozpoczynanie instalacji...");
+                            openApkInstaller(targetApkFile);
+                        } else {
+                            Log.w(TAG, "Pobieranie APK zakończone niepowodzeniem.");
+                        }
+
                         try {
                             ctx.unregisterReceiver(this);
                         } catch (Exception ignored) {}
@@ -126,6 +144,82 @@ public class ApkInstallerPlugin extends Plugin {
         } else {
             context.registerReceiver(downloadReceiver, filter);
         }
+    }
+
+    @PluginMethod
+    public void getDownloadStatus(PluginCall call) {
+        JSObject ret = new JSObject();
+        if (currentDownloadId == -1) {
+            ret.put("status", "idle");
+            ret.put("progress", 0);
+            ret.put("bytesDownloaded", 0);
+            ret.put("totalBytes", 0);
+            call.resolve(ret);
+            return;
+        }
+
+        Context context = getContext();
+        if (context == null) {
+            ret.put("status", "unknown");
+            ret.put("progress", 0);
+            ret.put("bytesDownloaded", 0);
+            ret.put("totalBytes", 0);
+            call.resolve(ret);
+            return;
+        }
+
+        DownloadManager dm = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+        if (dm == null) {
+            ret.put("status", "unknown");
+            ret.put("progress", 0);
+            ret.put("bytesDownloaded", 0);
+            ret.put("totalBytes", 0);
+            call.resolve(ret);
+            return;
+        }
+
+        DownloadManager.Query query = new DownloadManager.Query();
+        query.setFilterById(currentDownloadId);
+        try (Cursor cursor = dm.query(query)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int statusIdx = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS);
+                int downloadedIdx = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR);
+                int totalIdx = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES);
+
+                int dmStatus = statusIdx != -1 ? cursor.getInt(statusIdx) : -1;
+                long downloaded = downloadedIdx != -1 ? cursor.getLong(downloadedIdx) : 0;
+                long total = totalIdx != -1 ? cursor.getLong(totalIdx) : 0;
+
+                String statusStr = "unknown";
+                if (dmStatus == DownloadManager.STATUS_PENDING) statusStr = "pending";
+                else if (dmStatus == DownloadManager.STATUS_RUNNING) statusStr = "running";
+                else if (dmStatus == DownloadManager.STATUS_PAUSED) statusStr = "paused";
+                else if (dmStatus == DownloadManager.STATUS_SUCCESSFUL) statusStr = "successful";
+                else if (dmStatus == DownloadManager.STATUS_FAILED) statusStr = "failed";
+
+                int progress = 0;
+                if (dmStatus == DownloadManager.STATUS_SUCCESSFUL) {
+                    progress = 100;
+                } else if (total > 0) {
+                    progress = (int) Math.min(100, Math.round((downloaded * 100.0) / total));
+                }
+
+                ret.put("status", statusStr);
+                ret.put("progress", progress);
+                ret.put("bytesDownloaded", Math.max(0, downloaded));
+                ret.put("totalBytes", Math.max(0, total));
+                call.resolve(ret);
+                return;
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Błąd odczytu statusu DownloadManager", e);
+        }
+
+        ret.put("status", "unknown");
+        ret.put("progress", 0);
+        ret.put("bytesDownloaded", 0);
+        ret.put("totalBytes", 0);
+        call.resolve(ret);
     }
 
     @PluginMethod

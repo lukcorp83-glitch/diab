@@ -1199,6 +1199,70 @@ export default function MealPlate({
     }
   };
 
+  const processLabelImageDataUrl = async (dataUrl: string) => {
+    setIsAnalyzingLabel(true);
+    useAppStore.getState().startAiScan({
+      mode: 'label',
+      imagePreview: dataUrl,
+      title: t('camera.scanning_label_title', { defaultValue: 'Odczyt etykiety odżywczej' }),
+      subtitle: t('camera.scanning_label_subtitle', { defaultValue: 'Przetwarzanie tabeli makroskładników na 100g...' })
+    });
+    try {
+      const result = await geminiService.analyzeNutritionLabel(dataUrl);
+      const product: Product = {
+        id: `scan_${unrecognizedBarcode || Date.now()}`,
+        name: result.name || 'Rozpoznany Produkt (AI)',
+        namePl: result.name || 'Rozpoznany Produkt (AI)',
+        nameEn: result.name || 'Recognized Product (AI)',
+        carbs: result.carbs || 0,
+        protein: result.protein || 0,
+        fat: result.fat || 0,
+        gi: result.gi || 50,
+        category: 'Skanowane',
+        barcode: unrecognizedBarcode || '',
+        isCustom: true
+      };
+      if (unrecognizedBarcode) {
+        dbService.saveFoodProduct(product).catch(() => {});
+      }
+      setUnrecognizedBarcode(null);
+      openWeightModal(product);
+    } catch (err) {
+      console.error('Label vision analysis error:', err);
+      toast.error(t('auto.blad_ai_podczas_odczytu_etyk', { defaultValue: 'Błąd AI podczas odczytu etykiety' }));
+    } finally {
+      useAppStore.getState().stopAiScan();
+      setIsAnalyzingLabel(false);
+    }
+  };
+
+  const startLabelCameraAnalysis = async () => {
+    setSearchError('');
+    try {
+      const image = await CapCamera.getPhoto({
+        quality: 85,
+        allowEditing: false,
+        resultType: CameraResultType.DataUrl,
+        source: CameraSource.Prompt,
+        promptLabelHeader: t('camera.mode_label_title', { defaultValue: 'Etykieta wartości odżywczych' }),
+        promptLabelPicture: t('camera.take_photo', { defaultValue: 'Zrób zdjęcie aparatem' }),
+        promptLabelPhoto: t('camera.choose_from_files', { defaultValue: 'Wybierz z galerii / pliku' }),
+        promptLabelCancel: t('common.cancel', { defaultValue: 'Anuluj' }),
+      });
+
+      if (image.dataUrl) {
+        await processLabelImageDataUrl(image.dataUrl);
+      }
+    } catch (e: any) {
+      const msg = String(e?.message || e || '').toLowerCase();
+      if (msg.includes('cancel')) {
+        return;
+      }
+      console.warn('Label camera fallback to file picker:', e);
+      labelFileInputRef.current?.click();
+    }
+  };
+
   const handleSelectCameraMode = (selectedMode: 'plate' | 'menu' | 'label') => {
     setShowCameraModeModal(false);
     if (selectedMode === 'plate') {
@@ -1206,7 +1270,7 @@ export default function MealPlate({
     } else if (selectedMode === 'menu') {
       startRestaurantMenuCameraAnalysis();
     } else if (selectedMode === 'label') {
-      labelFileInputRef.current?.click();
+      startLabelCameraAnalysis();
     }
   };
 
@@ -1345,6 +1409,7 @@ export default function MealPlate({
 
  <MealPlateModals
  labelFileInputRef={labelFileInputRef} setIsAnalyzingLabel={setIsAnalyzingLabel}
+ onProcessLabelImage={processLabelImageDataUrl} onScanLabel={startLabelCameraAnalysis}
  unrecognizedBarcode={unrecognizedBarcode} setUnrecognizedBarcode={setUnrecognizedBarcode}
  openWeightModal={openWeightModal} isAnalyzingLabel={isAnalyzingLabel}
  isScannerOpen={isScannerOpen} handleCloseScanner={handleCloseScanner}

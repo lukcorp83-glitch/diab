@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import localVersionData from '../../version.json';
 import { resolveApkDownloadUrl, triggerApkDownload, ApkDownloadInfo } from '../utils/apkDownloader';
+import ApkDownloadProgressBar from './common/ApkDownloadProgressBar';
 import { notificationService } from '../services/notificationService';
 import { Capacitor } from '@capacitor/core';
 
@@ -255,15 +256,7 @@ export default function UpdateModal() {
               {Capacitor.isNativePlatform() ? (
                 /* WIDOK DLA NATYWNEGO ANDROIDA */
                 <>
-                  <div className="p-3.5 bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/30 rounded-2xl text-left space-y-1.5">
-                    <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
-                      <CheckCircle2 size={16} className="shrink-0" />
-                      <span>Pobieranie natywne w toku</span>
-                    </div>
-                    <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
-                      Aplikacja pobiera plik bezpośrednio przez systemowy menedżer pobierania Androida (bez użycia zewnętrznej przeglądarki). Postęp możesz sprawdzić w <b>górnej belce powiadomień</b>.
-                    </p>
-                  </div>
+                  <ApkDownloadProgressBar active={downloadStarted} />
 
                   <div className="p-3.5 bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/30 rounded-2xl text-left space-y-1">
                     <div className="text-indigo-800 dark:text-indigo-300 font-bold text-xs">
@@ -277,6 +270,8 @@ export default function UpdateModal() {
               ) : (
                 /* WIDOK DLA PRZEGLĄDARKI (CHROME / PWA) */
                 <>
+                  <ApkDownloadProgressBar active={downloadStarted} />
+
                   <div className="p-3.5 bg-rose-500/10 dark:bg-rose-500/20 border border-rose-500/30 rounded-2xl text-left space-y-1.5">
                     <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-xs">
                       <AlertTriangle size={16} className="shrink-0" />

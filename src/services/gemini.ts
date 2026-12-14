@@ -853,6 +853,9 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
       });
 
       let responseText = "";
+      let activeModel = "";
+      const failures: string[] = [];
+
       for (const model of GEMINI_FALLBACK_MODELS) {
         try {
           responseText = await callDirectGeminiModel(client, {
@@ -861,16 +864,32 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
             thinkingLevel: "low",
             timeoutMs: 15000,
           });
-          if (responseText) break;
-        } catch (e) {
+          if (responseText) {
+            activeModel = model;
+            recordModelSuccess(model);
+            break;
+          }
+          failures.push(`${model}: pusta odpowiedź`);
+        } catch (e: any) {
+          const rawMsg = String(e?.message || e || 'nieznany błąd').replace(/\s+/g, ' ').trim();
+          const shortMsg = rawMsg.length > 140 ? `${rawMsg.slice(0, 137)}...` : rawMsg;
+          failures.push(`${model}: ${shortMsg}`);
           console.warn(`Test connection for model ${model} failed, trying next...`, e);
         }
       }
 
-      if (responseText) {
-        return { success: true };
+      if (responseText && activeModel) {
+        return {
+          success: true,
+          model: activeModel,
+          fallbackReason: failures.length > 0 ? failures.join(' | ') : undefined,
+        };
       }
-      return { success: false, error: "Brak odpowiedzi z API Gemini" };
+      return {
+        success: false,
+        error: failures[0] || "Brak odpowiedzi z API Gemini",
+        fallbackReason: failures.join(' | '),
+      };
     } catch (err: any) {
       console.error("Gemini connection test error:", err);
       const errMsg = err?.message || "Błąd połączenia z API Gemini";

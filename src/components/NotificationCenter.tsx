@@ -35,6 +35,8 @@ import { db } from '../lib/firebase';
 import { toast } from 'react-hot-toast';
 import { NotificationBridge } from '../lib/notificationBridge';
 import PixelSwitch from './common/PixelSwitch';
+import SegmentedButton from './common/SegmentedButton';
+import { useBackButton } from '../hooks/useBackButton';
 
 interface AppNotification {
   id: string;
@@ -78,6 +80,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
 
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'list' | 'settings'>('list');
+  useBackButton(isOpen, () => setIsOpen(false));
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -273,6 +276,15 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
     setUnreadCount(prev => notifications.find(n => n.id === id && !n.read) ? Math.max(0, prev - 1) : prev);
   };
 
+  const clearAllNotifications = () => {
+    Haptics.light();
+    const deletedIds = safeGetStoredArray('deletedNotifications');
+    const merged = Array.from(new Set([...deletedIds, ...notifications.map((n) => n.id)]));
+    localStorage.setItem('deletedNotifications', JSON.stringify(merged));
+    setNotifications([]);
+    setUnreadCount(0);
+  };
+
   const togglePref = async (prefKey: string) => {
     Haptics.selection();
     const currentVal = localPrefs[prefKey] ?? (DEFAULT_NOTIFICATION_PREFS as any)[prefKey] ?? true;
@@ -435,13 +447,13 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
     <>
       <button 
         onClick={() => { Haptics.light(); setIsOpen(true); }}
-        className="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-accent-400 border border-transparent dark:border-slate-700 transition-all active:scale-90 relative"
+        className="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-accent-400 border border-transparent dark:border-slate-700 transition-all active:scale-90 relative cursor-pointer"
         aria-label="Powiadomienia"
       >
         <Bell size={18} />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-rose-500 text-white font-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center shadow-lg animate-bounce">
-            {unreadCount}
+          <span className="absolute -top-1 -right-1 bg-rose-500 text-white font-black text-[9px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-md shadow-rose-500/40 ring-2 ring-white dark:ring-slate-950 tabular-nums">
+            {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
@@ -495,43 +507,51 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                 </div>
 
                 {/* Tabs */}
-                <div className="flex border-b border-slate-200 dark:border-white/10 bg-slate-100/50 dark:bg-white/5 p-1.5 gap-1.5">
-                  <button
-                    onClick={() => { Haptics.selection(); setActiveTab('list'); }}
-                    className={cn(
-                      "flex-1 py-2 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5",
-                      activeTab === 'list'
-                        ? "bg-white dark:bg-slate-800 text-accent-500 shadow-sm"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
-                    )}
-                  >
-                    <Bell size={12} />
-                    <span>{t('notif.tab_messages')} ({notifications.length})</span>
-                  </button>
-                  <button
-                    onClick={() => { Haptics.selection(); setActiveTab('settings'); }}
-                    className={cn(
-                      "flex-1 py-2 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5",
-                      activeTab === 'settings'
-                        ? "bg-white dark:bg-slate-800 text-accent-500 shadow-sm"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
-                    )}
-                  >
-                    <Sliders size={12} />
-                    <span>{t('notif.tab_settings')}</span>
-                  </button>
+                <div className="p-2 border-b border-slate-200 dark:border-white/10 bg-slate-100/50 dark:bg-white/5">
+                  <SegmentedButton
+                    size="sm"
+                    value={activeTab}
+                    onChange={(val) => {
+                      Haptics.selection();
+                      setActiveTab(val as 'list' | 'settings');
+                    }}
+                    options={[
+                      {
+                        value: 'list',
+                        label: `${t('notif.tab_messages')} (${notifications.length})`,
+                        icon: <Bell size={12} />,
+                      },
+                      {
+                        value: 'settings',
+                        label: t('notif.tab_settings'),
+                        icon: <Sliders size={12} />,
+                      },
+                    ]}
+                    className="w-full"
+                  />
                 </div>
 
                 {/* Content */}
                 {activeTab === 'list' ? (
                   <>
-                    {unreadCount > 0 && (
-                      <div className="p-2 px-5 flex justify-end shrink-0 border-b border-white/5 bg-slate-100/30 dark:bg-white/5 backdrop-blur-sm">
-                        <button 
-                          onClick={markAllAsRead}
-                          className="text-[9px] font-black uppercase tracking-[0.1em] text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:hover:text-accent-300 transition-all hover:scale-105 active:scale-95"
+                    {notifications.length > 0 && (
+                      <div className="p-2 px-4 flex items-center justify-between gap-2 shrink-0 border-b border-slate-200/60 dark:border-white/5 bg-slate-100/30 dark:bg-white/5 backdrop-blur-sm">
+                        {unreadCount > 0 ? (
+                          <button
+                            onClick={markAllAsRead}
+                            className="text-[9px] font-black uppercase tracking-[0.1em] text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:hover:text-accent-300 transition-all active:scale-95 cursor-pointer"
+                          >
+                            {t('auto.oznacz_jako_przeczytane', { defaultValue: 'Oznacz jako przeczytane' })}
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+                        <button
+                          onClick={clearAllNotifications}
+                          className="text-[9px] font-black uppercase tracking-[0.1em] text-rose-500 hover:text-rose-600 transition-all active:scale-95 flex items-center gap-1 cursor-pointer"
                         >
-                          {t('auto.oznacz_jako_przeczytane', { defaultValue: 'Oznacz jako przeczytane' })}
+                          <Trash2 size={11} />
+                          {t('auto.wyczysc_wszystko', { defaultValue: 'Wyczyść wszystko' })}
                         </button>
                       </div>
                     )}

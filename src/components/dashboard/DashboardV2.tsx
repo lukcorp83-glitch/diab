@@ -15,7 +15,9 @@ import {
   Dumbbell,
   MapPin,
   Plus,
+  Minus,
   BarChart2,
+  Maximize2,
 } from 'lucide-react';
 import { LogEntry, UserSettings } from '../../types';
 import { cn, getTs, extractInfusionSite, safeJsonParse } from '../../lib/utils';
@@ -29,6 +31,7 @@ import GlikoSenseIcon from '../GlikoSenseIcon';
 import { FloatingTrendArrow } from '../GlikoWidget';
 import ShortcutsWidget from './widgets/ShortcutsWidget';
 import MedicationsWidget from '../MedicationsWidget';
+import QuickActionsDock from './QuickActionsDock';
 import { useAppStore } from '../../stores/useAppStore';
 
 interface DashboardV2Props {
@@ -192,9 +195,10 @@ export default function DashboardV2({
     };
   }, [user, todayKey]);
 
-  const handleAddWaterGlass = () => {
+  const handleChangeWaterGlass = (delta: number) => {
+    const nextGlasses = Math.max(0, waterGlasses + delta);
+    if (nextGlasses === waterGlasses) return;
     Haptics.light();
-    const nextGlasses = Math.max(0, waterGlasses + 1);
     setWaterGlasses(nextGlasses);
     try {
       localStorage.setItem(`glikosense_hydration_${todayKey}`, String(nextGlasses));
@@ -534,61 +538,13 @@ export default function DashboardV2({
         </div>
       </motion.div>
 
-      {/* 2. PASEK 4 SZYBKICH AKCJI (LEKKIE IKONY BEZ RAMEK) */}
+      {/* 2. PASEK 4 SZYBKICH AKCJI + ROZSUWANE MENU Z EDYCJĄ I SLOTAMI (+) */}
       {!settings.followerMode && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.04 }}
-          className="grid grid-cols-4 gap-2 px-1"
-        >
-          {[
-            {
-              label: 'Pomiar',
-              icon: <Activity size={18} />,
-              badgeClass: 'bg-rose-500/15 text-rose-500',
-              onClick: onOpenGlucoseModal,
-            },
-            {
-              label: 'Posiłek',
-              icon: <Utensils size={18} />,
-              badgeClass: 'bg-amber-500/15 text-amber-500',
-              onClick: () => setTab('meal'),
-            },
-            {
-              label: isInsulinMode ? 'Dawka' : 'Dziennik',
-              icon: <Syringe size={18} />,
-              badgeClass: 'bg-accent-500/15 text-accent-500',
-              onClick: () => setTab(isInsulinMode ? 'bolus' : 'history'),
-            },
-            {
-              label: 'Osprzęt',
-              icon: <Radio size={18} />,
-              badgeClass: 'bg-teal-500/15 text-teal-500',
-              onClick: () => {
-                useAppStore.getState().setInitialAction('devices');
-                setTab('profile');
-              },
-            },
-          ].map((btn) => (
-            <motion.button
-              key={btn.label}
-              type="button"
-              whileTap={{ scale: 0.9 }}
-              transition={{ type: 'spring', stiffness: 460, damping: 25 }}
-              onClick={() => {
-                Haptics.light();
-                btn.onClick();
-              }}
-              className="py-2 rounded-2xl flex flex-col items-center gap-1.5 cursor-pointer select-none hover:bg-slate-200/40 dark:hover:bg-white/[0.04] transition-colors"
-            >
-              <span className={cn('w-12 h-12 rounded-2xl flex items-center justify-center', btn.badgeClass)}>
-                {btn.icon}
-              </span>
-              <span className="text-[11px] font-black dark:text-slate-200 tracking-tight">{btn.label}</span>
-            </motion.button>
-          ))}
-        </motion.div>
+        <QuickActionsDock
+          isInsulinMode={isInsulinMode}
+          setTab={setTab}
+          onOpenGlucoseModal={onOpenGlucoseModal}
+        />
       )}
 
       {/* 3. PEŁNY WYKRES + PRZESUWANA OŚ CZASU DNIA (WTUPIONY BEZ RAMKI) */}
@@ -646,6 +602,20 @@ export default function DashboardV2({
               }))}
               className="shrink-0"
             />
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              onClick={() => {
+                Haptics.light();
+                setTab('chart');
+              }}
+              aria-label="Otwórz pełny wykres"
+              title="Pełny wykres"
+              className="w-8 h-8 rounded-xl bg-slate-200/60 dark:bg-white/[0.06] hover:bg-slate-300/60 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+            >
+              <Maximize2 size={14} />
+            </motion.button>
           </div>
         </div>
 
@@ -994,7 +964,7 @@ export default function DashboardV2({
 
           {/* Karta 3: Nawodnienie */}
           <div
-            className={cn(cardSurface, 'w-[225px] sm:w-[245px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2.5')}
+            className={cn(cardSurface, 'w-[245px] sm:w-[260px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2.5')}
           >
             <div className="flex items-center justify-between gap-2 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -1010,17 +980,37 @@ export default function DashboardV2({
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleAddWaterGlass();
-                }}
-                className="shrink-0 px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[10px] font-black flex items-center gap-1 cursor-pointer active:scale-90 transition-transform"
-              >
-                <Plus size={12} />
-                250
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  disabled={waterGlasses <= 0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleChangeWaterGlass(-1);
+                  }}
+                  aria-label="Odejmij szklankę wody"
+                  className={cn(
+                    'w-7 h-7 rounded-xl flex items-center justify-center transition-transform',
+                    waterGlasses > 0
+                      ? 'bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-300/80 dark:hover:bg-white/15 cursor-pointer active:scale-90'
+                      : 'bg-slate-100/60 dark:bg-white/[0.04] text-slate-300 dark:text-slate-600 cursor-not-allowed'
+                  )}
+                >
+                  <Minus size={12} />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleChangeWaterGlass(1);
+                  }}
+                  aria-label="Dodaj szklankę wody (250 ml)"
+                  className="px-2.5 h-7 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[10px] font-black flex items-center gap-1 cursor-pointer active:scale-90 transition-transform"
+                >
+                  <Plus size={12} />
+                  250
+                </button>
+              </div>
             </div>
             <div className="h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
               <div

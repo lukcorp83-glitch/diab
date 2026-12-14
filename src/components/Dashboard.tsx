@@ -484,6 +484,7 @@ export default function Dashboard({
   useEffect(() => {
     try {
       localStorage.setItem('gliko_dashboard_v2', String(useV2Layout));
+      window.dispatchEvent(new CustomEvent('gliko_dashboard_v2_change', { detail: useV2Layout }));
     } catch {}
   }, [useV2Layout]);
 

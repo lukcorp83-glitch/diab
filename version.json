@@ -1,10 +1,10 @@
 {
-    "version": "7.0.5",
+    "version": "7.0.6",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.5-beta_OTA.apk",
-    "buildNumber": 190,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.6-beta_OTA.apk",
+    "buildNumber": 191,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.5 (Beta): Wprowadzono poziomą karuzelę nawyków w Dashboard 2.0 (Kroki, Bilans dnia, Nawodnienie +250 ml, Miejsce wkłucia, Aktywność), warunkową kartę Leków oraz przypomnienia o lekach 1-tap na górnym pasku. Osadzono Dziennik w menu «Więcej» z górnym paskiem skrótów (wraz ze strzałkami przewijania na PC), odświeżono animacje zakładek, przemianowano «Integracje» na «Połączenia» (z podziałem na 3 zakładki: Chmura / Na telefonie / Serwer i AI) oraz usunięto zbędne uprawnienia Health Connect.",
-    "whatsNewEn": "Release 7.0.5 (Beta): Added a horizontal habit carousel in Dashboard 2.0 (Steps, Daily Balance, Hydration +250 ml, Infusion Site, Activity), conditional Medications card, and 1-tap medication reminders in the top bar. Embedded Logbook inside «More» with the top quick-switch bar (including desktop scroll arrows), refreshed tab animations, renamed «Integrations» to «Connections» (split into 3 tabs: Cloud / On Phone / Server & AI), and removed unused Health Connect permissions.",
-    "otaRevision": 350
+    "whatsNew": "Wydanie 7.0.6 (Beta): Odświeżono Dashboard 2.0 o unoszące się karty bez ramek, przełącznik zakresu czasu i GlikoSense ON/OFF na wykresie oraz ikonę pełnego ekranu. Uproszczono dolny pasek w 2.0 do płynnie rozsuwanej w lewo kapsuły Talerza, dodano przycisk powrotu «← Pulpit» w nagłówku oraz rozsuwany dok szybkich akcji (4+4 z edycją kolejności i 2 własnymi slotami «+»). Zsynchronizowano nawodnienie (1 szklanka = 250 ml, przycisk «-»), odświeżono Historię (wyszukiwarka, filtr dat, podział na dni), Bazę produktów, Czat AI i Centrum Powiadomień (9+, Wstecz, Wyczyść). Dodano pasek postępu pobierania APK, skanowanie etykiet z aparatu oraz diagnostykę testu klucza Gemini AI.",
+    "whatsNewEn": "Release 7.0.6 (Beta): Refreshed Dashboard 2.0 with borderless floating cards, a chart range switcher, GlikoSense ON/OFF toggle, and a fullscreen chart button. Streamlined the V2 bottom bar to a smoothly expanding Talerz capsule, added a «← Dashboard» header button, and introduced an expandable 4+4 quick actions dock (with reordering and 2 custom «+» slots). Synced hydration (1 glass = 250 ml, «-» button), refreshed History (search, date filter, day headers), Food Database, AI Chat, and Notification Center (9+ badge, Back support, Clear all). Added an APK download progress bar, camera nutrition label scanning, and Gemini AI key diagnostics.",
+    "otaRevision": 351
 }

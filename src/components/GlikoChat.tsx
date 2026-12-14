@@ -459,7 +459,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  {/* Messages */}
  <Virtuoso
  ref={virtuosoRef}
- className="flex-1 bg-slate-50/50 dark:bg-slate-900/50 scroll-smooth"
+ className="flex-1 bg-transparent scroll-smooth"
  data={messages}
  initialTopMostItemIndex={messages.length - 1}
  followOutput="smooth"
@@ -490,10 +490,10 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  </div>
  
  <div className={cn(
- "max-w-[85%] md:max-w-[75%] rounded-[2rem] px-5 py-4 shadow-md border-2",
+ "max-w-[85%] md:max-w-[75%] rounded-[1.75rem] px-5 py-4 border",
  message.role === 'user' 
- ? "bg-white dark:bg-indigo-900 text-slate-800 dark:text-white border-indigo-100 dark:border-indigo-800 rounded-tr-none" 
- : "bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-purple-100 dark:border-slate-700 rounded-tl-none font-medium"
+ ? "bg-white/95 dark:bg-indigo-950/75 text-slate-800 dark:text-white border-indigo-200/70 dark:border-indigo-500/25 shadow-[0_8px_22px_-10px_rgba(79,70,229,0.2)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.6)] rounded-tr-sm" 
+ : "bg-white/95 dark:bg-slate-900/80 text-slate-800 dark:text-slate-100 border-slate-200/70 dark:border-white/[0.08] shadow-[0_8px_22px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.6)] rounded-tl-sm font-medium"
  )}>
  <p className="text-sm md:text-base leading-relaxed whitespace-pre-wrap">{message.text}</p>
  {message.appAction && message.appAction.action && (
@@ -569,7 +569,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  />
 
  {/* Input */}
- <div className="p-3 landscape:py-2 md:p-6 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+ <div className="p-3 landscape:py-2 md:p-5 border-t border-slate-200/60 dark:border-white/[0.07] bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shrink-0">
  {/* Quick Suggestions container */}
  <div className="flex gap-2 overflow-x-auto pb-4 mb-2 landscape:pb-2 landscape:mb-0 no-scrollbar">
  {suggestions.map((s, i) => (
@@ -578,7 +578,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  whileHover={{ scale: 1.05 }}
  whileTap={{ scale: 0.95 }}
  onClick={() => setInput(s)}
- className="whitespace-nowrap px-4 py-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-2xl text-[10px] font-black uppercase tracking-wider hover:bg-white dark:hover:bg-indigo-500/20 transition-all border-2 border-indigo-100 dark:border-indigo-500/20 flex items-center gap-2 shrink-0 shadow-sm glass-target"
+ className="whitespace-nowrap px-3.5 py-2 bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 rounded-2xl text-[10px] font-black uppercase tracking-wider hover:bg-indigo-500/15 dark:hover:bg-indigo-500/25 transition-all border border-indigo-500/20 flex items-center gap-2 shrink-0 cursor-pointer glass-target"
  >
  <Lightbulb size={12} className="text-yellow-500" /> {s}
  </motion.button>
@@ -606,7 +606,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
  placeholder={isListening ? i18n.t('auto.slucham_cie', { defaultValue: i18n.t('auto.slucham_cie', { defaultValue: "Słucham Cię..." }) }) : "Zapytaj AI"}
  className={cn(
- "w-full bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-400 rounded-[1.5rem] py-4 landscape:py-2 pl-6 pr-6 text-sm focus:ring-0 transition-all dark:text-white font-medium italic shadow-inner",
+ "w-full bg-slate-100/90 dark:bg-white/[0.06] border border-transparent focus:border-indigo-400 rounded-[1.5rem] py-4 landscape:py-2 pl-5 pr-5 text-sm focus:ring-0 transition-all dark:text-white font-medium placeholder:italic",
  isListening && "border-rose-400 placeholder-rose-400"
  )}
  />

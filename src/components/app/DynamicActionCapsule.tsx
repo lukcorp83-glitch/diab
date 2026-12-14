@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Utensils, AlertTriangle, Plus, X, Signal, Droplet, Merge, Sparkles, Clock, Check, CheckCircle2, TrendingDown } from 'lucide-react';
 import { cn, getEffectiveUid } from '../../lib/utils';
@@ -24,6 +24,8 @@ interface DynamicActionCapsuleProps {
   getEffectiveIOB?: () => number;
   changeTab?: (tab: string) => void;
   user?: any;
+  v2Mode?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
 }
 
 export function DynamicActionCapsule({ 
@@ -36,7 +38,9 @@ export function DynamicActionCapsule({
   userSettings,
   getEffectiveIOB,
   changeTab,
-  user
+  user,
+  v2Mode = false,
+  onExpandedChange,
 }: DynamicActionCapsuleProps) {
   const { t } = useTranslation();
   const logs = useLogsStore((state) => state.logs);
@@ -223,12 +227,11 @@ export function DynamicActionCapsule({
 
   const isAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
-  // Wersja Android (Google Pixel): Material 3 Emphasized Spring o wyższej responsywności i tłumieniu
-  // Wersja przeglądarkowa: dotychczasowe wartości bez zmian
+  // Wersja Android (Google Pixel): płynna sprężyna bez szarpnięć przy szerokim rozsuwaniu
   const springTransition = useMemo(() => {
-    return isAndroid 
-      ? { type: 'spring' as const, stiffness: 480, damping: 36, mass: 0.8 } 
-      : { type: 'spring' as const, stiffness: 380, damping: 32, mass: 0.8 };
+    return isAndroid
+      ? { type: 'spring' as const, stiffness: 380, damping: 34, mass: 0.75 }
+      : { type: 'spring' as const, stiffness: 340, damping: 30, mass: 0.75 };
   }, [isAndroid]);
 
   const hasUnlinked = latestUnlinked !== null && unlinkedCarbs > 0 && !isLow;
@@ -263,27 +266,93 @@ export function DynamicActionCapsule({
     return ` • ${rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)}j`;
   }, [preBolusState.bolusUnits]);
 
-  // Współrzędne docelowe zintegrowane w GPU (eliminacja konfliktów klas CSS transform i zacięć)
-  const targetY = (capsuleState === 'hypo' || capsuleState === 'prebolus' || capsuleState === 'unlinked') ? -64 : -20;
-  const targetWidth = capsuleState === 'hypo' ? 320 : capsuleState === 'prebolus' ? 340 : capsuleState === 'unlinked' ? 285 : 56;
-  const targetHeight = capsuleState === 'hypo' ? 'auto' : (capsuleState === 'prebolus' || capsuleState === 'unlinked') ? 48 : 56;
-  const targetRadius = capsuleState === 'hypo' ? 24 : 9999;
+  // Współrzędne docelowe zintegrowane w GPU (czyste wartości liczbowe = zero zacięć przy rozsuwaniu)
+  const isExpanded = capsuleState === 'hypo' || capsuleState === 'prebolus' || capsuleState === 'unlinked';
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [barWidth, setBarWidth] = useState<number>(() =>
+    typeof window !== 'undefined' ? Math.min(window.innerWidth - 32, 448) : 360
+  );
+
+  useEffect(() => {
+    if (!v2Mode) return;
+    const parent = wrapperRef.current?.parentElement;
+    if (!parent) return;
+
+    const updateWidth = () => {
+      if (parent.clientWidth > 0) {
+        setBarWidth(parent.clientWidth);
+      }
+    };
+    updateWidth();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(updateWidth);
+      ro.observe(parent);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, [v2Mode]);
+
+  useEffect(() => {
+    onExpandedChange?.(isExpanded);
+  }, [isExpanded, onExpandedChange]);
+
+  const v2ExpandedWidth = Math.max(240, Math.min(barWidth - 16, 420));
+  const v2ExpandedOffset = Math.max(0, (barWidth - v2ExpandedWidth) / 2 - 8);
+  const v2CenterOffset = Math.max(0, (barWidth - 56) / 2 - 8);
+
+  const targetY = v2Mode ? 0 : isExpanded ? -64 : -20;
+  const targetWidth = v2Mode
+    ? isExpanded
+      ? v2ExpandedWidth
+      : 56
+    : capsuleState === 'hypo'
+      ? 320
+      : capsuleState === 'prebolus'
+        ? 340
+        : capsuleState === 'unlinked'
+          ? 285
+          : 56;
+  const targetHeight =
+    capsuleState === 'hypo'
+      ? v2Mode
+        ? quickCarbs.length > 0
+          ? 124
+          : 64
+        : 'auto'
+      : isExpanded
+        ? v2Mode
+          ? 56
+          : 48
+        : 56;
+  const targetRadius = capsuleState === 'hypo' ? 24 : v2Mode ? 28 : 9999;
 
   return (
-    <div className="relative w-14 h-14 flex items-center justify-center pointer-events-auto">
+    <div ref={wrapperRef} className={cn("w-14 h-14 flex items-center justify-center pointer-events-auto", !v2Mode && "relative")}>
       {/* Główny, zunifikowany kontener morfujący – animowany sprzętowo na GPU z fizyką Pixel Spring */}
       <motion.div
         initial={false}
-        animate={{
-          y: targetY,
-          width: targetWidth,
-          height: targetHeight,
-          borderRadius: targetRadius,
-        }}
+        animate={
+          v2Mode
+            ? {
+                x: isExpanded ? v2ExpandedOffset : v2CenterOffset,
+                width: targetWidth,
+                height: targetHeight,
+                borderRadius: targetRadius,
+              }
+            : {
+                y: targetY,
+                width: targetWidth,
+                height: targetHeight,
+                borderRadius: targetRadius,
+              }
+        }
         whileTap={capsuleState === 'default' || capsuleState === 'absorbing' ? { scale: 0.91 } : undefined}
         transition={springTransition}
         className={cn(
-          "pixel-spring-pill gpu-layer will-change-transform absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center justify-center z-50 pointer-events-auto select-none touch-manipulation",
+          "pixel-spring-pill gpu-layer absolute flex items-center justify-center z-50 pointer-events-auto select-none touch-manipulation",
+          v2Mode ? "bottom-3 left-2" : "bottom-0 left-1/2 -translate-x-1/2",
           capsuleState === 'default' || capsuleState === 'absorbing' ? 'overflow-visible' : 'overflow-hidden',
           capsuleState === 'hypo' 
             ? "bg-gradient-to-r from-red-500 to-rose-600 shadow-xl shadow-red-500/30" 
@@ -303,8 +372,9 @@ export function DynamicActionCapsule({
               )
         )}
         style={{
-          maxWidth: '90vw',
-          transformOrigin: 'bottom center'
+          maxWidth: v2Mode ? '100%' : '90vw',
+          transformOrigin: v2Mode ? 'left center' : 'bottom center',
+          willChange: 'transform, width',
         }}
         onClick={() => {
           if (capsuleState === 'default' || capsuleState === 'absorbing') {
@@ -343,7 +413,7 @@ export function DynamicActionCapsule({
         )}
 
         {/* Zawartość wewnętrzna z płynnym cross-fadem */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false}>
           {capsuleState === 'hypo' ? (
             <motion.div
               key="hypo-content"

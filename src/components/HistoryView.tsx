@@ -2,9 +2,10 @@ import i18n from '../i18n';
 import { useLogsStore } from "../stores/useLogsStore";
 import { getEffectiveUid, extractInfusionSite } from "../lib/utils";
 import { requireParentalAuth } from "../lib/childPermissions";
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import BottomSheet from "./common/BottomSheet";
+import SegmentedButton from "./common/SegmentedButton";
 
 const PAGE_SIZE = 40;
 import { LogEntry } from "../types";
@@ -20,6 +21,8 @@ import {
  Trash2,
  Loader2,
  AlertTriangle,
+ Search,
+ X,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import SwipeableItem from "./SwipeableItem";
@@ -51,9 +54,12 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
  const [editingLog, setEditingLog] = useState<LogEntry | null>(null);
  const [deletingLog, setDeletingLog] = useState<LogEntry | null>(null);
  const [isDeleting, setIsDeleting] = useState(false);
-  const [listFilter, setListFilter] = useState<"all" | "glucose" | "treatment">(
+  const [listFilter, setListFilter] = useState<"all" | "glucose" | "treatment" | "equipment">(
     "treatment",
   );
+  const [dateRange, setDateRange] = useState<"today" | "7d" | "30d" | "all">("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const deferredSearch = useDeferredValue(searchQuery.trim().toLowerCase());
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
@@ -63,28 +69,79 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [listFilter]);
+  }, [listFilter, dateRange, deferredSearch]);
 
   const filteredLogs = useMemo(() => {
+    const now = Date.now();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const minTs =
+      dateRange === "today"
+        ? startOfToday.getTime()
+        : dateRange === "7d"
+          ? now - 7 * 24 * 60 * 60 * 1000
+          : dateRange === "30d"
+            ? now - 30 * 24 * 60 * 60 * 1000
+            : 0;
+
     return (logs || []).filter((log) => {
-      if (listFilter === "glucose") return log.type === "glucose";
-      if ((listFilter as any) === "equipment") return log.type === "site_change" || log.type === "sensor_change";
+      if (listFilter === "glucose" && log.type !== "glucose") return false;
+      if (listFilter === "equipment" && log.type !== "site_change" && log.type !== "sensor_change") return false;
       if (listFilter === "treatment") {
-        return (
+        const isTreatment =
           log.type === "bolus" ||
           (log.type as any) === "insulin" ||
           log.type === "meal" ||
           log.type === "site_change" ||
-          log.type === "sensor_change"
-        );
+          log.type === "sensor_change";
+        if (!isTreatment) return false;
       }
+
+      if (minTs > 0) {
+        const ts = new Date(log.timestamp).getTime();
+        if (Number.isFinite(ts) && ts < minTs) return false;
+      }
+
+      if (deferredSearch) {
+        const itemsText = Array.isArray((log as any).items)
+          ? (log as any).items.map((i: any) => i?.name || "").join(" ")
+          : "";
+        const haystack = [
+          log.linkedMeal?.name,
+          (log as any).name,
+          (log as any).description,
+          log.notes,
+          itemsText,
+          log.value !== undefined ? String(log.value) : "",
+          log.type,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(deferredSearch)) return false;
+      }
+
       return true;
     });
-  }, [logs, listFilter]);
+  }, [logs, listFilter, dateRange, deferredSearch]);
 
   const displayedLogs = useMemo(() => {
     return filteredLogs.slice(0, visibleCount);
   }, [filteredLogs, visibleCount]);
+
+  const formatDayHeader = (ts: number | string) => {
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return "Brak daty";
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const target = new Date(d);
+    target.setHours(0, 0, 0, 0);
+    if (target.getTime() === today.getTime()) return "Dzisiaj";
+    if (target.getTime() === yesterday.getTime()) return "Wczoraj";
+    return d.toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
+  };
 
   useEffect(() => {
     if (!loadMoreRef.current) return;
@@ -267,6 +324,46 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
  </div>
  </div>
 
+  {/* Wyszukiwarka + szybki filtr zakresu dat */}
+  <div className="space-y-2.5 mb-3">
+    <div className="relative flex items-center">
+      <Search size={16} className="absolute left-3.5 text-slate-400 pointer-events-none" />
+      <input
+        type="text"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder={t('history.search_placeholder', { defaultValue: 'Szukaj po posiłku, notatce, wkłuciu...' })}
+        className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/75 border border-slate-200/70 dark:border-white/[0.08] text-xs font-semibold text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-accent-500 transition-colors shadow-xs"
+      />
+      {searchQuery && (
+        <button
+          type="button"
+          onClick={() => setSearchQuery("")}
+          aria-label="Wyczyść wyszukiwanie"
+          className="absolute right-2.5 p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+        >
+          <X size={14} />
+        </button>
+      )}
+    </div>
+
+    <SegmentedButton
+      size="sm"
+      value={dateRange}
+      onChange={(val) => {
+        Haptics.light();
+        setDateRange(val as "today" | "7d" | "30d" | "all");
+      }}
+      options={[
+        { value: "today", label: "Dziś" },
+        { value: "7d", label: "7 dni" },
+        { value: "30d", label: "30 dni" },
+        { value: "all", label: "Wszystkie" },
+      ]}
+      className="w-full"
+    />
+  </div>
+
   <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-4 no-scrollbar">
   {[
     { id: "all", label: t('auto.wszystkie', { defaultValue: 'Wszystkie' }), activeBg: "bg-slate-800 dark:bg-white", activeText: "text-white dark:text-slate-900" },
@@ -283,17 +380,17 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
           React.startTransition(() => setListFilter(tab.id as any));
         }}
         className={cn(
-          "relative text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-2xl transition-colors whitespace-nowrap flex items-center gap-1.5 shrink-0",
+          "relative text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95",
           isActive
             ? tab.activeText
-            : "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-500"
+            : "bg-slate-200/60 dark:bg-white/[0.06] text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10"
         )}
       >
         {isActive && (
           <motion.span
             layoutId="history-filter-pill"
             transition={{ type: "spring", stiffness: 420, damping: 32 }}
-            className={cn("absolute inset-0 rounded-2xl shadow-sm", tab.activeBg)}
+            className={cn("absolute inset-0 rounded-full", tab.activeBg)}
           />
         )}
         <span className="relative z-10 flex items-center gap-1.5">
@@ -308,6 +405,10 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   <div className="space-y-1 will-change-transform">
   <AnimatePresence initial={false}>
   {displayedLogs.map((log, idx) => {
+  const currentDayLabel = formatDayHeader(log.timestamp);
+  const prevDayLabel = idx > 0 ? formatDayHeader(displayedLogs[idx - 1].timestamp) : null;
+  const showDayHeader = idx === 0 || currentDayLabel !== prevDayLabel;
+
   const handleDeleteItem = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (settings?.followerMode) return;
@@ -321,8 +422,16 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   };
 
   return (
+  <React.Fragment key={`${log.id}-${idx}`}>
+  {showDayHeader && (
+    <div className="flex items-center gap-2 px-2 pt-2.5 pb-1.5">
+      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
+        {currentDayLabel}
+      </span>
+      <div className="h-px flex-1 bg-slate-200/70 dark:bg-white/[0.06]" />
+    </div>
+  )}
   <motion.div
-  key={`${log.id}-${idx}`}
   className="cv-auto"
   initial={{ opacity: 0, y: 10 }}
   animate={{ opacity: 1, y: 0 }}
@@ -338,7 +447,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
     setEditingLog(log);
   }}
   className={cn(
-  "bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4 rounded-[2rem] flex items-center gap-4 group hover:border-slate-300 dark:hover:border-slate-700 transition-colors mb-2 cursor-pointer relative overflow-hidden",
+  "bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] p-3.5 sm:p-4 rounded-[2rem] flex items-center gap-3.5 group hover:border-slate-300 dark:hover:border-white/15 active:scale-[0.99] transition-[transform,border-color,background-color] cursor-pointer relative overflow-hidden",
   (log.type === "meal" ||
   log.type === "bolus" ||
   (log.type as any) === "insulin") &&
@@ -348,15 +457,15 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   >
   <div
   className={cn(
-  "w-10 h-10 rounded-2xl flex items-center justify-center shadow-inner transition-colors shadow-slate-200 dark:shadow-slate-950 px-1 shrink-0",
+  "w-11 h-11 rounded-2xl flex items-center justify-center transition-colors shrink-0",
   log.type === "glucose"
-  ? "bg-indigo-500/10 text-indigo-500"
+  ? "bg-indigo-500/12 text-indigo-500"
   : log.type === "meal"
-  ? "bg-amber-500/10 text-amber-500"
+  ? "bg-amber-500/12 text-amber-500"
   : log.type === "site_change" ||
   log.type === "sensor_change"
-  ? "bg-teal-500/10 text-teal-500"
-  : "bg-accent-500/10 text-accent-500",
+  ? "bg-teal-500/12 text-teal-500"
+  : "bg-accent-500/12 text-accent-500",
   )}
   >
   {log.type === "glucose" && (
@@ -447,33 +556,15 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
     </div>
 
     <div className="flex items-center gap-2 shrink-0">
-      {(log.type === "carbs" ||
-      log.type === "glucose" ||
-      log.type === "bolus" ||
-      (log.type as any) === "insulin") && (
-      <Edit2
-      size={14}
-      className="text-slate-300 dark:text-slate-600 group-hover:text-amber-500 transition-colors shrink-0"
-      />
-      )}
+      <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-[10px] font-black text-slate-600 dark:text-slate-300 tabular-nums">
+        {!isNaN(new Date(log.timestamp).getTime())
+          ? new Date(log.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "—"}
+      </span>
     </div>
   </div>
- <div className="flex items-center gap-2 mt-0.5">
- <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest whitespace-nowrap">
- {!isNaN(new Date(log.timestamp).getTime()) ? (
- <>
- {new Date(log.timestamp).toLocaleDateString()}{" "}
- {new Date(log.timestamp).toLocaleTimeString([], {
- hour: "2-digit",
- minute: "2-digit",
- })}
- </>
- ) : (
- "Brak daty"
- )}
- </span>
- <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
- <span className="text-[9px] font-bold text-slate-500 truncate italic">
+ <div className="flex items-center gap-2 mt-1">
+ <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">
  {(() => {
  if (log.type === "sensor_change") return "Wymiana sensora";
  let n = log.linkedMeal?.name || log.name || log.description || log.notes || "";
@@ -584,6 +675,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   </div>
   </SwipeableItem>
   </motion.div>
+  </React.Fragment>
   );
   })}
   </AnimatePresence>

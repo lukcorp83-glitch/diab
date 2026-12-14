@@ -17,6 +17,7 @@ import { Haptics } from "../lib/haptics";
 import toast from "react-hot-toast";
 import SwipeableItem from "./SwipeableItem";
 import { cn } from "../lib/utils";
+import SegmentedButton from "./common/SegmentedButton";
 import { db } from "../lib/firebase";
 import {
  collection,
@@ -464,7 +465,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   onClick={() => {
   window.dispatchEvent(new CustomEvent('open_barcode_scanner'));
   }}
-  className="snap-start shrink-0 flex items-center gap-2 bg-white dark:bg-slate-900 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:text-accent-500 transition-all active:scale-95 shadow-sm"
+  className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border border-slate-200/70 dark:border-white/[0.08] hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   <Barcode size={18} strokeWidth={2.5} className="text-accent-500" />
   <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">Kody</span>
@@ -472,7 +473,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
 
   <button
   onClick={handleCameraPhoto}
-  className="snap-start shrink-0 flex items-center gap-2 bg-white dark:bg-slate-900 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:text-accent-500 transition-all active:scale-95 shadow-sm"
+  className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border border-slate-200/70 dark:border-white/[0.08] hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   {isAnalyzingPhoto ? <Loader2 size={18} className="animate-spin text-rose-500" /> : <Camera size={18} strokeWidth={2.5} className="text-accent-500" />}
   <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">Aparat AI</span>
@@ -480,7 +481,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
 
   <button
   onClick={handleVoiceSearch}
-  className="snap-start shrink-0 flex items-center gap-2 bg-white dark:bg-slate-900 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:text-accent-500 transition-all active:scale-95 shadow-sm"
+  className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border border-slate-200/70 dark:border-white/[0.08] hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   <Mic size={18} strokeWidth={2.5} className={isListening ? "text-rose-500 animate-pulse" : "text-accent-500"} />
   <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">Głosowe</span>
@@ -489,7 +490,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   <button
   onClick={handleOnlineSearch}
   disabled={!searchTerm.trim() || isSearchingOnline}
-  className="snap-start shrink-0 flex items-center gap-2 bg-accent-500 text-white px-4 py-2.5 rounded-2xl hover:bg-accent-600 disabled:opacity-50 transition-all active:scale-95 shadow-sm"
+  className="snap-start shrink-0 flex items-center gap-2 bg-accent-500 text-white px-4 py-2.5 rounded-2xl hover:bg-accent-600 disabled:opacity-50 transition-all active:scale-95 shadow-sm cursor-pointer"
   >
   {isSearchingOnline ? <Loader2 size={18} className="animate-spin" /> : <Globe size={18} strokeWidth={2.5} />}
   <span className="text-[10px] font-black uppercase tracking-widest">Szukaj w Internecie (AI)</span>
@@ -682,22 +683,21 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  </AnimatePresence>, document.body) : null}
 
  <div className="flex flex-col gap-3">
- <div className="flex gap-2 p-1 bg-slate-200 dark:bg-slate-800 rounded-full w-full mx-auto max-w-sm">
- {[
- { id: 'all', label: 'Wszystkie' },
- { id: 'system', label: i18n.t('auto.baza_glowna', { defaultValue: i18n.t('auto.baza_glowna', { defaultValue: "Baza Główna" }) }) },
- { id: 'own', label: i18n.t('auto.wlasne', { defaultValue: i18n.t('auto.wlasne', { defaultValue: "Własne" }) }) },
- { id: 'community', label: i18n.t('auto.spolecznosc', { defaultValue: i18n.t('auto.spolecznosc', { defaultValue: "Społeczność" }) }) }
- ].map((src) => (
- <button
- key={src.id}
- onClick={() => setActiveSource(src.id as any)}
- className={`flex-1 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${activeSource === src.id ? "bg-white dark:bg-slate-950 text-slate-800 dark:text-white shadow-sm" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"}`}
- >
- {src.label}
- </button>
- ))}
- </div>
+ <SegmentedButton
+   size="sm"
+   value={activeSource}
+   onChange={(val) => {
+     Haptics.light();
+     setActiveSource(val as any);
+   }}
+   options={[
+     { value: 'all', label: 'Wszystkie' },
+     { value: 'system', label: i18n.t('auto.baza_glowna', { defaultValue: 'Baza Główna' }) },
+     { value: 'own', label: i18n.t('auto.wlasne', { defaultValue: 'Własne' }) },
+     { value: 'community', label: i18n.t('auto.spolecznosc', { defaultValue: 'Społeczność' }) },
+   ]}
+   className="mx-auto max-w-sm w-full"
+ />
  <div className="relative group/cats flex items-center w-full">
    <button
      type="button"
@@ -835,7 +835,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  onClick={() => {
  onAddToPlate?.(p);
  }}
- className="bg-white dark:bg-slate-900 p-5 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm flex justify-between items-center group mb-2 cursor-pointer hover:border-accent-500 transition-colors"
+ className="bg-white/95 dark:bg-slate-900/75 p-4 sm:p-5 rounded-[1.75rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_6px_18px_-8px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55)] flex justify-between items-center group mb-2 cursor-pointer hover:border-accent-500/60 active:scale-[0.99] transition-[transform,border-color,box-shadow]"
  >
  <div className="flex-1 min-w-0 pr-4">
  <div className="flex items-center gap-2 mb-1 flex-wrap">

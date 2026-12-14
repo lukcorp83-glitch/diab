@@ -94,8 +94,16 @@ export async function resolveApkDownloadUrl(): Promise<ApkDownloadInfo> {
 
 import { registerPlugin } from '@capacitor/core';
 
+export interface ApkDownloadStatus {
+  status: 'idle' | 'pending' | 'running' | 'paused' | 'successful' | 'failed' | 'unknown';
+  progress: number;
+  bytesDownloaded: number;
+  totalBytes: number;
+}
+
 interface ApkInstallerPluginInterface {
   downloadAndInstall(options: { url: string; version: string; isBeta: boolean }): Promise<{ success: boolean; downloadId?: number; filename?: string }>;
+  getDownloadStatus(): Promise<ApkDownloadStatus>;
   openApkInstaller(options: { path: string }): Promise<{ success: boolean }>;
 }
 
@@ -153,4 +161,24 @@ export async function triggerApkDownload(url: string, version?: string, isBetaCu
   }, 1000);
 
   return { inAppDownload: false, success: true };
+}
+
+/**
+ * Pobiera aktualny postęp pobierania APK z natywnego menedżera pobierania Androida.
+ */
+export async function getApkDownloadStatus(): Promise<ApkDownloadStatus> {
+  const fallback: ApkDownloadStatus = {
+    status: 'idle',
+    progress: 0,
+    bytesDownloaded: 0,
+    totalBytes: 0,
+  };
+  if (!Capacitor.isNativePlatform()) {
+    return fallback;
+  }
+  try {
+    return await ApkInstaller.getDownloadStatus();
+  } catch {
+    return { ...fallback, status: 'unknown' };
+  }
 }
