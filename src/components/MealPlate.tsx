@@ -1059,9 +1059,15 @@ export default function MealPlate({
     try {
       const image = await CapCamera.getPhoto({
         quality: 80,
+        width: 1600,
+        height: 1600,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
-        source: CameraSource.Camera
+        source: CameraSource.Prompt,
+        promptLabelHeader: i18n.t('camera.mode_plate_title', { defaultValue: 'Danie na talerzu' }),
+        promptLabelPicture: i18n.t('camera.take_photo', { defaultValue: 'Zrób zdjęcie aparatem' }),
+        promptLabelPhoto: i18n.t('camera.choose_from_files', { defaultValue: 'Wybierz z galerii / pliku' }),
+        promptLabelCancel: i18n.t('common.cancel', { defaultValue: 'Anuluj' }),
       });
 
       if (image.dataUrl) {
@@ -1093,6 +1099,8 @@ export default function MealPlate({
           useAppStore.getState().stopAiScan();
           setIsAnalyzing(false);
         }
+      } else {
+        setIsAnalyzing(false);
       }
     } catch (e) {
       useAppStore.getState().stopAiScan();
@@ -1169,9 +1177,15 @@ export default function MealPlate({
     try {
       const image = await CapCamera.getPhoto({
         quality: 85,
+        width: 1600,
+        height: 1600,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
-        source: CameraSource.Camera
+        source: CameraSource.Prompt,
+        promptLabelHeader: i18n.t('camera.mode_menu_title', { defaultValue: 'Karta dań i Menu restauracji' }),
+        promptLabelPicture: i18n.t('camera.take_photo', { defaultValue: 'Zrób zdjęcie aparatem' }),
+        promptLabelPhoto: i18n.t('camera.choose_from_files', { defaultValue: 'Wybierz z galerii / pliku' }),
+        promptLabelCancel: i18n.t('common.cancel', { defaultValue: 'Anuluj' }),
       });
 
       if (image.dataUrl) {
@@ -1253,6 +1267,8 @@ export default function MealPlate({
     try {
       const image = await CapCamera.getPhoto({
         quality: 85,
+        width: 1600,
+        height: 1600,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
         source: CameraSource.Prompt,
@@ -1275,7 +1291,7 @@ export default function MealPlate({
     }
   };
 
-  const handleSelectCameraMode = (selectedMode: 'plate' | 'menu' | 'label') => {
+  const handleSelectCameraMode = (selectedMode: 'plate' | 'menu' | 'label' | 'barcode') => {
     setShowCameraModeModal(false);
     if (selectedMode === 'plate') {
       startPlateCameraAnalysis();
@@ -1283,6 +1299,8 @@ export default function MealPlate({
       startRestaurantMenuCameraAnalysis();
     } else if (selectedMode === 'label') {
       startLabelCameraAnalysis();
+    } else if (selectedMode === 'barcode') {
+      setIsScannerOpen(true);
     }
   };
 

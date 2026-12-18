@@ -246,14 +246,19 @@ export default function AiMealVerificationModal({
             {/* Karta zdjęcia i nazwy posiłku */}
             <div className="flex items-center gap-3.5 bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-3xl border border-slate-100 dark:border-white/5">
               {imagePreview && (
-                <div className="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 border border-black/10 dark:border-white/10 shadow-sm bg-slate-900">
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                  className="relative w-20 h-20 rounded-full overflow-hidden shrink-0 border-2 border-emerald-500/35 shadow-md bg-slate-900"
+                >
                   <img
                     src={imagePreview}
                     alt={mealName}
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-                </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
+                </motion.div>
               )}
               
               <div className="flex-1 min-w-0 space-y-1">
@@ -279,8 +284,13 @@ export default function AiMealVerificationModal({
               </div>
             </div>
 
-            {/* Kapsułki podsumowania makroskładników */}
-            <div className="grid grid-cols-4 gap-2">
+            {/* Kapsułki podsumowania makroskładników w stylu 2.0 */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: 0.06 }}
+              className="grid grid-cols-4 gap-2"
+            >
               <div className="bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/20 p-2.5 rounded-2xl text-center">
                 <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Węgle</span>
                 <span className="text-base font-black text-emerald-700 dark:text-emerald-300 leading-tight block">{Math.round(totalCarbs * 10) / 10}g</span>
@@ -301,7 +311,7 @@ export default function AiMealVerificationModal({
                 <span className="text-base font-black text-purple-700 dark:text-purple-300 leading-tight block">{totalKcal}</span>
                 <span className="text-[9px] font-mono font-bold text-purple-500">IG: {weightedGI}</span>
               </div>
-            </div>
+            </motion.div>
 
             {/* Informacja o szacunkowym / poglądowym charakterze analizy AI (MDR / SaMD) */}
             <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 text-amber-900 dark:text-amber-200 text-[11px] leading-relaxed">

@@ -1,10 +1,10 @@
 {
-    "version": "7.0.7",
+    "version": "7.0.8",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.7-beta_OTA.apk",
-    "buildNumber": 192,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.8-beta_OTA.apk",
+    "buildNumber": 193,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.7 (Beta): Nowy towarzysz 2.0 (ruda panda) z etapami ewolucji, leśnym Ogrodem-Bazą, Warsztatem i bezpośrednim przyciskiem Wypraw z ekwipunkiem, pełnym ekranem na telefonie oraz żywymi reakcjami w Quizie i na czacie. Wyciszono i ujednolicono styl 2.0 (spokojniejsze ikony, Nocny Stolik 2.0 OLED, lżejszy Osprzęt i pełnoekranowa Rotacja Miejsc Wkłuć). Dodano grupowanie posiłku i bolusa w Historii, szybszy start dzięki podziałowi modułów (React.lazy), poprawki obliczeń GlikoSense, wchłaniania i timera pre-bolusa oraz naprawiono kafelek szybkich ustawień Android 14+.",
-    "whatsNewEn": "Release 7.0.7 (Beta): New Companion 2.0 (red panda) featuring evolution stages, Garden Hub, Workshop, direct Expeditions with gear bonuses, fullscreen mobile view, and live reactions in Quiz & Chat. Refined minimalist 2.0 visuals (calmer icons, OLED Nightstand 2.0, lighter Equipment cards, and fullscreen Site Rotation). Added History meal+bolus pairing, faster startup via lazy-loaded tabs, GlikoSense/absorption/pre-bolus timer calculation fixes, and fixed the Android 14+ Quick Settings tile.",
-    "otaRevision": 352
+    "whatsNew": "Wydanie 7.0.8 (Beta): Nowa animacja okna skanowania AI (okrągły podgląd przesuwający się na bok) i spójne okno wyników 2.0. Skaner kodów kreskowych dodany bezpośrednio do menu aparatu, wybór zdjęć z galerii i optymalizacja rozdzielczości (1600px). Pełna synchronizacja języka angielskiego (3149 kluczy), dodane timeouty sieciowe Nightscout i OpenFoodFacts, rozszerzone testy jednostkowe obliczeń (IOB/COB/Pre-Bolus) oraz pełne ujednolicenie komunikatów pod kątem zgodności MDR/SaMD.",
+    "whatsNewEn": "Release 7.0.8 (Beta): New animated AI scanning overlay (circular preview gliding aside) and refreshed 2.0 meal verification view. Added barcode scanner directly to the camera mode menu, gallery photo picker for plate & restaurant menu scans, and 1600px image optimization. Full English translation parity (3149 keys), network timeouts for Nightscout & OpenFoodFacts, expanded core unit tests (IOB/COB/Pre-Bolus), and full MDR/SaMD wording alignment.",
+    "otaRevision": 353
 }

@@ -14,12 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.7';
+export const CURRENT_VERSION = '7.0.8';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.8",
+    date: "2026-12-18",
+    title: "Animowany Skaner AI 2.0, Pełna Wersja EN (3149 kluczy) i Timeouty Sieciowe",
+    changes: [
+      "Nowa płynna animacja skanowania AI: okrągły podgląd pojawia się centralnie, przesuwa na bok i odsłania postęp analizy, przechodząc do odświeżonego okna wyników 2.0",
+      "Dodano skaner kodów kreskowych bezpośrednio do menu trybów aparatu, wybór zdjęć z galerii dla talerza i menu restauracji oraz limit rozdzielczości 1600px",
+      "Uzupełniono i zsynchronizowano wszystkie brakujące tłumaczenia angielskie (3149 kluczy PL = 3149 kluczy EN) oraz usunięto ponad 1000 martwych wpisów",
+      "Dodano bezpieczne timeouty sieciowe (AbortController) dla zapytań Nightscout i OpenFoodFacts oraz poprawiono obsługę zamykania natywnego skanera",
+      "Rozszerzono testy jednostkowe kluczowych obliczeń (IOB, COB, trendy CGM, czas pre-bolus) oraz ujednolicono komunikaty i prompty pod kątem zgodności MDR/SaMD"
+    ]
+  },
   {
     version: "7.0.7",
     date: "2026-12-18",
@@ -68,20 +80,22 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Podzielono sekcję Osprzęt na dwie zakładki: «Wymiany» (od razu pod ręką) oraz «Apteczka i Zlecenia»",
       "Uporządkowano Ustawienia w 3 czytelne zakładki («Ogólne», «Wygląd», «Dane i System») oraz usunięto zdublowane i zbędne przyciski"
     ]
-  },
-  {
-    version: "7.0.3",
-    date: "2026-12-05",
-    title: "Wsparcie dla Gemini 4 Hydrogen i Nowe Modele AI",
-    changes: [
-      "Dodano obsługę najnowszego modelu Gemini 4 Hydrogen jako domyślnego silnika AI dla asystenta i czatu",
-      "Zaktualizowano listę modeli zapasowych (m.in. o Gemini 3.8 Flash)",
-      "Ujednolicono formatowanie i wyświetlanie nazwy aktywnego modelu AI w interfejsie"
-    ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.8",
+    date: "2026-12-18",
+    title: "Animowany Skaner AI 2.0, Pełna Wersja EN (3149 kluczy) i Timeouty Sieciowe",
+    changes: [
+      "Nowa płynna animacja skanowania AI: okrągły podgląd pojawia się centralnie, przesuwa na bok i odsłania postęp analizy, przechodząc do odświeżonego okna wyników 2.0",
+      "Dodano skaner kodów kreskowych bezpośrednio do menu trybów aparatu, wybór zdjęć z galerii dla talerza i menu restauracji oraz limit rozdzielczości 1600px",
+      "Uzupełniono i zsynchronizowano wszystkie brakujące tłumaczenia angielskie (3149 kluczy PL = 3149 kluczy EN) oraz usunięto ponad 1000 martwych wpisów",
+      "Dodano bezpieczne timeouty sieciowe (AbortController) dla zapytań Nightscout i OpenFoodFacts oraz poprawiono bezpieczne zamykanie natywnego skanera ML Kit",
+      "Rozszerzono testy jednostkowe kluczowych obliczeń (IOB, COB, trendy CGM, czas pre-bolus) oraz ujednolicono komunikaty i prompty pod kątem zgodności MDR/SaMD"
+    ]
+  },
   {
     version: "7.0.7",
     date: "2026-12-18",
@@ -130,16 +144,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Podzielono sekcję Osprzęt na dwie zakładki: «Wymiany» (od razu pod ręką) oraz «Apteczka i Zlecenia»",
       "Uporządkowano Ustawienia w 3 czytelne zakładki («Ogólne», «Wygląd», «Dane i System») oraz usunięto zdublowane i zbędne przyciski",
       "Poprawiono niezawodność budowania paczek Androida w GitHub Actions (mirror Maven Central i cache Gradle)"
-    ]
-  },
-  {
-    version: "7.0.3",
-    date: "2026-12-05",
-    title: "Wsparcie dla Gemini 4 Hydrogen i Nowe Modele AI",
-    changes: [
-      "Dodano obsługę najnowszego modelu Gemini 4 Hydrogen jako domyślnego silnika AI dla asystenta i czatu",
-      "Zaktualizowano listę modeli zapasowych (m.in. o Gemini 3.8 Flash)",
-      "Ujednolicono formatowanie i wyświetlanie nazwy aktywnego modelu AI w interfejsie"
     ]
   }
 ];

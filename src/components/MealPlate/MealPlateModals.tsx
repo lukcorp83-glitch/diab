@@ -162,9 +162,17 @@ export const MealPlateModals = (props: any) => {
 
  setIsSearching(true);
  try {
- const response = await fetch(
+ const offController = new AbortController();
+ const offTimer = setTimeout(() => offController.abort(), 7000);
+ let response: Response;
+ try {
+ response = await fetch(
  `https://world.openfoodfacts.org/api/v2/product/${cleanCode}.json`,
+ { signal: offController.signal },
  );
+ } finally {
+ clearTimeout(offTimer);
+ }
  const data = await response.json();
 
  if (data.status === 1 && data.product && (data.product.product_name_pl || data.product.product_name)) {

@@ -1,6 +1,6 @@
 import React from 'react';
 import BottomSheet from '../common/BottomSheet';
-import { X, Utensils, BookOpen, Tag, Sparkles, ChevronRight, Camera } from 'lucide-react';
+import { X, Utensils, BookOpen, Tag, Sparkles, ChevronRight, Camera, ScanBarcode } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
@@ -10,7 +10,7 @@ import { useMealPlateStore } from '../../stores/useMealPlateStore';
 interface CameraModeModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelectMode: (mode: 'plate' | 'menu' | 'label') => void;
+  onSelectMode: (mode: 'plate' | 'menu' | 'label' | 'barcode') => void;
   onResumeLastScan?: () => void;
   activeDiet?: string | null;
 }
@@ -39,8 +39,8 @@ export default function CameraModeModal({
       title: t('camera.mode_menu_title', { defaultValue: 'Karta dań i Menu restauracji' }),
       subtitle: t('camera.mode_menu_desc', { 
         defaultValue: activeDiet 
-          ? `Zrób zdjęcie menu w restauracji – AI przeanalizuje pozycje, profil wchłaniania, zgodność z Twoją dietą (${activeDiet}) i podpowie bolus.`
-          : 'Zrób zdjęcie menu w restauracji – AI przeanalizuje pozycje, profil wchłaniania, szacowane węglowodany i podpowiedzi bolusowe.'
+          ? `Zrób zdjęcie menu w restauracji – AI przeanalizuje pozycje, profil wchłaniania, zgodność z Twoją dietą (${activeDiet}) i szacowane węglowodany.`
+          : 'Zrób zdjęcie menu w restauracji – AI przeanalizuje pozycje, profil wchłaniania i szacowane węglowodany.'
       }),
       icon: <BookOpen size={24} className="text-indigo-500" />,
       badge: t('camera.mode_menu_badge', { defaultValue: 'Restauracja i Dieta' }),
@@ -54,6 +54,14 @@ export default function CameraModeModal({
       icon: <Tag size={24} className="text-amber-500" />,
       badge: t('camera.mode_label_badge', { defaultValue: 'Tabela z opakowania' }),
       color: 'border-amber-500/30 hover:border-amber-500 bg-amber-500/5 dark:bg-amber-500/10'
+    },
+    {
+      id: 'barcode' as const,
+      title: t('camera.mode_barcode_title', { defaultValue: 'Kod kreskowy produktu' }),
+      subtitle: t('camera.mode_barcode_desc', { defaultValue: 'Zeskanuj kod kreskowy z opakowania, aby pobrać dane z bazy offline lub OpenFoodFacts.' }),
+      icon: <ScanBarcode size={24} className="text-sky-500" />,
+      badge: t('camera.mode_barcode_badge', { defaultValue: 'Skaner EAN' }),
+      color: 'border-sky-500/30 hover:border-sky-500 bg-sky-500/5 dark:bg-sky-500/10'
     }
   ];
 

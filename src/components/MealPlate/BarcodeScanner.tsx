@@ -70,6 +70,7 @@ export const MealScanner = forwardRef(({ onResult, onCancel }: { onResult: (res:
 
     return () => {
       isActive = false;
+      BarcodeScanner.stopScan().catch(() => {});
     };
   }, [isNative]);
 
@@ -107,7 +108,7 @@ export const MealScanner = forwardRef(({ onResult, onCancel }: { onResult: (res:
         ).catch((err: any) => {
           console.error("Scanner start error", err);
           if (config.facingMode) {
-            scanner.start({ facingMode: 'environment' }, { fps: 20 }, (txt: string) => { scanner.stop(); onResultRef.current(txt); }, () => {}).catch(console.error);
+            scanner.start({ facingMode: 'environment' }, { fps: 20 }, (txt: string) => { scanner.stop().then(() => onResultRef.current(txt)).catch((e: any) => console.error(e)); }, () => {}).catch(console.error);
           }
         });
       };

@@ -4,6 +4,16 @@ import i18n from "../i18n";
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { getBasalFromProfile } from '../lib/nightscoutUtils';
 
+async function fetchWithTimeout(url: string, init: RequestInit = {}, timeoutMs: number = 10000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export interface NightscoutEntry {
   sgv: number;
   date: number;
@@ -70,7 +80,7 @@ async function sendNsRequest(options: {
   if (isLocal) {
     try {
       const proxyUrl = `/api/ns-proxy?url=${encodeURIComponent(options.url)}`;
-      const proxyRes = await fetch(proxyUrl, {
+      const proxyRes = await fetchWithTimeout(proxyUrl, {
         method: options.method,
         headers: options.headers,
         body: options.body ? JSON.stringify(options.body) : undefined,
@@ -85,7 +95,7 @@ async function sendNsRequest(options: {
 
   // 3. Bezpośrednie wywołanie fetch (np. PWA / Web z poprawnym CORS)
   try {
-    const res = await fetch(options.url, {
+    const res = await fetchWithTimeout(options.url, {
       method: options.method,
       headers: options.headers,
       body: options.body ? JSON.stringify(options.body) : undefined,
@@ -110,7 +120,7 @@ async function sendNsRequest(options: {
 
   for (const pUrl of fallbackProxies) {
     try {
-      const pRes = await fetch(pUrl, {
+      const pRes = await fetchWithTimeout(pUrl, {
         method: options.method,
         headers: options.headers,
         body: options.body ? JSON.stringify(options.body) : undefined,
@@ -152,7 +162,7 @@ async function fetchWithFallbacks(directUrl: string, headers: Record<string, str
   if (isLocal) {
     try {
       const proxyUrl = `/api/ns-proxy?url=${encodeURIComponent(directUrl)}`;
-      const proxyResponse = await fetch(proxyUrl, { headers });
+      const proxyResponse = await fetchWithTimeout(proxyUrl, { headers });
       if (proxyResponse.ok) {
         const textData = await proxyResponse.text();
         return JSON.parse(textData);
@@ -164,7 +174,7 @@ async function fetchWithFallbacks(directUrl: string, headers: Record<string, str
 
   let errorMsg = "";
   try {
-    const directResponse = await fetch(directUrl, { headers });
+    const directResponse = await fetchWithTimeout(directUrl, { headers });
     if (directResponse.ok) return await directResponse.json();
     errorMsg = `Direct fetch status: ${directResponse.status}`;
   } catch (err: any) {
@@ -182,7 +192,7 @@ async function fetchWithFallbacks(directUrl: string, headers: Record<string, str
 
   for (const proxyUrl of proxies) {
     try {
-      const proxyResponse = await fetch(proxyUrl, { headers });
+      const proxyResponse = await fetchWithTimeout(proxyUrl, { headers });
       if (proxyResponse.ok) {
         const textData = await proxyResponse.text();
         return JSON.parse(textData);

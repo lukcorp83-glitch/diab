@@ -88,7 +88,7 @@ export default function RestaurantMenuModal({
                     {t('menu_advisor.title', { defaultValue: 'Doradca Menu Restauracji' })}
                   </h3>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {result?.restaurantType ? `Kuchnia: ${result.restaurantType} • ` : ''}
+                    {result?.restaurantType ? `${t('menu_advisor.cuisine', { defaultValue: 'Kuchnia:' })} ${result.restaurantType} • ` : ''}
                     {items.length} {t('menu_advisor.dishes_found', { defaultValue: 'rozpoznanych dań' })}
                   </p>
                 </div>
@@ -258,21 +258,21 @@ export default function RestaurantMenuModal({
                       <div className="p-3 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40 text-xs space-y-1">
                         <div className="flex items-center gap-1.5 font-black text-emerald-800 dark:text-emerald-300">
                           <span>🥑</span>
-                          <span>{dish.dietMatch ? 'Zgodne z Twoją dietą' : 'Wymaga drobnej modyfikacji pod dietę'}</span>
+                          <span>{dish.dietMatch ? t('menu_advisor.diet_match', { defaultValue: 'Zgodne z Twoją dietą' }) : t('menu_advisor.diet_modify', { defaultValue: 'Wymaga drobnej modyfikacji pod dietę' })}</span>
                         </div>
                         {dish.dietNote && <p className="text-[11px] text-slate-600 dark:text-slate-300">{dish.dietNote}</p>}
                         {dish.dietOrderTip && (
                           <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                            💡 Wskazówka u kelnera: {dish.dietOrderTip}
+                            💡 {t('menu_advisor.waiter_tip', { defaultValue: 'Wskazówka u kelnera:' })} {dish.dietOrderTip}
                           </p>
                         )}
                       </div>
                     )}
 
-                    {/* Wskazówka bolusowa i Przycisk wyboru */}
+                    {/* Dynamika wchłaniania i Przycisk wyboru */}
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
                       <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                        <span className="font-black text-slate-800 dark:text-slate-200">💉 Bolus:</span>
+                        <span className="font-black text-slate-800 dark:text-slate-200">⏱️ {t('menu_advisor.absorption_label', { defaultValue: 'Wchłanianie:' })}</span>
                         <span className="text-[11px]">{dish.bolusAdvice}</span>
                       </div>
 
@@ -283,7 +283,7 @@ export default function RestaurantMenuModal({
                         }}
                         className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer shrink-0"
                       >
-                        <span>Wybieram to danie</span>
+                        <span>{t('menu_advisor.select_dish', { defaultValue: 'Wybieram to danie' })}</span>
                         <ArrowRight size={14} />
                       </button>
                     </div>
