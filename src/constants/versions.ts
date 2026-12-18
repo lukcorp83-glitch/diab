@@ -14,12 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.6';
+export const CURRENT_VERSION = '7.0.7';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.7",
+    date: "2026-12-18",
+    title: "Towarzysz 2.0 (Panda, Ewolucje, Wyprawy), Cichszy Minimalizm 2.0 i Szybszy Start",
+    changes: [
+      "Nowy towarzysz 2.0 (ruda panda) na wszystkich ekranach czatu, z 4 etapami ewolucji, ekranem awansu, żywymi reakcjami w Quizie i trybem pełnoekranowym na telefonie",
+      "Bezpośredni przycisk «Wyprawy» na karcie towarzysza, ekwipunek wspomagający wyprawy, blokady poziomów oraz synchronizacja albumu i wypraw z chmurą",
+      "Wyciszony minimalizm 2.0: spokojniejsze ikony w szybkich akcjach i menu «Więcej», odświeżony Nocny Stolik 2.0 OLED, lżejszy Osprzęt i pełnoekranowa Rotacja Wkłuć",
+      "Grupowanie osobnego bolusa i posiłku z tej samej minuty w Historii, pamięć podzakładki w Centrum Żywienia oraz pusty stan wykresu 2.0",
+      "Poprawki obliczeń GlikoSense, deduplikacji wchłaniania, timera pre-bolusa i wykresu w Talerzu, a także ~45% lżejszy start aplikacji dzięki React.lazy"
+    ]
+  },
   {
     version: "7.0.6",
     date: "2026-12-14",
@@ -66,22 +78,22 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Zaktualizowano listę modeli zapasowych (m.in. o Gemini 3.8 Flash)",
       "Ujednolicono formatowanie i wyświetlanie nazwy aktywnego modelu AI w interfejsie"
     ]
-  },
-  {
-    version: "7.0.2",
-    date: "2026-12-05",
-    title: "Motywy i Smart Strzałka w Dashboard 2.0, Skróty Posiłków i Dokładny TIR Dnia",
-    changes: [
-      "Dostosowano Nowy Ekran Główny 2.0 do wszystkich motywów aplikacji (Szkło, Material 3, OLED, tryb Eco i kolor akcentu) wraz z pixelowymi animacjami",
-      "Przywrócono animowaną Smart Strzałkę trendu bezpośrednio obok głównego odczytu w Dashboard 2.0",
-      "Dodano karuzelę szybkich skrótów posiłków jednym kliknięciem w Dashboard 2.0",
-      "Poprawiono wyliczanie dzisiejszego czasu w zakresie (TIR), aby pokazywał wyłącznie odczyty z dzisiejszego dnia",
-      "Usprawniono obsługę błędów i tłumaczenia w module GlikoSense"
-    ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.7",
+    date: "2026-12-18",
+    title: "Towarzysz 2.0 (Panda, Ewolucje, Wyprawy), Cichszy Minimalizm 2.0 i Poprawki Android 14+",
+    changes: [
+      "Nowy towarzysz 2.0 (ruda panda) na wszystkich ekranach czatu, z 4 etapami ewolucji, ekranem awansu, żywymi reakcjami w Quizie i trybem pełnoekranowym na telefonie",
+      "Bezpośredni przycisk «Wyprawy» na karcie towarzysza, ekwipunek wspomagający wyprawy, blokady poziomów oraz synchronizacja albumu i wypraw z chmurą",
+      "Wyciszony minimalizm 2.0: spokojniejsze ikony w szybkich akcjach i menu «Więcej», odświeżony Nocny Stolik 2.0 OLED, lżejszy Osprzęt i pełnoekranowa Rotacja Wkłuć",
+      "Grupowanie osobnego bolusa i posiłku z tej samej minuty w Historii oraz ~45% lżejszy start aplikacji dzięki React.lazy",
+      "Naprawiono zamykanie aplikacji po kliknięciu kafelka szybkich ustawień na Androidzie 14/15 (GlucoseTileService) oraz zgodność odbiornika w tle (GlikoForegroundService)"
+    ]
+  },
   {
     version: "7.0.6",
     date: "2026-12-14",
@@ -128,18 +140,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Dodano obsługę najnowszego modelu Gemini 4 Hydrogen jako domyślnego silnika AI dla asystenta i czatu",
       "Zaktualizowano listę modeli zapasowych (m.in. o Gemini 3.8 Flash)",
       "Ujednolicono formatowanie i wyświetlanie nazwy aktywnego modelu AI w interfejsie"
-    ]
-  },
-  {
-    version: "7.0.2",
-    date: "2026-12-05",
-    title: "Motywy i Smart Strzałka w Dashboard 2.0, Skróty Posiłków i Dokładny TIR Dnia",
-    changes: [
-      "Dostosowano Nowy Ekran Główny 2.0 do wszystkich motywów aplikacji (Szkło, Material 3, OLED, tryb Eco i kolor akcentu) wraz z pixelowymi animacjami",
-      "Przywrócono animowaną Smart Strzałkę trendu bezpośrednio obok głównego odczytu w Dashboard 2.0",
-      "Dodano karuzelę szybkich skrótów posiłków jednym kliknięciem w Dashboard 2.0",
-      "Poprawiono wyliczanie dzisiejszego czasu w zakresie (TIR), aby pokazywał wyłącznie odczyty z dzisiejszego dnia",
-      "Usprawniono obsługę błędów i tłumaczenia w module GlikoSense"
     ]
   }
 ];
