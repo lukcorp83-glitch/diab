@@ -16,6 +16,7 @@ diab up/
 *.cjs
 *.tmp
 *.txt
+!public/THIRD_PARTY_LICENSES.txt
 lighthouse-report.json
 missing*.json
 
