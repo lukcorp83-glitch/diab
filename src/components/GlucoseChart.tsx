@@ -1788,7 +1788,7 @@ export default function GlucoseChart({
          initial={{ opacity: 0 }}
          animate={{ opacity: 1 }}
          exit={{ opacity: 0 }}
-         className="bg-slate-100/90 dark:bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-200/70 dark:border-slate-700/50 flex items-center gap-1.5"
+         className="bg-slate-100/90 dark:bg-slate-800/80 px-2.5 py-1 rounded-full border-0 shadow-xs flex items-center gap-1.5"
        >
          <div className="w-2 h-2 rounded-full border-2 border-accent-500 border-t-transparent animate-spin" />
          <span className="text-[9px] font-black uppercase tracking-wider text-accent-500 dark:text-accent-400">{t('auto.glikosense_myśli', { defaultValue: i18n.t('auto.glikosense_mysli', { defaultValue: "GlikoSense myśli..." }) })}</span>
@@ -1834,7 +1834,7 @@ export default function GlucoseChart({
  left: `clamp(105px, ${20 + ((crosshair.data.timestamp - start) / (end - start)) * (containerRef.current?.clientWidth ? containerRef.current.clientWidth - 30 : 300)}px, calc(100% - 95px))`
  }}
  >
- <div className="bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur-xl text-white p-3.5 rounded-[1.75rem] shadow-2xl border border-slate-700/60 min-w-[150px] -translate-x-1/2 text-center space-y-1.5">
+ <div className="bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur-xl text-white p-3.5 rounded-[1.75rem] shadow-2xl border-0 min-w-[150px] -translate-x-1/2 text-center space-y-1.5">
  <div className="text-[10px] font-extrabold text-slate-400 bg-white/5 px-2.5 py-0.5 rounded-full inline-block">
  {new Date(crosshair.data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
  </div>

@@ -23,9 +23,15 @@ export default function LocalSync({
   const authUser = useAuthStore(state => state.user);
   const user = propUser || authUser;
 
- const logs = useLogsStore((state) => state.logs);
+ const storeLogs = useLogsStore((state) => state.logs);
  const { t } = useTranslation();
  const [loading, setLoading] = useState(false);
+
+ const getMergedLogs = async () => {
+ const local = await loadLocalLogs();
+ if (local && local.length > 0) return local;
+ return storeLogs || [];
+ };
 
  const handleExport = async () => {
  setLoading(true);
@@ -38,10 +44,11 @@ export default function LocalSync({
  }
  }
  
- const logs = await loadLocalLogs();
+ const logs = await getMergedLogs();
 
  const exportData = {
  timestamp: Date.now(),
+ logs,
  localStorage: lsData,
  settings: settings
  };
@@ -62,6 +69,55 @@ export default function LocalSync({
  } catch (e) {
  console.error(e);
  toast.error(i18n.t('auto.blad_podczas_eksportu', { defaultValue: i18n.t('auto.blad_podczas_eksportu', { defaultValue: "Błąd podczas eksportu." }) }));
+ } finally {
+ setLoading(false);
+ }
+ };
+
+ const handleExportTrainingData = async () => {
+ setLoading(true);
+ try {
+ const rawLogs = await getMergedLogs();
+ const sanitizedLogs = rawLogs
+ .map((l: any) => {
+ const ts = typeof l.timestamp === 'number' ? l.timestamp : new Date(l.createdAt || 0).getTime();
+ if (!ts || isNaN(ts)) return null;
+ return {
+ timestamp: ts,
+ type: l.type || (l.bg ? 'glucose' : 'unknown'),
+ value: typeof l.value === 'number' ? l.value : typeof l.bg === 'number' ? l.bg : Number(l.value || 0),
+ ...(l.carbs !== undefined ? { carbs: l.carbs } : {}),
+ ...(l.protein !== undefined ? { protein: l.protein } : {}),
+ ...(l.fat !== undefined ? { fat: l.fat } : {}),
+ ...(l.gi !== undefined ? { gi: l.gi } : {}),
+ ...(l.intensity ? { intensity: l.intensity } : {}),
+ ...(l.duration ? { duration: l.duration } : {}),
+ ...(l.notes ? { notes: String(l.notes).slice(0, 120) } : {}),
+ };
+ })
+ .filter(Boolean)
+ .sort((a: any, b: any) => a.timestamp - b.timestamp);
+
+ const payload = {
+ exportedAt: Date.now(),
+ format: 'glikocontrol-ml-v1',
+ count: sanitizedLogs.length,
+ logs: sanitizedLogs,
+ };
+ const dataBlob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+ const url = URL.createObjectURL(dataBlob);
+ const link = document.createElement('a');
+ link.href = url;
+ link.download = `GlikoControl_Trening_${new Date().toISOString().split('T')[0]}.json`;
+ document.body.appendChild(link);
+ link.click();
+ document.body.removeChild(link);
+ URL.revokeObjectURL(url);
+
+ toast.success(t('local_sync.training_export_ok', { defaultValue: `Wyeksportowano ${sanitizedLogs.length} wpisów do treningu AI` }));
+ } catch (e) {
+ console.error(e);
+ toast.error(i18n.t('auto.blad_podczas_eksportu', { defaultValue: "Błąd podczas eksportu." }));
  } finally {
  setLoading(false);
  }
@@ -121,7 +177,7 @@ export default function LocalSync({
  };
 
  return (
- <div className="flex flex-col gap-2 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 glass-target">
+ <div className="flex flex-col gap-2 p-4 bg-slate-100/85 dark:bg-slate-800/80 rounded-2xl border-0 shadow-xs glass-target">
  <div className="flex items-center gap-3 mb-2">
  <FileJson className="text-emerald-500" size={20} />
  <span className="text-xs font-bold dark:text-white">{t('auto.kopia_zapasowa_offline_plik', { defaultValue: 'Kopia Zapasowa Offline (Plik)' })}</span>
@@ -154,6 +210,16 @@ export default function LocalSync({
  />
  </label>
  </div>
+
+ <button
+ type="button"
+ onClick={handleExportTrainingData}
+ disabled={loading}
+ className="mt-1 w-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 rounded-xl p-2.5 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
+ >
+ {loading ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
+ {t('local_sync.export_training_btn', { defaultValue: 'Eksportuj dane treningowe AI (JSON)' })}
+ </button>
  </div>
  );
 }

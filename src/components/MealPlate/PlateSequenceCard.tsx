@@ -38,7 +38,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
   };
 
   return (
-    <div className="mb-6 rounded-[1.75rem] bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-slate-50/90 dark:to-slate-900/40 border border-indigo-500/20 p-4 transition-all">
+    <div className="mb-6 rounded-[1.75rem] bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-slate-100/80 dark:to-slate-900/50 border-0 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.08)] p-4 transition-all">
       {/* Header */}
       <button
         type="button"
@@ -106,7 +106,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
                     <div
                       key={stepInfo.step}
                       className={cn(
-                        "p-3 rounded-2xl border flex items-start gap-3 transition-all",
+                        "p-3 rounded-2xl border-0 flex items-start gap-3 transition-all",
                         stepInfo.bgColor,
                         stepInfo.borderColor
                       )}
@@ -137,7 +137,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
                           {items.map(({ item }, itemIdx) => (
                             <span
                               key={itemIdx}
-                              className="text-[9px] font-bold text-slate-800 dark:text-white bg-white/85 dark:bg-white/10 px-2 py-0.5 rounded-lg border border-slate-200/70 dark:border-white/5 inline-flex items-center gap-1"
+                              className="text-[9px] font-bold text-slate-800 dark:text-white bg-white/90 dark:bg-white/10 px-2 py-0.5 rounded-lg border-0 shadow-xs inline-flex items-center gap-1"
                             >
                               <span className="opacity-60 font-mono text-[8px]">{item.weight}g</span>
                               {getProductName(item, i18n.language)}
@@ -155,7 +155,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
               </div>
 
               {/* Komentarz podsumowujący */}
-              <div className="p-2.5 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 flex items-start gap-2 text-[9px] text-slate-700 dark:text-slate-300">
+              <div className="p-2.5 rounded-xl bg-white/80 dark:bg-white/5 border-0 flex items-start gap-2 text-[9px] text-slate-700 dark:text-slate-300">
                 <Info size={13} className="text-indigo-500 dark:text-indigo-400 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   {hasCompositeStep ? (

@@ -167,7 +167,7 @@ export default function TrainingWidget({
         }
       }}
       className={cn(
-        "glass-card cursor-pointer active:scale-98 transition-all w-full h-full relative overflow-hidden border border-emerald-500/10 dark:border-emerald-500/5 flex flex-col justify-between group select-none",
+        "glass-card cursor-pointer active:scale-98 transition-all w-full h-full relative overflow-hidden border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] flex flex-col justify-between group select-none",
         isCompact ? "!p-3.5 min-h-[120px]" : "!p-4 sm:!p-5 min-h-[140px]"
       )}
     >
@@ -176,7 +176,7 @@ export default function TrainingWidget({
       {/* Górna belka widżetu */}
       <div className="flex justify-between items-center w-full z-10">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-emerald-500/10 rounded-xl border border-emerald-500/20 text-emerald-500">
+          <div className="p-1.5 bg-emerald-500/10 rounded-xl border-0 text-emerald-500">
             <Footprints size={14} className={cn(hasActiveTraining && "animate-pulse")} />
           </div>
           <span className="text-[9px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300">
@@ -355,7 +355,7 @@ export default function TrainingWidget({
 
         {/* Informacja o trwającym treningu lub szybki start */}
         {hasActiveTraining ? (
-          <div className="mt-2.5 p-2 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-center justify-between text-left">
+          <div className="mt-2.5 p-2 bg-rose-500/10 border-0 rounded-xl flex items-center justify-between text-left">
             <div className="flex items-center gap-2 min-w-0">
               <SportIcon size={14} className="text-rose-500 shrink-0" />
               <div className="min-w-0">

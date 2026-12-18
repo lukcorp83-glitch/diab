@@ -1025,8 +1025,8 @@ export default function VirtualPet({
   const containerClass = isFullScreen
     ? 'fixed inset-0 z-[115] flex flex-col bg-[#fbf6ea] dark:bg-slate-950 pt-safe pb-safe overflow-y-auto'
     : embedded
-      ? 'relative w-full bg-[#fbf6ea] dark:bg-slate-900/85 rounded-[2rem] shadow-[0_12px_28px_-10px_rgba(120,80,30,0.18)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] border-2 border-amber-800/20 dark:border-amber-500/20 overflow-hidden'
-      : 'relative w-full bg-[#fbf6ea] dark:bg-slate-900/90 rounded-[2rem] shadow-2xl border-2 border-amber-800/20 dark:border-amber-500/20 overflow-hidden';
+      ? 'relative w-full bg-[#fbf6ea] dark:bg-slate-900/85 rounded-[2rem] shadow-[0_12px_28px_-10px_rgba(120,80,30,0.22)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] border-0 overflow-hidden'
+      : 'relative w-full bg-[#fbf6ea] dark:bg-slate-900/90 rounded-[2rem] shadow-2xl border-0 overflow-hidden';
 
   const cardInner = (
       <div className={containerClass}>
@@ -1077,7 +1077,7 @@ export default function VirtualPet({
           {/* GŁÓWNA SCENA: Leśny Ogród-Baza Przyjaciela */}
           <div
             className={cn(
-              'relative rounded-2xl overflow-hidden mb-4 border border-white/25 dark:border-slate-700/50 shadow-inner transition-colors duration-700 bg-gradient-to-br flex flex-col justify-center',
+              'relative rounded-2xl overflow-hidden mb-4 border-0 shadow-inner transition-colors duration-700 bg-gradient-to-br flex flex-col justify-center',
               isFullScreen ? 'flex-1 min-h-[240px] py-10' : 'py-7',
               currentBg.id === 'room'
                 ? 'from-emerald-100 to-amber-50 dark:from-slate-900 dark:to-emerald-950/60'
@@ -1242,13 +1242,13 @@ export default function VirtualPet({
 
           {/* Dymek wypowiedzi przyjaciela + Tryb wsparcia 15 min przy niskim odczycie */}
           <div className="mb-4 space-y-2">
-            <div className="px-3.5 py-2.5 rounded-2xl bg-[#f4ebd4] dark:bg-slate-800/70 border-2 border-amber-800/20 dark:border-amber-500/20 text-center shadow-sm">
+            <div className="px-3.5 py-2.5 rounded-2xl bg-[#f4ebd4] dark:bg-slate-800/70 border-0 text-center shadow-sm">
               <p className="text-[11px] font-bold text-amber-950 dark:text-slate-200 leading-snug">
                 „{getSpeechText()}”
               </p>
             </div>
             {(glucose !== null && glucose < 70 || supportTimerEnd !== null) && (
-              <div className="px-3 py-2 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-between gap-2">
+              <div className="px-3 py-2 rounded-2xl bg-sky-500/10 border-0 shadow-xs flex items-center justify-between gap-2">
                 <div className="text-left">
                   <p className="text-[10px] font-black text-sky-600 dark:text-sky-400 uppercase tracking-wider">
                     {t('pet_v2.support_mode_title', { defaultValue: 'Tryb wsparcia • Odliczanie 15 min' })}
@@ -1621,7 +1621,7 @@ export default function VirtualPet({
                 initial={{ scale: 0.75, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', damping: 12 }}
-                className="mx-auto w-48 h-48 rounded-3xl bg-gradient-to-br from-amber-100 to-emerald-50 dark:from-amber-950/40 dark:to-emerald-950/40 border-2 border-amber-500/30 flex items-center justify-center shadow-inner"
+                className="mx-auto w-48 h-48 rounded-3xl bg-gradient-to-br from-amber-100 to-emerald-50 dark:from-amber-950/40 dark:to-emerald-950/40 border-0 flex items-center justify-center shadow-inner"
               >
                 <GlikoPetAvatar
                   mood="happy"
@@ -1636,7 +1636,7 @@ export default function VirtualPet({
                 />
               </motion.div>
             ) : (
-              <div className="mx-auto w-44 h-56 rounded-2xl bg-[#fbf6ea] border-2 border-amber-800/20 overflow-hidden shadow-inner flex items-center justify-center">
+              <div className="mx-auto w-44 h-56 rounded-2xl bg-[#fbf6ea] border-0 overflow-hidden shadow-inner flex items-center justify-center">
                 <video
                   src="/pet/panda-celebration.mp4"
                   autoPlay

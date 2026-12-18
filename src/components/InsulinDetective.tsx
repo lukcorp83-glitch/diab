@@ -178,7 +178,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  {/* Error */}
  <AnimatePresence>
  {error && (
- <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className="p-4 bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400 rounded-2xl border border-rose-200 dark:border-rose-500/20 text-sm flex gap-2">
+ <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className="p-4 bg-rose-50/90 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400 rounded-2xl border-0 text-sm flex gap-2">
  <AlertTriangle size={18} />
  {error}
  </motion.div>
@@ -192,7 +192,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  initial={{ opacity: 0, y: 20 }}
  animate={{ opacity: 1, y: 0 }}
  exit={{ opacity: 0, y: -20 }}
- className="bg-rose-50 dark:bg-rose-950/20 p-8 rounded-3xl border border-rose-200 dark:border-rose-900/30 shadow-xl"
+ className="bg-rose-50/90 dark:bg-rose-950/25 p-8 rounded-3xl border-0 shadow-xl"
  >
  <div
  className="prose prose-slate dark:prose-invert prose-rose max-w-none 

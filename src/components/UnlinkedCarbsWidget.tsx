@@ -209,7 +209,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
       exit={isModal ? { opacity: 0, y: 50, scale: 0.95 } : { opacity: 0, y: -10, scale: 0.95 }}
       className={cn(
         "bg-gradient-to-br from-indigo-600 via-purple-600 to-violet-700 rounded-[2.5rem] p-6 shadow-2xl relative overflow-hidden text-white",
-        isModal ? "w-full max-w-md mx-auto border-2 border-indigo-400/30" : "mx-4 mt-2"
+        isModal ? "w-full max-w-md mx-auto border-0 shadow-2xl" : "mx-4 mt-2"
       )}
     >
       <button 
@@ -318,7 +318,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
 
           {/* AI Loader */}
           {(isAiEstimating || isSaving) && (
-            <div className="flex items-center gap-3 bg-emerald-950/90 border border-emerald-400/50 p-3 rounded-xl w-full mb-2 shadow-lg animate-pulse">
+            <div className="flex items-center gap-3 bg-emerald-950/90 border-0 p-3 rounded-xl w-full mb-2 shadow-lg animate-pulse">
               <Loader2 size={18} className="animate-spin text-emerald-400 shrink-0" />
               <div className="flex flex-col">
                 <span className="text-[12px] font-black text-white">AI szuka i wylicza makroskładniki...</span>
@@ -332,7 +332,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
             <button
               disabled={isSaving || isAiEstimating}
               onClick={() => handleAiEstimate(searchQuery.trim())}
-              className="flex items-center justify-between bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 px-3.5 py-2.5 rounded-xl transition-all text-left mt-1 border border-emerald-400/40 w-full cursor-pointer shadow-sm"
+              className="flex items-center justify-between bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 px-3.5 py-2.5 rounded-xl transition-all text-left mt-1 border-0 w-full cursor-pointer shadow-sm"
             >
               <span className="text-[11px] font-black text-emerald-100 truncate flex items-center gap-2">
                 <Sparkles size={14} className="text-emerald-300 animate-pulse" />

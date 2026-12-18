@@ -60,7 +60,7 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
   });
 
   return (
-    <div className="mb-6 rounded-[1.75rem] bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-slate-50/90 dark:to-slate-900/40 border border-emerald-500/20 p-4 transition-all">
+    <div className="mb-6 rounded-[1.75rem] bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-slate-100/80 dark:to-slate-900/50 border-0 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.08)] p-4 transition-all">
       {/* Nagłówek akordeonu */}
       <button
         type="button"
@@ -171,7 +171,7 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
             {/* Siatka wskaźników fizykochemicznych */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {/* Karta: Bufor Kwasowy */}
-              <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5">
+              <div className="p-3 rounded-2xl bg-white/90 dark:bg-slate-900/60 border-0 shadow-xs">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                     <span>🍋</span>
@@ -194,7 +194,7 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
               </div>
 
               {/* Karta: Błonnik Żelujący */}
-              <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5">
+              <div className="p-3 rounded-2xl bg-white/90 dark:bg-slate-900/60 border-0 shadow-xs">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 flex items-center gap-1.5">
                     <span>🥣</span>
@@ -217,7 +217,7 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
               </div>
 
               {/* Karta: Wolumetryka i Gęstość */}
-              <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5">
+              <div className="p-3 rounded-2xl bg-white/90 dark:bg-slate-900/60 border-0 shadow-xs">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                     <Scale size={12} />
@@ -237,7 +237,7 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
               </div>
 
               {/* Karta: Okno Trawienne (MMC) */}
-              <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5">
+              <div className="p-3 rounded-2xl bg-white/90 dark:bg-slate-900/60 border-0 shadow-xs">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
                     <Clock size={12} />

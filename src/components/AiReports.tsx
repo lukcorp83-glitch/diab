@@ -187,7 +187,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  
  {/* Glucose Trend Chart - Theme-Compliant & Redesigned */}
  {chartData.length > 0 && stats30d && (
- <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors">
+ <div className="bg-white/95 dark:bg-slate-900/75 border-0 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors">
  <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
  <div className="flex items-center gap-2.5">
  <div className="p-2.5 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-2xl border border-indigo-500/20">
@@ -326,7 +326,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </div>
 
  <div className="grid grid-cols-3 gap-2.5 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
- <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-3 border border-slate-100 dark:border-slate-800/80 flex flex-col items-center text-center">
+ <div className="bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl p-3 border-0 shadow-xs flex flex-col items-center text-center">
  <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider mb-0.5">
  Średnia 30D
  </span>
@@ -336,7 +336,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </span>
  </div>
 
- <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-3 border border-slate-100 dark:border-slate-800/80 flex flex-col items-center text-center">
+ <div className="bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl p-3 border-0 shadow-xs flex flex-col items-center text-center">
  <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider mb-0.5">
  TIR (W normie)
  </span>
@@ -348,7 +348,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </span>
  </div>
 
- <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-3 border border-slate-100 dark:border-slate-800/80 flex flex-col items-center text-center">
+ <div className="bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl p-3 border-0 shadow-xs flex flex-col items-center text-center">
  <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider mb-0.5">
  Est. HbA1c (30D)
  </span>
@@ -381,7 +381,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </div>
  )}
 
- <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border border-slate-200/60 dark:border-white/[0.07] flex flex-col gap-5 transition-colors">
+ <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border-0 flex flex-col gap-5 transition-colors">
  <div className="flex items-center justify-between gap-3">
  <div className="flex items-center gap-3">
  <div className="w-10 h-10 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-2xl border border-accent-500/20 flex items-center justify-center shrink-0">
@@ -408,7 +408,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <button
  disabled={loading}
  onClick={() => generateReport('day')}
- className="bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-slate-200/60 dark:border-white/[0.06] disabled:opacity-50 transition-all cursor-pointer"
+ className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border-0 shadow-xs disabled:opacity-50 transition-all cursor-pointer"
  >
  <Calendar size={15} className="text-accent-500" />
  {t('auto.raport_dzienny', { defaultValue: 'Raport Dzienny' })}
@@ -416,7 +416,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
 
  <button
  onClick={() => setShowAGP(true)}
- className="bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-slate-200/60 dark:border-white/[0.06] transition-all cursor-pointer"
+ className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border-0 shadow-xs transition-all cursor-pointer"
  >
  <Activity size={15} className="text-emerald-500" />
  {t('auto.wykres_agp_kliniczny', { defaultValue: 'Wykres AGP (Kliniczny)' })}
@@ -425,7 +425,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <button
  disabled={loading}
  onClick={() => setTab && setTab('insulin_detective')}
- className="bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-slate-200/60 dark:border-white/[0.06] disabled:opacity-50 transition-all cursor-pointer"
+ className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border-0 shadow-xs disabled:opacity-50 transition-all cursor-pointer"
  >
  <AlertTriangle size={15} className="text-rose-500" />
  {t('auto.insulina_nie_działa', { defaultValue: i18n.t('auto.insulina_nie_dziala', { defaultValue: "Insulina nie działa?" }) })}
@@ -434,7 +434,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <button
  disabled={loading}
  onClick={() => setTab && setTab('travel')}
- className="bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-slate-200/60 dark:border-white/[0.06] disabled:opacity-50 transition-all cursor-pointer"
+ className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border-0 shadow-xs disabled:opacity-50 transition-all cursor-pointer"
  >
  <Plane size={15} className="text-sky-500" />
  {t('auto.jet_lag_mode', { defaultValue: 'Asystent Podróży' })}
@@ -442,7 +442,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </div>
  
  <p className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-tight text-center">{t('auto.analiza_obejmuje_trendy_posiłki_wzo', { defaultValue: i18n.t('auto.analiza_obejmuje_trendy_p', { defaultValue: "Analiza obejmuje: trendy, posiłki, wzorce i hba1c" }) })}</p>
- <div className="p-3 bg-slate-100/70 dark:bg-slate-800/50 rounded-2xl border border-slate-200/60 dark:border-white/[0.06]">
+ <div className="p-3 bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl border-0">
  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 text-center uppercase tracking-wider leading-relaxed">
  {t('ai_medical_disclaimer', { defaultValue: "Uwaga: O zmianie dawek insuliny decyduje lekarz." })}
  </p>
@@ -465,7 +465,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  }
  }}
  >
- <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 border border-slate-200/60 dark:border-white/[0.07] transition-colors cursor-pointer glass-target" onClick={() => setActiveReport(activeReport === report.id ? null : report.id)}>
+ <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] transition-colors cursor-pointer glass-target" onClick={() => setActiveReport(activeReport === report.id ? null : report.id)}>
  <div className="flex justify-between items-center">
  <div className="flex flex-col">
  <span className="text-[9px] font-black text-accent-600 dark:text-accent-400 uppercase tracking-widest">{report.type}</span>
@@ -497,7 +497,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </SwipeableItem>
  ))}
  {reports.length === 0 && !loading && (
- <div className="flex flex-col items-center justify-center py-16 bg-white/60 dark:bg-slate-900/40 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] backdrop-blur-sm">
+ <div className="flex flex-col items-center justify-center py-16 bg-white/80 dark:bg-slate-900/55 rounded-[2rem] border-0 shadow-sm backdrop-blur-sm">
  <EmptyStateIllustration variant="reports" className="mb-4" />
  <p className="text-[11px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest text-center">
  

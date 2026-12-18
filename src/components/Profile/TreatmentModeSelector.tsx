@@ -124,7 +124,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
           role="button"
           tabIndex={0}
           onClick={() => setShowEmergencyGuide(true)}
-          className="bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-rose-500/15 rounded-3xl p-3.5 sm:p-4 border border-amber-500/30 dark:border-amber-500/20 flex items-center justify-between gap-3 shadow-sm hover:shadow-md active:scale-[0.99] transition-all cursor-pointer group"
+          className="bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-rose-500/15 rounded-3xl p-3.5 sm:p-4 border-0 flex items-center justify-between gap-3 shadow-[0_6px_18px_-6px_rgba(245,158,11,0.2)] hover:shadow-md active:scale-[0.99] transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
@@ -187,7 +187,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             </div>
 
             {/* Krok 1: Dawka Bazy i Wyjaśnienie skąd się bierze */}
-            <div className="p-4 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 space-y-3 text-left">
+            <div className="p-4 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border-0 shadow-[0_6px_16px_-6px_rgba(245,158,11,0.15)] space-y-3 text-left">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-black text-amber-800 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                   <CheckCircle2 size={15} />
@@ -196,7 +196,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
               </div>
 
               {/* Wyjaśnienie skąd ta dawka */}
-              <div className="p-3 bg-white/80 dark:bg-slate-900/80 rounded-xl border border-amber-500/30 space-y-2">
+              <div className="p-3 bg-white/90 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs space-y-2">
                 <div className="flex items-start gap-2">
                   <HelpCircle size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
@@ -231,14 +231,14 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             </div>
 
             {/* Krok 2: Bolusy Posiłkowe, WBT i Wzory Diabetologiczne */}
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-3 text-left">
+            <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-3 text-left">
               <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
                 <Zap size={14} className="text-indigo-500" />
                 {t('auto.emergency_step_2_title', { defaultValue: '2. Bolusy Posiłkowe i Korekty w Penie' })}
               </h4>
               
               {/* Oficjalne Wzory Diabetologiczne */}
-              <div className="p-3 bg-indigo-50/70 dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl border border-indigo-200/70 dark:border-slate-700/60 space-y-2 text-[9.5px]">
+              <div className="p-3 bg-indigo-50/90 dark:bg-slate-900/90 text-slate-900 dark:text-white rounded-xl border-0 shadow-xs space-y-2 text-[9.5px]">
                 <div className="flex items-center justify-between text-indigo-600 dark:text-indigo-400 font-black uppercase tracking-wider text-[9px]">
                   <span className="flex items-center gap-1.5">
                     <Calculator size={13} />
@@ -249,20 +249,20 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
                   </span>
                 </div>
                 <div className="space-y-1 font-mono text-[9px] text-slate-700 dark:text-slate-300">
-                  <div className="p-1.5 bg-white/90 dark:bg-slate-800/80 rounded-lg border border-indigo-200/60 dark:border-slate-700">
+                  <div className="p-1.5 bg-white/95 dark:bg-slate-800/85 rounded-lg border-0 shadow-xs">
                     📐 <strong>ISF (Wrażliwość)</strong> = 1800 / TDD <span className="text-slate-500 dark:text-slate-400">(obniżenie glikemii przez 1j)</span>
                   </div>
-                  <div className="p-1.5 bg-white/90 dark:bg-slate-800/80 rounded-lg border border-indigo-200/60 dark:border-slate-700">
+                  <div className="p-1.5 bg-white/95 dark:bg-slate-800/85 rounded-lg border-0 shadow-xs">
                     🍞 <strong>Współczynnik WW</strong> = TDD / 50 <span className="text-slate-500 dark:text-slate-400">(zapotrzebowanie j./WW)</span>
                   </div>
-                  <div className="p-1.5 bg-white/90 dark:bg-slate-800/80 rounded-lg border border-indigo-200/60 dark:border-slate-700">
+                  <div className="p-1.5 bg-white/95 dark:bg-slate-800/85 rounded-lg border-0 shadow-xs">
                     🎯 <strong>Korekta</strong> = (Aktualny Cukier - Cel) / ISF
                   </div>
                 </div>
               </div>
 
               {/* Wyjaśnienie pojęć WW i ISF prostym językiem */}
-              <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2 text-[9.5px]">
+              <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs space-y-2 text-[9.5px]">
                 <div className="flex items-start gap-2 text-slate-600 dark:text-slate-300 font-medium">
                   <Info size={14} className="text-indigo-500 shrink-0 mt-0.5" />
                   <div>
@@ -278,7 +278,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
               </div>
 
               {/* Zasada Split-dose dla WBT */}
-              <div className="p-3 bg-amber-50/70 dark:bg-amber-950/20 rounded-xl border border-amber-200/60 dark:border-amber-900/40 space-y-1">
+              <div className="p-3 bg-amber-50/90 dark:bg-amber-950/30 rounded-xl border-0 space-y-1">
                 <div className="flex items-center gap-1.5 text-[10px] font-black text-amber-800 dark:text-amber-300">
                   <Flame size={13} className="text-amber-500" />
                   <span>{t('auto.emergency_split_dose_title', { defaultValue: 'Posiłki tłuszczowo-białkowe (WBT) w penie' })}</span>
@@ -289,13 +289,13 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
               </div>
 
               {/* Klauzula Medyczna */}
-              <div className="p-2.5 bg-amber-500/10 text-amber-800 dark:text-amber-200 rounded-xl border border-amber-500/20 text-[9px] leading-relaxed">
+              <div className="p-2.5 bg-amber-500/10 text-amber-800 dark:text-amber-200 rounded-xl border-0 text-[9px] leading-relaxed">
                 ℹ️ <strong>Ważne:</strong> Aplikacja GlikoControl nie wylicza ani nie ustala dawek leków w nagłych wypadkach. Wszelkie dawki korekcyjne i posiłkowe w penie należy podawać zgodnie z pisemną kartą leczenia wydaną przez diabetologa.
               </div>
             </div>
 
             {/* Krok 3: Złote Zasady Podawania Penem */}
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-2 text-left">
+            <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-2 text-left">
               <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
                 <BookOpen size={14} className="text-teal-500" />
                 {t('auto.emergency_step_3_title', { defaultValue: '3. Złote Zasady Podawania Penem' })}
@@ -317,7 +317,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             </div>
 
             {/* Krok 4: Ostrzeżenie DKA & Ketony */}
-            <div className="p-3.5 bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-2xl border border-rose-500/20 text-left flex items-start gap-2.5">
+            <div className="p-3.5 bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-2xl border-0 text-left flex items-start gap-2.5">
               <AlertTriangle size={18} className="shrink-0 mt-0.5 text-rose-500" />
               <div className="text-[10px] font-medium leading-relaxed">
                 <strong className="block font-black uppercase text-[10px] mb-0.5">
@@ -328,7 +328,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             </div>
 
             {/* Sekcja: Telefony Infolinii Serwisowych 24/7 (Polska PL) */}
-            <div className="p-3.5 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-2xl border border-indigo-200 dark:border-indigo-800 text-left space-y-2">
+            <div className="p-3.5 bg-indigo-50/90 dark:bg-indigo-950/35 rounded-2xl border-0 shadow-xs text-left space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-black text-xs">
                   <PhoneCall size={14} />
@@ -339,19 +339,19 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-[9.5px]">
-                <a href="tel:800080044" className="p-2 bg-white dark:bg-slate-900 rounded-xl border border-indigo-100 dark:border-indigo-900 flex items-center justify-between hover:border-indigo-400 transition-colors">
+                <a href="tel:800080044" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
                   <span className="font-bold">Medtronic:</span>
                   <span className="text-indigo-600 dark:text-indigo-400 font-black">800 080 044</span>
                 </a>
-                <a href="tel:800131010" className="p-2 bg-white dark:bg-slate-900 rounded-xl border border-indigo-100 dark:border-indigo-900 flex items-center justify-between hover:border-indigo-400 transition-colors">
+                <a href="tel:800131010" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
                   <span className="font-bold">Ypsomed:</span>
                   <span className="text-indigo-600 dark:text-indigo-400 font-black">800 131 010</span>
                 </a>
-                <a href="tel:801080104" className="p-2 bg-white dark:bg-slate-900 rounded-xl border border-indigo-100 dark:border-indigo-900 flex items-center justify-between hover:border-indigo-400 transition-colors">
+                <a href="tel:801080104" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
                   <span className="font-bold">Accu-Chek:</span>
                   <span className="text-indigo-600 dark:text-indigo-400 font-black">801 080 104</span>
                 </a>
-                <a href="tel:+48221043888" className="p-2 bg-white dark:bg-slate-900 rounded-xl border border-indigo-100 dark:border-indigo-900 flex items-center justify-between hover:border-indigo-400 transition-colors">
+                <a href="tel:+48221043888" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
                   <span className="font-bold">Tandem:</span>
                   <span className="text-indigo-600 dark:text-indigo-400 font-black">22 104 38 88</span>
                 </a>

@@ -264,6 +264,24 @@ export const MLAnalyzer = {
               window.dispatchEvent(new CustomEvent('glikosense_nutri_update', { detail: payload.nutriProfile }));
             } catch(e) {}
           }
+
+          if (typeof payload.predictedNextHour === 'number' && payload.predictedNextHour > 0) {
+            try {
+              const forecastSnapshot = {
+                predictedNextHour: payload.predictedNextHour,
+                predictedNext2Hours: payload.predictedNext2Hours,
+                predictedPeak: payload.predictedPeak,
+                predictedTrough: payload.predictedTrough,
+                accuracy: payload.accuracy,
+                datasetSize: payload.datasetSize,
+                riskOfHypo: Boolean(payload.riskOfHypo),
+                stackingAlert: Boolean(payload.stackingAlert),
+                updatedAt: Date.now(),
+              };
+              localStorage.setItem('glikosense_cure_forecast', JSON.stringify(forecastSnapshot));
+              window.dispatchEvent(new CustomEvent('glikosense_forecast_update', { detail: forecastSnapshot }));
+            } catch(e) {}
+          }
           
           // Persistent Brain: save valid insights
           const hasEnoughData = !(payload.insights || []).some((i: string) => i.includes('Zbyt mało'));

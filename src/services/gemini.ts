@@ -120,7 +120,7 @@ async function callDirectGeminiModel(
     systemInstruction,
     temperature,
     responseMimeType,
-    thinkingLevel = "low",
+    thinkingLevel = "medium",
     timeoutMs = 25000,
   } = params;
 
@@ -132,7 +132,7 @@ async function callDirectGeminiModel(
           ...(systemInstruction ? { system_instruction: systemInstruction } : {}),
           ...(responseMimeType ? { response_mime_type: responseMimeType } : {}),
           generation_config: {
-            thinking_level: thinkingLevel,
+            thinking_level: thinkingLevel === "minimal" ? "medium" : thinkingLevel,
             ...(temperature !== undefined ? { temperature } : {}),
           },
         })
@@ -174,6 +174,7 @@ import i18n from "../i18n";
 import { auth } from "../lib/firebase";
 
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
+import { buildLocalIntelligenceSummary } from "./cureContextEngine";
 
 let genAITuple: { key: string; baseUrl?: string; client: GoogleGenAI } | null =
   null;
@@ -377,7 +378,7 @@ export const geminiService = {
           const text = await callDirectGeminiModel(client, {
             model,
             contents,
-            thinkingLevel: "low",
+            thinkingLevel: "medium",
             timeoutMs: 90000,
           });
 
@@ -496,9 +497,15 @@ export const geminiService = {
         minute: "2-digit",
       }),
     }));
-    const dietInfo = settings?.activeDiet
-      ? i18n.t('auto.dodatkowy_kontekst_uzytko', { defaultValue: "DODATKOWY KONTEKST: Użytkownik jest na diecie: {{var0}}. Skup się na ewaluacji tej diety.", var0: settings.activeDiet })
-      : "";
+    const localSummary = buildLocalIntelligenceSummary(logs, settings);
+    const dietInfo = [
+      settings?.activeDiet
+        ? i18n.t('auto.dodatkowy_kontekst_uzytko', { defaultValue: "DODATKOWY KONTEKST: Użytkownik jest na diecie: {{var0}}. Skup się na ewaluacji tej diety.", var0: settings.activeDiet })
+        : "",
+      localSummary ? `KONTEKST LOKALNY (GlikoSense & Cure):\n${localSummary}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
     const prompt = i18n.t('auto.jestes_ekspertem_diabetol_raport_okresowy', { defaultValue: "Jesteś ekspertem diabetologii systemu GlikoControl. Przeanalizuj rozłożoną w czasie próbkę danych z {{var0}} ({{var1}} wpisów): {{var2}}. {{var3}}\n    Stwórz {{var4}} Raport Postępów (obejmujący CAŁY TEN OKRES, od najstarszych do najnowszych powierzonych danych).\n    Struktura raportu (używaj HTML: <b>, <ul>, <li>, <br>):\n    1. <b>Podsumowanie Okresu</b> (ogólny stan, średni cukier).\n    2. <b>Największe Wyzwania</b> (momenty dnia z największymi wahaniami).\n    3. <b>Pozytywne Trendy</b> (co udało się poprawić).\n    4. <b>Cele na Kolejny Okres</b> (konkretne wskazówki).\n    Pisz merytorycznie, zwięźle, bez formatowania markdown (gwiazdek).", var0: days === 1 ? "OSTATNIEJ DOBY" : `OSTATNICH ${days} DNI`, var1: formattedLogs.length, var2: JSON.stringify(formattedLogs), var3: dietInfo, var4: periodName }) + " PAMIĘTAJ: " + i18n.t('ai_medical_disclaimer', { defaultValue: "Uwaga: O zmianie dawek insuliny decyduje wyłącznie lekarz. Sztuczna inteligencja pełni tylko funkcję doradczą." });
     return this.generateContent(prompt);
   },
@@ -862,7 +869,7 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
           responseText = await callDirectGeminiModel(client, {
             model,
             contents: "Ping",
-            thinkingLevel: "minimal",
+            thinkingLevel: "medium",
             timeoutMs: 25000,
           });
           if (responseText) {
@@ -991,7 +998,8 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
     ${langNote}
     ${dietRestriction}`;
     
-    systemInstruction += childSafetyClause + disclaimer;
+    const localContext = buildLocalIntelligenceSummary();
+    systemInstruction += (localContext ? `\nKONTEKST LOKALNY (GlikoSense):\n${localContext}` : "") + childSafetyClause + disclaimer;
 
     const creds = await getApiKey();
     const isProxyUrl =
@@ -1045,7 +1053,7 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
           contents: fullHistory,
           systemInstruction,
           temperature: 0.8,
-          thinkingLevel: "low",
+          thinkingLevel: "medium",
           timeoutMs: 25000,
         });
         if (text) {
@@ -1318,7 +1326,8 @@ Odpowiedz TYLKO czystym JSON-em:
     ${langNote}
     ${dietRestriction}`;
       
-    systemInstruction += disclaimer;
+    const localAssistantContext = buildLocalIntelligenceSummary(logs, settings);
+    systemInstruction += (localAssistantContext ? `\nKONTEKST LOKALNY (GlikoSense & Cure):\n${localAssistantContext}` : "") + disclaimer;
 
     let fullContents = [
       ...history,
@@ -1399,7 +1408,7 @@ Odpowiedz TYLKO czystym JSON-em:
           contents: fullContents,
           systemInstruction,
           temperature: 0.15,
-          thinkingLevel: "low",
+          thinkingLevel: "medium",
           timeoutMs: 25000,
         });
         if (text) {
@@ -1481,7 +1490,7 @@ Format JSON:
               contents: prompt,
               temperature: 0.2,
               responseMimeType: "application/json",
-              thinkingLevel: "low",
+              thinkingLevel: "medium",
               timeoutMs: 20000,
             });
             if (resultText) {

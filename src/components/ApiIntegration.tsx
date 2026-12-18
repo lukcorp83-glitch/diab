@@ -219,7 +219,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  return (
  <>
  {mode !== 'local' && (
- <div className="flex flex-col gap-3 p-5 bg-gradient-to-tr from-accent-50 to-indigo-50 dark:from-accent-900/10 dark:to-indigo-900/10 rounded-3xl border border-accent-100 dark:border-accent-800/30">
+ <div className="flex flex-col gap-3 p-5 bg-gradient-to-tr from-accent-50 to-indigo-50 dark:from-accent-900/10 dark:to-indigo-900/10 rounded-3xl border-0 shadow-sm">
  <div className="flex items-center gap-3 mb-2">
  <Network className="text-indigo-500" size={24} />
  <div>
@@ -236,7 +236,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  {localSecret ? (
  <div className="space-y-4">
  {/* Gotowy scalony link dla xDrip+ */}
- <div className="p-3.5 bg-indigo-50/70 dark:bg-indigo-950/40 rounded-2xl border border-indigo-200 dark:border-indigo-800/50 space-y-1.5">
+ <div className="p-3.5 bg-indigo-50/90 dark:bg-indigo-950/40 rounded-2xl border-0 shadow-xs space-y-1.5">
  <label className="text-[9px] font-black uppercase text-indigo-600 dark:text-indigo-400 block tracking-wider">
    ⭐ Pełny adres dla xDrip+ (wklej w pole Base URL)
  </label>
@@ -317,7 +317,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
   {/* KARTA METODA 2: TRANSMISJA LOKALNA XDRIP+ (BROADCAST INTENTS) */}
   {mode !== 'server' && (
   <>
-  <div className={cn("flex flex-col gap-3 p-5 bg-gradient-to-tr from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-3xl border border-amber-200 dark:border-amber-800/30", mode === 'all' && "mt-4")}>
+  <div className={cn("flex flex-col gap-3 p-5 bg-gradient-to-tr from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-3xl border-0 shadow-sm", mode === 'all' && "mt-4")}>
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
         <Radio className="text-amber-500 animate-pulse" size={24} />
@@ -348,7 +348,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
     </div>
 
     {/* Rozwijana instrukcja włączenia w xDrip+ */}
-    <div className="bg-white/80 dark:bg-slate-900/80 rounded-2xl border border-amber-200/80 dark:border-amber-800/80 overflow-hidden shadow-xs">
+    <div className="bg-white/90 dark:bg-slate-900/80 rounded-2xl border-0 overflow-hidden shadow-xs">
       <button
         type="button"
         onClick={() => setShowXdripGuide(prev => !prev)}
@@ -377,7 +377,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
             transition={{ duration: 0.2 }}
             className="px-4 pb-4 pt-1 space-y-2 text-[10px] text-slate-600 dark:text-slate-300 border-t border-amber-100 dark:border-amber-800/40"
           >
-            <div className="p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-slate-700/60 space-y-1">
+            <div className="p-2.5 bg-slate-100/85 dark:bg-slate-800/60 rounded-xl border-0 space-y-1">
               <div className="font-black text-slate-800 dark:text-slate-200 text-[10.5px]">
                 {t('auto.xdrip_broadcast_step1_title', { defaultValue: '1. Otwórz Ustawienia w xDrip+' })}
               </div>
@@ -386,7 +386,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
               </p>
             </div>
 
-            <div className="p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-slate-700/60 space-y-1">
+            <div className="p-2.5 bg-slate-100/85 dark:bg-slate-800/60 rounded-xl border-0 space-y-1">
               <div className="font-black text-slate-800 dark:text-slate-200 text-[10.5px]">
                 {t('auto.xdrip_broadcast_step2_title', { defaultValue: '2. Włącz suwak „Nadawaj lokalnie”' })}
               </div>
@@ -395,7 +395,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
               </p>
             </div>
 
-            <div className="p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-slate-700/60 space-y-1">
+            <div className="p-2.5 bg-slate-100/85 dark:bg-slate-800/60 rounded-xl border-0 space-y-1">
               <div className="font-black text-slate-800 dark:text-slate-200 text-[10.5px]">
                 {t('auto.xdrip_broadcast_step3_title', { defaultValue: '3. Włącz kompatybilne rozgłoszenia' })}
               </div>
@@ -409,7 +409,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
     </div>
   </div>
 
-  <div className="mt-4 flex flex-col gap-3 p-5 bg-gradient-to-tr from-emerald-50 to-teal-50 dark:from-emerald-900/10 dark:to-teal-900/10 rounded-3xl border border-emerald-100 dark:border-emerald-800/30">
+  <div className="mt-4 flex flex-col gap-3 p-5 bg-gradient-to-tr from-emerald-50 to-teal-50 dark:from-emerald-900/10 dark:to-teal-900/10 rounded-3xl border-0 shadow-sm">
  <div className="flex items-center gap-3 mb-2">
  <BellRing className="text-emerald-500" size={24} />
  <div>
@@ -421,7 +421,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  
  {t('auto.glikocontrol_może_odczytywać_twój_p', { defaultValue: i18n.t('auto.glikocontrol_moze_odczyty', { defaultValue: "GlikoControl może odczytywać Twój poziom cukru i insulinę aktywną bezpośrednio z powiadomień systemowych innych aplikacji w tle (bez użycia internetu)." }) })}
  </div>
- <div className="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+ <div className="flex items-center justify-between bg-white/95 dark:bg-slate-900/85 p-4 rounded-2xl border-0 shadow-xs">
  <div>
  <h4 className="text-[11px] font-bold dark:text-white mb-1">{t('auto.dostęp_do_powiadomień', { defaultValue: i18n.t('auto.dostep_do_powiadomien', { defaultValue: "Dostęp do powiadomień" }) })}</h4>
  <p className="text-[9px] text-slate-500 font-medium">{t('auto.status', { defaultValue: 'Status:' })} {notificationEnabled ? <span className="text-emerald-500 font-bold">{t('auto.włączony', { defaultValue: i18n.t('auto.wlaczony', { defaultValue: "WŁĄCZONY" }) })}</span> : <span className="text-rose-500 font-bold">{t('auto.wyłączony', { defaultValue: i18n.t('auto.wylaczony', { defaultValue: "WYŁĄCZONY" }) })}</span>}</p>
@@ -432,7 +432,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  </div>
 
   {/* Rozwijany boks instrukcji krok po kroku */}
-  <div className="bg-white/80 dark:bg-slate-900/80 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-xs transition-all">
+  <div className="bg-white/90 dark:bg-slate-900/80 rounded-2xl border-0 overflow-hidden shadow-xs transition-all">
     <button 
       type="button"
       onClick={() => setShowGuide(prev => !prev)}
@@ -461,12 +461,12 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
           transition={{ duration: 0.2 }}
           className="px-4 pb-4 pt-1 space-y-2.5 text-[10px] text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800/60"
         >
-          <div className="p-2.5 bg-emerald-500/10 dark:bg-emerald-500/5 rounded-xl border border-emerald-500/20 text-emerald-800 dark:text-emerald-300 leading-relaxed font-medium">
+          <div className="p-2.5 bg-emerald-500/10 dark:bg-emerald-500/10 rounded-xl border-0 text-emerald-800 dark:text-emerald-300 leading-relaxed font-medium">
             {t('auto.instrukcja_opis_celu', { defaultValue: 'GlikoControl odczytuje cukier i insulinę bezpośrednio z paska powiadomień telefonu (LibreLink, xDrip+, Juggluco, Dexcom, MiniMed) w 100% offline, bez internetu.' })}
           </div>
 
           {/* Krok 1 - Kluczowy dla Android 13+ */}
-          <div className="p-2.5 bg-amber-50 dark:bg-amber-900/10 rounded-xl border border-amber-200 dark:border-amber-800/40 space-y-1">
+          <div className="p-2.5 bg-amber-50/90 dark:bg-amber-900/20 rounded-xl border-0 space-y-1">
             <div className="flex items-center gap-1.5 font-black text-amber-800 dark:text-amber-400 text-[10.5px]">
               <ShieldAlert size={13} className="shrink-0 text-amber-600" />
               <span>{t('auto.krok1_tytul', { defaultValue: '1. Odblokuj „Ograniczone ustawienia” (Android 13, 14, 15)' })}</span>
@@ -477,7 +477,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
           </div>
 
           {/* Krok 2 */}
-          <div className="p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-slate-700/60 space-y-1">
+          <div className="p-2.5 bg-slate-100/85 dark:bg-slate-800/60 rounded-xl border-0 space-y-1">
             <div className="font-black text-slate-800 dark:text-slate-200 text-[10.5px]">
               {t('auto.krok2_tytul', { defaultValue: '2. Włącz Dostęp do Powiadomień' })}
             </div>
@@ -487,7 +487,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
           </div>
 
           {/* Krok 3 */}
-          <div className="p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-slate-700/60 space-y-1">
+          <div className="p-2.5 bg-slate-100/85 dark:bg-slate-800/60 rounded-xl border-0 space-y-1">
             <div className="font-black text-slate-800 dark:text-slate-200 text-[10.5px]">
               {t('auto.krok3_tytul', { defaultValue: '3. Włącz stałe powiadomienie w aplikacji sensora' })}
             </div>
@@ -497,7 +497,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
           </div>
 
           {/* Krok 4 */}
-          <div className="p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200/60 dark:border-slate-700/60 space-y-1">
+          <div className="p-2.5 bg-slate-100/85 dark:bg-slate-800/60 rounded-xl border-0 space-y-1">
             <div className="font-black text-slate-800 dark:text-slate-200 text-[10.5px]">
               {t('auto.krok4_tytul', { defaultValue: '4. Ustaw baterię na „Bez ograniczeń”' })}
             </div>
@@ -511,7 +511,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
   </div>
 
  {notificationEnabled && (
- <div className="mt-2 bg-white/40 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200/50 dark:border-slate-800/50">
+ <div className="mt-2 bg-white/75 dark:bg-slate-900/65 p-4 rounded-2xl border-0 shadow-xs">
  <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center justify-between">
  <span>{t('auto.dziennik_powiadomień_na_żywo', { defaultValue: i18n.t('auto.dziennik_powiadomien_na_z', { defaultValue: "Dziennik Powiadomień (Na Żywo)" }) })}</span>
  {debugLogs.length > 0 && (

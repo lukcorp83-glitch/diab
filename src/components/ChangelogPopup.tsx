@@ -36,7 +36,7 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.92, y: 20 }}
         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-        className="relative w-full max-w-md bg-white dark:bg-gradient-to-b dark:from-slate-900 dark:to-slate-950 rounded-[2.2rem] overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-2xl shadow-emerald-950/20 flex flex-col"
+        className="relative w-full max-w-md bg-white dark:bg-gradient-to-b dark:from-slate-900 dark:to-slate-950 rounded-[2.2rem] overflow-hidden border-0 shadow-2xl shadow-emerald-950/20 flex flex-col"
         id="changelog-popup-container"
       >
         {/* Glow & animated top accent */}
@@ -126,7 +126,7 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.08 + idx * 0.06 }}
-                className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-white/5 hover:border-emerald-500/20 transition-all shadow-sm group"
+                className="flex items-center gap-4 p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/55 border-0 transition-all shadow-xs group"
               >
                 <div className={cn(
                   "shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 shadow-sm",

@@ -297,7 +297,7 @@ export default function MealBattleModal({
             <div className="grid grid-cols-2 gap-2.5 relative">
               
               {/* KAFEL DANIE A */}
-              <div className="p-3.5 rounded-3xl bg-gradient-to-br from-violet-500/10 via-violet-500/5 to-white/80 dark:from-violet-950/30 dark:via-slate-900 dark:to-slate-900 border-2 border-violet-500/40 shadow-sm flex flex-col justify-between gap-2 relative overflow-hidden">
+              <div className="p-3.5 rounded-3xl bg-gradient-to-br from-violet-500/12 via-violet-500/5 to-white/90 dark:from-violet-950/35 dark:via-slate-900 dark:to-slate-900 border-0 shadow-[0_8px_20px_-6px_rgba(139,92,246,0.22)] flex flex-col justify-between gap-2 relative overflow-hidden">
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-0.5 rounded-full bg-violet-600 text-white text-[9.5px] font-black uppercase tracking-wider shadow-xs">
                     Danie A
@@ -333,7 +333,7 @@ export default function MealBattleModal({
               </button>
 
               {/* KAFEL DANIE B */}
-              <div className="p-3.5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-white/80 dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 border-2 border-emerald-500/40 shadow-sm flex flex-col justify-between gap-2 relative overflow-hidden">
+              <div className="p-3.5 rounded-3xl bg-gradient-to-br from-emerald-500/12 via-emerald-500/5 to-white/90 dark:from-emerald-950/35 dark:via-slate-900 dark:to-slate-900 border-0 shadow-[0_8px_20px_-6px_rgba(16,185,129,0.22)] flex flex-col justify-between gap-2 relative overflow-hidden">
                 <div className="flex items-center justify-between">
                   <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] font-black uppercase tracking-wider shadow-xs">
                     Danie B
@@ -360,7 +360,7 @@ export default function MealBattleModal({
             </div>
 
             {/* 2. SZYBKI ROZWIJANY SELEKTOR WIZUALNY POSIŁKÓW (BEZ ŻADNYCH BRZYDKICH SELECTÓW!) */}
-            <div className="p-3.5 rounded-3xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+            <div className="p-3.5 rounded-3xl bg-slate-100/85 dark:bg-slate-800/65 border-0 shadow-xs space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Utensils size={14} className="text-slate-400" />
@@ -511,7 +511,7 @@ export default function MealBattleModal({
             </div>
 
             {/* 3. WYKRES SVG ZE WSPÓLNYMI KRZYWYMI POPOSIŁKOWYMI */}
-            <div className="p-3.5 sm:p-4 rounded-3xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 relative">
+            <div className="p-3.5 sm:p-4 rounded-3xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs relative">
               <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1 px-1">
                 <div className="flex items-center gap-3">
                   <span className="flex items-center gap-1 text-violet-600 dark:text-violet-400">
@@ -628,7 +628,7 @@ export default function MealBattleModal({
 
               {/* Dymek szczegółów wybranego punktu czasu */}
               {hoveredIndex !== null && (
-                <div className="mt-2 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-between text-xs font-black animate-fade-in">
+                <div className="mt-2 p-2 rounded-xl bg-white/95 dark:bg-slate-900/90 border-0 shadow-sm flex items-center justify-between text-xs font-black animate-fade-in">
                   <span className="text-slate-500 font-bold">W {timeLabels[hoveredIndex]}:</span>
                   <span className="text-violet-600">Danie A: {trajectoryA[hoveredIndex]} mg/dL</span>
                   <span className="text-emerald-600">Danie B: {trajectoryB[hoveredIndex]} mg/dL</span>
@@ -639,7 +639,7 @@ export default function MealBattleModal({
 
             {/* 4. METRYKI BEZPOŚREDNIE (HEAD-TO-HEAD STATS) */}
             <div className="grid grid-cols-3 gap-2">
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 flex flex-col items-center text-center">
+              <div className="p-3 rounded-2xl bg-slate-100/85 dark:bg-slate-800/55 border-0 shadow-xs flex flex-col items-center text-center">
                 <span className="text-[8.5px] font-black text-slate-400 uppercase tracking-tight">Szczyt (Peak)</span>
                 <div className="flex items-center gap-1.5 my-0.5">
                   <span className="text-xs font-black text-violet-600">{peakA}</span>
@@ -651,7 +651,7 @@ export default function MealBattleModal({
                 </span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 flex flex-col items-center text-center">
+              <div className="p-3 rounded-2xl bg-slate-100/85 dark:bg-slate-800/55 border-0 shadow-xs flex flex-col items-center text-center">
                 <span className="text-[8.5px] font-black text-slate-400 uppercase tracking-tight">Czas do szczytu</span>
                 <div className="flex items-center gap-1.5 my-0.5">
                   <span className="text-xs font-black text-violet-600">{peakTimeA}</span>
@@ -663,7 +663,7 @@ export default function MealBattleModal({
                 </span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 flex flex-col items-center text-center">
+              <div className="p-3 rounded-2xl bg-slate-100/85 dark:bg-slate-800/55 border-0 shadow-xs flex flex-col items-center text-center">
                 <span className="text-[8.5px] font-black text-slate-400 uppercase tracking-tight">Stabilność</span>
                 <div className="flex items-center gap-1.5 my-0.5">
                   <span className="text-xs font-black text-violet-600">{mealA.toleranceScore}%</span>

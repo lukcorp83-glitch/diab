@@ -414,7 +414,7 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
               className="relative z-50 p-3 sm:p-4 md:px-8 pt-safe flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-black/95 via-black/70 to-transparent"
             >
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-white/10 border-0 backdrop-blur-md">
                   {(['amber', 'red', 'emerald', 'white'] as ColorTheme[]).map((theme) => {
                     const colors: Record<ColorTheme, string> = {
                       amber: 'bg-amber-400',
@@ -438,7 +438,7 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
                 </div>
 
                 {/* Szybkie poziomy jasności (widoczne także na telefonie) */}
-                <div className="flex items-center gap-1 p-1 rounded-2xl bg-white/5 border border-white/10 text-[10px] font-bold">
+                <div className="flex items-center gap-1 p-1 rounded-2xl bg-white/10 border-0 text-[10px] font-bold">
                   {[0.15, 0.35, 0.7, 1.0].map((level) => (
                     <button
                       key={level}
@@ -589,7 +589,7 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
                         {trendInfo.arrow}
                       </span>
                       {lastGlucoseLog.delta !== undefined && lastGlucoseLog.delta !== null && (
-                        <span className={cn('text-xs sm:text-sm font-black font-mono mt-1', themeClasses.dim)}>
+                        <span className={cn('text-xs sm:text-sm font-black font-mono mt-1', themeClasses.secondary)}>
                           {Number(lastGlucoseLog.delta) > 0 ? `+${lastGlucoseLog.delta}` : lastGlucoseLog.delta}
                         </span>
                       )}
@@ -599,7 +599,16 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
                   <div className="flex items-center gap-3 mt-2">
                     {/* Wiek odczytu */}
                     {glucoseAgeMinutes !== null && (
-                      <span className={cn('text-xs font-bold uppercase tracking-wider', themeClasses.dim)}>
+                      <span
+                        className={cn(
+                          'text-xs sm:text-sm font-black uppercase tracking-wider px-2.5 py-0.5 rounded-lg border',
+                          glucoseAgeMinutes > 15
+                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/35'
+                            : glucoseAgeMinutes > 10
+                              ? 'bg-amber-500/20 text-amber-200 border-amber-500/35'
+                              : cn('bg-white/10 border-white/15', themeClasses.primary)
+                        )}
+                      >
                         {glucoseAgeMinutes === 0
                           ? t('nightstand.just_now', { defaultValue: 'Przed chwilą' })
                           : `${glucoseAgeMinutes} min ${t('nightstand.ago', { defaultValue: 'temu' })}`}

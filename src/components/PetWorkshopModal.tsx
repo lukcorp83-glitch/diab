@@ -95,8 +95,8 @@ export default function PetWorkshopModal({
   return (
     <div className="space-y-4">
       {/* Podgląd towarzysza w ciepłej drewniano-pergaminowej ramce */}
-      <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[#f7efe0] dark:bg-slate-800/70 border-2 border-amber-800/20 dark:border-amber-500/20 shadow-sm">
-        <div className="w-16 h-16 rounded-2xl bg-[#fffaf0] dark:bg-slate-900/80 border border-amber-800/15 flex items-center justify-center shrink-0 shadow-inner">
+      <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[#f7efe0] dark:bg-slate-800/70 border-0 shadow-sm">
+        <div className="w-16 h-16 rounded-2xl bg-[#fffaf0] dark:bg-slate-900/80 border-0 flex items-center justify-center shrink-0 shadow-inner">
           <GlikoPetAvatar
             mood="happy"
             level={level}
@@ -126,7 +126,7 @@ export default function PetWorkshopModal({
       </div>
 
       {/* 3 Zakładki Warsztatu w stylu drewniano-pergaminowym */}
-      <div className="grid grid-cols-3 gap-1 bg-[#efe4ce] dark:bg-slate-800/70 p-1 rounded-xl border border-amber-800/15 dark:border-white/10">
+      <div className="grid grid-cols-3 gap-1 bg-[#efe4ce] dark:bg-slate-800/70 p-1 rounded-xl border-0 shadow-xs">
         <button
           type="button"
           onClick={() => setTab('look')}
@@ -352,7 +352,7 @@ export default function PetWorkshopModal({
                     )}
                   >
                     <div className="flex flex-col items-center gap-1">
-                      <div className="w-11 h-11 flex items-center justify-center bg-[#fffaf0] dark:bg-slate-900/70 border border-amber-800/15 rounded-xl shadow-sm text-2xl">
+                      <div className="w-11 h-11 flex items-center justify-center bg-[#fffaf0] dark:bg-slate-900/70 border-0 rounded-xl shadow-sm text-2xl">
                         {acc.icon}
                       </div>
                       <p className="text-[11px] font-black text-amber-950 dark:text-white leading-tight mt-0.5">
@@ -416,7 +416,7 @@ export default function PetWorkshopModal({
                     )}
                   >
                     <div className="flex flex-col items-center gap-1">
-                      <div className="w-11 h-11 flex items-center justify-center bg-[#fffaf0] dark:bg-slate-900/70 border border-amber-800/15 rounded-xl shadow-sm text-2xl">
+                      <div className="w-11 h-11 flex items-center justify-center bg-[#fffaf0] dark:bg-slate-900/70 border-0 rounded-xl shadow-sm text-2xl">
                         {g.icon}
                       </div>
                       <p className="text-[11px] font-black text-amber-950 dark:text-white leading-tight mt-0.5">
@@ -469,13 +469,13 @@ export default function PetWorkshopModal({
           </div>
 
           {/* Slot Wyposażony sprzęt (jak na grafice Wyprawy Odkrywcy) */}
-          <div className="p-3 rounded-2xl bg-[#efe4ce] dark:bg-slate-800/80 border-2 border-amber-800/20 dark:border-white/10 flex items-center justify-between">
+          <div className="p-3 rounded-2xl bg-[#efe4ce] dark:bg-slate-800/80 border-0 shadow-xs flex items-center justify-between">
             <span className="text-[10px] font-black uppercase tracking-wider text-amber-950 dark:text-slate-300">
               {t('pet_v2.equipped_slot_label', { defaultValue: 'Wyposażony sprzęt' })}
             </span>
             <div className="flex items-center gap-1.5">
               {accessoryId !== 'none' && (
-                <span className="w-8 h-8 rounded-xl bg-[#fffaf0] dark:bg-slate-900 border border-amber-800/20 flex items-center justify-center text-base shadow-sm">
+                <span className="w-8 h-8 rounded-xl bg-[#fffaf0] dark:bg-slate-900 border-0 flex items-center justify-center text-base shadow-sm">
                   {PET_GEAR_ACCESSORIES.find((a) => a.id === accessoryId)?.icon || '🐾'}
                 </span>
               )}

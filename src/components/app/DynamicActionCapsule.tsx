@@ -359,11 +359,11 @@ export function DynamicActionCapsule({
             : capsuleState === 'prebolus'
             ? (preBolusState.remainingSeconds > 0 && !preBolusState.isReady)
               ? preBolusState.trendDropDetected
-                ? "bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 shadow-2xl shadow-sky-500/40 border border-sky-300/30"
-                : "bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 shadow-2xl shadow-orange-500/40 border border-orange-300/30"
-              : "bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 shadow-2xl shadow-emerald-500/40 border border-emerald-300/30"
+                ? "bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 shadow-2xl shadow-sky-500/40 border-0"
+                : "bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 shadow-2xl shadow-orange-500/40 border-0"
+              : "bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 shadow-2xl shadow-emerald-500/40 border-0"
             : capsuleState === 'unlinked'
-            ? "shadow-xl border border-white/15"
+            ? "shadow-xl border-0"
             : capsuleState === 'absorbing'
             ? "bg-amber-600 shadow-lg shadow-amber-500/30 cursor-pointer"
             : cn(
@@ -460,7 +460,7 @@ export function DynamicActionCapsule({
                     <button
                       key={s.id}
                       onClick={() => { Haptics.selection(); onQuickAdd(s); setDismissed(true); }}
-                      className="shrink-0 flex items-center gap-2 bg-black/20 hover:bg-black/30 active:scale-95 transition-all rounded-2xl px-3 py-2 border border-white/10"
+                      className="shrink-0 flex items-center gap-2 bg-black/20 hover:bg-black/30 active:scale-95 transition-all rounded-2xl px-3 py-2 border-0"
                     >
                       <span className="text-xl leading-none">{s.icon || '🥤'}</span>
                       <div className="flex flex-col items-start justify-center">

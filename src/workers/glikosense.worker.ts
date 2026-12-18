@@ -554,7 +554,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       return;
     }
     
-    const resampledGlucose: { timestamp: number, value: number, trend: number }[] = [];
+    const resampledGlucose: { timestamp: number, value: number, trend: number, isRealCgm?: boolean }[] = [];
     let startTime = glucoseLogsOrig[0].timestamp || new Date(glucoseLogsOrig[0].createdAt).getTime();
     if (startTime < cutoffTime) startTime = cutoffTime;
     const endTime = glucoseLogsOrig[glucoseLogsOrig.length - 1].timestamp || new Date(glucoseLogsOrig[glucoseLogsOrig.length - 1].createdAt).getTime();
@@ -571,11 +571,14 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       if (before && after) {
         const t1 = beforeTime, t2 = after.timestamp || new Date(after.createdAt).getTime();
         const v1 = before.value || before.bg, v2 = after.value || after.bg;
-        resampledGlucose.push({ timestamp: t, value: v1 + (v2 - v1) * ((t - t1) / (t2 - t1)), trend: 0 });
+        const gapMs = Math.min(Math.abs(t - t1), Math.abs(t2 - t));
+        resampledGlucose.push({ timestamp: t, value: v1 + (v2 - v1) * ((t - t1) / (t2 - t1)), trend: 0, isRealCgm: gapMs <= 25 * 60 * 1000 });
       } else if (before) {
-        resampledGlucose.push({ timestamp: t, value: before.value || before.bg, trend: 0 });
+        const gapMs = Math.abs(t - beforeTime);
+        resampledGlucose.push({ timestamp: t, value: before.value || before.bg, trend: 0, isRealCgm: gapMs <= 25 * 60 * 1000 });
       }
-      if (resampledGlucose.length > 2016) break;
+      const maxGridPoints = mode === 'full' ? 4032 : 2016;
+      if (resampledGlucose.length > maxGridPoints) break;
     }
     
     if (resampledGlucose.length === 0) {
@@ -788,7 +791,14 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
           ]));
       }
 
+      const sampleDate = new Date(resampledGlucose[i].timestamp);
+      const dayKey = `${sampleDate.getFullYear()}-${String(sampleDate.getMonth() + 1).padStart(2, '0')}-${String(sampleDate.getDate()).padStart(2, '0')}`;
+      const windowHasGap = resampledGlucose
+        .slice(Math.max(0, i - sequence.length), Math.min(resampledGlucose.length, i + 37))
+        .some((pt) => pt.isRealCgm === false);
       dataset.push({
+          dayKey,
+          hasGap: windowHasGap,
           inputs: sequence, 
           output: [
               resampledGlucose[i + 3].value / 400, resampledGlucose[i + 6].value / 400, resampledGlucose[i + 9].value / 400,
@@ -848,10 +858,47 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         } catch (synErr) {}
     }
 
-    const trainingDataset = dataset.slice(-200); // Zwiększono z 50 paczek
+    // Selekcja jakości dni (Cure -> GlikoSense): preferuj dni z kompletnymi wpisami posiłków/bolusów
+    const activeLoggedDays = new Set<string>();
+    for (const l of logs) {
+      if (l.type === 'meal' || l.type === 'bolus') {
+        const ts = typeof l.timestamp === 'number' ? l.timestamp : new Date(l.createdAt || 0).getTime();
+        if (ts > 0 && !isNaN(ts)) {
+          const d = new Date(ts);
+          activeLoggedDays.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+        }
+      }
+    }
+    const noGapDataset = dataset.filter((d: any) => !d.hasGap);
+    const basePool = noGapDataset.length >= 20 ? noGapDataset : dataset;
+    const qualityFiltered = activeLoggedDays.size >= 3
+      ? basePool.filter((d: any) => d.dayKey && activeLoggedDays.has(d.dayKey))
+      : basePool;
+    const trainLimit = mode === 'full' ? 600 : 200;
+    const trainingDataset = (qualityFiltered.length >= 30 ? qualityFiltered : basePool).slice(-trainLimit);
     let shouldTrain = force || !isModelLoaded || (mode === 'full' && (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000));
 
     if (shouldTrain && trainingDataset.length > 0) {
+        const evalHoldout = mode === 'full' && isModelLoaded && trainingDataset.length >= 25
+          ? trainingDataset.slice(-Math.max(5, Math.floor(trainingDataset.length * 0.2)))
+          : null;
+        const measureHoldoutMae = (): number | null => {
+          if (!evalHoldout) return null;
+          let mae: number | null = null;
+          tf.tidy(() => {
+            const holdInputs = tf.tensor3d(evalHoldout.map((d: any) => d.inputs), [evalHoldout.length, activeTopology === 'v4_tcn' ? 36 : 6, 20]);
+            const preds = model.predict(holdInputs, { batchSize: 32 }) as tf.Tensor;
+            const arr = preds.dataSync();
+            let errSum = 0;
+            for (let j = 0; j < evalHoldout.length; j++) {
+              errSum += Math.abs(arr[j * 8 + 3] - evalHoldout[j].output[3]);
+            }
+            mae = (errSum / evalHoldout.length) * 400;
+          });
+          return mae;
+        };
+
+        const prevHoldoutMae = measureHoldoutMae();
         const inputsTensor = tf.tensor3d(trainingDataset.map(d => d.inputs), [trainingDataset.length, activeTopology === 'v4_tcn' ? 36 : 6, 20]);
         const outputTensor = tf.tensor2d(trainingDataset.map(d => d.output));
         try {
@@ -883,7 +930,13 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         inputsTensor.dispose(); outputTensor.dispose();
         
         self.postMessage({ type: 'storage_update', payload: { key: 'glikosense_last_train_time', value: Date.now().toString() } });
-        if (mode === 'full') { try { await model.save(dbModelPath); } catch(err) {} }
+        if (mode === 'full') {
+          const nextHoldoutMae = measureHoldoutMae();
+          const shouldSaveWeights = prevHoldoutMae === null || nextHoldoutMae === null || nextHoldoutMae <= prevHoldoutMae * 1.05;
+          if (shouldSaveWeights) {
+            try { await model.save(dbModelPath); } catch(err) {}
+          }
+        }
     }
 
 

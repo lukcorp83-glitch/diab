@@ -195,7 +195,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
 
  <div className="space-y-4">
  {/* Language Selector */}
- <div className="group flex items-center justify-between p-5 bg-blue-50 dark:bg-blue-500/5 rounded-[2rem] border border-blue-100 dark:border-blue-900/20 transition-all hover:shadow-md">
+ <div className="group flex items-center justify-between p-5 bg-blue-50/90 dark:bg-blue-500/10 rounded-[2rem] border-0 shadow-xs transition-all hover:shadow-md">
  <div className="flex items-center gap-4">
  <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 text-blue-500 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
  <Globe size={22} />
@@ -234,7 +234,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
 
  {/* Toggles */}
  <div className="grid grid-cols-1 gap-3">
- <div className="group flex items-center justify-between p-5 bg-amber-50 dark:bg-amber-500/5 rounded-[2rem] border border-amber-100 dark:border-amber-900/20 transition-all hover:shadow-md">
+ <div className="group flex items-center justify-between p-5 bg-amber-50/90 dark:bg-amber-500/10 rounded-[2rem] border-0 shadow-xs transition-all hover:shadow-md">
  <div className="flex items-center gap-4">
  <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
  <Baby size={22} />
@@ -1411,7 +1411,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
  className="overflow-hidden pt-4 space-y-4 text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed text-left"
  >
- <div className="p-4 bg-slate-100/50 dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+ <div className="p-4 bg-slate-100/80 dark:bg-slate-900/60 rounded-2xl border-0 shadow-xs space-y-3">
  <p>
  <span className="font-black text-slate-700 dark:text-slate-200 uppercase text-[9px]">
  
@@ -1442,7 +1442,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {/* Logout Card */}
- <div className="bg-rose-500/10 p-5 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border border-rose-500/20 text-center space-y-4 shadow-xl">
+ <div className="bg-rose-500/10 p-5 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border-0 text-center space-y-4 shadow-xl">
  <div className="w-16 h-16 bg-rose-500 text-white rounded-[1.5rem] flex items-center justify-center mx-auto shadow-[0_10px_40px_-10px_rgba(244,63,94,0.5)]">
  <LogOut size={32} />
  </div>

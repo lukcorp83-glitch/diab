@@ -211,7 +211,7 @@ export default function NotebookManager() {
             initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 15 }}
-            className="w-full h-full sm:h-[88vh] sm:max-w-md bg-white dark:bg-slate-900 rounded-[2rem] shadow-2xl relative z-10 border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden"
+            className="w-full h-full sm:h-[88vh] sm:max-w-md bg-white dark:bg-slate-900 rounded-[2rem] shadow-2xl relative z-10 border-0 flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/80 dark:bg-slate-950/60 backdrop-blur-md shrink-0">
@@ -269,7 +269,7 @@ export default function NotebookManager() {
             {/* Lista notatek */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-100/30 dark:bg-slate-950/30">
               {notes.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-10 mt-4 bg-gradient-to-b from-slate-50/50 to-slate-100/50 dark:from-slate-800/10 dark:to-slate-900/10 rounded-[2.5rem] border-2 border-dashed border-slate-200/60 dark:border-slate-800/60 opacity-90 backdrop-blur-sm mx-2">
+                <div className="flex flex-col items-center justify-center p-10 mt-4 bg-gradient-to-b from-slate-100/75 to-slate-200/55 dark:from-slate-800/35 dark:to-slate-900/35 rounded-[2.5rem] border-0 shadow-xs opacity-90 backdrop-blur-sm mx-2">
                   <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/30 flex items-center justify-center mb-3 shadow-inner ring-1 ring-blue-100 dark:ring-blue-900/50">
                     <Book size={22} className="text-blue-500" />
                   </div>
@@ -286,7 +286,7 @@ export default function NotebookManager() {
                     initial={{ opacity: 0, y: 10 }} 
                     animate={{ opacity: 1, y: 0 }} 
                     key={note.id} 
-                    className="p-4 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-xs relative group flex flex-col justify-between gap-2.5 transition-all"
+                    className="p-4 rounded-2xl bg-white/95 dark:bg-slate-800/90 border-0 shadow-sm relative group flex flex-col justify-between gap-2.5 transition-all"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-xs md:text-sm font-medium text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-relaxed flex-1">

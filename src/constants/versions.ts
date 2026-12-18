@@ -14,12 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.9';
+export const CURRENT_VERSION = '7.0.10';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.10",
+    date: "2026-12-19",
+    title: "Styl 2.0 Bez Ramek, Synergia Cure × GlikoSense × Gemini 4 i Eksport AI",
+    changes: [
+      "Odświeżono Profil, Ustawienia, Raporty AI, Bazę produktów, Treningi, Towarzysza Gliko oraz modale do bezramkowego stylu 2.0 z separacją warstw tła",
+      "Połączono GlikoSense, Cure i Gemini 4: historia stabilności posiłków widoczna już w skanerze zdjęć i menu, obserwacja trendu przy wysokiej pewności modelu oraz wspólny kontekst dla czatu i raportów",
+      "Ulepszono GlikoSense 4.1 bez utraty wyuczonych wag: filtr luk CGM (> 25 min), pełne 14 dni (600 próbek) w trybie full oraz ochrona wag przed pogorszeniem",
+      "Naprawiono obsługę modeli Gemini 4 (poziom myślenia medium) oraz dodano eksport czystych danych treningowych AI (JSON) i naprawiono zapis logów w kopii lokalnej"
+    ]
+  },
   {
     version: "7.0.9",
     date: "2026-12-18",
@@ -68,22 +79,21 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Odświeżono Historię (wyszukiwarka, filtr dni, nagłówki dat, czystsze karty), Bazę produktów, Czat AI i Centrum Powiadomień (9+, Wstecz, Wyczyść wszystko)",
       "Dodano pasek postępu pobierania aktualizacji, skanowanie etykiet z aparatu oraz diagnostykę testu klucza Gemini AI"
     ]
-  },
-  {
-    version: "7.0.5",
-    date: "2026-12-14",
-    title: "Karuzela 2.0 (Kroki, Nawodnienie), Leki 1-Tap i Nowe Zakładki «Połączenia»",
-    changes: [
-      "Dodano poziomą karuzelę w Dashboard 2.0: Kroki dzisiaj, Bilans dnia, Nawodnienie (+250 ml), Miejsce wkłucia oraz Aktywność",
-      "Dodano warunkową kartę Leków w Dashboard 2.0 oraz przypomnienia o lekach 1-tap na górnym pasku «W skrócie»",
-      "Osadzono Dziennik bezpośrednio w menu «Więcej» z górnym paskiem skrótów i dodano strzałki przewijania paska na komputerze",
-      "Odświeżono wygląd i sprężyste animacje przełącznika zakładek (SegmentedButton) w Osprzęcie, Ustawieniach i Połączeniach",
-      "Przemianowano «Integracje» na «Połączenia» z podziałem na 3 zakładki (Chmura, Na telefonie, Serwer i AI) oraz podpięto bezpośrednie skoki z pigułek do Osprzętu"
-    ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.10",
+    date: "2026-12-19",
+    title: "Styl 2.0 Bez Ramek, Synergia Cure × GlikoSense × Gemini 4 i Eksport AI",
+    changes: [
+      "Odświeżono Profil, Ustawienia, Raporty AI, Bazę produktów, Treningi, Towarzysza Gliko oraz modale do bezramkowego stylu 2.0 z separacją warstw tła",
+      "Połączono GlikoSense, Cure i Gemini 4: historia stabilności posiłków widoczna już w skanerze zdjęć i menu, obserwacja trendu przy wysokiej pewności modelu oraz wspólny kontekst dla czatu i raportów",
+      "Ulepszono GlikoSense 4.1 bez utraty wyuczonych wag: filtr luk CGM (> 25 min), pełne 14 dni (600 próbek) w trybie full oraz ochrona wag przed pogorszeniem",
+      "Naprawiono obsługę modeli Gemini 4 (poziom myślenia medium) oraz dodano eksport czystych danych treningowych AI (JSON) i naprawiono zapis logów w kopii lokalnej"
+    ]
+  },
   {
     version: "7.0.9",
     date: "2026-12-18",
@@ -131,18 +141,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Zsynchronizowano nawodnienie (1 szklanka = 250 ml) między górną pigułką a karuzelą oraz dodano przycisk «-»",
       "Odświeżono Historię (wyszukiwarka, filtr dni, nagłówki dat, czystsze karty), Bazę produktów, Czat AI i Centrum Powiadomień (9+, Wstecz, Wyczyść wszystko)",
       "Dodano natywny pasek postępu pobierania pliku APK (Android DownloadManager), skanowanie etykiet z aparatu oraz diagnostykę testu klucza Gemini AI"
-    ]
-  },
-  {
-    version: "7.0.5",
-    date: "2026-12-14",
-    title: "Karuzela 2.0 (Kroki, Nawodnienie), Leki 1-Tap i Nowe Zakładki «Połączenia»",
-    changes: [
-      "Dodano poziomą karuzelę w Dashboard 2.0: Kroki dzisiaj, Bilans dnia, Nawodnienie (+250 ml), Miejsce wkłucia oraz Aktywność",
-      "Dodano warunkową kartę Leków w Dashboard 2.0 oraz przypomnienia o lekach 1-tap na górnym pasku «W skrócie»",
-      "Osadzono Dziennik bezpośrednio w menu «Więcej» z górnym paskiem skrótów i dodano strzałki przewijania paska na komputerze",
-      "Odświeżono wygląd i sprężyste animacje przełącznika zakładek (SegmentedButton) oraz przemianowano «Integracje» na «Połączenia» (3 zakładki)",
-      "Usunięto 4 nieużywane uprawnienia Health Connect z AndroidManifest.xml"
     ]
   }
 ];

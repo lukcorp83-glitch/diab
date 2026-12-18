@@ -267,7 +267,7 @@ export const MealPlateModals = (props: any) => {
  
  {t('auto.dodaj', { defaultValue: 'Dodaj:' })} {selectedProduct.name}
  </h2>
- <div className="bg-slate-100/80 dark:bg-slate-800/70 p-6 rounded-[1.75rem] border border-slate-200/60 dark:border-white/[0.06] mb-5 text-center">
+ <div className="bg-slate-100/85 dark:bg-slate-800/70 p-6 rounded-[1.75rem] border-0 shadow-xs mb-5 text-center">
  <input
  type="number"
  pattern="[0-9]*"
@@ -294,7 +294,7 @@ export const MealPlateModals = (props: any) => {
  "flex-1 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer active:scale-95",
  weightInput === w
  ? "bg-accent-600 text-white shadow-sm"
- : "bg-white/90 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-white/[0.06] hover:bg-white dark:hover:bg-slate-800"
+ : "bg-white/90 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border-0 shadow-xs hover:bg-white dark:hover:bg-slate-800"
  )}
  >
  {w}g
@@ -380,7 +380,7 @@ export const MealPlateModals = (props: any) => {
  <h2 className="text-xl font-black mb-4 dark:text-white pr-8 leading-tight">
  {t('meal.save_shortcut', { defaultValue: i18n.t('auto.zapisz_skrot', { defaultValue: "Zapisz skrót?" }) })}
  </h2>
- <div className="bg-amber-50 dark:bg-amber-900/10 p-6 rounded-[2rem] border border-amber-100 dark:border-amber-900/20 mb-8">
+ <div className="bg-amber-50/90 dark:bg-amber-900/20 p-6 rounded-[2rem] border-0 shadow-xs mb-8">
  <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
  {t('meal.save_shortcut_desc1', { defaultValue: 'Zapisz' })}{" "}
  <span className="text-amber-600 font-extrabold">
@@ -514,7 +514,7 @@ export const MealPlateModals = (props: any) => {
 
  <div className="space-y-4 mb-6">
  {expandedMeal.items.map((item, idx) => (
- <div key={`expanded-item-${idx}`} className="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 flex justify-between items-center gap-4">
+ <div key={`expanded-item-${idx}`} className="bg-white/95 dark:bg-slate-800/85 p-4 rounded-3xl shadow-sm border-0 flex justify-between items-center gap-4">
  <div className="flex-1 min-w-0">
  <div className="font-bold text-sm dark:text-white truncate" title={getProductName(item, i18n.language)}>{getProductName(item, i18n.language)}</div>
  <div className="text-[10px] font-bold text-slate-400">{(item.carbs * expandedMeal.items[idx].weight / 100).toFixed(1)}{t('auto.g_w', { defaultValue: 'g W |' })} {(item.protein * expandedMeal.items[idx].weight / 100).toFixed(1)}{t('auto.g_b', { defaultValue: 'g B |' })} {(item.fat * expandedMeal.items[idx].weight / 100).toFixed(1)}{t('auto.g_t', { defaultValue: 'g T' })}</div>
@@ -581,7 +581,7 @@ export const MealPlateModals = (props: any) => {
  <button
  key={candId || `candidate-${cIdx}`}
  onClick={() => handleMergeMeal(candId)}
- className="w-full bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 flex justify-between items-center gap-4 text-left hover:scale-[0.98] transition-transform"
+ className="w-full bg-white/95 dark:bg-slate-800/85 p-4 rounded-3xl shadow-sm border-0 flex justify-between items-center gap-4 text-left hover:scale-[0.98] transition-transform"
  >
  <div className="flex-1 min-w-0">
  <div className="font-bold text-sm dark:text-white truncate">

@@ -372,7 +372,7 @@ export default function MealEditModal({
  initial={{ height: 0, opacity: 0 }}
  animate={{ height: "auto", opacity: 1 }}
  exit={{ height: 0, opacity: 0 }}
- className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden max-h-48 overflow-y-auto glass-target"
+ className="bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl border-0 shadow-xs overflow-hidden max-h-48 overflow-y-auto glass-target"
  >
  {[...searchResults, ...onlineResults].map((p, idx) => (
  <button
@@ -442,7 +442,7 @@ export default function MealEditModal({
  e.preventDefault();
  setExpandedMeal({ meal: m, items: JSON.parse(JSON.stringify(m.items)) });
  }}
- className="snap-start shrink-0 w-[180px] text-left bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-accent-500/50 transition-all flex flex-col justify-between h-[80px]"
+ className="snap-start shrink-0 w-[180px] text-left bg-slate-100/85 dark:bg-slate-800/60 p-3 rounded-2xl border-0 shadow-xs hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all flex flex-col justify-between h-[80px]"
  >
  <div>
  <div className="text-[11px] font-black dark:text-white line-clamp-1">
@@ -534,7 +534,7 @@ export default function MealEditModal({
  </div>
 
  {isBolus && log.linkedMeal && (
- <label className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors glass-target">
+ <label className="flex items-center gap-3 p-3 bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl border-0 shadow-xs cursor-pointer hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors glass-target">
  <input
  type="checkbox"
  checked={removeMeal}
@@ -555,7 +555,7 @@ export default function MealEditModal({
  )}
 
  {!isBolus && log.source?.startsWith("nightscout") && (
- <label className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors glass-target">
+ <label className="flex items-center gap-3 p-3 bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl border-0 shadow-xs cursor-pointer hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors glass-target">
  <input
  type="checkbox"
  checked={removeMeal}
@@ -649,7 +649,7 @@ export default function MealEditModal({
  
  {t('auto.data_godzina', { defaultValue: 'Data / Godzina' })}
  </label>
- <div className="bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl font-bold text-[10px] text-center text-slate-400 border border-slate-200 dark:border-slate-700 flex items-center justify-center glass-target">
+ <div className="bg-slate-100/85 dark:bg-slate-800/70 p-3 rounded-2xl font-bold text-[10px] text-center text-slate-400 border-0 flex items-center justify-center glass-target">
  {new Date(log.timestamp).toLocaleString([], {
  day: "2-digit",
  month: "2-digit",
@@ -719,7 +719,7 @@ export default function MealEditModal({
 
  <div className="space-y-4 mb-6">
  {expandedMeal.items.map((item, idx) => (
- <div key={idx} className="bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 flex justify-between items-center gap-4">
+ <div key={idx} className="bg-white/95 dark:bg-slate-800/85 p-4 rounded-3xl shadow-sm border-0 flex justify-between items-center gap-4">
  <div className="flex-1 min-w-0">
  <div className="font-bold text-sm dark:text-white truncate" title={item.name}>{item.name}</div>
  <div className="text-[10px] font-bold text-slate-400">{(item.carbs * expandedMeal.items[idx].weight / 100).toFixed(1)}{t('auto.g_w', { defaultValue: 'g W |' })} {(item.protein * expandedMeal.items[idx].weight / 100).toFixed(1)}{t('auto.g_b', { defaultValue: 'g B |' })} {(item.fat * expandedMeal.items[idx].weight / 100).toFixed(1)}{t('auto.g_t', { defaultValue: 'g T' })}</div>

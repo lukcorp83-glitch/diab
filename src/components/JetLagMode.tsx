@@ -73,7 +73,7 @@ Zasady formatowania:
   return (
     <div className="flex flex-col text-slate-900 dark:text-slate-100 pb-24 max-w-3xl mx-auto w-full space-y-5">
       {/* Header */}
-      <div className="p-5 sm:p-6 bg-white/95 dark:bg-slate-900/75 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]">
+      <div className="p-5 sm:p-6 bg-white/95 dark:bg-slate-900/75 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             {onClose && (
@@ -101,7 +101,7 @@ Zasady formatowania:
 
       <div className="w-full space-y-5">
         {/* Intro Card */}
-        <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left">
+        <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left">
           <div className="flex items-start gap-4">
             <div className="mt-1 p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
               <ShieldCheck size={22} />
@@ -111,7 +111,7 @@ Zasady formatowania:
               <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed mb-3 font-medium">
                 {t('auto.dla_diabetyka_lot_na_inny_kontynent', { defaultValue: 'Lot na inny kontynent wiąże się ze skróceniem lub wydłużeniem doby. Asystent AI wygeneruje spersonalizowany harmonogram przesunięcia dawek insuliny bazowej i posiłkowej.' })}
               </p>
-              <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-xl p-3 flex items-center gap-2.5 text-amber-800 dark:text-amber-300 text-[11px] font-medium">
+              <div className="bg-amber-50/90 dark:bg-amber-500/15 border-0 rounded-xl p-3 flex items-center gap-2.5 text-amber-800 dark:text-amber-300 text-[11px] font-medium">
                 <AlertCircle className="shrink-0 text-amber-600" size={15} />
                 <p>{t('auto.narzędzie_służy_wyłącznie_do_celów_', { defaultValue: 'Narzędzie planistyczne wspomagające organizację podróży. W podróży zawsze mierz cukier częściej!' })}</p>
               </div>
@@ -135,7 +135,7 @@ Zasady formatowania:
                   setToLocation(p.to);
                   setDepartureTime(p.time);
                 }}
-                className="p-3 bg-white/95 dark:bg-slate-900/75 hover:border-accent-400 dark:hover:border-accent-500 border border-slate-200/60 dark:border-white/[0.07] rounded-2xl text-[11px] font-bold text-slate-700 dark:text-slate-300 transition-all text-left flex items-center justify-between active:scale-[0.98] cursor-pointer"
+                className="p-3 bg-white/95 dark:bg-slate-900/75 border-0 shadow-xs hover:shadow-md rounded-2xl text-[11px] font-bold text-slate-700 dark:text-slate-300 transition-all text-left flex items-center justify-between active:scale-[0.98] cursor-pointer"
               >
                 <span>{p.label}</span>
               </button>
@@ -144,7 +144,7 @@ Zasady formatowania:
         </div>
 
         {/* Input Form */}
-        <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-7 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left space-y-4">
+        <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-7 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left space-y-4">
           <h2 className="font-black text-sm uppercase tracking-wide flex items-center gap-2 text-accent-600 dark:text-accent-400">
             <MapPin size={16} />
             {t('auto.szczegóły_lotu', { defaultValue: 'Szczegóły Twojej podróży' })}
@@ -218,7 +218,7 @@ Zasady formatowania:
 
         {/* Error */}
         {error && (
-          <div className="p-4 bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400 rounded-2xl border border-rose-200 dark:border-rose-500/20 text-xs flex items-center gap-2">
+          <div className="p-4 bg-rose-50/90 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400 rounded-2xl border-0 text-xs flex items-center gap-2">
             <AlertCircle size={16} className="shrink-0" />
             <span>{error}</span>
           </div>
@@ -229,7 +229,7 @@ Zasady formatowania:
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border border-slate-200 dark:border-slate-800 shadow-xl text-left space-y-4 animate-in fade-in"
+            className="bg-white/95 dark:bg-slate-900/85 p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border-0 shadow-xl text-left space-y-4 animate-in fade-in"
           >
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-base font-black flex items-center gap-2.5 text-indigo-600 dark:text-indigo-400 uppercase tracking-tight">
@@ -251,7 +251,7 @@ Zasady formatowania:
             />
 
             {/* Medical Disclaimer Banner */}
-            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] leading-relaxed flex items-start gap-2.5">
+            <div className="p-3.5 rounded-2xl bg-amber-500/15 border-0 text-amber-800 dark:text-amber-300 text-[10px] leading-relaxed flex items-start gap-2.5">
               <AlertCircle size={16} className="shrink-0 mt-0.5 text-amber-500" />
               <div>
                 <strong>Klauzula Informacyjno-Edukacyjna:</strong> Wygenerowany harmonogram ma charakter wyłącznie orientacyjny i edukacyjny. Zmiany stref czasowych wpływają na metabolizm każdego pacjenta w odmienny sposób. Wszelkie modyfikacje dawek insuliny bazowej i bolusów należy bezwzględnie skonsultować z lekarzem diabetologiem przed wylotem.

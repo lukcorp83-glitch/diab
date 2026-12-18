@@ -407,7 +407,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
         const avgInsulin = month.totalInsulin / daysWithInsulin;
 
         return (
-          <div key={month.monthKey} className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] overflow-hidden transition-all shadow-sm">
+          <div key={month.monthKey} className="bg-white/95 dark:bg-slate-900/80 border-0 rounded-[2rem] overflow-hidden transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
             {/* Nagłówek i podsumowanie miesiąca */}
             <div 
               onClick={() => {
@@ -727,7 +727,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                 exit={{ scale: 0.82, opacity: 0, y: 12 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 28 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-200/80 dark:border-white/10 shadow-2xl p-6 space-y-5 relative overflow-hidden touch-pan-y"
+                className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[2rem] border-0 shadow-2xl p-6 space-y-5 relative overflow-hidden touch-pan-y"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -770,7 +770,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
 
                 {/* Główne 4 metryki dnia */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/15">
+                  <div className="p-3.5 rounded-2xl bg-emerald-500/12 border-0">
                     <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mb-1">
                       <ActivitySquare size={14} />
                       <span className="text-[10px] font-bold uppercase tracking-wider">
@@ -785,7 +785,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-teal-500/10 border border-teal-500/15">
+                  <div className="p-3.5 rounded-2xl bg-teal-500/12 border-0">
                     <div className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 mb-1">
                       <CheckCircle2 size={14} />
                       <span className="text-[10px] font-bold uppercase tracking-wider">
@@ -804,7 +804,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/15">
+                  <div className="p-3.5 rounded-2xl bg-amber-500/12 border-0">
                     <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 mb-1">
                       <Utensils size={14} />
                       <span className="text-[10px] font-bold uppercase tracking-wider">
@@ -816,7 +816,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                     </span>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/15">
+                  <div className="p-3.5 rounded-2xl bg-indigo-500/12 border-0">
                     <div className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 mb-1">
                       <Syringe size={14} />
                       <span className="text-[10px] font-bold uppercase tracking-wider">

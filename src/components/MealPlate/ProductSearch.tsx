@@ -608,7 +608,7 @@ export const ProductSearch = ({
               const isFav = favoriteKeys.has(p.id || p.name) || Boolean(p.isFavorite);
               return (
                 <motion.div key={'online-' + i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                  <div className="flex items-center gap-3 p-3 bg-white dark:bg-slate-800 rounded-2xl border-2 border-slate-100 dark:border-slate-700 shadow-sm cursor-pointer" onClick={() => openWeightModal(p)}>
+                  <div className="flex items-center gap-3 p-3 bg-white/95 dark:bg-slate-800/85 rounded-2xl border-0 shadow-[0_6px_16px_-6px_rgba(15,23,42,0.1)] dark:shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 transition-all cursor-pointer" onClick={() => openWeightModal(p)}>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <h4 className="text-xs font-black text-slate-800 dark:text-white truncate">{getProductName(p, i18n.language)}</h4>
@@ -695,7 +695,7 @@ export const ProductSearch = ({
                         openWeightModal(p);
                       }
                     }}
-                    className="flex items-center gap-3 p-3 bg-white dark:bg-slate-800/80 rounded-2xl border-2 border-slate-100 dark:border-slate-700/50 hover:border-accent-500/30 transition-all cursor-pointer shadow-sm relative group"
+                    className="flex items-center gap-3 p-3 bg-white/95 dark:bg-slate-800/85 rounded-2xl border-0 shadow-[0_6px_16px_-6px_rgba(15,23,42,0.1)] dark:shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 transition-all cursor-pointer relative group"
                   >
                     <div className="flex-1 min-w-0 py-1">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">

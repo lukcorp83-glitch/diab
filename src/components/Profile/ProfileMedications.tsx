@@ -530,7 +530,7 @@ const saveInventoryItem = async () => {
  <div className="text-left">
  <p className="text-sm font-black dark:text-white flex items-center gap-2">
  {med.name}
- <span className="text-[10px] font-bold text-slate-400 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-100 dark:border-slate-700">
+ <span className="text-[10px] font-bold text-slate-500 dark:text-slate-300 bg-white/95 dark:bg-slate-800/90 px-2 py-0.5 rounded-full border-0 shadow-xs">
  {med.dosage}
  </span>
  </p>
@@ -546,7 +546,7 @@ const saveInventoryItem = async () => {
  ))}
  </div>
  {med.aiData && (
- <div className="mt-3 bg-white/50 dark:bg-slate-900/50 p-2.5 rounded-2xl border border-teal-500/10">
+ <div className="mt-3 bg-white/75 dark:bg-slate-900/65 p-2.5 rounded-2xl border-0 shadow-xs">
  <div className="flex items-center gap-1.5 mb-1.5">
  <Sparkles size={12} className="text-teal-500" />
  <span className="text-[10px] font-black text-slate-700 dark:text-slate-300">
@@ -828,7 +828,7 @@ const saveInventoryItem = async () => {
   )}
 
   {newMedication.aiData && (
-    <div className="w-full p-3.5 bg-white/60 dark:bg-slate-900/60 border border-teal-500/20 rounded-2xl text-[10.5px] text-slate-600 dark:text-slate-300 leading-relaxed shadow-sm space-y-2">
+    <div className="w-full p-3.5 bg-white/85 dark:bg-slate-900/75 border-0 rounded-2xl text-[10.5px] text-slate-600 dark:text-slate-300 leading-relaxed shadow-sm space-y-2">
       <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800 pb-2">
         <div className="flex items-center gap-1.5 font-black text-teal-600 dark:text-teal-400">
           <Sparkles size={13} />
@@ -959,7 +959,7 @@ const saveInventoryItem = async () => {
  </div>
 
  {/* Aktywne przypomnienia (Duże, wygodne kafelki) */}
- <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-2">
+ <div className="p-3 bg-white/95 dark:bg-slate-900/85 border-0 shadow-xs rounded-2xl space-y-2">
  {(newMedication.reminders || []).length === 0 ? (
  <p className="text-[9px] text-slate-400 font-medium text-center py-2">
  {t('auto.brak_przypomnien_wybierz', { defaultValue: 'Brak przypomnień. Wybierz porę powyżej lub dodaj godzinę.' })}
@@ -1025,7 +1025,7 @@ const saveInventoryItem = async () => {
  </div>
 
   {/* Sekcja Zapasy i Kalkulator Końca Tabletek */}
-  <div className="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-700/60 space-y-3">
+  <div className="p-4 bg-slate-100/85 dark:bg-slate-900/60 rounded-2xl border-0 shadow-xs space-y-3">
     <div className="flex items-center justify-between">
       <label className="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
         <Package size={13} className="text-teal-500" />

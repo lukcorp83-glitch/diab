@@ -310,7 +310,7 @@ export default function BolusCalculator({
 
       {/* Baner Bezpieczeństwa Trybu Dziecka */}
       {isChildMode && (
-        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-amber-700 dark:text-amber-300">
+        <div className="p-3.5 rounded-2xl bg-amber-500/10 border-0 flex items-start gap-3 text-amber-700 dark:text-amber-300">
           <span className="text-xl">👨‍👩‍👦</span>
           <div className="text-xs">
             <p className="font-bold">
@@ -325,7 +325,7 @@ export default function BolusCalculator({
 
       {/* Karta Aktywnej Insuliny (IOB) i Cukru */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 flex flex-col justify-between">
+        <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-[9px] font-black uppercase tracking-wider">{t('bolus.current_sugar', { defaultValue: 'Aktualny cukier' })}</span>
             <Droplets size={14} className="text-rose-500" />
@@ -345,7 +345,7 @@ export default function BolusCalculator({
           </span>
         </div>
 
-        <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 flex flex-col justify-between">
+        <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-[9px] font-black uppercase tracking-wider">{t('bolus.active_insulin', { defaultValue: 'Aktywna insulina' })}</span>
             <Clock size={14} className="text-indigo-500" />
@@ -363,7 +363,7 @@ export default function BolusCalculator({
       </div>
 
       {/* GŁÓWNA KARTA: Wprowadzanie Dawki */}
-      <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-6 flex flex-col items-center justify-center text-center space-y-4 relative overflow-hidden shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border border-accent-500/20">
+      <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-6 flex flex-col items-center justify-center text-center space-y-4 relative overflow-hidden shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0">
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-black uppercase tracking-widest text-accent-500">
             {t('bolus.dose_label', { defaultValue: 'Podana dawka insuliny' })}
@@ -457,7 +457,7 @@ export default function BolusCalculator({
       </div>
 
       {/* Typ / Kategoria bolusa */}
-      <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 space-y-3">
+      <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 space-y-3">
         <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block text-left">
           {t('bolus.entry_type', { defaultValue: 'Rodzaj podania' })}
         </label>
@@ -526,7 +526,7 @@ export default function BolusCalculator({
       </div>
 
       {/* Czas podania i Sugerowany Stoper Pre-Bolus */}
-      <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 space-y-3">
+      <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 space-y-3">
         <div className="flex items-center justify-between">
           <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
             <Calendar size={13} />

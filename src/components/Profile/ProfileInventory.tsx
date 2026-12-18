@@ -614,7 +614,7 @@ const saveInventoryItem = async () => {
            </div>
          </div>
 
-         <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 space-y-2.5">
+         <div className="p-3.5 rounded-2xl bg-indigo-500/10 border-0 shadow-xs space-y-2.5">
            <div className="flex items-center justify-between">
              <div className="flex items-center gap-2">
                <FileText size={14} className="text-indigo-400" />
@@ -763,7 +763,7 @@ const saveInventoryItem = async () => {
       className="space-y-4"
     >
 
-      <div className="bg-slate-100/80 dark:bg-slate-900/70 rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-white/[0.08]">
+      <div className="bg-slate-100/85 dark:bg-slate-900/75 rounded-2xl p-3.5 sm:p-4 border-0 shadow-xs">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="p-2 bg-accent-500/15 text-accent-500 rounded-xl shrink-0">
@@ -822,7 +822,7 @@ const saveInventoryItem = async () => {
  </div>
 
  {/* Globalne zlecenie na zaopatrzenie / refundacja NFZ */}
- <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 space-y-3">
+ <div className="p-4 rounded-2xl bg-indigo-500/10 border-0 shadow-xs space-y-3">
    <div className="flex items-center justify-between">
      <div className="flex items-center gap-2.5">
        <div className="p-2 bg-indigo-500/20 text-indigo-400 rounded-xl">
@@ -1404,7 +1404,7 @@ const saveInventoryItem = async () => {
        transition={{ duration: 0.25, ease: "easeInOut" }}
        className="overflow-hidden pt-4 mt-4 border-t border-slate-200/80 dark:border-slate-700/80 relative z-10"
      >
-       <div className="bg-slate-100/70 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800">
+       <div className="bg-slate-100/85 dark:bg-slate-900/70 p-4 rounded-2xl border-0 shadow-xs">
          {renderInventoryFields()}
        </div>
      </motion.div>
@@ -1449,7 +1449,7 @@ const saveInventoryItem = async () => {
        animate={{ opacity: 1, height: "auto" }}
        exit={{ opacity: 0, height: 0 }}
        transition={{ duration: 0.25, ease: "easeInOut" }}
-       className="bg-slate-50 dark:bg-slate-800 p-5 rounded-[2rem] border border-slate-200 dark:border-slate-700"
+       className="bg-slate-100/85 dark:bg-slate-800/80 p-5 rounded-[2rem] border-0 shadow-sm"
      >
        {renderInventoryFields()}
      </motion.div>

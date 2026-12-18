@@ -119,7 +119,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
 
   if (isLoading) {
     return (
-      <div className="glass-card !p-5 flex items-center justify-center min-h-[140px] w-full h-full border border-white/50 dark:border-white/5 shadow-lg">
+      <div className="glass-card !p-5 flex items-center justify-center min-h-[140px] w-full h-full border-0 shadow-lg">
         <div className="w-5 h-5 border-2 border-sky-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -134,7 +134,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
             setTab("database");
           }
         }}
-        className="glass-card !p-5 flex flex-col justify-center items-center text-center cursor-pointer border border-white/50 dark:border-white/5 shadow-lg w-full h-full min-h-[140px] group"
+        className="glass-card !p-5 flex flex-col justify-center items-center text-center cursor-pointer border-0 shadow-lg w-full h-full min-h-[140px] group"
       >
         <div className="w-10 h-10 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 flex items-center justify-center text-amber-500 mb-2 group-hover:scale-110 transition-transform">
           <Utensils size={20} />
@@ -151,7 +151,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
 
   return (
     <>
-      <div className="glass-card !p-5 flex flex-col justify-between gap-3 border border-white/50 dark:border-white/5 shadow-lg w-full h-full overflow-hidden">
+      <div className="glass-card !p-5 flex flex-col justify-between gap-3 border-0 shadow-lg w-full h-full overflow-hidden">
         {/* Nagłówek widżetu */}
         <div className="flex justify-between items-center px-1 shrink-0">
           <div className="flex items-center gap-2">
@@ -224,7 +224,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                 whileHover={!isEditingLayout && !isDragging ? { y: -2 } : {}}
                 whileTap={!isEditingLayout && !isDragging ? { scale: 0.98 } : {}}
                 onClick={() => handleAddToPlate(meal)}
-                className="shrink-0 snap-start bg-white/70 dark:bg-slate-900/80 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 shadow-sm flex flex-col justify-between cursor-pointer w-[200px] sm:w-[220px] min-h-[115px] group hover:border-sky-500/40 transition-colors"
+                className="shrink-0 snap-start bg-white/85 dark:bg-slate-900/85 backdrop-blur-md p-3.5 rounded-2xl border-0 shadow-sm flex flex-col justify-between cursor-pointer w-[200px] sm:w-[220px] min-h-[115px] group hover:shadow-md transition-all"
               >
                 <div>
                   {/* Tag Diety / Posiłku i Przycisk Przepisu */}
@@ -278,7 +278,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-white dark:bg-slate-900 w-full max-w-md max-h-[85vh] rounded-[2.5rem] p-6 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden"
+              className="bg-white dark:bg-slate-900 w-full max-w-md max-h-[85vh] rounded-[2.5rem] p-6 shadow-2xl border-0 flex flex-col overflow-hidden"
             >
               <div className="flex justify-between items-start mb-4 shrink-0">
                 <div>
@@ -304,7 +304,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                   </p>
                 )}
 
-                <div className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
+                <div className="p-3.5 bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl border-0 shadow-xs">
                   <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
                     {t("auto.makroskladniki", { defaultValue: "Makroskładniki" })}
                   </h4>
@@ -320,7 +320,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                   <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
                     {t("auto.sposob_przygotowania", { defaultValue: "Sposób Przygotowania" })}
                   </h4>
-                  <div className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed bg-slate-50/50 dark:bg-slate-800/30 p-4 rounded-2xl border border-slate-100 dark:border-slate-800">
+                  <div className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed bg-slate-100/75 dark:bg-slate-800/45 p-4 rounded-2xl border-0">
                     {selectedRecipe.recipe}
                   </div>
                 </div>

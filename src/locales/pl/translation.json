@@ -3249,5 +3249,9 @@
   "auto.pobrano_z_kalkulatora": "Pobrano z kalkulatora",
   "auto.kalkulator_bolusa": "Kalkulator bolusa",
   "auto.04_retencja_danych": "04. Retencja danych:",
-  "auto.retencja_danych_opis": "Dane są przechowywane do momentu usunięcia konta w ustawieniach. Tymczasowe konta Gościa oraz kody parowania wygasają i są czyszczone automatycznie."
+  "auto.retencja_danych_opis": "Dane są przechowywane do momentu usunięcia konta w ustawieniach. Tymczasowe konta Gościa oraz kody parowania wygasają i są czyszczone automatycznie.",
+  "local_sync": {
+    "export_training_btn": "Eksportuj dane treningowe AI (JSON)",
+    "training_export_ok": "Wyeksportowano dane do treningu AI"
+  }
 }

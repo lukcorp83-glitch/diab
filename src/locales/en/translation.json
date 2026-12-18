@@ -3249,5 +3249,9 @@
   "auto.insulina_klasyczna_ludzka": "🌙 Classic human",
   "auto.insulina_prebolus_0_5": "onset: ~5 min (pre-bolus 0-5 min)",
   "auto.04_retencja_danych": "04. Data Retention:",
-  "auto.retencja_danych_opis": "Data is retained until you delete your account in settings. Temporary Guest sessions and pairing codes expire and are cleaned up automatically."
+  "auto.retencja_danych_opis": "Data is retained until you delete your account in settings. Temporary Guest sessions and pairing codes expire and are cleaned up automatically.",
+  "local_sync": {
+    "export_training_btn": "Export AI training data (JSON)",
+    "training_export_ok": "Exported AI training data"
+  }
 }

@@ -611,7 +611,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
 
  {/* MDR_DISCLAIMER_TRAINING */}
-      <div className="mx-2 mb-2 p-3 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-[9.5px] text-sky-800 dark:text-sky-200 flex items-start gap-2.5">
+      <div className="mx-2 mb-2 p-3 rounded-2xl bg-sky-500/10 border-0 text-[9.5px] text-sky-800 dark:text-sky-200 flex items-start gap-2.5">
         <Info size={15} className="text-sky-500 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
           <strong>{t('mdr.educational_module', { defaultValue: 'Moduł edukacyjno-rejestracyjny' })}:</strong> {t('mdr.training_disclaimer', { defaultValue: 'Porady dotyczące sportu mają charakter wyłącznie ogólnoinformacyjny. Aplikacja nie oblicza dawek leków ani nie instruuje o zmianach terapii. Zawsze stosuj się do indywidualnych zaleceń Twojego diabetologa.' })}
@@ -649,7 +649,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  className="space-y-6"
  >
  {activeTraining ? (
- <div className="glass p-6 rounded-[2.5rem] border border-emerald-500/30 bg-emerald-500/5 space-y-6 text-center">
+ <div className="glass p-6 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(16,185,129,0.22)] bg-emerald-500/10 space-y-6 text-center">
  <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/40 relative">
  <Activity className="text-white animate-pulse" size={40} />
  <div className="absolute inset-0 rounded-full border-4 border-white/20 border-t-white animate-spin" />
@@ -683,7 +683,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  ) : (
  <>
- <div className="glass p-5 rounded-[2.5rem] border border-white/20 dark:border-white/5 space-y-4">
+ <div className="glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight">{t('auto.wybierz_dyscyplinę', { defaultValue: i18n.t('auto.wybierz_dyscypline', { defaultValue: "Wybierz dyscyplinę" }) })}</h3>
  <div className="grid grid-cols-2 gap-3">
  {SPORTS.map(sport => {
@@ -697,10 +697,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  setSelectedSportLog(sport.id);
  }}
  className={cn(
- "flex items-center gap-3 p-3 rounded-2xl border text-left transition-all",
+ "flex items-center gap-3 p-3 rounded-2xl border-0 text-left transition-all shadow-xs",
  isSelected 
- ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400" 
- : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+ ? "bg-emerald-500/15 ring-1 ring-emerald-500/30 text-emerald-600 dark:text-emerald-400 shadow-sm" 
+ : "bg-slate-100/85 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800"
  )}
  >
  <Icon size={20} className={isSelected ? "text-emerald-500" : "text-slate-400"} />
@@ -711,7 +711,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  </div>
 
- <div className="glass p-5 rounded-[2.5rem] border border-white/20 dark:border-white/5 space-y-4">
+ <div className="glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight flex items-center gap-2">
  <Clock size={16} className="text-slate-400" /> {t('auto.czas_trwania', { defaultValue: 'Czas trwania' })}
  </h3>
@@ -721,10 +721,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  key={mins}
  onClick={() => { Haptics.light(); setDuration(mins); }}
  className={cn(
- "flex-1 py-3 rounded-2xl border text-center transition-all font-bold text-sm",
+ "flex-1 py-3 rounded-2xl border-0 text-center transition-all font-bold text-sm shadow-xs",
  duration === mins 
- ? "bg-emerald-500 text-white border-emerald-500 shadow-lg shadow-emerald-500/20" 
- : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+ ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" 
+ : "bg-slate-100/85 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700"
  )}
  >
  {mins}m
@@ -736,15 +736,15 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <div className="flex gap-2">
  <button
  onClick={() => { Haptics.light(); setIntensity('low'); }}
- className={cn("flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border", intensity === 'low' ? "bg-amber-100 border-amber-300 text-amber-700 dark:bg-amber-900/30 dark:border-amber-700 dark:text-amber-400" : "bg-transparent border-slate-200 dark:border-slate-700 text-slate-500")}
+ className={cn("flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0", intensity === 'low' ? "bg-amber-100 text-amber-700 dark:bg-amber-900/35 dark:text-amber-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
  >{t('auto.lekka', { defaultValue: 'Lekka' })}</button>
  <button
  onClick={() => { Haptics.light(); setIntensity('medium'); }}
- className={cn("flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border", intensity === 'medium' ? "bg-orange-100 border-orange-300 text-orange-700 dark:bg-orange-900/30 dark:border-orange-700 dark:text-orange-400" : "bg-transparent border-slate-200 dark:border-slate-700 text-slate-500")}
+ className={cn("flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0", intensity === 'medium' ? "bg-orange-100 text-orange-700 dark:bg-orange-900/35 dark:text-orange-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
  >{t('auto.umiarkowana', { defaultValue: 'Umiarkowana' })}</button>
  <button
  onClick={() => { Haptics.light(); setIntensity('high'); }}
- className={cn("flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border", intensity === 'high' ? "bg-rose-100 border-rose-300 text-rose-700 dark:bg-rose-900/30 dark:border-rose-700 dark:text-rose-400" : "bg-transparent border-slate-200 dark:border-slate-700 text-slate-500")}
+ className={cn("flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0", intensity === 'high' ? "bg-rose-100 text-rose-700 dark:bg-rose-900/35 dark:text-rose-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
  >{t('auto.wysoka', { defaultValue: 'Wysoka' })}</button>
  </div>
  </div>
@@ -755,11 +755,11 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  initial={{ opacity: 0, scale: 0.9 }}
  animate={{ opacity: 1, scale: 1 }}
  className={cn(
- "p-4 rounded-2xl border text-xs font-bold leading-relaxed flex items-start gap-3",
- getTrainingAdvice()?.type === 'warning' ? "bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-500/10 dark:border-amber-500/20 dark:text-amber-400" :
- getTrainingAdvice()?.type === 'danger' ? "bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-rose-400" :
- getTrainingAdvice()?.type === 'success' ? "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400" :
- "bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-500/10 dark:border-blue-500/20 dark:text-blue-400"
+ "p-4 rounded-2xl border-0 shadow-xs text-xs font-bold leading-relaxed flex items-start gap-3",
+ getTrainingAdvice()?.type === 'warning' ? "bg-amber-50/90 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" :
+ getTrainingAdvice()?.type === 'danger' ? "bg-rose-50/90 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300" :
+ getTrainingAdvice()?.type === 'success' ? "bg-emerald-50/90 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" :
+ "bg-blue-50/90 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
  )}
  >
  <Info size={16} className="shrink-0 mt-0.5" />
@@ -802,7 +802,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <motion.div 
  layout
  key={item.id} 
- className="glass p-4 rounded-3xl border border-white/20 dark:border-white/5 relative overflow-hidden"
+ className="glass p-4 rounded-3xl border-0 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-8px_rgba(0,0,0,0.5)] relative overflow-hidden"
  >
  <div className="flex items-center gap-4">
  <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm", sport?.bg || "bg-slate-100")}>

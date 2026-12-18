@@ -908,6 +908,11 @@ export default function DashboardV2({
               useAppStore.getState().setShowBedsideClock(true);
               return;
             }
+            if (actionTab === 'training') {
+              useAppStore.getState().setInitialAction('training');
+              setTab('profile');
+              return;
+            }
             if (actionTab === 'profile:devices') {
               try {
                 sessionStorage.setItem('gliko_devices_subtab', 'changes');

@@ -1,10 +1,10 @@
 {
-    "version": "7.0.9",
+    "version": "7.0.10",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.9-beta_OTA.apk",
-    "buildNumber": 194,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.10-beta_OTA.apk",
+    "buildNumber": 195,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.9 (Beta): Nowa karta kontekstowa Cure i unikatowa ikona, minimalistyczny wykres glikemii w stylu 2.0, rozwijana historia 10 ostatnich skanów AI z zakładkami (Posiłki, Menu, Etykiety, Kody), jasny motyw 2.0 w Talerzu i widżetach, poprawione przewijanie stron od góry oraz dokładniejszy odczyt miejsca wkłucia na Pulpicie 2.0. Wzmocniono także zabezpieczenia RODO i dodano automatyczne czyszczenie tymczasowych kont Gościa.",
-    "whatsNewEn": "Release 7.0.9 (Beta): New Cure context card with a custom icon, minimalist 2.0 glucose chart, expandable history of the last 10 AI scans with category tabs (Meals, Menu, Labels, Barcodes), light 2.0 theme support for Meal Plate and widgets, fixed top-of-page scrolling across views, and accurate infusion site display on Dashboard 2.0. Strengthened GDPR safeguards and added automatic cleanup for temporary Guest sessions.",
-    "otaRevision": 354
+    "whatsNew": "Wydanie 7.0.10 (Beta): Odświeżono wszystkie ekrany i widżety do bezramkowego stylu 2.0 z czytelną separacją warstw, połączono silniki Cure, GlikoSense i Gemini 4 (wspólna ocena stabilności posiłków w skanerze AI i na pulpicie, obserwacja trendu przy wysokiej pewności modelu, filtr luk CGM oraz 14-dniowe okno w trybie pełnym), dodano obsługę Gemini 4 (poziom medium) oraz eksport zanonimizowanych danych treningowych AI.",
+    "whatsNewEn": "Release 7.0.10 (Beta): Refreshed all screens and widgets to the borderless 2.0 style with clear layer separation, connected Cure, GlikoSense, and Gemini 4 engines (shared meal stability insights in AI scanner and dashboard, high-confidence trend watch, CGM gap filtering, and 14-day full-mode training), added Gemini 4 support (medium thinking level), and introduced anonymized AI training data export.",
+    "otaRevision": 355
 }

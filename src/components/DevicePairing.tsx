@@ -308,7 +308,7 @@ export default function DevicePairing({
  </div>
  </div>
 
- <div className="flex flex-col gap-2 p-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+ <div className="flex flex-col gap-2 p-5 bg-white/95 dark:bg-slate-900/75 rounded-3xl border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] relative overflow-hidden">
  <div className="flex items-center justify-between mb-2">
  <div className="flex items-center gap-3">
  <Users className="text-accent-500" size={20} />
@@ -335,7 +335,7 @@ export default function DevicePairing({
  {t('auto.połącz_urządzenia_aby_bliska_osoba_', { defaultValue: i18n.t('auto.polacz_urzadzenia_aby_bli', { defaultValue: "Połącz urządzenia, aby bliska osoba widziała na żywo cukry i dodawane bolusy. Wybierz rolę dla tego telefonu przed parowaniem." }) })}
  </p>
 
- <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/60 p-2.5 rounded-2xl mb-4 flex flex-col gap-1.5">
+ <div className="bg-slate-100/85 dark:bg-slate-800/65 border-0 p-2.5 rounded-2xl mb-4 flex flex-col gap-1.5">
     <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">
       {t('auto.rola_tego_urządzenia', { defaultValue: "Rola tego urządzenia" })}
     </label>
@@ -376,7 +376,7 @@ export default function DevicePairing({
   </div>
 
   {/* Przewodnik / Instrukcja Parowania */}
-  <div className="bg-sky-500/5 dark:bg-sky-500/10 border border-sky-500/20 rounded-2xl p-3 mb-4 flex flex-col gap-2">
+  <div className="bg-sky-500/10 dark:bg-sky-500/15 border-0 rounded-2xl p-3 mb-4 flex flex-col gap-2">
     <button
       onClick={() => setShowGuide(!showGuide)}
       className="flex items-center justify-between text-left w-full cursor-pointer"
@@ -401,7 +401,7 @@ export default function DevicePairing({
           className="overflow-hidden flex flex-col gap-2.5 pt-2 text-[11px] text-slate-600 dark:text-slate-300"
         >
           {/* Sekcja 1: Rodzic & Dziecko */}
-          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex flex-col gap-1.5 shadow-sm">
+          <div className="p-3 rounded-xl bg-white/95 dark:bg-slate-900/85 border-0 flex flex-col gap-1.5 shadow-sm">
             <span className="font-black text-slate-900 dark:text-white flex items-center gap-1.5 text-[11px]">
               👨‍👩‍👧 1. Rodzic i Dziecko (Ochrona PIN-em):
             </span>
@@ -413,7 +413,7 @@ export default function DevicePairing({
           </div>
 
           {/* Sekcja 2: Dorosły & Partner */}
-          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex flex-col gap-1.5 shadow-sm">
+          <div className="p-3 rounded-xl bg-white/95 dark:bg-slate-900/85 border-0 flex flex-col gap-1.5 shadow-sm">
             <span className="font-black text-slate-900 dark:text-white flex items-center gap-1.5 text-[11px]">
               👫 2. Osoba Dorosła i Partner / Rodzina:
             </span>
@@ -425,7 +425,7 @@ export default function DevicePairing({
           </div>
 
           {/* Sekcja 3: Szkoła / Dziadkowie */}
-          <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex flex-col gap-1.5 shadow-sm">
+          <div className="p-3 rounded-xl bg-white/95 dark:bg-slate-900/85 border-0 flex flex-col gap-1.5 shadow-sm">
             <span className="font-black text-slate-900 dark:text-white flex items-center gap-1.5 text-[11px]">
               🏫 3. Szkoła, Nauczyciele, Dziadkowie:
             </span>
@@ -471,7 +471,7 @@ export default function DevicePairing({
  </h4>
  <div className="flex flex-col gap-2">
  {wsDevices.map((d) => (
- <div key={d.deviceId} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
+ <div key={d.deviceId} className="flex items-center justify-between p-3 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs">
  <div className="flex flex-col text-left">
  <span className="text-xs font-bold dark:text-white flex items-center gap-1.5">
  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -496,7 +496,7 @@ export default function DevicePairing({
 
  {/* OFFLINE DEVICES */}
  {linkedUid && !wsDevices.find(d => d.role === 'master') && (
- <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800 opacity-60">
+ <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-100/65 dark:bg-slate-800/40 border-0 opacity-60">
  <div className="flex flex-col text-left">
  <span className="text-xs font-bold dark:text-white flex items-center gap-1.5">
  <span className="w-2 h-2 rounded-full bg-slate-400" />
@@ -509,7 +509,7 @@ export default function DevicePairing({
  )}
 
  {!linkedUid && groupCount > 0 && wsDevices.length <= groupCount && (
- <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800 opacity-60">
+ <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-100/65 dark:bg-slate-800/40 border-0 opacity-60">
  <div className="flex flex-col text-left">
  <span className="text-xs font-bold dark:text-white flex items-center gap-1.5">
  <span className="w-2 h-2 rounded-full bg-slate-400" />
@@ -557,7 +557,7 @@ export default function DevicePairing({
  </div>
 
  {/* SEKCJA KONTROLI RODZICIELSKIEJ I UPRAWNIEŃ DZIECKA */}
- <div className="flex flex-col gap-3 p-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden mt-1">
+ <div className="flex flex-col gap-3 p-5 bg-white/95 dark:bg-slate-900/75 rounded-3xl border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] relative overflow-hidden mt-1">
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-3">
  <div className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
@@ -575,7 +575,7 @@ export default function DevicePairing({
  </div>
 
  {/* Kod PIN Rodzica */}
- <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/60 p-3 rounded-2xl flex items-center justify-between gap-3">
+ <div className="bg-slate-100/85 dark:bg-slate-800/65 border-0 p-3 rounded-2xl flex items-center justify-between gap-3">
  <div className="flex items-center gap-2.5">
  <KeyRound size={16} className="text-amber-500" />
  <div className="text-left">

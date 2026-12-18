@@ -725,7 +725,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-100 dark:border-indigo-800 p-5 rounded-3xl shadow-sm"
+          className="relative bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border-0 p-5 rounded-3xl shadow-sm"
         >
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center shrink-0">
@@ -761,7 +761,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
       )}
     </AnimatePresence>
 
- <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border border-slate-200/60 dark:border-white/[0.07] relative overflow-hidden transition-colors">
+ <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border-0 relative overflow-hidden transition-colors">
  <div className="flex items-center justify-between mb-6 relative z-10">
  <div className="flex items-center gap-3">
  <div className="w-10 h-10 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-2xl border border-accent-500/20 flex items-center justify-center shrink-0">
@@ -816,7 +816,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                   </span>
                 </div>
                 
-                <div className="flex bg-slate-100 dark:bg-slate-800/60 p-1 rounded-xl w-full border border-slate-200/50 dark:border-slate-700/50">
+                <div className="flex bg-slate-100 dark:bg-slate-800/60 p-1 rounded-xl w-full border-0 shadow-xs">
                   <button
                     type="button"
                     onClick={() => {
@@ -905,7 +905,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
       </AnimatePresence>
 
  {/* GlikoSense Neural Backup Control Trigger & Panel */}
- <div className="relative z-20 mb-6 bg-slate-50 dark:bg-slate-800/20 p-4 border border-slate-200/40 dark:border-slate-800/40 rounded-[2rem] hover:border-indigo-500/20 transition-all">
+ <div className="relative z-20 mb-6 bg-slate-100/80 dark:bg-slate-800/40 p-4 border-0 shadow-xs rounded-[2rem] transition-all">
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2.5">
  <Cloud size={18} className="text-indigo-500" />
@@ -929,7 +929,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  className="mt-4 pt-4 border-t border-slate-200/40 dark:border-slate-800/40 space-y-4 overflow-hidden"
  >
  {/* Warning / Risk Info Panel */}
- <div className="bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/20 p-4 rounded-2xl flex gap-3 text-amber-700 dark:text-amber-400">
+ <div className="bg-amber-500/10 hover:bg-amber-500/15 border-0 p-4 rounded-2xl flex gap-3 text-amber-700 dark:text-amber-400">
  <ShieldAlert size={20} className="shrink-0 mt-0.5" />
  <div className="space-y-1">
  <span className="text-xs font-black uppercase tracking-wider block">{t('', { glikoName, defaultValue: i18n.t('auto.wazna_informacja_o_modelu', { glikoName, defaultValue: "Ważna Informacja o Modelu" }) })}</span>
@@ -946,7 +946,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {/* Checkbox for explicit consent */}
  <div 
  onClick={() => handleBackupConsentChange(!hasBackupConsent)}
- className="flex items-start gap-3 p-3 rounded-2xl border border-slate-200/40 dark:border-slate-800/40 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 cursor-pointer transition-all"
+ className="flex items-start gap-3 p-3 rounded-2xl border-0 bg-white/80 dark:bg-slate-900/50 shadow-xs hover:bg-slate-100/80 dark:hover:bg-slate-800/60 cursor-pointer transition-all"
  >
  <div className="text-indigo-500 shrink-0 mt-0.5">
  {hasBackupConsent ? (
@@ -969,19 +969,19 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {/* If user is not logged in or is guest */}
  {!user ? (
- <div className="bg-indigo-500/5 border border-indigo-500/15 p-3 rounded-2xl text-center text-xs text-indigo-500 font-bold">
+ <div className="bg-indigo-500/10 border-0 p-3 rounded-2xl text-center text-xs text-indigo-500 font-bold">
  
  {t('', { glikoName, defaultValue: i18n.t('auto.zaloguj_sie_na_pelne_kont', { glikoName, defaultValue: "⚠️ Zaloguj się na pełne konto (e-mailem lub Google), aby uzyskać dostęp do kopii zapasowej w bezpiecznej chmurze." }) })}
  </div>
  ) : user.isAnonymous ? (
- <div className="bg-amber-500/5 border border-amber-500/15 p-3 rounded-2xl text-center text-xs text-amber-600 dark:text-amber-400 font-bold">
+ <div className="bg-amber-500/10 border-0 p-3 rounded-2xl text-center text-xs text-amber-600 dark:text-amber-400 font-bold">
  
  {t('', { glikoName, defaultValue: i18n.t('auto.kopia_zapasowa_modelu_jes', { glikoName, defaultValue: "⚠️ Kopia zapasowa modelu jest niedostępna w trybie gościa. Zapobiegaj utracie modelu logując się na pełne konto (E-mail lub Google)." }) })}
  </div>
  ) : (
  <div className="space-y-3">
  {/* Last backup info */}
- <div className="flex items-center justify-between text-xs p-3 bg-slate-100/60 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800/40">
+ <div className="flex items-center justify-between text-xs p-3 bg-slate-100/85 dark:bg-slate-800/65 rounded-xl border-0">
  <span className="font-black uppercase text-slate-400 tracking-wider text-[9px]">{t('auto.stan_kopii_chmury', { defaultValue: 'Stan kopii chmury' })}</span>
  {loadingBackup ? (
  <div className="flex items-center gap-1.5 text-slate-400">
@@ -1124,7 +1124,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {/* Top Cards Grid: 1 column if day, 2 columns if night */}
  <div className={`grid ${(localStorage.getItem('glikosense_engine_mode') === 'v4_tcn' && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'} gap-3 md:gap-4 w-full`}>
  {/* 2h Direction Prediction Box */}
- <div className="bg-gradient-to-br from-slate-900 via-indigo-900 to-violet-900 dark:from-slate-950 dark:via-indigo-950 dark:to-violet-950 p-5 md:p-6 rounded-3xl text-white shadow-xl relative overflow-hidden group border border-indigo-500/20 flex flex-col w-full">
+ <div className="bg-gradient-to-br from-slate-900 via-indigo-900 to-violet-900 dark:from-slate-950 dark:via-indigo-950 dark:to-violet-950 p-5 md:p-6 rounded-3xl text-white shadow-xl relative overflow-hidden group border-0 flex flex-col w-full">
  <div className="absolute -right-10 -bottom-10 opacity-10 group-hover:opacity-20 transition-all duration-700 group-hover:scale-110 transform-gpu">
  <Activity size={180} />
  </div>
@@ -1180,7 +1180,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {/* 6h Prediction Box for v4 TCN (Night Protect) */}
  {(localStorage.getItem('glikosense_engine_mode') === 'v4_tcn' && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? (
- <div className="bg-gradient-to-br from-slate-900 via-cyan-950 to-indigo-950 dark:from-slate-950 dark:via-cyan-950 dark:to-indigo-950 p-5 md:p-6 rounded-3xl text-white shadow-xl relative overflow-hidden group border border-cyan-500/20 flex flex-col w-full">
+ <div className="bg-gradient-to-br from-slate-900 via-cyan-950 to-indigo-950 dark:from-slate-950 dark:via-cyan-950 dark:to-indigo-950 p-5 md:p-6 rounded-3xl text-white shadow-xl relative overflow-hidden group border-0 flex flex-col w-full">
  <div className="absolute inset-0 z-0 opacity-40">
  {mlResult.predictionCurve && (
  <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 300, height: 120 }}>
@@ -1226,7 +1226,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {/* Real-World Prediction Verification Box - FULL WIDTH */}
  {mlResult && (
- <div className="bg-gradient-to-br from-indigo-50/95 via-white to-purple-50/95 dark:from-indigo-900/80 dark:via-slate-900/90 dark:to-purple-900/80 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border border-indigo-200/80 dark:border-indigo-500/30 text-slate-900 dark:text-white shadow-xl w-full relative overflow-hidden">
+ <div className="bg-gradient-to-br from-indigo-50/95 via-white to-purple-50/95 dark:from-indigo-900/80 dark:via-slate-900/90 dark:to-purple-900/80 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border-0 text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] w-full relative overflow-hidden">
  <div className="flex items-center justify-between mb-3 pb-2 border-b border-indigo-200/70 dark:border-indigo-500/20">
  <div className="flex items-center gap-2.5">
  <div className="bg-indigo-500/15 dark:bg-indigo-500/25 p-2 rounded-xl border border-indigo-500/25 dark:border-indigo-500/30 shrink-0">
@@ -1251,11 +1251,11 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {realAccuracyStats.totalEvaluated > 0 ? (
  <div className="grid grid-cols-2 gap-3 mt-2">
- <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border border-indigo-200/60 dark:border-indigo-500/15 flex items-center justify-between">
+ <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border-0 shadow-xs flex items-center justify-between">
  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{t('auto.glikosense_avg_error', { defaultValue: 'Śr. błąd' })}</span>
  <span className="text-sm font-black text-amber-600 dark:text-amber-300">±{realAccuracyStats.avgErrorMgDl} mg/dL</span>
  </div>
- <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border border-indigo-200/60 dark:border-indigo-500/15 flex items-center justify-between">
+ <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border-0 shadow-xs flex items-center justify-between">
  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{t('auto.glikosense_hit_rate', { defaultValue: 'Trafienia' })}</span>
  <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">🎯 {realAccuracyStats.exactHitRatePercentage}%</span>
  </div>
@@ -1270,7 +1270,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {/* Unified Extrema Range Card (Peak & Trough) - FULL WIDTH */}
  {mlResult.predictedPeak && mlResult.predictedTrough && (
- <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-md space-y-3 w-full">
+ <div className="bg-white/95 dark:bg-slate-900/85 border-0 rounded-3xl p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] space-y-3 w-full">
  <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-slate-800">
  <div className="flex items-center gap-2">
  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
@@ -1285,7 +1285,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  <div className="space-y-2.5">
  {/* Peak Row */}
- <div className="bg-rose-500/10 dark:bg-rose-950/40 border border-rose-500/20 rounded-2xl p-3 flex items-center justify-between">
+ <div className="bg-rose-500/10 dark:bg-rose-950/40 border-0 rounded-2xl p-3 flex items-center justify-between">
  <div className="flex items-center gap-2.5">
  <div className="p-2 bg-rose-500/20 rounded-xl text-rose-500 shrink-0">
  <TrendingUp size={18} />
@@ -1306,7 +1306,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </div>
 
  {/* Trough Row */}
- <div className="bg-emerald-500/10 dark:bg-emerald-950/40 border border-emerald-500/20 rounded-2xl p-3 flex items-center justify-between">
+ <div className="bg-emerald-500/10 dark:bg-emerald-950/40 border-0 rounded-2xl p-3 flex items-center justify-between">
  <div className="flex items-center gap-2.5">
  <div className="p-2 bg-emerald-500/20 rounded-xl text-emerald-500 shrink-0">
  <TrendingDown size={18} />
@@ -1330,7 +1330,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  )}
 
  {/* Ostatnie 3 Dni */}
- <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-md space-y-3 w-full mb-4">
+ <div className="bg-slate-100/85 dark:bg-slate-900/90 border-0 rounded-3xl p-4 shadow-md space-y-3 w-full mb-4">
  <div className="flex items-center gap-2 pb-2 border-b border-slate-200/60 dark:border-slate-800">
  <CalendarDays size={16} className="text-indigo-500" />
  <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -1339,7 +1339,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </div>
  <div className="grid grid-cols-3 gap-2">
  {dailyStats.map((stat, idx) => (
- <div key={idx} className="bg-white dark:bg-slate-950/50 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col items-center text-center">
+ <div key={idx} className="bg-white/95 dark:bg-slate-950/50 p-2.5 rounded-2xl border-0 shadow-xs flex flex-col items-center text-center">
  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1.5">{stat.label}</span>
  <div className="flex flex-col items-center gap-0.5">
  {stat.tir !== null ? (
@@ -1375,7 +1375,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <motion.div 
  initial={{ opacity: 0, y: 5 }}
  animate={{ opacity: 1, y: 0 }}
- className="bg-amber-500/15 border border-amber-500/30 rounded-2xl p-3 flex items-center gap-2.5 text-amber-600 dark:text-amber-300 w-full"
+ className="bg-amber-500/15 border-0 rounded-2xl p-3 flex items-center gap-2.5 text-amber-600 dark:text-amber-300 w-full"
  >
  <AlertTriangle size={16} className="shrink-0 animate-bounce text-amber-500" />
  <span className="text-[10px] font-bold leading-snug">
@@ -1385,7 +1385,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  )}
 
  {/* Zaawansowana Analiza GlikoSense */}
- <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-md w-full mt-4">
+ <div className="bg-white/95 dark:bg-slate-900/85 border-0 rounded-3xl p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] w-full mt-4">
  <div className="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200/60 dark:border-slate-800">
  <Activity size={16} className="text-indigo-500" />
  <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
@@ -1395,7 +1395,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  
  <div className={`grid grid-cols-1 ${glikosenseAnalysis.totalBasal > 0 ? 'md:grid-cols-2' : ''} gap-4`}>
  {/* Zmienność glikemii (CV i SD) */}
- <div className="bg-white dark:bg-slate-950/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center text-center">
+ <div className="bg-slate-100/80 dark:bg-slate-950/50 p-3 rounded-2xl border-0 flex flex-col items-center justify-center text-center">
  <h4 className={`text-[10px] font-black uppercase tracking-widest mb-1 ${glikosenseAnalysis.cv > 36 ? 'text-rose-500/80' : 'text-emerald-500/80'}`}>
  Zmienność Glikemii (CV)
  </h4>
@@ -1413,7 +1413,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  
  {/* Sekcja Bolus i Baza (tylko jeśli baza > 0, wg wymagań) */}
  {glikosenseAnalysis.totalBasal > 0 && (
- <div className="bg-white dark:bg-slate-950/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center text-center">
+ <div className="bg-slate-100/80 dark:bg-slate-950/50 p-3 rounded-2xl border-0 flex flex-col items-center justify-center text-center">
  <h4 className="text-[10px] font-black uppercase tracking-widest mb-1 text-indigo-500/80">
  Stosunek Bolus / Baza
  </h4>
@@ -1439,7 +1439,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  const bgClass = delta <= 40 ? 'bg-emerald-500/10' : delta <= 70 ? 'bg-amber-500/10' : 'bg-rose-500/10';
  
  return (
- <div key={idx} className="bg-white dark:bg-slate-950/50 p-2 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+ <div key={idx} className="bg-white/95 dark:bg-slate-950/60 p-2 rounded-xl border-0 shadow-xs flex items-center justify-between">
  <div className="flex items-center gap-1.5">
  <div className={`p-1.5 rounded-lg ${bgClass}`}>
  <span className="text-sm">{meal.icon}</span>

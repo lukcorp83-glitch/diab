@@ -188,7 +188,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
  className="pb-20 space-y-4"
  >
- <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+ <div className="bg-white/95 dark:bg-slate-900/80 rounded-[2.5rem] p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] border-0">
  <div className="flex items-center gap-3">
  <div>
  <h1 className="text-xl font-black text-slate-900 dark:text-white font-display tracking-tight flex items-center gap-2">
@@ -236,7 +236,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  <AnimatePresence mode="wait">
  {activeList === 'tutorial' ? (
  <motion.div key="tutorial" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">
- <div className="mb-6 rounded-3xl bg-indigo-50 dark:bg-indigo-500/10 p-6 border border-indigo-100 dark:border-indigo-500/20 text-center">
+ <div className="mb-6 rounded-3xl bg-indigo-50/90 dark:bg-indigo-500/15 p-6 border-0 shadow-xs text-center">
  <h2 className="text-xl font-black text-indigo-900 dark:text-indigo-400 mb-2 font-display">{t('auto.przewodnik_po_aplikacji', { defaultValue: 'Przewodnik po Aplikacji' })}</h2>
  <p className="text-xs font-medium text-indigo-700/80 dark:text-indigo-300 leading-relaxed mb-6">
  
@@ -251,7 +251,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </button>
  </div>
  
- <div className="mt-8 p-6 bg-slate-50 dark:bg-slate-800/50 rounded-[2.5rem] border border-slate-200 dark:border-slate-700">
+ <div className="mt-8 p-6 bg-slate-100/85 dark:bg-slate-800/60 rounded-[2.5rem] border-0 shadow-xs">
  <h3 className="font-black text-slate-800 dark:text-white mb-4 text-sm font-display">{t('auto.przydatne_porady', { defaultValue: 'Przydatne porady:' })}</h3>
  <ul className="text-xs font-medium text-slate-600 dark:text-slate-400 space-y-4">
  <li className="flex items-start gap-3">
@@ -271,7 +271,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </motion.div>
  ) : activeList === 'faq' ? (
  <motion.div key="faq" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">
- <div className="mb-6 rounded-3xl bg-indigo-50 dark:bg-indigo-500/10 p-6 border border-indigo-100 dark:border-indigo-500/20">
+ <div className="mb-6 rounded-3xl bg-indigo-50/90 dark:bg-indigo-500/15 p-6 border-0 shadow-xs">
  <h2 className="text-sm font-black text-indigo-900 dark:text-indigo-400 mb-2">{t('auto.jak_korzystać_z_aplikacji', { defaultValue: i18n.t('auto.jak_korzystac_z_aplikacji', { defaultValue: "Jak korzystać z aplikacji?" }) })}</h2>
  <p className="text-xs font-medium text-indigo-700/80 dark:text-indigo-300 leading-relaxed">
  
@@ -303,7 +303,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </motion.div>
  ))}
 
- <div className="mt-8 p-6 bg-indigo-50 dark:bg-indigo-500/5 rounded-[2.5rem] border border-indigo-100 dark:border-indigo-500/10 text-center">
+ <div className="mt-8 p-6 bg-indigo-50/90 dark:bg-indigo-500/10 rounded-[2.5rem] border-0 text-center">
  <div className="w-12 h-12 bg-white dark:bg-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
  <Lightbulb className="text-indigo-500" size={24} />
  </div>
@@ -316,7 +316,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </motion.div>
  ) : (
  <motion.div key="compendium" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">
- <div className="mb-6 rounded-3xl bg-indigo-50 dark:bg-indigo-500/10 p-6 border border-indigo-100 dark:border-indigo-500/20">
+ <div className="mb-6 rounded-3xl bg-indigo-50/90 dark:bg-indigo-500/15 p-6 border-0 shadow-xs">
  <h2 className="text-sm font-black text-indigo-900 dark:text-indigo-400 mb-2">{t('auto.wiedza_o_cukrzycy_ptd', { defaultValue: 'Wiedza o cukrzycy (PTD)' })}</h2>
  <p className="text-xs font-medium text-indigo-700/80 dark:text-indigo-300 leading-relaxed">
  

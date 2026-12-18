@@ -133,7 +133,7 @@ export default function ChartFullView({ settings,
  </div>
  </div>
 
- <div className="flex-1 w-full bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-3.5 sm:p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border border-slate-200/60 dark:border-white/[0.07] flex flex-col relative min-h-[400px] glass-target">
+ <div className="flex-1 w-full bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-3.5 sm:p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0 flex flex-col relative min-h-[400px] glass-target">
  <div className="flex-1 w-full relative min-h-0 h-full">
  <GlucoseChart
  hours={range}

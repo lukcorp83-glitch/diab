@@ -95,7 +95,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
     return (
       <div className="space-y-4">
         {/* Karta Ketonów */}
-        <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-950/30 dark:to-orange-950/20 rounded-2xl p-4 border border-red-200 dark:border-red-800/40 glass-target">
+        <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-950/30 dark:to-orange-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <div className="p-2 bg-red-500 text-white rounded-xl shadow-sm">
@@ -131,7 +131,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
           </div>
 
           {/* Ostatni pomiar i norma */}
-          <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-xl p-3 border border-red-100 dark:border-red-900/30 flex items-center justify-between text-xs">
+          <div className="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm rounded-xl p-3 border-0 shadow-xs flex items-center justify-between text-xs">
             <span className="font-bold text-slate-600 dark:text-slate-400">Ostatni Pomiar:</span>
             <span className="font-black text-red-600 dark:text-red-400 text-sm">{latestKetone} mmol/L</span>
             <span className="text-[10px] font-bold text-slate-400">Cel: 0.5 – 3.0 mmol/L</span>
@@ -139,7 +139,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
         </div>
 
         {/* Kalkulator WBT (Wymienniki Białkowo-Tłuszczowe) */}
-        <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 glass-target space-y-3">
+        <div className="bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl p-4 border-0 shadow-xs glass-target space-y-3">
           <div className="flex items-center gap-2">
             <ShieldCheck size={18} className="text-red-500" />
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">Kalkulator WBT & Bolus Przedłużony</h4>
@@ -166,7 +166,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
             </div>
           </div>
 
-          <div className="bg-red-50 dark:bg-red-950/40 rounded-xl p-3 border border-red-200 dark:border-red-800/40 flex items-center justify-between text-xs">
+          <div className="bg-red-50/90 dark:bg-red-950/40 rounded-xl p-3 border-0 shadow-xs flex items-center justify-between text-xs">
             <div>
               <span className="text-[10px] font-bold text-slate-500 block">Wyliczone WBT:</span>
               <span className="font-black text-red-600 dark:text-red-400 text-base">{calculatedWBT} WBT</span>
@@ -190,7 +190,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
 
     return (
       <div className="space-y-4">
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/20 rounded-2xl p-4 border border-blue-200 dark:border-blue-800/40 glass-target">
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
           <div className="flex items-center gap-2 mb-3">
             <div className="p-2 bg-blue-500 text-white rounded-xl shadow-sm">
               <Utensils size={18} />
@@ -209,15 +209,15 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-            <div className="bg-white/80 dark:bg-slate-900/80 p-2 rounded-xl border border-amber-200 dark:border-amber-900/30">
+            <div className="bg-white/90 dark:bg-slate-900/85 p-2 rounded-xl border-0 shadow-xs">
               <span className="text-amber-600 dark:text-amber-400 font-black block">{todayCarbs}g ({carbPct}%)</span>
               <span className="text-[9px] text-slate-400 uppercase tracking-widest">Węgle</span>
             </div>
-            <div className="bg-white/80 dark:bg-slate-900/80 p-2 rounded-xl border border-blue-200 dark:border-blue-900/30">
+            <div className="bg-white/90 dark:bg-slate-900/85 p-2 rounded-xl border-0 shadow-xs">
               <span className="text-blue-600 dark:text-blue-400 font-black block">{todayProtein}g ({proteinPct}%)</span>
               <span className="text-[9px] text-slate-400 uppercase tracking-widest">Białko</span>
             </div>
-            <div className="bg-white/80 dark:bg-slate-900/80 p-2 rounded-xl border border-rose-200 dark:border-rose-900/30">
+            <div className="bg-white/90 dark:bg-slate-900/85 p-2 rounded-xl border-0 shadow-xs">
               <span className="text-rose-600 dark:text-rose-400 font-black block">{todayFat}g ({fatPct}%)</span>
               <span className="text-[9px] text-slate-400 uppercase tracking-widest">Tłuszcz</span>
             </div>
@@ -231,7 +231,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
   if (activeDietId === 'if') {
     return (
       <div className="space-y-4">
-        <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/30 dark:to-indigo-950/20 rounded-2xl p-4 border border-purple-200 dark:border-purple-800/40 glass-target">
+        <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/30 dark:to-indigo-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <div className="p-2 bg-purple-500 text-white rounded-xl shadow-sm">
@@ -256,7 +256,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
             </button>
           </div>
 
-          <div className="bg-white/80 dark:bg-slate-900/80 rounded-xl p-3 border border-purple-100 dark:border-purple-900/30 text-xs flex items-center justify-between">
+          <div className="bg-white/90 dark:bg-slate-900/85 rounded-xl p-3 border-0 shadow-xs text-xs flex items-center justify-between">
             <div>
               <span className="text-[10px] font-bold text-slate-500 block">Zalecane okno jedzenia:</span>
               <span className="font-black text-purple-600 dark:text-purple-400">10:00 – 18:00</span>
@@ -278,7 +278,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
     const fiberEst = Math.round(todayCarbs * 0.22);
     return (
       <div className="space-y-4">
-        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/20 rounded-2xl p-4 border border-emerald-200 dark:border-emerald-800/40 glass-target">
+        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
           <div className="flex items-center gap-2 mb-3">
             <div className="p-2 bg-emerald-500 text-white rounded-xl shadow-sm">
               <Heart size={18} />
@@ -289,7 +289,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
             </div>
           </div>
 
-          <div className="bg-white/80 dark:bg-slate-900/80 rounded-xl p-3 border border-emerald-100 dark:border-emerald-900/30 flex items-center justify-between text-xs">
+          <div className="bg-white/90 dark:bg-slate-900/85 rounded-xl p-3 border-0 shadow-xs flex items-center justify-between text-xs">
             <div>
               <span className="text-[10px] font-bold text-slate-500 block">Dzisiejszy Błonnik (Szacunek):</span>
               <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">{fiberEst}g / 30g celu</span>
@@ -309,7 +309,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
   if (activeDietId === 'gluten') {
     return (
       <div className="space-y-4">
-        <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/20 rounded-2xl p-4 border border-amber-200 dark:border-amber-800/40 glass-target">
+        <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
           <div className="flex items-center gap-2 mb-3">
             <div className="p-2 bg-amber-500 text-white rounded-xl shadow-sm">
               <AlertTriangle size={18} />
@@ -320,7 +320,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
             </div>
           </div>
 
-          <div className="bg-white/80 dark:bg-slate-900/80 rounded-xl p-3 border border-amber-100 dark:border-amber-900/30 text-xs space-y-1.5">
+          <div className="bg-white/90 dark:bg-slate-900/85 rounded-xl p-3 border-0 shadow-xs text-xs space-y-1.5">
             <div className="flex justify-between items-center text-amber-900 dark:text-amber-200 font-bold">
               <span>⚠️ Mąka Ryżowa / Kukurydziana:</span>
               <span className="text-rose-500 font-black">GI 85 – 95 (Wysoki skok)</span>

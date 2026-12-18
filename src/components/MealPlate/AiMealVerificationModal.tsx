@@ -24,6 +24,7 @@ import { geminiService } from '../../services/gemini';
 import { toast } from 'react-hot-toast';
 import { useMealPlateStore } from '../../stores/useMealPlateStore';
 import CureIcon from '../CureIcon';
+import { findMatchingNutriMeal, loadCachedNutriProfile } from '../../services/cureContextEngine';
 
 export interface AiMealIngredient {
   name: string;
@@ -245,7 +246,7 @@ export default function AiMealVerificationModal({
           <div className="p-5 sm:p-6 overflow-y-auto space-y-4 no-scrollbar">
             
             {/* Karta zdjęcia i nazwy posiłku */}
-            <div className="flex items-center gap-3.5 bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-3xl border border-slate-100 dark:border-white/5">
+            <div className="flex items-center gap-3.5 bg-slate-100/85 dark:bg-slate-900/65 p-3.5 rounded-3xl border-0 shadow-xs">
               {imagePreview && (
                 <motion.div
                   initial={{ scale: 0.8, opacity: 0 }}
@@ -292,30 +293,62 @@ export default function AiMealVerificationModal({
               transition={{ duration: 0.28, delay: 0.06 }}
               className="grid grid-cols-4 gap-2"
             >
-              <div className="bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/20 p-2.5 rounded-2xl text-center">
+              <div className="bg-emerald-500/10 dark:bg-emerald-500/15 border-0 p-2.5 rounded-2xl text-center">
                 <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Węgle</span>
                 <span className="text-base font-black text-emerald-700 dark:text-emerald-300 leading-tight block">{Math.round(totalCarbs * 10) / 10}g</span>
                 <span className="text-[9px] font-mono font-bold text-emerald-600/80 dark:text-emerald-400/80">{totalWW} WW</span>
               </div>
-              <div className="bg-blue-500/10 dark:bg-blue-500/15 border border-blue-500/20 p-2.5 rounded-2xl text-center">
+              <div className="bg-blue-500/10 dark:bg-blue-500/15 border-0 p-2.5 rounded-2xl text-center">
                 <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">Białko</span>
                 <span className="text-base font-black text-blue-700 dark:text-blue-300 leading-tight block">{Math.round(totalProtein * 10) / 10}g</span>
                 <span className="text-[9px] font-mono font-bold text-blue-500">{(totalProtein * 4).toFixed(0)} kcal</span>
               </div>
-              <div className="bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 p-2.5 rounded-2xl text-center">
+              <div className="bg-amber-500/10 dark:bg-amber-500/15 border-0 p-2.5 rounded-2xl text-center">
                 <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">Tłuszcz</span>
                 <span className="text-base font-black text-amber-700 dark:text-amber-300 leading-tight block">{Math.round(totalFat * 10) / 10}g</span>
                 <span className="text-[9px] font-mono font-bold text-amber-600/80 dark:text-amber-400/80">{totalWBT} WBT</span>
               </div>
-              <div className="bg-purple-500/10 dark:bg-purple-500/15 border border-purple-500/20 p-2.5 rounded-2xl text-center">
+              <div className="bg-purple-500/10 dark:bg-purple-500/15 border-0 p-2.5 rounded-2xl text-center">
                 <span className="text-[9px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider block">Energia</span>
                 <span className="text-base font-black text-purple-700 dark:text-purple-300 leading-tight block">{totalKcal}</span>
                 <span className="text-[9px] font-mono font-bold text-purple-500">IG: {weightedGI}</span>
               </div>
             </motion.div>
 
+            {/* Historia stabilności tego dania w GlikoSense (gdy >= 2 wpisy w historii) */}
+            {(() => {
+              const nutriMatch = findMatchingNutriMeal(mealName, loadCachedNutriProfile());
+              if (!nutriMatch) return null;
+              return (
+                <div className={cn(
+                  "flex items-center justify-between gap-3 p-3 rounded-2xl border-0 text-[11px]",
+                  nutriMatch.category === 'golden'
+                    ? "bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+                    : nutriMatch.category === 'tricky'
+                    ? "bg-amber-500/12 text-amber-800 dark:text-amber-200"
+                    : "bg-indigo-500/10 text-indigo-800 dark:text-indigo-200"
+                )}>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <CureIcon size={15} className="shrink-0" />
+                    <div className="min-w-0">
+                      <span className="font-black block truncate">
+                        {t('camera.glikosense_history_title', { defaultValue: 'Z Twojej historii GlikoSense' })}: {nutriMatch.name}
+                      </span>
+                      <span className="text-[10px] opacity-85">
+                        {nutriMatch.count} {t('camera.glikosense_logs_count', { defaultValue: 'zapisanych posiłków' })}
+                        {nutriMatch.avgMaxBg ? ` • śr. szczyt ~${Math.round(nutriMatch.avgMaxBg)} mg/dL` : ''}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="shrink-0 font-black text-xs px-2.5 py-1 rounded-full bg-white/75 dark:bg-slate-900/60">
+                    {Math.round(nutriMatch.toleranceScore)}/100
+                  </span>
+                </div>
+              );
+            })()}
+
             {/* Informacja o szacunkowym / poglądowym charakterze analizy AI (MDR / SaMD) */}
-            <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 text-amber-900 dark:text-amber-200 text-[11px] leading-relaxed">
+            <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border-0 text-amber-900 dark:text-amber-200 text-[11px] leading-relaxed">
               <AlertCircle size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <span>
                 <strong className="font-bold">{t('camera.disclaimer_approximate_title', { defaultValue: 'Wartości poglądowe:' })}</strong>{' '}
@@ -326,7 +359,7 @@ export default function AiMealVerificationModal({
             </div>
 
             {/* Sekcja Skoryguj i przeanalizuj ponownie (Kluczowa funkcja) */}
-            <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/10 border border-indigo-500/20 rounded-3xl p-4 space-y-2.5">
+            <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/10 border-0 shadow-xs rounded-3xl p-4 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 rounded-xl bg-indigo-500/20 text-indigo-500">
@@ -403,7 +436,7 @@ export default function AiMealVerificationModal({
                   return (
                     <div
                       key={`ing-${idx}`}
-                      className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-white/5 hover:border-slate-200 dark:hover:border-slate-700 transition-all text-xs"
+                      className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-100/85 dark:bg-slate-900/60 border-0 shadow-xs transition-all text-xs"
                     >
                       <div className="flex-1 min-w-0 pr-2">
                         <span className="font-bold text-slate-900 dark:text-slate-200 block truncate">
@@ -445,7 +478,7 @@ export default function AiMealVerificationModal({
 
             {/* Krótka wskazówka diabetologiczna (jeśli dostępna) */}
             {(glycemicImpact || balanceAdvice) && (
-              <div className="p-3 rounded-2xl bg-accent-50/50 dark:bg-accent-950/30 border border-accent-200/50 dark:border-accent-800/40 text-[11px] text-accent-950 dark:text-accent-100 space-y-1">
+              <div className="p-3 rounded-2xl bg-accent-50/75 dark:bg-accent-950/35 border-0 text-[11px] text-accent-950 dark:text-accent-100 space-y-1">
                 {glycemicImpact && (
                   <div><b>⚡ {t('auto.wplyw_na_glikemie', { defaultValue: 'Wpływ na glikemię' })}:</b> {glycemicImpact}</div>
                 )}
@@ -461,7 +494,7 @@ export default function AiMealVerificationModal({
             <button
               type="button"
               onClick={() => { Haptics.light(); onRetakePhoto(); }}
-              className="flex-1 py-3.5 px-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-black text-[11px] uppercase tracking-wider border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+              className="flex-1 py-3.5 px-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-black text-[11px] uppercase tracking-wider border-0 shadow-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
             >
               <Camera size={15} />
               <span>{t('camera.retake_photo', { defaultValue: 'Nowe foto' })}</span>

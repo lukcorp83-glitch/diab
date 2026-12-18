@@ -164,8 +164,8 @@ export const MealComposer = ({
  <div className={cn(
    "backdrop-blur-md rounded-[2rem] p-5 sm:p-6 text-slate-900 dark:text-white transition-colors",
    (settings as any)?.material3Enabled || (typeof window !== 'undefined' && localStorage.getItem('material3Enabled') === 'true')
-     ? "bg-[color-mix(in_srgb,var(--app-accent-100)_38%,white)] dark:bg-[color-mix(in_srgb,var(--app-accent-950)_36%,#16181f)] border border-[color-mix(in_srgb,var(--app-accent-200)_60%,transparent)] dark:border-white/10 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)]"
-     : "bg-white/95 dark:bg-slate-900/85 border border-slate-200/80 dark:border-white/10 shadow-[0_14px_30px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)]"
+     ? "bg-[color-mix(in_srgb,var(--app-accent-100)_38%,white)] dark:bg-[color-mix(in_srgb,var(--app-accent-950)_36%,#16181f)] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)]"
+     : "bg-white/95 dark:bg-slate-900/85 border-0 shadow-[0_14px_30px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)]"
  )}>
  <div className="flex justify-between items-center mb-4 border-b border-accent-500/20 pb-4">
  <div className="flex items-center gap-2">
@@ -234,7 +234,7 @@ export const MealComposer = ({
  onDelete={() => removeFromPlate(idx)}
  bgClass="bg-slate-100 dark:bg-slate-900"
  >
- <div className="bg-slate-50/90 dark:bg-white/10 p-4 rounded-[1.5rem] flex justify-between items-center text-[10px] font-bold group border border-slate-200/70 dark:border-transparent hover:border-accent-500/30 transition-all">
+ <div className="bg-slate-100/80 dark:bg-white/[0.08] p-4 rounded-[1.5rem] flex justify-between items-center text-[10px] font-bold group border-0 shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08)] transition-all">
  <div className="flex-1 pr-4">
  <div className="flex items-center gap-2 mb-1.5 flex-wrap">
    <span className="text-sm font-black text-slate-900 dark:text-white">
@@ -373,7 +373,7 @@ export const MealComposer = ({
    />
  )}
 
- <div className="mb-6 p-4 bg-slate-50/80 dark:bg-white/5 rounded-2xl border border-slate-200/70 dark:border-white/5 glass-target">
+ <div className="mb-6 p-4 bg-slate-100/75 dark:bg-white/[0.05] rounded-2xl border-0 glass-target">
  <h5 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
  {t('meal.thermal_processing', { defaultValue: i18n.t('auto.obrobka_termiczna_posilku', { defaultValue: "Obróbka Termiczna Posiłku" }) })}
  </h5>
@@ -396,7 +396,7 @@ export const MealComposer = ({
  "text-[10px] font-bold px-3 py-1.5 rounded-xl uppercase tracking-wider transition-all",
  cookingMethod === method.id
  ? "bg-accent-500 text-white"
- : "bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-transparent hover:bg-slate-100 dark:hover:bg-white/10",
+ : "bg-white/90 dark:bg-white/[0.07] text-slate-600 dark:text-slate-400 border-0 shadow-xs hover:bg-slate-200/70 dark:hover:bg-white/10",
  )}
  >
  {method.label}
@@ -683,7 +683,7 @@ export const MealComposer = ({
  </motion.div>
 
  {/* Pigułka wskaźnika błonnika (Fiber Shield) */}
- <div className="mt-4 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+ <div className="mt-4 p-3 rounded-2xl bg-emerald-500/10 border-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
  <div className="flex items-center gap-2.5 min-w-0">
  <div className="p-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 shrink-0">
  <Leaf size={15} />
@@ -725,7 +725,7 @@ export const MealComposer = ({
 
  {/* Wskaźnik Sytości Posiłku (Satiety Score) */}
  {satietyInfo && (
- <div className="mt-3 p-3 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+ <div className="mt-3 p-3 rounded-2xl bg-sky-500/10 border-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
    <div className="flex items-center gap-2.5 min-w-0">
      <div className="p-1.5 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0">
        <Clock size={15} />
@@ -757,7 +757,7 @@ export const MealComposer = ({
  )}
 
  {/* Czas spożycia posiłku & Szybkie chipy przesunięcia czasu */}
- <div className="mt-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 space-y-2.5">
+ <div className="mt-4 p-4 rounded-2xl bg-slate-100/75 dark:bg-white/[0.05] border-0 space-y-2.5">
  <div className="flex justify-between items-center">
  <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest text-center">
  {t('meal.time_of_eating', { defaultValue: 'Czas podania zjedzenia:' })}
@@ -785,7 +785,7 @@ export const MealComposer = ({
  key={chip.mins}
  type="button"
  onClick={() => handleQuickTimeOffset(chip.mins)}
- className="px-2.5 py-1 rounded-xl bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/20 border border-slate-200/70 dark:border-transparent active:scale-95 text-[10px] font-black text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
+ className="px-2.5 py-1 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-slate-200/70 dark:hover:bg-white/20 border-0 shadow-xs active:scale-95 text-[10px] font-black text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
  >
  {chip.label}
  </button>

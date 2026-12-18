@@ -20,7 +20,7 @@ function SettingInput({ label, value, onChange, step = "0.01" }: { label: string
  }, [value]);
 
  return (
- <div className="flex flex-col gap-1 p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 relative shadow-sm glass-target">
+ <div className="flex flex-col gap-1 p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 relative shadow-sm glass-target">
  <label className="text-[8px] font-black uppercase tracking-widest text-slate-400">{label}</label>
  <input 
  type="number"
@@ -127,7 +127,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </select>
  </div>
 
- <div className="flex items-center gap-2 p-4 border border-slate-100 dark:border-slate-700 rounded-2xl bg-teal-50 dark:bg-teal-900/10">
+ <div className="flex items-center gap-2 p-4 border-0 shadow-xs rounded-2xl bg-teal-50/90 dark:bg-teal-900/20">
  <input 
  type="checkbox" 
  id="autoBasalCheck"
@@ -193,7 +193,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </div>
  </div>
 
- <div className="p-4 border border-slate-100 dark:border-slate-700 rounded-2xl space-y-3">
+ <div className="p-4 border-0 bg-slate-100/85 dark:bg-slate-800/55 shadow-xs rounded-2xl space-y-3">
  <div className="flex items-center gap-2">
  <input 
  type="checkbox" 
@@ -230,12 +230,12 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </button>
 
  {simResult && (
- <div className="bg-slate-50 dark:bg-slate-800 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-700 mt-4 space-y-4">
+ <div className="bg-slate-100/85 dark:bg-slate-800/70 p-6 rounded-[2rem] border-0 shadow-xs mt-4 space-y-4">
  <h4 className="text-xs font-bold text-accent-500">{t('auto.wynik_symulacji', { defaultValue: 'Wynik Symulacji:' })}</h4>
  <div className="text-[10px] text-slate-500 font-medium space-y-3">
  <p className="text-sm">{t('auto.razem_do_podania', { defaultValue: 'Razem do podania:' })} <strong className="text-accent-500 text-lg">{((simCarbs / Number(settings?.wwRatio || 10)) + (simFat / Number(settings?.wbtRatio || 10))).toFixed(2)} {t('auto.j', { defaultValue: 'j.' })}</strong></p>
  
- <div className="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+ <div className="bg-white/95 dark:bg-slate-900/85 p-3 rounded-xl border-0 shadow-xs">
  <p className="font-bold text-slate-700 dark:text-slate-300 mb-1">{t('auto.co_widzisz_na_wykresie', { defaultValue: 'Co widzisz na wykresie?' })}</p>
  <p className="mb-2"><strong>{t('auto.kolorowe_słupki', { defaultValue: i18n.t('auto.kolorowe_slupki', { defaultValue: "Kolorowe słupki" }) })}</strong> {t('auto.pokazują_ile_insuliny_działa_w_dany', { defaultValue: i18n.t('auto.pokazuja_ile_insuliny_dzi', { defaultValue: "pokazują, ile insuliny działa w danym momencie." }) })} <strong>{t('auto.czerwona_linia', { defaultValue: 'Czerwona linia' })}</strong> {t('auto.to_prognozowany_poziom_twojego_cukr', { defaultValue: 'to prognozowany poziom Twojego cukru we krwi.' })}</p>
  
@@ -415,7 +415,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  })()}
  </div>
  
- <div className="flex flex-wrap items-center gap-6 justify-center mt-8 p-6 border border-slate-200/50 dark:border-slate-700/50 rounded-[2rem] bg-white/50 dark:bg-slate-800/50 shadow-sm backdrop-blur-sm">
+ <div className="flex flex-wrap items-center gap-6 justify-center mt-8 p-6 border-0 rounded-[2rem] bg-white/80 dark:bg-slate-800/65 shadow-sm backdrop-blur-sm">
  <div className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500 tracking-widest">
  <div className="w-3 h-3 rounded-full border-2 border-rose-500 bg-white"></div> {t('auto.glukoza', { defaultValue: 'Glukoza' })}
  </div>

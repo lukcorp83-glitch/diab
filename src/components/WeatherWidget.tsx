@@ -68,17 +68,17 @@ export default function WeatherWidget({ compact = false, pill = false }: { compa
  
  if (todayMax >= 30) {
  alertColor = "text-rose-600 dark:text-rose-400";
- alertBg = "bg-rose-50 dark:bg-rose-500/10 border border-rose-500/20";
+ alertBg = "bg-rose-50/90 dark:bg-rose-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.dzis_zapowiadany_jest_upa', { defaultValue: "Dziś zapowiadany jest upał do {{var0}}°C! Uważaj rano i w południe – insulina może wchłaniać się znacznie szybciej, gwałtownie zwiększając ryzyko nagłej hipoglikemii i odwodnienia. Zabezpiecz peny/pompy przed słońcem!", var0: todayMax });
  alertIcon = <AlertTriangle size={14} className="text-rose-500 shrink-0" />;
  } else if (todayMax >= 25) {
  alertColor = "text-orange-600 dark:text-orange-400";
- alertBg = "bg-orange-50 dark:bg-orange-500/10 border border-orange-500/20";
+ alertBg = "bg-orange-50/90 dark:bg-orange-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.dzis_cieply_dzien_do_var0', { defaultValue: "Dziś ciepły dzień (do {{var0}}°C). Wyższa temperatura może przyspieszyć działanie bolusów posiłkowych. Pamiętaj o piciu wody i miej przy sobie szybkie węglowodany.", var0: todayMax });
  alertIcon = <Thermometer size={14} className="text-orange-500 shrink-0" />;
  } else if (todayMax <= 0) {
  alertColor = "text-sky-600 dark:text-sky-400";
- alertBg = "bg-sky-50 dark:bg-sky-500/10 border border-sky-500/20";
+ alertBg = "bg-sky-50/90 dark:bg-sky-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.dzis_prognozowany_jest_mr', { defaultValue: "Dziś prognozowany jest mróz (maks. {{var0}}°C). Kurczenie naczyń krwionośnych w zimnie może opóźnić wchłanianie insuliny, a nagłe wejście do ciepłego pokoju wywoła spadek. Chroń glukometr i insulinę!", var0: todayMax });
  alertIcon = <AlertTriangle size={14} className="text-sky-500 shrink-0" />;
  } else {
@@ -92,17 +92,17 @@ export default function WeatherWidget({ compact = false, pill = false }: { compa
 
  if (tomorrowMax >= 30) {
  alertColor = "text-rose-600 dark:text-rose-400";
- alertBg = "bg-rose-50 dark:bg-rose-500/10 border border-rose-500/20";
+ alertBg = "bg-rose-50/90 dark:bg-rose-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.jutro_szykuje_sie_bardzo', { defaultValue: "Jutro szykuje się bardzo upalny dzień, aż do {{var0}}°C{{var1}}. Zaplanuj schronienie dla zapasu insuliny i przygotuj się na ewentualną redukcję dawek na jutrzejszą aktywność w ciągu dnia.", var0: tomorrowMax, var1: tomorrowCond });
  alertIcon = <AlertTriangle size={14} className="text-rose-500 shrink-0" />;
  } else if (tomorrowMax >= 25) {
  alertColor = "text-orange-600 dark:text-orange-400";
- alertBg = "bg-orange-50 dark:bg-orange-500/10 border border-orange-500/20";
+ alertBg = "bg-orange-50/90 dark:bg-orange-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.jutro_cieplejszy_dzien_do', { defaultValue: "Jutro cieplejszy dzień (do {{var0}}°C){{var1}}. Rozważ przygotowanie dodatkowych zapasów lub delikatną korektę bazy w pompie podczas dłuższego przebywania na słońcu.", var0: tomorrowMax, var1: tomorrowCond });
  alertIcon = <Thermometer size={14} className="text-orange-500 shrink-0" />;
  } else if (tomorrowMax <= 0) {
  alertColor = "text-sky-600 dark:text-sky-400";
- alertBg = "bg-sky-50 dark:bg-sky-500/10 border border-sky-500/20";
+ alertBg = "bg-sky-50/90 dark:bg-sky-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.jutro_prognozowany_mroz_m', { defaultValue: "Jutro prognozowany mróz (maks. {{var0}}°C){{var1}}. Organizm może rano zużywać więcej energii na ogrzanie, co podnosi wrażliwość na insulinę rano, a stres termiczny może dać chwilowy skok cukru.", var0: tomorrowMax, var1: tomorrowCond });
  alertIcon = <AlertTriangle size={14} className="text-sky-500 shrink-0" />;
  } else {
@@ -114,12 +114,12 @@ export default function WeatherWidget({ compact = false, pill = false }: { compa
  alertTitle = i18n.t('auto.status_popoludniowy_aktua', { defaultValue: "Status popołudniowy • aktualnie {{var0}}°C", var0: weather.temp });
  if (weather.temp >= 30) {
  alertColor = "text-rose-600 dark:text-rose-400";
- alertBg = "bg-rose-50 dark:bg-rose-500/10 border border-rose-500/20";
+ alertBg = "bg-rose-50/90 dark:bg-rose-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.upal_trwa_var0_c_chron_wk', { defaultValue: "Upał trwa ({{var0}}°C). Chroń wkłucie i pompę przed słońcem. Przegrzany analog insuliny powyżej 30°C traci swoją aktywność biologiczną!", var0: weather.temp });
  alertIcon = <AlertTriangle size={14} className="text-rose-500 shrink-0" />;
  } else if (weather.temp >= 25) {
  alertColor = "text-orange-600 dark:text-orange-400";
- alertBg = "bg-orange-50 dark:bg-orange-500/10 border border-orange-500/20";
+ alertBg = "bg-orange-50/90 dark:bg-orange-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.cieplo_var0_c_utrzymuj_na', { defaultValue: "Ciepło ({{var0}}°C). Utrzymuj nawodnienie organizmu. Gęstsza krew z odwodnienia sztucznie zawyża wyniki poziomu glukozy.", var0: weather.temp });
  alertIcon = <Thermometer size={14} className="text-orange-500 shrink-0" />;
  } else {
@@ -197,7 +197,7 @@ export default function WeatherWidget({ compact = false, pill = false }: { compa
  <div className={compact ? "p-4" : "p-6"}>
  <div className="flex items-start justify-between mb-3">
  <div className="flex items-center gap-3">
- <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-white/5 flex items-center justify-center shadow-inner border border-slate-100 dark:border-slate-800 glass-target shrink-0">
+ <div className="w-10 h-10 rounded-xl bg-slate-100/85 dark:bg-white/5 flex items-center justify-center shadow-xs border-0 glass-target shrink-0">
  {renderWeatherIcon()}
  </div>
  <div className="min-w-0">
@@ -222,7 +222,7 @@ export default function WeatherWidget({ compact = false, pill = false }: { compa
  
  {!compact && (
  <div className="flex flex-col items-end gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">
- <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 py-1 px-2.5 rounded-full border border-slate-100 dark:border-white/5">
+ <div className="flex items-center gap-1.5 bg-slate-100/85 dark:bg-white/5 py-1 px-2.5 rounded-full border-0">
  <Wind size={10} />
  <span>{weather.pressure} {t('auto.hpa', { defaultValue: 'hPa' })}</span>
  </div>
@@ -230,7 +230,7 @@ export default function WeatherWidget({ compact = false, pill = false }: { compa
  )}
  </div>
 
- <div className={`flex flex-col gap-1 p-3 rounded-[1.3rem] border border-black/[0.03] dark:border-white/[0.03] ${alertBg}`}>
+ <div className={`flex flex-col gap-1 p-3 rounded-[1.3rem] border-0 ${alertBg}`}>
  <div className="flex items-center gap-1.5 border-b border-black/[0.04] dark:border-white/[0.04] pb-1">
  {alertIcon}
  <span className={`text-[9px] font-black uppercase tracking-widest leading-none ${alertColor}`}>

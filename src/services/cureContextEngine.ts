@@ -7,8 +7,21 @@ export type CureFocusMode =
   | 'bedtime'
   | 'morning_night'
   | 'meal_habit'
+  | 'meal_history_effect'
+  | 'missing_meal_window'
+  | 'weekend_rhythm'
+  | 'unlinked_entry'
+  | 'contextual_tip'
+  | 'pattern_7d'
+  | 'diet_alignment'
+  | 'pen_needle_reminder'
+  | 'time_of_day_stability'
+  | 'upcoming_training_habit'
+  | 'stability_streak'
+  | 'schedule_drift'
   | 'weekly_trend'
   | 'review_14d'
+  | 'forecast_watch'
   | 'calm';
 
 export interface CureMetricChip {
@@ -29,6 +42,35 @@ export interface CureFocusResult {
   confidenceScore?: number;
 }
 
+export interface CureNutriMealSummary {
+  name: string;
+  count: number;
+  toleranceScore: number;
+  category: 'golden' | 'tricky' | 'neutral';
+  avgMaxBg?: number;
+  avgReturnTime?: number;
+}
+
+export interface CureNutriProfileInput {
+  overallTolerance?: number;
+  allMeals?: CureNutriMealSummary[];
+  goldenMeals?: CureNutriMealSummary[];
+  trickyMeals?: CureNutriMealSummary[];
+  updatedAt?: number;
+}
+
+export interface CureForecastInput {
+  predictedNextHour?: number;
+  predictedNext2Hours?: number;
+  predictedPeak?: { value: number; minutesFromNow?: number };
+  predictedTrough?: { value: number; minutesFromNow?: number };
+  accuracy?: number;
+  datasetSize?: number;
+  riskOfHypo?: boolean;
+  stackingAlert?: boolean;
+  updatedAt?: number;
+}
+
 export interface CureFocusInput {
   logs: LogEntry[];
   settings?: Partial<UserSettings>;
@@ -42,11 +84,73 @@ export interface CureFocusInput {
   infusionRemainingMs?: number | null;
   skipEquipmentAlert?: boolean;
   weights?: Partial<Record<CureFocusMode, number>>;
+  snoozedModes?: CureFocusMode[];
   lastStatsVisitMs?: number | null;
+  nutriProfile?: CureNutriProfileInput | null;
+  forecast?: CureForecastInput | null;
 }
 
 const CURE_WEIGHTS_STORAGE_KEY = 'gliko_cure_learned_weights_v1';
+const CURE_BUCKET_WEIGHTS_KEY = 'gliko_cure_bucket_weights_v1';
+const CURE_SNOOZE_STORAGE_KEY = 'gliko_cure_snooze_v1';
 const CURE_LAST_STATS_KEY = 'gliko_last_stats_visit';
+
+export type CureTimeBucket = 'night' | 'morning' | 'afternoon' | 'evening';
+
+export function getCureTimeBucket(now: number = Date.now()): CureTimeBucket {
+  const h = new Date(now).getHours();
+  if (h < 6) return 'night';
+  if (h < 12) return 'morning';
+  if (h < 18) return 'afternoon';
+  return 'evening';
+}
+
+function getDateKey(now: number): string {
+  const d = new Date(now);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function loadSnoozedCureModes(now: number = Date.now()): CureFocusMode[] {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(CURE_SNOOZE_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Record<string, string>;
+    const today = getDateKey(now);
+    return Object.entries(parsed)
+      .filter(([, day]) => day === today)
+      .map(([mode]) => mode as CureFocusMode);
+  } catch {
+    return [];
+  }
+}
+
+export function snoozeCureModeToday(mode: CureFocusMode, now: number = Date.now()): CureFocusMode[] {
+  const today = getDateKey(now);
+  let nextMap: Record<string, string> = {};
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(CURE_SNOOZE_STORAGE_KEY);
+      const parsed = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (v === today) nextMap[k] = v;
+      }
+      nextMap[mode] = today;
+      localStorage.setItem(CURE_SNOOZE_STORAGE_KEY, JSON.stringify(nextMap));
+    }
+  } catch {}
+  return Object.keys(nextMap) as CureFocusMode[];
+}
+
+export function loadCureBucketWeights(): Record<string, number> {
+  try {
+    if (typeof localStorage === 'undefined') return {};
+    const raw = localStorage.getItem(CURE_BUCKET_WEIGHTS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
 
 export function loadCureWeights(): Partial<Record<CureFocusMode, number>> {
   try {
@@ -64,16 +168,26 @@ export function loadCureWeights(): Partial<Record<CureFocusMode, number>> {
  */
 export function recordCureFeedback(
   mode: CureFocusMode,
-  outcome: 'engaged' | 'dismissed'
+  outcome: 'engaged' | 'dismissed',
+  now: number = Date.now()
 ): Partial<Record<CureFocusMode, number>> {
   const weights = loadCureWeights();
   const current = typeof weights[mode] === 'number' ? (weights[mode] as number) : 1.0;
   const delta = outcome === 'engaged' ? 0.15 : -0.12;
   const next = Math.max(0.3, Math.min(2.0, Number((current + delta).toFixed(2))));
   const updated = { ...weights, [mode]: next };
+
+  const bucket = getCureTimeBucket(now);
+  const bucketWeights = loadCureBucketWeights();
+  const bucketKey = `${mode}@${bucket}`;
+  const curBucket = typeof bucketWeights[bucketKey] === 'number' ? bucketWeights[bucketKey] : 1.0;
+  const nextBucket = Math.max(0.5, Math.min(1.6, Number((curBucket + delta * 0.75).toFixed(2))));
+  const updatedBuckets = { ...bucketWeights, [bucketKey]: nextBucket };
+
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(CURE_WEIGHTS_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setItem(CURE_BUCKET_WEIGHTS_KEY, JSON.stringify(updatedBuckets));
     }
   } catch {}
   return updated;
@@ -235,6 +349,647 @@ export function computeMorningNightSummary(
   };
 }
 
+function normalizeMealLabel(log: LogEntry): string {
+  const raw = (log.linkedMeal?.name || log.notes || '').replace(/\(.*?\)/g, '').trim();
+  if (!raw || raw.length < 3 || raw.length > 45) return '';
+  return raw;
+}
+
+/**
+ * Pamięć efektu powtarzalnych posiłków: jeśli w ostatnich 2h zapisano nazwany posiłek,
+ * analizuje historyczne 2.5-godzinne okna CGM po tym samym posiłku z ostatnich 30 dni.
+ */
+export function computeMealHistoryEffect(
+  logs: LogEntry[],
+  now: number
+): {
+  available: boolean;
+  mealName: string;
+  samples: number;
+  avgPeakMinutes: number;
+  avgPeakDelta: number;
+} {
+  const twoHoursMs = 2 * 60 * 60 * 1000;
+  const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+
+  const recentMeals = logs
+    .filter((l) => {
+      if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) return false;
+      const ts = getTs(l.eatenAt || l.timestamp);
+      return ts <= now && now - ts <= twoHoursMs && normalizeMealLabel(l) !== '';
+    })
+    .sort((a, b) => getTs(b.eatenAt || b.timestamp) - getTs(a.eatenAt || a.timestamp));
+
+  if (recentMeals.length === 0) {
+    return { available: false, mealName: '', samples: 0, avgPeakMinutes: 0, avgPeakDelta: 0 };
+  }
+
+  const targetMeal = recentMeals[0];
+  const mealName = normalizeMealLabel(targetMeal);
+  const mealKey = mealName.toLowerCase();
+
+  const historicalMatches = logs.filter((l) => {
+    if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) return false;
+    const ts = getTs(l.eatenAt || l.timestamp);
+    if (ts >= now - twoHoursMs || now - ts > thirtyDaysMs) return false;
+    return normalizeMealLabel(l).toLowerCase() === mealKey;
+  });
+
+  if (historicalMatches.length < 2) {
+    return { available: false, mealName, samples: historicalMatches.length, avgPeakMinutes: 0, avgPeakDelta: 0 };
+  }
+
+  const glucoseLogs = logs
+    .filter((l) => (l.type === 'glucose' || l.type === 'sgv') && l.value > 0)
+    .map((l) => ({ ts: getTs(l.timestamp), val: l.value }));
+
+  let sumMinutes = 0;
+  let sumDelta = 0;
+  let validSamples = 0;
+
+  for (const hm of historicalMatches) {
+    const mTs = getTs(hm.eatenAt || hm.timestamp);
+    const baselineCandidates = glucoseLogs.filter((g) => g.ts >= mTs - 20 * 60000 && g.ts <= mTs + 5 * 60000);
+    const postCandidates = glucoseLogs.filter((g) => g.ts >= mTs + 15 * 60000 && g.ts <= mTs + 150 * 60000);
+    if (baselineCandidates.length === 0 || postCandidates.length === 0) continue;
+
+    baselineCandidates.sort((a, b) => Math.abs(a.ts - mTs) - Math.abs(b.ts - mTs));
+    const baseVal = baselineCandidates[0].val;
+
+    let peak = postCandidates[0];
+    for (const p of postCandidates) {
+      if (p.val > peak.val) peak = p;
+    }
+
+    sumMinutes += Math.round((peak.ts - mTs) / 60000);
+    sumDelta += peak.val - baseVal;
+    validSamples++;
+  }
+
+  if (validSamples < 2) {
+    return { available: false, mealName, samples: validSamples, avgPeakMinutes: 0, avgPeakDelta: 0 };
+  }
+
+  return {
+    available: true,
+    mealName,
+    samples: validSamples,
+    avgPeakMinutes: Math.round(sumMinutes / validSamples),
+    avgPeakDelta: Math.round(sumDelta / validSamples),
+  };
+}
+
+/**
+ * Wykrywa sytuację, gdy użytkownik w ostatnich 14 dniach regularnie rejestrował posiłek
+ * w bieżącej porze dnia (±45 min), ale dzisiaj w tym oknie brakuje jeszcze wpisu.
+ */
+export function detectMissingMealWindow(
+  logs: LogEntry[],
+  now: number
+): { missing: boolean; typicalHourLabel: string; sampleDays: number } {
+  const nowDate = new Date(now);
+  const nowDayKey = `${nowDate.getFullYear()}-${nowDate.getMonth()}-${nowDate.getDate()}`;
+  const nowMinutes = nowDate.getHours() * 60 + nowDate.getMinutes();
+  const fourteenDaysMs = 14 * 24 * 60 * 60 * 1000;
+
+  const matchedDays = new Set<string>();
+  let minutesSum = 0;
+  let minutesCount = 0;
+  let hasMealTodayNearNow = false;
+
+  for (const l of logs) {
+    if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) continue;
+    const ts = getTs(l.eatenAt || l.timestamp);
+    if (ts > now || now - ts > fourteenDaysMs) continue;
+
+    const d = new Date(ts);
+    const dayKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const mins = d.getHours() * 60 + d.getMinutes();
+    const diff = Math.abs(mins - nowMinutes);
+    const wrapDiff = Math.min(diff, 1440 - diff);
+
+    if (dayKey === nowDayKey) {
+      if (wrapDiff <= 75) {
+        hasMealTodayNearNow = true;
+      }
+      continue;
+    }
+
+    if (wrapDiff <= 45) {
+      matchedDays.add(dayKey);
+      minutesSum += mins;
+      minutesCount++;
+    }
+  }
+
+  if (hasMealTodayNearNow || matchedDays.size < 4 || minutesCount === 0) {
+    return { missing: false, typicalHourLabel: '', sampleDays: matchedDays.size };
+  }
+
+  const avgMins = Math.round(minutesSum / minutesCount) % 1440;
+  const hh = String(Math.floor(avgMins / 60)).padStart(2, '0');
+  const mm = String(avgMins % 60).padStart(2, '0');
+  return {
+    missing: true,
+    typicalHourLabel: `${hh}:${mm}`,
+    sampleDays: matchedDays.size,
+  };
+}
+
+/**
+ * Porównuje dni robocze (pn-pt) z weekendami (sb-nd) z ostatnich 30 dni.
+ * Aktywne w sobotę i niedzielę, gdy różnica TIR wynosi co najmniej 5% lub średnia różni się o >=10 mg/dL.
+ */
+export function computeWeekendVsWeekdayComparison(
+  logs: LogEntry[],
+  now: number,
+  targetMin: number = 70,
+  targetMax: number = 180
+): {
+  available: boolean;
+  weekdayTir: number;
+  weekendTir: number;
+  diffPct: number;
+  avgDiffMgDl: number;
+} {
+  const day = new Date(now).getDay();
+  if (day !== 0 && day !== 6) {
+    return { available: false, weekdayTir: 0, weekendTir: 0, diffPct: 0, avgDiffMgDl: 0 };
+  }
+
+  const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+  let weekdayIn = 0;
+  let weekdayTotal = 0;
+  let weekdaySum = 0;
+  let weekendIn = 0;
+  let weekendTotal = 0;
+  let weekendSum = 0;
+
+  for (const l of logs) {
+    if ((l.type !== 'glucose' && l.type !== 'sgv') || !(l.value > 0)) continue;
+    const ts = getTs(l.timestamp);
+    if (ts > now || now - ts > thirtyDaysMs) continue;
+
+    const d = new Date(ts).getDay();
+    const inRange = l.value >= targetMin && l.value <= targetMax;
+    if (d === 0 || d === 6) {
+      weekendTotal++;
+      weekendSum += l.value;
+      if (inRange) weekendIn++;
+    } else {
+      weekdayTotal++;
+      weekdaySum += l.value;
+      if (inRange) weekdayIn++;
+    }
+  }
+
+  if (weekdayTotal < 12 || weekendTotal < 12) {
+    return { available: false, weekdayTir: 0, weekendTir: 0, diffPct: 0, avgDiffMgDl: 0 };
+  }
+
+  const weekdayTir = Math.round((weekdayIn / weekdayTotal) * 100);
+  const weekendTir = Math.round((weekendIn / weekendTotal) * 100);
+  const diffPct = weekendTir - weekdayTir;
+  const avgDiffMgDl = Math.round(weekendSum / weekendTotal - weekdaySum / weekdayTotal);
+
+  if (Math.abs(diffPct) < 5 && Math.abs(avgDiffMgDl) < 10) {
+    return { available: false, weekdayTir, weekendTir, diffPct, avgDiffMgDl };
+  }
+
+  return { available: true, weekdayTir, weekendTir, diffPct, avgDiffMgDl };
+}
+
+/**
+ * 2. Wykrywa niepołączony wpis posiłku z ostatnich 2 godzin (bez powiązanego wpisu bolusa w oknie ±20 min).
+ */
+export function detectUnlinkedRecentMeal(
+  logs: LogEntry[],
+  now: number,
+  isInsulinMode: boolean = true
+): { found: boolean; carbs: number; timeLabel: string } {
+  if (!isInsulinMode) return { found: false, carbs: 0, timeLabel: '' };
+  const twoHoursMs = 2 * 60 * 60 * 1000;
+  const twentyMinMs = 20 * 60 * 1000;
+
+  const recentMeals = logs
+    .filter((l) => {
+      if (l.type !== 'meal' && l.type !== 'carbs') return false;
+      if (l.linkedMeal) return false;
+      const ts = getTs(l.eatenAt || l.timestamp);
+      return ts <= now && now - ts <= twoHoursMs && Number(l.value || 0) >= 10;
+    })
+    .sort((a, b) => getTs(b.eatenAt || b.timestamp) - getTs(a.eatenAt || a.timestamp));
+
+  if (recentMeals.length === 0) return { found: false, carbs: 0, timeLabel: '' };
+
+  const boluses = logs.filter((l) => l.type === 'bolus' || (l.type as string) === 'insulin');
+  for (const meal of recentMeals) {
+    const mTs = getTs(meal.eatenAt || meal.timestamp);
+    const hasNearbyBolus = boluses.some((b) => Math.abs(getTs(b.timestamp) - mTs) <= twentyMinMs);
+    if (!hasNearbyBolus) {
+      const d = new Date(mTs);
+      const timeLabel = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      return { found: true, carbs: Math.round(Number(meal.value || 0)), timeLabel };
+    }
+  }
+  return { found: false, carbs: 0, timeLabel: '' };
+}
+
+/**
+ * 3. Kontekstowa wskazówka żywieniowa dobrana do ostatniego posiłku z 3h (zamiast losowych ciekawostek).
+ */
+export function computeContextualNutritionTip(
+  logs: LogEntry[],
+  now: number
+): { available: boolean; kind: 'wbt' | 'low_fiber'; titlePl: string; titleEn: string; descPl: string; descEn: string } {
+  const threeHoursMs = 3 * 60 * 60 * 1000;
+  const recentMeals = logs
+    .filter((l) => {
+      if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) return false;
+      const ts = getTs(l.eatenAt || l.timestamp);
+      return ts <= now && now - ts <= threeHoursMs;
+    })
+    .sort((a, b) => getTs(b.eatenAt || b.timestamp) - getTs(a.eatenAt || a.timestamp));
+
+  if (recentMeals.length === 0) {
+    return { available: false, kind: 'wbt', titlePl: '', titleEn: '', descPl: '', descEn: '' };
+  }
+
+  const m: any = recentMeals[0].linkedMeal || recentMeals[0];
+  const protein = Number(m.protein || 0);
+  const fat = Number(m.fat || 0);
+  const carbs = Number(m.carbs || recentMeals[0].value || 0);
+  const fiber = Number(m.fiber || 0);
+  const wbt = (protein * 4 + fat * 9) / 100;
+
+  if (wbt >= 1.5) {
+    return {
+      available: true,
+      kind: 'wbt',
+      titlePl: 'Posiłek o dłuższym profilu wchłaniania (WBT)',
+      titleEn: 'Meal with extended absorption profile (FPU)',
+      descPl: 'Tłuszcz i białko spowalniają opróżnianie żołądka — późniejsze uwalnianie energii może trwać 4–6h.',
+      descEn: 'Fat and protein slow gastric emptying — later energy release can span 4–6 hours.',
+    };
+  }
+
+  if (carbs >= 25 && fiber < 2) {
+    return {
+      available: true,
+      kind: 'low_fiber',
+      titlePl: 'Szybsze wchłanianie (niski udział błonnika)',
+      titleEn: 'Faster absorption profile (low fiber)',
+      descPl: 'W kolejnym podobnym zestawie dodatek surowych warzyw przed posiłkiem naturalnie spowalnia pasaż.',
+      descEn: 'Adding raw vegetables before a similar meal naturally slows gastric transit.',
+    };
+  }
+
+  return { available: false, kind: 'wbt', titlePl: '', titleEn: '', descPl: '', descEn: '' };
+}
+
+/**
+ * 4. Wykrywa powtarzający się kierunek zmian glikemii w obecnym oknie doby (±60 min) w ostatnich 7 dniach.
+ */
+export function detect7DayPattern(
+  logs: LogEntry[],
+  now: number
+): { available: boolean; direction: 'rise' | 'drop'; daysMatched: number; avgDelta: number; hourLabel: string } {
+  const nowDate = new Date(now);
+  const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  const todayKey = `${nowDate.getFullYear()}-${nowDate.getMonth()}-${nowDate.getDate()}`;
+
+  const byDay = new Map<string, Array<{ ts: number; val: number }>>();
+  for (const l of logs) {
+    if ((l.type !== 'glucose' && l.type !== 'sgv') || !(l.value > 0)) continue;
+    const ts = getTs(l.timestamp);
+    if (ts > now || now - ts > sevenDaysMs) continue;
+    const d = new Date(ts);
+    const dk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    if (dk === todayKey) continue;
+    const mins = d.getHours() * 60 + d.getMinutes();
+    const diff = Math.abs(mins - nowMins);
+    if (Math.min(diff, 1440 - diff) <= 60) {
+      const arr = byDay.get(dk) || [];
+      arr.push({ ts, val: l.value });
+      byDay.set(dk, arr);
+    }
+  }
+
+  let riseDays = 0;
+  let dropDays = 0;
+  let riseSum = 0;
+  let dropSum = 0;
+
+  for (const pts of byDay.values()) {
+    if (pts.length < 2) continue;
+    pts.sort((a, b) => a.ts - b.ts);
+    const delta = pts[pts.length - 1].val - pts[0].val;
+    if (delta >= 28) {
+      riseDays++;
+      riseSum += delta;
+    } else if (delta <= -25) {
+      dropDays++;
+      dropSum += delta;
+    }
+  }
+
+  const hh = String(nowDate.getHours()).padStart(2, '0');
+  const hourLabel = `${hh}:00`;
+
+  if (riseDays >= 4) {
+    return { available: true, direction: 'rise', daysMatched: riseDays, avgDelta: Math.round(riseSum / riseDays), hourLabel };
+  }
+  if (dropDays >= 4) {
+    return { available: true, direction: 'drop', daysMatched: dropDays, avgDelta: Math.round(dropSum / dropDays), hourLabel };
+  }
+
+  return { available: false, direction: 'rise', daysMatched: 0, avgDelta: 0, hourLabel };
+}
+
+/**
+ * 5. Ocena zgodności dzisiejszych posiłków z aktywną dietą użytkownika.
+ */
+export function computeDietAlignmentSummary(
+  logs: LogEntry[],
+  now: number,
+  activeDiet?: string | null
+): { available: boolean; dietName: string; mealsCount: number; todayCarbs: number; scorePct: number } {
+  if (!activeDiet) return { available: false, dietName: '', mealsCount: 0, todayCarbs: 0, scorePct: 0 };
+
+  const startOfDay = new Date(now);
+  startOfDay.setHours(0, 0, 0, 0);
+  const startMs = startOfDay.getTime();
+
+  const todayMeals = logs.filter((l) => {
+    if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) return false;
+    const ts = getTs(l.eatenAt || l.timestamp);
+    return ts >= startMs && ts <= now;
+  });
+
+  if (todayMeals.length < 2) {
+    return { available: false, dietName: activeDiet, mealsCount: todayMeals.length, todayCarbs: 0, scorePct: 0 };
+  }
+
+  let totalCarbs = 0;
+  let alignedCount = 0;
+  for (const m of todayMeals) {
+    const src: any = m.linkedMeal || m;
+    const carbs = Number(src.carbs || m.value || 0);
+    const gi = typeof src.gi === 'number' ? src.gi : 50;
+    totalCarbs += carbs;
+
+    if (activeDiet === 'keto' && carbs <= 12) alignedCount++;
+    else if (activeDiet === 'low-carb' && carbs <= 25) alignedCount++;
+    else if (activeDiet === 'low-gi' && gi <= 55) alignedCount++;
+    else if (activeDiet !== 'keto' && activeDiet !== 'low-carb' && activeDiet !== 'low-gi') alignedCount++;
+  }
+
+  const scorePct = Math.round((alignedCount / todayMeals.length) * 100);
+  return {
+    available: true,
+    dietName: activeDiet,
+    mealsCount: todayMeals.length,
+    todayCarbs: Math.round(totalCarbs),
+    scorePct,
+  };
+}
+
+/**
+ * 6. W trybie penów liczy wpisy od ostatniej zmiany igły i przypomina o jej wymianie (>= 4 wpisy).
+ */
+export function detectPenNeedleUsage(
+  logs: LogEntry[],
+  now: number,
+  treatmentMode?: string
+): { due: boolean; shotsSinceChange: number } {
+  if (treatmentMode !== 'pen') return { due: false, shotsSinceChange: 0 };
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+
+  const lastNeedleTs = logs
+    .filter((l) => {
+      if (l.type !== 'site_change') return false;
+      const n = (l.notes || '').toLowerCase();
+      return n.includes('igł') || n.includes('needle');
+    })
+    .map((l) => getTs(l.timestamp))
+    .filter((ts) => ts <= now)
+    .sort((a, b) => b - a)[0] || (now - sevenDaysMs);
+
+  const shotsSinceChange = logs.filter((l) => {
+    if (l.type !== 'bolus' && (l.type as string) !== 'insulin') return false;
+    const ts = getTs(l.timestamp);
+    return ts > lastNeedleTs && ts <= now;
+  }).length;
+
+  return { due: shotsSinceChange >= 4, shotsSinceChange };
+}
+
+/**
+ * 2 (nowy). Dzieli ostatnie 14 dni na 4 bloki doby (noc, poranek, popołudnie, wieczór)
+ * i znajduje najstabilniejszy oraz najbardziej zmienny blok, jeśli różnica TIR >= 10%.
+ */
+export function computeTimeOfDayStability(
+  logs: LogEntry[],
+  now: number,
+  targetMin: number = 70,
+  targetMax: number = 180
+): {
+  available: boolean;
+  bestKey: 'night' | 'morning' | 'afternoon' | 'evening';
+  bestTir: number;
+  worstKey: 'night' | 'morning' | 'afternoon' | 'evening';
+  worstTir: number;
+} {
+  const fourteenDaysMs = 14 * 24 * 60 * 60 * 1000;
+  const buckets: Record<'night' | 'morning' | 'afternoon' | 'evening', { inRange: number; total: number }> = {
+    night: { inRange: 0, total: 0 },
+    morning: { inRange: 0, total: 0 },
+    afternoon: { inRange: 0, total: 0 },
+    evening: { inRange: 0, total: 0 },
+  };
+
+  for (const l of logs) {
+    if ((l.type !== 'glucose' && l.type !== 'sgv') || !(l.value > 0)) continue;
+    const ts = getTs(l.timestamp);
+    if (ts > now || now - ts > fourteenDaysMs) continue;
+    const h = new Date(ts).getHours();
+    const key = h < 6 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+    buckets[key].total++;
+    if (l.value >= targetMin && l.value <= targetMax) buckets[key].inRange++;
+  }
+
+  const valid = (Object.keys(buckets) as Array<'night' | 'morning' | 'afternoon' | 'evening'>)
+    .filter((k) => buckets[k].total >= 8)
+    .map((k) => ({ key: k, tir: Math.round((buckets[k].inRange / buckets[k].total) * 100) }));
+
+  if (valid.length < 2) {
+    return { available: false, bestKey: 'morning', bestTir: 0, worstKey: 'evening', worstTir: 0 };
+  }
+
+  valid.sort((a, b) => b.tir - a.tir);
+  const best = valid[0];
+  const worst = valid[valid.length - 1];
+  if (best.tir - worst.tir < 10) {
+    return { available: false, bestKey: best.key, bestTir: best.tir, worstKey: worst.key, worstTir: worst.tir };
+  }
+
+  return {
+    available: true,
+    bestKey: best.key,
+    bestTir: best.tir,
+    worstKey: worst.key,
+    worstTir: worst.tir,
+  };
+}
+
+/**
+ * 4 (nowy). Uczy się typowych dni tygodnia i godzin treningów (activity) z ostatnich 30 dni.
+ * Jeśli dziś w oknie [teraz, +90 min] zwykle był trening (>=2 razy) i dziś jeszcze go nie zapisano, przypomina.
+ */
+export function detectUpcomingTrainingHabit(
+  logs: LogEntry[],
+  now: number
+): { upcoming: boolean; typicalHourLabel: string; sampleCount: number } {
+  const nowDate = new Date(now);
+  const todayDow = nowDate.getDay();
+  const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
+  const todayKey = `${nowDate.getFullYear()}-${nowDate.getMonth()}-${nowDate.getDate()}`;
+  const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+
+  let hasActivityToday = false;
+  let matchCount = 0;
+  let minsSum = 0;
+
+  for (const l of logs) {
+    if (l.type !== 'activity') continue;
+    const ts = getTs(l.timestamp);
+    if (ts > now || now - ts > thirtyDaysMs) continue;
+    const d = new Date(ts);
+    const dk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    if (dk === todayKey) {
+      hasActivityToday = true;
+      continue;
+    }
+    if (d.getDay() !== todayDow) continue;
+    const mins = d.getHours() * 60 + d.getMinutes();
+    if (mins >= nowMins - 15 && mins <= nowMins + 90) {
+      matchCount++;
+      minsSum += mins;
+    }
+  }
+
+  if (hasActivityToday || matchCount < 2) {
+    return { upcoming: false, typicalHourLabel: '', sampleCount: matchCount };
+  }
+
+  const avgMins = Math.round(minsSum / matchCount) % 1440;
+  const hh = String(Math.floor(avgMins / 60)).padStart(2, '0');
+  const mm = String(Math.floor(avgMins % 60)).padStart(2, '0');
+  return { upcoming: true, typicalHourLabel: `${hh}:${mm}`, sampleCount: matchCount };
+}
+
+/**
+ * 3 (seria stabilności). Zlicza kolejne zakończone dni wstecz (od wczoraj),
+ * w których każdy dzień miał >=12 odczytów, brak głębokich spadków (<60 mg/dL) oraz TIR >=70%.
+ */
+export function computeStabilityStreak(
+  logs: LogEntry[],
+  now: number,
+  targetMin: number = 70,
+  targetMax: number = 180
+): { available: boolean; streakDays: number; avgTir: number } {
+  const lowFloor = Math.min(60, targetMin - 10);
+  const byDay = new Map<string, number[]>();
+
+  for (const l of logs) {
+    if ((l.type !== 'glucose' && l.type !== 'sgv') || !(l.value > 0)) continue;
+    const ts = getTs(l.timestamp);
+    if (ts > now) continue;
+    const d = new Date(ts);
+    const dk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const arr = byDay.get(dk) || [];
+    arr.push(l.value);
+    byDay.set(dk, arr);
+  }
+
+  let streakDays = 0;
+  let tirSum = 0;
+  const dayMs = 24 * 60 * 60 * 1000;
+
+  for (let offset = 1; offset <= 14; offset++) {
+    const d = new Date(now - offset * dayMs);
+    const dk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const vals = byDay.get(dk);
+    if (!vals || vals.length < 12) break;
+
+    const hasDeepLow = vals.some((v) => v < lowFloor);
+    const inRange = vals.filter((v) => v >= targetMin && v <= targetMax).length;
+    const tir = Math.round((inRange / vals.length) * 100);
+
+    if (hasDeepLow || tir < 70) break;
+    streakDays++;
+    tirSum += tir;
+  }
+
+  if (streakDays < 3) {
+    return { available: false, streakDays, avgTir: 0 };
+  }
+
+  return {
+    available: true,
+    streakDays,
+    avgTir: Math.round(tirSum / streakDays),
+  };
+}
+
+/**
+ * Wykrywa przesunięcie rytmu dnia (ostatnie 7 dni vs poprzednie 21 dni) na podstawie godzin posiłków.
+ */
+export function detectScheduleDrift(
+  logs: LogEntry[],
+  now: number
+): { shifted: boolean; shiftMinutes: number; direction: 'later' | 'earlier' } {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const sevenAgo = now - 7 * dayMs;
+  const twentyEightAgo = now - 28 * dayMs;
+
+  let recentSum = 0;
+  let recentCount = 0;
+  let prevSum = 0;
+  let prevCount = 0;
+
+  for (const l of logs) {
+    if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) continue;
+    const ts = getTs(l.eatenAt || l.timestamp);
+    if (ts > now || ts < twentyEightAgo) continue;
+    const d = new Date(ts);
+    const mins = d.getHours() * 60 + d.getMinutes();
+    if (ts >= sevenAgo) {
+      recentSum += mins;
+      recentCount++;
+    } else {
+      prevSum += mins;
+      prevCount++;
+    }
+  }
+
+  if (recentCount < 5 || prevCount < 5) {
+    return { shifted: false, shiftMinutes: 0, direction: 'later' };
+  }
+
+  const diff = Math.round(recentSum / recentCount - prevSum / prevCount);
+  if (Math.abs(diff) < 60) {
+    return { shifted: false, shiftMinutes: diff, direction: diff >= 0 ? 'later' : 'earlier' };
+  }
+
+  return {
+    shifted: true,
+    shiftMinutes: Math.abs(diff),
+    direction: diff > 0 ? 'later' : 'earlier',
+  };
+}
+
 /**
  * Porównuje czas w zakresie (TIR) z ostatnich 7 dni względem poprzednich 7 dni.
  */
@@ -281,11 +1036,62 @@ export function computeWeeklyComparison(
   };
 }
 
+export function loadCachedGlikoSenseForecast(): CureForecastInput | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const saved = localStorage.getItem('glikosense_cure_forecast');
+    return saved ? (JSON.parse(saved) as CureForecastInput) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function loadCachedNutriProfile(): CureNutriProfileInput | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const saved = localStorage.getItem('glikosense_nutri_profile');
+    return saved ? (JSON.parse(saved) as CureNutriProfileInput) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function findMatchingNutriMeal(
+  mealName: string | undefined,
+  nutriProfile?: CureNutriProfileInput | null
+): CureNutriMealSummary | null {
+  if (!mealName || !nutriProfile) return null;
+  const query = mealName.trim().toLowerCase();
+  if (!query) return null;
+  const pool =
+    nutriProfile.allMeals && nutriProfile.allMeals.length > 0
+      ? nutriProfile.allMeals
+      : [...(nutriProfile.goldenMeals || []), ...(nutriProfile.trickyMeals || [])];
+
+  // Bramka wiarygodności: wymagamy co najmniej 2 powtórzeń dania w profilu GlikoSense
+  const reliable = pool.filter((m) => typeof m.count === 'number' && m.count >= 2 && m.name);
+  const exact = reliable.find((m) => m.name.trim().toLowerCase() === query);
+  if (exact) return exact;
+  return (
+    reliable.find((m) => {
+      const candidate = m.name.trim().toLowerCase();
+      return candidate.includes(query) || query.includes(candidate);
+    }) || null
+  );
+}
+
 /**
  * Główny silnik kontekstowy Cure: wybiera i punktuje (z adaptacyjnymi wagami)
  * najważniejszy wgląd na dany moment, w 100% zgodny z MDR/SaMD.
  */
 export function computeCureFocus(input: CureFocusInput): CureFocusResult {
+  return computeCureFocusList(input, 1)[0];
+}
+
+/**
+ * Zwraca do `limit` najważniejszych, nie-wyciszonych obserwacji Cure posortowanych po wadze.
+ */
+export function computeCureFocusList(input: CureFocusInput, limit: number = 4): CureFocusResult[] {
   const {
     logs,
     settings,
@@ -299,6 +1105,7 @@ export function computeCureFocus(input: CureFocusInput): CureFocusResult {
     infusionRemainingMs = null,
     skipEquipmentAlert = false,
     weights = {},
+    snoozedModes,
     lastStatsVisitMs = null,
   } = input;
 
@@ -312,8 +1119,17 @@ export function computeCureFocus(input: CureFocusInput): CureFocusResult {
       ? `${Math.round(currentGlucose)} mg/dL ${trendText}`
       : '—';
 
-  const weightOf = (mode: CureFocusMode) =>
-    typeof weights[mode] === 'number' ? (weights[mode] as number) : 1.0;
+  const bucket = getCureTimeBucket(now);
+  const bucketWeights = loadCureBucketWeights();
+  const snoozedSet = new Set<CureFocusMode>(
+    Array.isArray(snoozedModes) ? snoozedModes : loadSnoozedCureModes(now)
+  );
+
+  const weightOf = (mode: CureFocusMode) => {
+    const base = typeof weights[mode] === 'number' ? (weights[mode] as number) : 1.0;
+    const bVal = typeof bucketWeights[`${mode}@${bucket}`] === 'number' ? bucketWeights[`${mode}@${bucket}`] : 1.0;
+    return base * bVal;
+  };
 
   const candidates: Array<{ score: number; result: CureFocusResult }> = [];
 
@@ -457,6 +1273,19 @@ export function computeCureFocus(input: CureFocusInput): CureFocusResult {
   // 5. Wyuczone powtarzalne danie / rytm dnia (14 dni)
   const habit = detectLearnedMealHabit(logs, now);
   if (habit.matched) {
+    const habitNutri = findMatchingNutriMeal(habit.topMealName, input.nutriProfile);
+    const habitChips: CureMetricChip[] = [
+      { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'neutral' },
+      { label: 'IOB', value: iobLabel, tone: 'sky' },
+      { label: 'COB', value: cobLabel, tone: 'neutral' },
+    ];
+    if (habitNutri) {
+      habitChips.push({
+        label: isEn ? 'Stability' : 'Stabilność',
+        value: `${Math.round(habitNutri.toleranceScore)}/100`,
+        tone: habitNutri.category === 'golden' ? 'emerald' : habitNutri.category === 'tricky' ? 'amber' : 'sky',
+      });
+    }
     candidates.push({
       score: (habit.topMealName ? 74 : 68) * weightOf('meal_habit'),
       result: {
@@ -470,14 +1299,14 @@ export function computeCureFocus(input: CureFocusInput): CureFocusResult {
           : isEn
             ? `Usual meal window around ${habit.typicalHourLabel}`
             : `Zwykle o tej porze (~${habit.typicalHourLabel}) zapisujesz posiłek`,
-        subtitle: isEn
-          ? `Learned from ${habit.sampleCount} recent days in your logbook.`
-          : `Model wyuczył ten wzorzec z ${habit.sampleCount} ostatnich dni w dzienniku.`,
-        chips: [
-          { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'neutral' },
-          { label: 'IOB', value: iobLabel, tone: 'sky' },
-          { label: 'COB', value: cobLabel, tone: 'neutral' },
-        ],
+        subtitle: habitNutri
+          ? isEn
+            ? `Learned from ${habit.sampleCount} recent days • GlikoSense stability: ${Math.round(habitNutri.toleranceScore)}/100 (${habitNutri.count} logs).`
+            : `Wzorzec z ${habit.sampleCount} ostatnich dni • stabilność GlikoSense: ${Math.round(habitNutri.toleranceScore)}/100 (${habitNutri.count} wpisów).`
+          : isEn
+            ? `Learned from ${habit.sampleCount} recent days in your logbook.`
+            : `Model wyuczył ten wzorzec z ${habit.sampleCount} ostatnich dni w dzienniku.`,
+        chips: habitChips,
         actionLabel: isEn ? 'Log like before' : 'Otwórz Talerz',
         actionTab: 'meal-plate',
       },
@@ -533,13 +1362,388 @@ export function computeCureFocus(input: CureFocusInput): CureFocusResult {
     });
   }
 
-  if (candidates.length > 0) {
-    candidates.sort((a, b) => b.score - a.score);
-    return candidates[0].result;
+  // 8. Pamięć efektu powtarzalnych posiłków (ostatnie 2h + historia 30 dni + spójność z GlikoSense)
+  const mealEffect = computeMealHistoryEffect(logs, now);
+  if (mealEffect.available) {
+    const sign = mealEffect.avgPeakDelta >= 0 ? '+' : '';
+    const effectNutri = findMatchingNutriMeal(mealEffect.mealName, input.nutriProfile);
+    const isTrickyMeal = effectNutri ? effectNutri.category === 'tricky' || effectNutri.toleranceScore < 65 : false;
+    const effectChips: CureMetricChip[] = [
+      { label: isEn ? 'Peak time' : 'Czas szczytu', value: `~${mealEffect.avgPeakMinutes} min`, tone: 'sky' },
+      { label: isEn ? 'Avg delta' : 'Śr. zmiana', value: `${sign}${mealEffect.avgPeakDelta} mg/dL`, tone: mealEffect.avgPeakDelta > 60 ? 'amber' : 'emerald' },
+    ];
+    if (effectNutri) {
+      effectChips.push({
+        label: isEn ? 'Stability' : 'Stabilność',
+        value: `${Math.round(effectNutri.toleranceScore)}/100`,
+        tone: effectNutri.category === 'golden' ? 'emerald' : effectNutri.category === 'tricky' ? 'amber' : 'sky',
+      });
+    }
+    candidates.push({
+      score: (isTrickyMeal ? 84 : 76) * weightOf('meal_history_effect'),
+      result: {
+        mode: 'meal_history_effect',
+        priority: isTrickyMeal ? 'attention' : 'normal',
+        badge: isEn ? 'CURE • MEAL MEMORY' : 'CURE • PAMIĘĆ POSIŁKU',
+        title: isEn
+          ? `After "${mealEffect.mealName}": avg peak ~${mealEffect.avgPeakMinutes} min (${sign}${mealEffect.avgPeakDelta} mg/dL)`
+          : `Po „${mealEffect.mealName}”: szczyt średnio po ~${mealEffect.avgPeakMinutes} min (${sign}${mealEffect.avgPeakDelta} mg/dL)`,
+        subtitle: effectNutri
+          ? isEn
+            ? `From ${mealEffect.samples} logs in 30 days • GlikoSense stability: ${Math.round(effectNutri.toleranceScore)}/100.`
+            : `Statystyka z ${mealEffect.samples} wpisów z 30 dni • stabilność GlikoSense: ${Math.round(effectNutri.toleranceScore)}/100.`
+          : isEn
+            ? `Observed across ${mealEffect.samples} previous logs of this meal in the last 30 days.`
+            : `Statystyka z ${mealEffect.samples} wcześniejszych wpisów tego posiłku z ostatnich 30 dni.`,
+        chips: effectChips,
+        actionLabel: isEn ? 'Open Chart' : 'Zobacz Wykres',
+        actionTab: 'chart',
+      },
+    });
   }
 
-  // 8. Spokojny stan domyślny
-  return {
+  // 9. Wykrywanie brakującego wpisu w typowym oknie posiłku (14 dni)
+  const missingMeal = detectMissingMealWindow(logs, now);
+  if (missingMeal.missing) {
+    candidates.push({
+      score: 72 * weightOf('missing_meal_window'),
+      result: {
+        mode: 'missing_meal_window',
+        priority: 'normal',
+        badge: isEn ? 'CURE • MEAL WINDOW' : 'CURE • OKNO POSIŁKU',
+        title: isEn
+          ? `Usually around ${missingMeal.typicalHourLabel} you log a meal`
+          : `Zwykle ok. ${missingMeal.typicalHourLabel} zapisujesz posiłek`,
+        subtitle: isEn
+          ? `No meal entry recorded today yet (pattern seen on ${missingMeal.sampleDays} recent days).`
+          : `Dzisiaj nie ma jeszcze wpisu w tej porze (wzorzec z ${missingMeal.sampleDays} ostatnich dni).`,
+        chips: [
+          { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'neutral' },
+          { label: 'COB', value: cobLabel, tone: 'neutral' },
+        ],
+        actionLabel: isEn ? 'Open Meal Plate' : 'Uzupełnij w Talerzu',
+        actionTab: 'meal-plate',
+      },
+    });
+  }
+
+  // 10. Rytm tygodnia: dni robocze vs weekend (aktywne w sobotę i niedzielę)
+  const weekendRhythm = computeWeekendVsWeekdayComparison(logs, now, targetMin, targetMax);
+  if (weekendRhythm.available) {
+    const sign = weekendRhythm.diffPct > 0 ? '+' : '';
+    candidates.push({
+      score: 62 * weightOf('weekend_rhythm'),
+      result: {
+        mode: 'weekend_rhythm',
+        priority: 'normal',
+        badge: isEn ? 'CURE • WEEKEND RHYTHM' : 'CURE • RYTM WEEKENDU',
+        title: isEn
+          ? `Weekends vs weekdays: ${sign}${weekendRhythm.diffPct}% TIR`
+          : `Weekendy vs dni robocze: ${sign}${weekendRhythm.diffPct}% czasu w zakresie`,
+        subtitle: isEn
+          ? `30-day telemetry comparison: weekdays ${weekendRhythm.weekdayTir}% vs weekends ${weekendRhythm.weekendTir}%.`
+          : `Porównanie z 30 dni: dni robocze ${weekendRhythm.weekdayTir}% vs weekendy ${weekendRhythm.weekendTir}%.`,
+        chips: [
+          { label: isEn ? 'Weekdays' : 'Robocze', value: `${weekendRhythm.weekdayTir}%`, tone: 'neutral' },
+          { label: isEn ? 'Weekends' : 'Weekendy', value: `${weekendRhythm.weekendTir}%`, tone: weekendRhythm.diffPct >= 0 ? 'emerald' : 'amber' },
+        ],
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
+        actionTab: 'statistics',
+      },
+    });
+  }
+
+  // 11. Niepołączone węglowodany / posiłek z ostatnich 2h
+  const unlinkedMeal = detectUnlinkedRecentMeal(logs, now, settings?.treatmentMode !== 'diet_only');
+  if (unlinkedMeal.found) {
+    candidates.push({
+      score: 77 * weightOf('unlinked_entry'),
+      result: {
+        mode: 'unlinked_entry',
+        priority: 'normal',
+        badge: isEn ? 'CURE • UNLINKED ENTRY' : 'CURE • DZIENNIK WPISÓW',
+        title: isEn
+          ? `Unlinked meal (+${unlinkedMeal.carbs}g carbs) at ${unlinkedMeal.timeLabel}`
+          : `Niepołączony posiłek (+${unlinkedMeal.carbs}g W) z ${unlinkedMeal.timeLabel}`,
+        subtitle: isEn
+          ? 'No matching dose log found within ±20 min of this meal.'
+          : 'Brak powiązanego wpisu dawki w oknie ±20 min od tego posiłku.',
+        chips: [
+          { label: isEn ? 'Carbs' : 'Węglowodany', value: `${unlinkedMeal.carbs}g`, tone: 'amber' },
+          { label: isEn ? 'Time' : 'Godzina', value: unlinkedMeal.timeLabel, tone: 'neutral' },
+        ],
+        actionLabel: isEn ? 'Open History' : 'Otwórz Historię',
+        actionTab: 'history',
+      },
+    });
+  }
+
+  // 12. Kontekstowa wskazówka żywieniowa na bazie ostatniego posiłku
+  const nutritionTip = computeContextualNutritionTip(logs, now);
+  if (nutritionTip.available) {
+    candidates.push({
+      score: 54 * weightOf('contextual_tip'),
+      result: {
+        mode: 'contextual_tip',
+        priority: 'normal',
+        badge: isEn ? 'CURE • NUTRITION CONTEXT' : 'CURE • KONTEKST POSIŁKU',
+        title: isEn ? nutritionTip.titleEn : nutritionTip.titlePl,
+        subtitle: isEn ? nutritionTip.descEn : nutritionTip.descPl,
+        chips: [
+          { label: 'COB', value: cobLabel, tone: cob > 0 ? 'amber' : 'neutral' },
+          { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'neutral' },
+        ],
+        actionLabel: isEn ? 'Open Chart' : 'Zobacz Wykres',
+        actionTab: 'chart',
+      },
+    });
+  }
+
+  // 13. Powtarzalny wzorzec 7 dni o tej porze
+  const pattern7d = detect7DayPattern(logs, now);
+  if (pattern7d.available) {
+    const sign = pattern7d.avgDelta > 0 ? '+' : '';
+    candidates.push({
+      score: 66 * weightOf('pattern_7d'),
+      result: {
+        mode: 'pattern_7d',
+        priority: 'normal',
+        badge: isEn ? 'CURE • 7-DAY PATTERN' : 'CURE • WZORZEC 7 DNI',
+        title: isEn
+          ? `${pattern7d.daysMatched}/7 recent days around ${pattern7d.hourLabel}: avg ${sign}${pattern7d.avgDelta} mg/dL`
+          : `W ${pattern7d.daysMatched} z 7 dni ok. ${pattern7d.hourLabel}: śr. ${sign}${pattern7d.avgDelta} mg/dL`,
+        subtitle: isEn
+          ? 'Recurring telemetry pattern observed in the same time window.'
+          : 'Powtarzalny kierunek zmian na wykresie w tym samym oknie czasowym.',
+        chips: [
+          { label: isEn ? 'Window' : 'Pora', value: pattern7d.hourLabel, tone: 'sky' },
+          { label: isEn ? 'Avg change' : 'Śr. zmiana', value: `${sign}${pattern7d.avgDelta} mg/dL`, tone: pattern7d.direction === 'drop' ? 'rose' : 'amber' },
+        ],
+        actionLabel: isEn ? 'Inspect Patterns' : 'Analiza Wzorców',
+        actionTab: 'detective',
+      },
+    });
+  }
+
+  // 14. Zgodność dzisiejszych posiłków z aktywną dietą
+  const dietSummary = computeDietAlignmentSummary(logs, now, settings?.activeDiet);
+  if (dietSummary.available) {
+    candidates.push({
+      score: 56 * weightOf('diet_alignment'),
+      result: {
+        mode: 'diet_alignment',
+        priority: 'normal',
+        badge: isEn ? 'CURE • DIET SCORE' : 'CURE • ZGODNOŚĆ Z DIETĄ',
+        title: isEn
+          ? `Today's ${dietSummary.mealsCount} meals: ${dietSummary.scorePct}% aligned (${dietSummary.dietName})`
+          : `Dzisiejsze ${dietSummary.mealsCount} posiłki: ${dietSummary.scorePct}% zgodności (${dietSummary.dietName})`,
+        subtitle: isEn
+          ? `Total carbs logged today: ${dietSummary.todayCarbs}g.`
+          : `Łącznie zapisano dzisiaj ${dietSummary.todayCarbs}g węglowodanów.`,
+        chips: [
+          { label: isEn ? 'Alignment' : 'Zgodność', value: `${dietSummary.scorePct}%`, tone: dietSummary.scorePct >= 75 ? 'emerald' : 'amber' },
+          { label: isEn ? 'Carbs' : 'Węgle', value: `${dietSummary.todayCarbs}g`, tone: 'neutral' },
+        ],
+        actionLabel: isEn ? 'Open Diets' : 'Moduł Diet',
+        actionTab: 'diets',
+      },
+    });
+  }
+
+  // 15. Licznik użyć igły w trybie penów
+  const penNeedle = detectPenNeedleUsage(logs, now, settings?.treatmentMode);
+  if (penNeedle.due) {
+    candidates.push({
+      score: 70 * weightOf('pen_needle_reminder'),
+      result: {
+        mode: 'pen_needle_reminder',
+        priority: 'normal',
+        badge: isEn ? 'CURE • PEN CARE' : 'CURE • HIGIENA PENA',
+        title: isEn
+          ? `${penNeedle.shotsSinceChange} entries since last needle change log`
+          : `${penNeedle.shotsSinceChange} wpisów od ostatniej zmiany igły`,
+        subtitle: isEn
+          ? 'Consider logging a fresh pen needle in Equipment when you swap it.'
+          : 'Pamiętaj o zapisaniu nowej igły w Osprzęcie po wymianie.',
+        chips: [
+          { label: isEn ? 'Entries' : 'Wpisy', value: `${penNeedle.shotsSinceChange}`, tone: 'amber' },
+        ],
+        actionLabel: isEn ? 'Open Equipment' : 'Otwórz Osprzęt',
+        actionTab: 'profile:devices',
+      },
+    });
+  }
+
+  // 16. Stabilność pór doby z ostatnich 14 dni
+  const todStability = computeTimeOfDayStability(logs, now, targetMin, targetMax);
+  if (todStability.available) {
+    const labelPl: Record<string, string> = { night: 'noc (00–06)', morning: 'poranek (06–12)', afternoon: 'popołudnie (12–18)', evening: 'wieczór (18–24)' };
+    const labelEn: Record<string, string> = { night: 'night (00–06)', morning: 'morning (06–12)', afternoon: 'afternoon (12–18)', evening: 'evening (18–24)' };
+    candidates.push({
+      score: 52 * weightOf('time_of_day_stability'),
+      result: {
+        mode: 'time_of_day_stability',
+        priority: 'normal',
+        badge: isEn ? 'CURE • 14D TIME BLOCKS' : 'CURE • PORY DOBY (14 DNI)',
+        title: isEn
+          ? `Steadiest window: ${labelEn[todStability.bestKey]} (${todStability.bestTir}% TIR)`
+          : `Najstabilniejsza pora: ${labelPl[todStability.bestKey]} (${todStability.bestTir}% w zakresie)`,
+        subtitle: isEn
+          ? `Highest variability in ${labelEn[todStability.worstKey]} (${todStability.worstTir}% TIR).`
+          : `Większa zmienność przypada na ${labelPl[todStability.worstKey]} (${todStability.worstTir}% w zakresie).`,
+        chips: [
+          { label: isEn ? 'Best' : 'Najlepsza', value: `${todStability.bestTir}%`, tone: 'emerald' },
+          { label: isEn ? 'Watch' : 'Uwaga', value: `${todStability.worstTir}%`, tone: 'amber' },
+        ],
+        actionLabel: isEn ? 'Open AGP / Stats' : 'Statystyki i AGP',
+        actionTab: 'statistics',
+      },
+    });
+  }
+
+  // 17. Zbliżająca się typowa pora treningu (nauczona z ostatnich 30 dni)
+  const upcomingTraining = detectUpcomingTrainingHabit(logs, now);
+  if (upcomingTraining.upcoming) {
+    candidates.push({
+      score: 73 * weightOf('upcoming_training_habit'),
+      result: {
+        mode: 'upcoming_training_habit',
+        priority: 'normal',
+        badge: isEn ? 'CURE • ACTIVITY RHYTHM' : 'CURE • PORA AKTYWNOŚCI',
+        title: isEn
+          ? `Usual training window around ${upcomingTraining.typicalHourLabel}`
+          : `Zwykle ok. ${upcomingTraining.typicalHourLabel} rejestrujesz trening`,
+        subtitle: isEn
+          ? `Pattern learned from ${upcomingTraining.sampleCount} similar sessions on this weekday.`
+          : `Wzorzec z ${upcomingTraining.sampleCount} podobnych sesji w ten dzień tygodnia.`,
+        chips: [
+          { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'emerald' },
+          { label: 'IOB', value: iobLabel, tone: 'sky' },
+        ],
+        actionLabel: isEn ? 'Open Training' : 'Moduł Treningu',
+        actionTab: 'training',
+      },
+    });
+  }
+
+  // 18. Seria stabilnych dni (pozytywne wzmocnienie)
+  const streak = computeStabilityStreak(logs, now, targetMin, targetMax);
+  if (streak.available) {
+    candidates.push({
+      score: 55 * weightOf('stability_streak'),
+      result: {
+        mode: 'stability_streak',
+        priority: 'normal',
+        badge: isEn ? 'CURE • STABILITY STREAK' : 'CURE • SERIA STABILNOŚCI',
+        title: isEn
+          ? `${streak.streakDays} steady days in a row (avg ${streak.avgTir}% TIR)`
+          : `${streak.streakDays} stabilne dni z rzędu (śr. ${streak.avgTir}% w zakresie)`,
+        subtitle: isEn
+          ? 'No readings below 60 mg/dL and ≥70% daily time in range across this streak.'
+          : 'Brak odczytów poniżej 60 mg/dL i co najmniej 70% czasu w zakresie każdego dnia.',
+        chips: [
+          { label: isEn ? 'Streak' : 'Seria', value: isEn ? `${streak.streakDays}d` : `${streak.streakDays} dni`, tone: 'emerald' },
+          { label: isEn ? 'Avg TIR' : 'Śr. TIR', value: `${streak.avgTir}%`, tone: 'emerald' },
+        ],
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
+        actionTab: 'statistics',
+      },
+    });
+  }
+
+  // 19. Przesunięcie rytmu dnia (7 dni vs poprzednie 21 dni)
+  const drift = detectScheduleDrift(logs, now);
+  if (drift.shifted) {
+    const dirPl = drift.direction === 'later' ? 'później' : 'wcześniej';
+    const dirEn = drift.direction === 'later' ? 'later' : 'earlier';
+    candidates.push({
+      score: 57 * weightOf('schedule_drift'),
+      result: {
+        mode: 'schedule_drift',
+        priority: 'normal',
+        badge: isEn ? 'CURE • RHYTHM SHIFT' : 'CURE • ZMIANA RYTMU',
+        title: isEn
+          ? `Meals shifted ~${drift.shiftMinutes} min ${dirEn} this week`
+          : `Pory posiłków przesunęły się o ~${drift.shiftMinutes} min ${dirPl}`,
+        subtitle: isEn
+          ? 'Compared last 7 days against the preceding 3 weeks.'
+          : 'Porównanie ostatnich 7 dni z wcześniejszymi 3 tygodniami.',
+        chips: [
+          { label: isEn ? 'Shift' : 'Przesunięcie', value: `~${drift.shiftMinutes} min`, tone: 'sky' },
+        ],
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
+        actionTab: 'statistics',
+      },
+    });
+  }
+
+  // 20. Sygnał wyprzedzający z GlikoSense (bramka wiarygodności: accuracy >= 70, świeży i na min. 20 próbkach)
+  const fc = input.forecast;
+  const fcFresh = !fc?.updatedAt || now - fc.updatedAt <= 30 * 60_000;
+  const fcEnoughData = fc?.datasetSize === undefined || fc.datasetSize >= 20;
+  const fcReliable = Boolean(fc && typeof fc.accuracy === 'number' && fc.accuracy >= 70 && fcFresh && fcEnoughData);
+
+  if (fcReliable && fc) {
+    const troughVal = fc.predictedTrough?.value;
+    const peakVal = fc.predictedPeak?.value;
+    const isDropWatch = Boolean(fc.riskOfHypo || (typeof troughVal === 'number' && troughVal > 0 && troughVal < targetMin));
+    const isPeakWatch = Boolean(!isDropWatch && typeof peakVal === 'number' && peakVal > targetMax + 40);
+
+    if (isDropWatch || isPeakWatch || fc.stackingAlert) {
+      const relaxedModes = new Set<CureFocusMode>(['stability_streak', 'weekly_trend', 'weekend_rhythm', 'review_14d']);
+      for (const c of candidates) {
+        if (relaxedModes.has(c.result.mode)) {
+          c.score = Math.max(10, c.score - 25);
+        }
+      }
+
+      const targetVal = isDropWatch
+        ? Math.round(troughVal || fc.predictedNextHour || targetMin)
+        : Math.round(peakVal || fc.predictedNextHour || targetMax);
+      const minsInfo = isDropWatch ? fc.predictedTrough?.minutesFromNow : fc.predictedPeak?.minutesFromNow;
+      const horizonLabel = typeof minsInfo === 'number' && minsInfo > 0 ? `~${Math.round(minsInfo)} min` : '1–2h';
+
+      candidates.push({
+        score: (isDropWatch ? 86 : 79) * weightOf('forecast_watch'),
+        result: {
+          mode: 'forecast_watch',
+          priority: isDropWatch ? 'attention' : 'normal',
+          badge: isEn ? 'CURE × GLIKOSENSE • TREND' : 'CURE × GLIKOSENSE • TREND',
+          title: isDropWatch
+            ? isEn
+              ? `GlikoSense trend watch: possible dip near ${targetVal} mg/dL (${horizonLabel})`
+              : `Obserwacja trendu GlikoSense: możliwy spadek w okolice ${targetVal} mg/dL (${horizonLabel})`
+            : isPeakWatch
+              ? isEn
+                ? `GlikoSense trend watch: possible rise near ${targetVal} mg/dL (${horizonLabel})`
+                : `Obserwacja trendu GlikoSense: możliwy wzrost w okolice ${targetVal} mg/dL (${horizonLabel})`
+              : isEn
+                ? 'GlikoSense noticed overlapping recent entries'
+                : 'GlikoSense zauważył nakładające się ostatnie wpisy',
+          subtitle: isEn
+            ? `Model confidence ${Math.round(fc.accuracy || 0)}%. Keep an eye on upcoming CGM readings.`
+            : `Pewność modelu ${Math.round(fc.accuracy || 0)}%. Warto obserwować najbliższe odczyty CGM.`,
+          chips: [
+            { label: isEn ? 'Confidence' : 'Pewność', value: `${Math.round(fc.accuracy || 0)}%`, tone: 'sky' },
+            ...(fc.predictedNextHour
+              ? [{ label: '+1h', value: `${Math.round(fc.predictedNextHour)} mg/dL`, tone: (isDropWatch ? 'amber' : 'neutral') as CureMetricChip['tone'] }]
+              : []),
+          ],
+          actionLabel: isEn ? 'Open Chart' : 'Zobacz Wykres',
+          actionTab: 'chart',
+        },
+      });
+    }
+  }
+
+  const activeCandidates = candidates.filter((c) => !snoozedSet.has(c.result.mode));
+  if (activeCandidates.length > 0) {
+    activeCandidates.sort((a, b) => b.score - a.score);
+    return activeCandidates.slice(0, Math.max(1, limit)).map((c) => c.result);
+  }
+
+  // Spokojny stan domyślny
+  return [{
     mode: 'calm',
     priority: 'normal',
     badge: isEn ? 'CURE • NOW' : 'CURE • NA TERAZ',
@@ -551,5 +1755,57 @@ export function computeCureFocus(input: CureFocusInput): CureFocusResult {
       { label: 'IOB', value: iobLabel, tone: 'sky' },
       { label: 'COB', value: cobLabel, tone: 'amber' },
     ],
-  };
+  }];
+}
+
+/**
+ * Buduje zwięzłe podsumowanie wniosków z lokalnych silników GlikoSense i Cure
+ * jako dodatkowy kontekst dla Gemini 4 (czat, asystent, raporty).
+ */
+export function buildLocalIntelligenceSummary(
+  logs?: LogEntry[],
+  settings?: Partial<UserSettings>,
+  nutriProfileOverride?: CureNutriProfileInput | null
+): string {
+  const parts: string[] = [];
+  const nutri = nutriProfileOverride !== undefined ? nutriProfileOverride : loadCachedNutriProfile();
+
+  if (nutri) {
+    const reliableGolden = (nutri.goldenMeals || []).filter((m) => m.count >= 2).slice(0, 3);
+    const reliableTricky = (nutri.trickyMeals || []).filter((m) => m.count >= 2).slice(0, 3);
+    const nutriLines: string[] = [];
+    if (typeof nutri.overallTolerance === 'number') {
+      nutriLines.push(`ogólna stabilność posiłków: ${Math.round(nutri.overallTolerance)}/100`);
+    }
+    if (reliableGolden.length > 0) {
+      nutriLines.push(
+        `najstabilniejsze dania: ${reliableGolden.map((m) => `${m.name} (${Math.round(m.toleranceScore)}/100, ${m.count}x)`).join(', ')}`
+      );
+    }
+    if (reliableTricky.length > 0) {
+      nutriLines.push(
+        `dania o większej zmienności: ${reliableTricky.map((m) => `${m.name} (${Math.round(m.toleranceScore)}/100, ${m.count}x)`).join(', ')}`
+      );
+    }
+    if (nutriLines.length > 0) {
+      parts.push(`GlikoSense (historia posiłków): ${nutriLines.join('; ')}.`);
+    }
+  }
+
+  if (logs && logs.length > 0) {
+    const cureInsights = computeCureFocusList(
+      { logs, settings, iob: 0, cob: 0, nutriProfile: nutri },
+      3
+    ).filter((c) => c.mode !== 'calm');
+    if (cureInsights.length > 0) {
+      parts.push(
+        `Cure (bieżące obserwacje nawyków): ${cureInsights
+          .slice(0, 2)
+          .map((c) => c.title)
+          .join(' | ')}.`
+      );
+    }
+  }
+
+  return parts.join('\n');
 }

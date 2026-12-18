@@ -408,7 +408,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   )}
   </div>
 
-  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 bg-white dark:bg-slate-900 px-4 py-3 rounded-[1.5rem] border border-slate-200 dark:border-slate-800 shadow-sm shrink-0">
+  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 bg-white/95 dark:bg-slate-900/85 px-4 py-3 rounded-[1.5rem] border-0 shadow-sm shrink-0">
   <ArrowUpDown size={14} className="text-slate-400" />
   <select
   value={sortBy}
@@ -466,7 +466,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   onClick={() => {
   window.dispatchEvent(new CustomEvent('open_barcode_scanner'));
   }}
-  className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border border-slate-200/70 dark:border-white/[0.08] hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
+  className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border-0 hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   <Barcode size={18} strokeWidth={2.5} className="text-accent-500" />
   <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">Kody</span>
@@ -474,7 +474,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
 
   <button
   onClick={handleCameraPhoto}
-  className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border border-slate-200/70 dark:border-white/[0.08] hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
+  className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border-0 hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   {isAnalyzingPhoto ? <Loader2 size={18} className="animate-spin text-rose-500" /> : <Camera size={18} strokeWidth={2.5} className="text-accent-500" />}
   <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">Aparat AI</span>
@@ -482,7 +482,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
 
   <button
   onClick={handleVoiceSearch}
-  className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border border-slate-200/70 dark:border-white/[0.08] hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
+  className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border-0 hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   <Mic size={18} strokeWidth={2.5} className={isListening ? "text-rose-500 animate-pulse" : "text-accent-500"} />
   <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">Głosowe</span>
@@ -823,7 +823,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  onClick={() => {
  onAddToPlate?.(p);
  }}
- className="bg-white/95 dark:bg-slate-900/75 p-4 sm:p-5 rounded-[1.75rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_6px_18px_-8px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55)] flex justify-between items-center group mb-2 cursor-pointer hover:border-accent-500/60 active:scale-[0.99] transition-[transform,border-color,box-shadow]"
+ className="bg-white/95 dark:bg-slate-900/75 p-4 sm:p-5 rounded-[1.75rem] border-0 shadow-[0_6px_18px_-8px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55)] flex justify-between items-center group mb-2 cursor-pointer hover:shadow-md active:scale-[0.99] transition-[transform,box-shadow]"
  >
  <div className="flex-1 min-w-0 pr-4">
  <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -940,7 +940,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
          Haptics.light();
          setVisibleCount((prev) => Math.min(prev + 40, filtered.length));
        }}
-       className="w-full py-3.5 px-4 rounded-2xl bg-white dark:bg-slate-900 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border border-slate-200 dark:border-slate-800 shadow-sm active:scale-95 cursor-pointer"
+       className="w-full py-3.5 px-4 rounded-2xl bg-white/95 dark:bg-slate-900/85 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border-0 shadow-sm active:scale-95 cursor-pointer"
      >
        {t('common.loadMore', { defaultValue: 'Pokaż więcej produktów' })} ({filtered.length - visibleCount} pozostało)
      </button>

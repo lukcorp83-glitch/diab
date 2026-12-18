@@ -191,7 +191,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  const data = payload[0].payload;
  if (data.count === 0) return null;
  return (
- <div className="bg-slate-900/90 backdrop-blur-md text-white p-3 rounded-2xl shadow-xl border border-white/10 text-xs font-medium space-y-1 z-50">
+ <div className="bg-slate-900/90 backdrop-blur-md text-white p-3 rounded-2xl shadow-xl border-0 text-xs font-medium space-y-1 z-50">
  <p className="font-bold text-accent-400 mb-2">{label}</p>
  <div className="flex justify-between gap-4">
  <span className="opacity-70">10% - 90%:</span>
@@ -243,7 +243,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  <div className="flex-1 overflow-y-auto p-4 space-y-6">
  
  {/* Kontrolki */}
- <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)] rounded-[2rem] p-4 flex flex-wrap gap-4 items-center justify-between">
+ <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)] rounded-[2rem] p-4 flex flex-wrap gap-4 items-center justify-between">
  <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-sm font-bold">
  <Calendar size={18} />
  
@@ -267,7 +267,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  </div>
 
  {/* Info box */}
- <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/30 rounded-3xl p-4 flex gap-3">
+ <div className="bg-indigo-50/90 dark:bg-indigo-900/25 border-0 shadow-xs rounded-3xl p-4 flex gap-3">
  <Info className="text-indigo-500 shrink-0 mt-0.5" size={20} />
  <div className="text-xs text-indigo-900 dark:text-indigo-200 space-y-2 font-medium">
  <p><strong>{t('auto.czym_jest_agp', { defaultValue: 'Czym jest AGP?' })}</strong> {t('auto.to_nałożenie_na_siebie_wszystkich_d', { defaultValue: i18n.t('auto.to_nalozenie_na_siebie_ws', { defaultValue: "To nałożenie na siebie wszystkich dób z wybranego okresu. Pokazuje jak typowo zachowuje się Twój cukier o danej porze dnia." }) })}</p>
@@ -280,7 +280,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  </div>
 
  {/* Wykres */}
- <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)] rounded-[2rem] p-4 md:p-6 h-[400px] md:h-[500px] flex flex-col relative">
+ <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)] rounded-[2rem] p-4 md:p-6 h-[400px] md:h-[500px] flex flex-col relative">
  {agpData.length === 0 ? (
  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
  <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
@@ -357,7 +357,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  {/* Statystyki Incydentów */}
  {agpData.length > 0 && (
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-10">
- <div className="bg-rose-500/10 dark:bg-rose-950/30 border border-rose-500/20 rounded-[1.75rem] p-5 flex flex-col relative overflow-hidden group transition-colors">
+ <div className="bg-rose-500/10 dark:bg-rose-950/35 border-0 shadow-sm rounded-[1.75rem] p-5 flex flex-col relative overflow-hidden group transition-colors">
  <div className="flex items-center justify-between mb-4">
  <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold">
  <AlertTriangle size={20} />
@@ -378,7 +378,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  </p>
  
  {incidentStats.peakHypo && (
- <div className="mt-auto bg-white/60 dark:bg-slate-900/60 rounded-2xl p-4 text-xs font-medium text-rose-900 dark:text-rose-200 border border-rose-100 dark:border-rose-800/30">
+ <div className="mt-auto bg-white/80 dark:bg-slate-900/70 rounded-2xl p-4 text-xs font-medium text-rose-900 dark:text-rose-200 border-0 shadow-xs">
  <span className="block text-[10px] uppercase font-black tracking-wider text-rose-500/80 mb-1">Największe Ryzyko</span>
  Najczęstsze spadki w godzinach: <strong className="text-rose-600 dark:text-rose-400 font-black">{String(incidentStats.peakHypo.hour).padStart(2, '0')}:00 - {String(incidentStats.peakHypo.hour + 1).padStart(2, '0')}:00</strong> 
  <span className="block mt-1 opacity-70">({incidentStats.peakHypo.count} incydentów w tym przedziale)</span>
@@ -386,7 +386,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  )}
  </div>
 
- <div className="bg-orange-500/10 dark:bg-orange-950/30 border border-orange-500/20 rounded-[1.75rem] p-5 flex flex-col relative overflow-hidden group transition-colors">
+ <div className="bg-orange-500/10 dark:bg-orange-950/35 border-0 shadow-sm rounded-[1.75rem] p-5 flex flex-col relative overflow-hidden group transition-colors">
  <div className="flex items-center justify-between mb-4">
  <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400 font-bold">
  <ActivitySquare size={20} />
@@ -407,7 +407,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  </p>
  
  {incidentStats.peakHyper && (
- <div className="mt-auto bg-white/60 dark:bg-slate-900/60 rounded-2xl p-4 text-xs font-medium text-orange-900 dark:text-orange-200 border border-orange-100 dark:border-orange-800/30">
+ <div className="mt-auto bg-white/80 dark:bg-slate-900/70 rounded-2xl p-4 text-xs font-medium text-orange-900 dark:text-orange-200 border-0 shadow-xs">
  <span className="block text-[10px] uppercase font-black tracking-wider text-orange-500/80 mb-1">Największe Ryzyko</span>
  Najczęstsze wzrosty w godzinach: <strong className="text-orange-600 dark:text-orange-400 font-black">{String(incidentStats.peakHyper.hour).padStart(2, '0')}:00 - {String(incidentStats.peakHyper.hour + 1).padStart(2, '0')}:00</strong> 
  <span className="block mt-1 opacity-70">({incidentStats.peakHyper.count} incydentów w tym przedziale)</span>

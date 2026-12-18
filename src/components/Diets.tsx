@@ -179,17 +179,17 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  </div>
  
- <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border border-slate-200/60 dark:border-white/[0.07] relative overflow-hidden">
+ <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0 relative overflow-hidden">
  <div className={`absolute -right-12 -top-12 w-48 h-48 rounded-full opacity-[0.03] ${activeDietData.color}`} />
  
  <div className="space-y-6 relative z-10">
  
  <div className="grid grid-cols-3 gap-3">
- <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center text-center glass-target">
+ <div className="bg-slate-100/80 dark:bg-slate-800/60 rounded-2xl p-4 border-0 flex flex-col items-center justify-center text-center glass-target">
  <span className="text-2xl font-black text-slate-900 dark:text-white mb-1">{daysActive}</span>
  <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{t('auto.dni_na_diecie', { defaultValue: 'Dni na diecie' })}</span>
  </div>
- <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center text-center glass-target">
+ <div className="bg-slate-100/80 dark:bg-slate-800/60 rounded-2xl p-4 border-0 flex flex-col items-center justify-center text-center glass-target">
  <span className="text-2xl font-black text-slate-900 dark:text-white mb-1">{consumedCalories}</span>
  <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{t('auto.kcal_dzis', { defaultValue: 'Kcal dziś' })}</span>
  </div>
@@ -198,7 +198,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  Haptics.selection();
  setTab('meal');
  }}
- className="bg-sky-50 dark:bg-sky-900/20 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors rounded-2xl p-4 border border-sky-100 dark:border-sky-800/30 flex flex-col items-center justify-center text-center group cursor-pointer"
+ className="bg-sky-50/90 dark:bg-sky-900/20 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors rounded-2xl p-4 border-0 flex flex-col items-center justify-center text-center group cursor-pointer"
  >
  <Utensils size={20} className="text-sky-500 mb-2 group-hover:scale-110 transition-transform" />
  <span className="text-[9px] font-black uppercase tracking-widest text-sky-600 dark:text-sky-400">{t('auto.talerz_i_baza', { defaultValue: 'Talerz i Baza' })}</span>
@@ -212,7 +212,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </p>
  </div>
  
- <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 glass-target">
+ <div className="bg-slate-100/80 dark:bg-slate-800/60 rounded-2xl p-4 border-0 glass-target">
  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3 flex items-center gap-2">
  <div className="w-1.5 h-1.5 rounded-full bg-slate-300" />
  
@@ -232,7 +232,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  Haptics.selection();
  setTab('chat');
  }}
- className="bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl p-4 border border-indigo-100 dark:border-indigo-800/30 cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors"
+ className="bg-indigo-50/90 dark:bg-indigo-900/20 rounded-2xl p-4 border-0 cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors"
  >
  <h4 className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
  <Info size={12} /> {t('auto.wsparcie_gliko_ai', { defaultValue: 'Wsparcie Gliko AI' })}
@@ -287,7 +287,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  </div>
 
- <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border border-slate-200/60 dark:border-white/[0.07] relative overflow-hidden">
+ <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0 relative overflow-hidden">
  <div className={`absolute -right-12 -top-12 w-48 h-48 rounded-full opacity-[0.03] dark:opacity-[0.08] ${selectedDiet.color}`} />
  
  <div className="flex items-center gap-4 mb-6">
@@ -316,7 +316,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
 
  <div className="grid grid-cols-1 gap-4">
- <div className="bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl p-4 border border-emerald-100 dark:border-emerald-800/40">
+ <div className="bg-emerald-50/90 dark:bg-emerald-950/30 rounded-2xl p-4 border-0">
  <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-2">{t('auto.zalety_dla_diabetyka', { defaultValue: 'Zalety dla Diabetyka' })}</h3>
  <ul className="space-y-1">
  {selectedDiet.pros.map((p, i) => (
@@ -327,7 +327,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </ul>
  </div>
 
- <div className="bg-rose-50 dark:bg-rose-950/30 rounded-2xl p-4 border border-rose-100 dark:border-rose-800/40">
+ <div className="bg-rose-50/90 dark:bg-rose-950/30 rounded-2xl p-4 border-0">
  <h3 className="text-[10px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-400 mb-2">{t('auto.wady_pułapki', { defaultValue: i18n.t('auto.wady_pulapki', { defaultValue: "Wady / Pułapki" }) })}</h3>
  <ul className="space-y-1">
  {selectedDiet.cons.map((p, i) => (
@@ -339,7 +339,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  </div>
 
- <div className="bg-indigo-50 dark:bg-indigo-950/30 rounded-2xl p-4 border border-indigo-100 dark:border-indigo-800/40">
+ <div className="bg-indigo-50/90 dark:bg-indigo-950/30 rounded-2xl p-4 border-0">
  <h3 className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
  <Info size={12} />
  
