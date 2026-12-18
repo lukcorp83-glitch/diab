@@ -40,7 +40,6 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Uruchom czyszczenie nieaktywnych kont
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
@@ -49,7 +48,3 @@ jobs:
           USER_INACTIVE_DAYS: '730'
           MAX_DELETE_PER_RUN: '50'
         run: node scripts/cleanupInactiveAccounts.mjs
-
-      - name: Informacja o braku sekretu
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT == '' }}
-        run: echo "Pominięto — dodaj sekret FIREBASE_SERVICE_ACCOUNT w ustawieniach repozytorium GitHub, aby włączyć czyszczenie."

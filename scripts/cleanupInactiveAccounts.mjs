@@ -54,6 +54,10 @@ async function cleanupExpiredSyncCodes(db) {
 }
 
 async function main() {
+  if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+    console.log('Pominięto — brak sekretu FIREBASE_SERVICE_ACCOUNT.');
+    return;
+  }
   const serviceAccount = getServiceAccount();
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
