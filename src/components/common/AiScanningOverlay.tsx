@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, Camera, Utensils, BookOpen, Tag, X, Cpu } from 'lucide-react';
+import { Sparkles, Camera, Utensils, BookOpen, Tag, X } from 'lucide-react';
+import CureIcon from '../CureIcon';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../stores/useAppStore';
 import { Haptics } from '../../lib/haptics';
@@ -92,7 +93,7 @@ export default function AiScanningOverlay() {
 
     const expandTimer = setTimeout(() => {
       setIsExpanded(true);
-    }, 550);
+    }, 950);
 
     const totalSteps = steps?.length || 1;
     const interval = setInterval(() => {
@@ -159,11 +160,11 @@ export default function AiScanningOverlay() {
           transition={{ duration: 0.22, ease: 'easeOut' }}
           className="relative w-full max-w-md bg-slate-900/95 border border-cyan-500/25 rounded-[2rem] p-5 shadow-[0_0_40px_rgba(6,182,212,0.18)] flex flex-col overflow-hidden"
         >
-          {/* Górna belka / Odznaka AI */}
+          {/* Górna belka / Odznaka Cure AI */}
           <div className="flex items-center justify-between w-full mb-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[11px] font-bold tracking-wide">
-              <Cpu size={13} className="animate-spin" style={{ animationDuration: '4s' }} />
-              <span>GLIKOSENSE VISION AI</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-bold tracking-wide">
+              <CureIcon size={15} isActive />
+              <span>CURE VISION AI</span>
             </div>
 
             <button
@@ -182,7 +183,11 @@ export default function AiScanningOverlay() {
               layout
               initial={{ scale: 0.65, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+              transition={{
+                layout: { type: 'spring', stiffness: 155, damping: 22, mass: 1 },
+                scale: { type: 'spring', stiffness: 260, damping: 22 },
+                opacity: { duration: 0.28 }
+              }}
               className="relative w-24 h-24 shrink-0 flex items-center justify-center"
             >
               <motion.div
@@ -218,9 +223,9 @@ export default function AiScanningOverlay() {
             {/* Prawa strona: Tytuł, status i pasek postępu (wjeżdża po przesunięciu kółka) */}
             {isExpanded && (
               <motion.div
-                initial={{ opacity: 0, x: 16 }}
+                initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.32, ease: 'easeOut' }}
+                transition={{ duration: 0.42, delay: 0.2, ease: 'easeOut' }}
                 className="flex-1 min-w-0 space-y-2"
               >
                 <h3 className="text-base font-black text-white tracking-tight leading-tight">

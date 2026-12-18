@@ -711,6 +711,24 @@ export class DatabaseService {
       return null;
     }
   }
+
+  /**
+   * Usuwa wszystkie dane użytkownika z lokalnej bazy SQLite (logi, własne produkty, ulubione),
+   * zachowując strukturę bazy i wbudowany katalog produktów (RODO).
+   */
+  public async clearUserData(): Promise<void> {
+    if (!this.db) {
+      await this.init();
+    }
+    if (!this.db) return;
+    try {
+      await this.db.run("DELETE FROM application_logs;");
+      await this.db.run("DELETE FROM food_products WHERE is_custom = 1;");
+      await this.db.run("UPDATE food_products SET is_favorite = 0 WHERE is_favorite = 1;");
+    } catch (e) {
+      console.error("Failed to clear user data from SQLite:", e);
+    }
+  }
 }
 
 export const dbService = new DatabaseService();

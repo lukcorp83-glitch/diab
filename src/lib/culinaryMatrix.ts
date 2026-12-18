@@ -265,7 +265,7 @@ export function analyzePlateCulinaryMatrix(
   let digestiveRestState: 'fasting_cleared' | 'digestive_window' | 'recently_eaten' | 'unknown' = 'unknown';
 
   if (Array.isArray(logs) && logs.length > 0) {
-    const mealLogs = logs.filter(l => l.type === 'meal' && (l.carbs > 0 || l.kcal > 0 || l.name));
+    const mealLogs = logs.filter(l => l.type === 'meal' && (l.value > 0 || l.carbs > 0 || l.kcal > 0 || l.name));
     if (mealLogs.length > 0) {
       const sorted = [...mealLogs].sort((a, b) => {
         const tA = new Date(a.timestamp || a.date).getTime();

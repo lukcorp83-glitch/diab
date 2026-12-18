@@ -14,12 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.8';
+export const CURRENT_VERSION = '7.0.9';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.9",
+    date: "2026-12-18",
+    title: "Cure 2.0, Historia 10 Skanów, Jasny Motyw Talerza i Uproszczony Wykres",
+    changes: [
+      "Dodano kartę kontekstową Cure z unikatową ikoną i przełącznikiem w Ustawieniach oraz minimalistyczny, czytelniejszy wykres glikemii",
+      "Rozbudowano sekcję ostatnich skanów AI do 10 pozycji z wszystkich źródeł (Posiłki, Menu, Etykiety, Kody) w rozwijanej liście z zakładkami",
+      "Dostosowano «Twój Talerz», karty matrycy posiłku, trafność prognoz i wzory w trybie jasnym do palety 2.0 i kolorów systemu",
+      "Naprawiono otwieranie stron i Ustawień od samej góry, odczyt miejsca wkłucia w Pulpicie 2.0 oraz odświeżanie kart osprzętu na żywo",
+      "Wzmocniono zabezpieczenia RODO (pełne czyszczenie SQLite/localStorage przy usuwaniu konta i wylogowaniu Gościa, wygaszanie kodów parowania) oraz zastąpiono systemowe okna alert() powiadomieniami toast"
+    ]
+  },
   {
     version: "7.0.8",
     date: "2026-12-18",
@@ -68,22 +80,22 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Odświeżono wygląd i sprężyste animacje przełącznika zakładek (SegmentedButton) w Osprzęcie, Ustawieniach i Połączeniach",
       "Przemianowano «Integracje» na «Połączenia» z podziałem na 3 zakładki (Chmura, Na telefonie, Serwer i AI) oraz podpięto bezpośrednie skoki z pigułek do Osprzętu"
     ]
-  },
-  {
-    version: "7.0.4",
-    date: "2026-12-14",
-    title: "Wyższa Responsywność, Zakładki w Osprzęcie i Ustawieniach oraz Skrót Dziennika",
-    changes: [
-      "Przyspieszono responsywność interfejsu, płynność przewijania długich list w Historii i Bazie Produktów oraz nieblokujące wyszukiwanie",
-      "Poprawiono dopasowanie czatu AI i widoków mobilnych do klawiatury ekranowej (100dvh) oraz spójną reakcję kafelków na dotyk",
-      "Dodano kafelek «Dziennik» w sekcji «Więcej» oraz w jej górnym pasku szybkich akcji obok Statystyk",
-      "Podzielono sekcję Osprzęt na dwie zakładki: «Wymiany» (od razu pod ręką) oraz «Apteczka i Zlecenia»",
-      "Uporządkowano Ustawienia w 3 czytelne zakładki («Ogólne», «Wygląd», «Dane i System») oraz usunięto zdublowane i zbędne przyciski"
-    ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.9",
+    date: "2026-12-18",
+    title: "Cure 2.0, Historia 10 Skanów, Jasny Motyw Talerza i Uproszczony Wykres",
+    changes: [
+      "Dodano kartę kontekstową Cure z unikatową ikoną i przełącznikiem w Ustawieniach oraz minimalistyczny, czytelniejszy wykres glikemii",
+      "Rozbudowano sekcję ostatnich skanów AI do 10 pozycji z wszystkich źródeł (Posiłki, Menu, Etykiety, Kody) w rozwijanej liście z zakładkami",
+      "Dostosowano «Twój Talerz», karty matrycy posiłku, trafność prognoz i wzory w trybie jasnym do palety 2.0 i kolorów systemu",
+      "Naprawiono otwieranie stron i Ustawień od samej góry, odczyt miejsca wkłucia w Pulpicie 2.0 oraz odświeżanie kart osprzętu na żywo",
+      "Wzmocniono zabezpieczenia RODO (pełne czyszczenie SQLite/localStorage przy usuwaniu konta i wylogowaniu Gościa, wygaszanie kodów parowania) oraz zastąpiono systemowe okna alert() powiadomieniami toast"
+    ]
+  },
   {
     version: "7.0.8",
     date: "2026-12-18",
@@ -131,19 +143,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Osadzono Dziennik bezpośrednio w menu «Więcej» z górnym paskiem skrótów i dodano strzałki przewijania paska na komputerze",
       "Odświeżono wygląd i sprężyste animacje przełącznika zakładek (SegmentedButton) oraz przemianowano «Integracje» na «Połączenia» (3 zakładki)",
       "Usunięto 4 nieużywane uprawnienia Health Connect z AndroidManifest.xml"
-    ]
-  },
-  {
-    version: "7.0.4",
-    date: "2026-12-14",
-    title: "Wyższa Responsywność, Zakładki w Osprzęcie i Ustawieniach oraz Skrót Dziennika",
-    changes: [
-      "Przyspieszono responsywność interfejsu, płynność przewijania długich list w Historii i Bazie Produktów oraz nieblokujące wyszukiwanie",
-      "Poprawiono dopasowanie czatu AI i widoków mobilnych do klawiatury ekranowej (100dvh) oraz spójną reakcję kafelków na dotyk",
-      "Dodano kafelek «Dziennik» w sekcji «Więcej» oraz w jej górnym pasku szybkich akcji obok Statystyk",
-      "Podzielono sekcję Osprzęt na dwie zakładki: «Wymiany» (od razu pod ręką) oraz «Apteczka i Zlecenia»",
-      "Uporządkowano Ustawienia w 3 czytelne zakładki («Ogólne», «Wygląd», «Dane i System») oraz usunięto zdublowane i zbędne przyciski",
-      "Poprawiono niezawodność budowania paczek Androida w GitHub Actions (mirror Maven Central i cache Gradle)"
     ]
   }
 ];

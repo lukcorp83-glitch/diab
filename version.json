@@ -1,10 +1,10 @@
 {
-    "version": "7.0.8",
+    "version": "7.0.9",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.8-beta_OTA.apk",
-    "buildNumber": 193,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.9-beta_OTA.apk",
+    "buildNumber": 194,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.8 (Beta): Nowa animacja okna skanowania AI (okrągły podgląd przesuwający się na bok) i spójne okno wyników 2.0. Skaner kodów kreskowych dodany bezpośrednio do menu aparatu, wybór zdjęć z galerii i optymalizacja rozdzielczości (1600px). Pełna synchronizacja języka angielskiego (3149 kluczy), dodane timeouty sieciowe Nightscout i OpenFoodFacts, rozszerzone testy jednostkowe obliczeń (IOB/COB/Pre-Bolus) oraz pełne ujednolicenie komunikatów pod kątem zgodności MDR/SaMD.",
-    "whatsNewEn": "Release 7.0.8 (Beta): New animated AI scanning overlay (circular preview gliding aside) and refreshed 2.0 meal verification view. Added barcode scanner directly to the camera mode menu, gallery photo picker for plate & restaurant menu scans, and 1600px image optimization. Full English translation parity (3149 keys), network timeouts for Nightscout & OpenFoodFacts, expanded core unit tests (IOB/COB/Pre-Bolus), and full MDR/SaMD wording alignment.",
-    "otaRevision": 353
+    "whatsNew": "Wydanie 7.0.9 (Beta): Nowa karta kontekstowa Cure i unikatowa ikona, minimalistyczny wykres glikemii w stylu 2.0, rozwijana historia 10 ostatnich skanów AI z zakładkami (Posiłki, Menu, Etykiety, Kody), jasny motyw 2.0 w Talerzu i widżetach, poprawione przewijanie stron od góry oraz dokładniejszy odczyt miejsca wkłucia na Pulpicie 2.0. Wzmocniono także zabezpieczenia RODO i dodano automatyczne czyszczenie tymczasowych kont Gościa.",
+    "whatsNewEn": "Release 7.0.9 (Beta): New Cure context card with a custom icon, minimalist 2.0 glucose chart, expandable history of the last 10 AI scans with category tabs (Meals, Menu, Labels, Barcodes), light 2.0 theme support for Meal Plate and widgets, fixed top-of-page scrolling across views, and accurate infusion site display on Dashboard 2.0. Strengthened GDPR safeguards and added automatic cleanup for temporary Guest sessions.",
+    "otaRevision": 354
 }

@@ -616,9 +616,9 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       if (nightDriftCount > 36) { // at least 3 hours of clean night data
          const avgDriftPerHour = (totalNightDrift / nightDriftCount) * 12; // 12 steps of 5 min = 1 hour
          if (avgDriftPerHour > 15) {
-            insights.push(isEn ? `🌙 Basal-Test: Nighttime baseline (2:00-5:00) is drifting UP (+${Math.round(avgDriftPerHour)} mg/dL/h). TCN suggests raising basal by approx 0.05 U/h in this window.` : `🌙 Basal-Test: Krzywa nocna (2:00-5:00) stale rośnie (+${Math.round(avgDriftPerHour)} mg/dL/h) przy braku IOB/COB. TCN sugeruje podniesienie bazy o ok. 0.05 j/h w tym paśmie.`);
+            insights.push(isEn ? `🌙 Nighttime observation (2:00–5:00): Baseline readings tend to drift UP (+${Math.round(avgDriftPerHour)} mg/dL/h) with low IOB/COB. Worth noting for your next review.` : `🌙 Obserwacja nocna (2:00–5:00): Krzywa odczytów ma tendencję wzrostową (+${Math.round(avgDriftPerHour)} mg/dL/h) przy niskim IOB/COB — warto odnotować ten wzorzec do omówienia na wizycie.`);
          } else if (avgDriftPerHour < -15) {
-            insights.push(isEn ? `🌙 Basal-Test: Nighttime baseline (2:00-5:00) is drifting DOWN (${Math.round(avgDriftPerHour)} mg/dL/h). TCN suggests lowering basal by approx 0.05 U/h in this window.` : `🌙 Basal-Test: Krzywa nocna (2:00-5:00) stale spada (${Math.round(avgDriftPerHour)} mg/dL/h) przy braku IOB/COB. TCN sugeruje obniżenie bazy o ok. 0.05 j/h w tym paśmie.`);
+            insights.push(isEn ? `🌙 Nighttime observation (2:00–5:00): Baseline readings tend to drift DOWN (${Math.round(avgDriftPerHour)} mg/dL/h) with low IOB/COB. Worth noting for your next review.` : `🌙 Obserwacja nocna (2:00–5:00): Krzywa odczytów ma tendencję spadkową (${Math.round(avgDriftPerHour)} mg/dL/h) przy niskim IOB/COB — warto odnotować ten wzorzec do omówienia na wizycie.`);
          }
       }
     }

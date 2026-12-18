@@ -60,7 +60,7 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
   });
 
   return (
-    <div className="mb-6 rounded-[1.75rem] bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-slate-900/40 border border-emerald-500/20 p-4 transition-all">
+    <div className="mb-6 rounded-[1.75rem] bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-slate-50/90 dark:to-slate-900/40 border border-emerald-500/20 p-4 transition-all">
       {/* Nagłówek akordeonu */}
       <button
         type="button"
@@ -71,30 +71,30 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
         className="w-full flex items-center justify-between text-left group focus:outline-none"
       >
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-2xl bg-emerald-500/20 text-emerald-400 group-hover:scale-105 transition-transform">
+          <div className="p-2 rounded-2xl bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform">
             <FlaskConical size={16} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h5 className="text-[11px] font-black uppercase tracking-wider text-white">
+              <h5 className="text-[11px] font-black uppercase tracking-wider text-slate-900 dark:text-white">
                 {t('meal.culinary_matrix_title', { defaultValue: 'Fizykochemia i Matryca Posiłku' })}
               </h5>
               <span className={cn(
                 "text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border",
                 matrix.hasAcidicBuffer || matrix.hasGelFiber
-                  ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                  : "bg-teal-500/15 text-teal-300 border-teal-500/30"
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                  : "bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30"
               )}>
                 {formatHoursMinutes(matrix.estimatedGastricTransitMinutes)}
               </span>
             </div>
-            <p className="text-[9px] text-slate-400 font-bold mt-0.5">
+            <p className="text-[9px] text-slate-500 dark:text-slate-400 font-bold mt-0.5">
               {t('meal.culinary_matrix_subtitle', { defaultValue: 'Obróbka kulinarna, kwasowość, żelowanie i pasaż żołądkowy' })}
             </p>
           </div>
         </div>
 
-        <div className="p-1.5 rounded-xl bg-white/5 text-slate-400 group-hover:text-white transition-colors">
+        <div className="p-1.5 rounded-xl bg-slate-200/70 dark:bg-white/5 text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
           {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </div>
       </button>
@@ -103,7 +103,7 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
       <div className="mt-3 flex items-center gap-1.5 flex-wrap">
         {/* Pigułka kwasowości */}
         {matrix.hasAcidicBuffer ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-black uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[9px] font-black uppercase tracking-wider">
             🍋 {t('meal.acidic_buffer_badge', { defaultValue: 'Bufor kwasowy' })}
           </span>
         ) : (
@@ -113,22 +113,22 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
               e.stopPropagation();
               onToggleAcidicBuffer();
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 text-slate-300 border border-white/10 text-[9px] font-black uppercase tracking-wider transition-all"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 active:scale-95 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/10 text-[9px] font-black uppercase tracking-wider transition-all"
           >
-            <Plus size={11} className="text-emerald-400" />
+            <Plus size={11} className="text-emerald-600 dark:text-emerald-400" />
             {t('meal.add_acidic_dressing', { defaultValue: '+ Winegret / Kiszonka' })}
           </button>
         )}
 
         {/* Pigułka błonnika żelującego */}
         {matrix.hasGelFiber && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/30 text-[9px] font-black uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-500/15 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30 text-[9px] font-black uppercase tracking-wider">
             🥣 {t('meal.gel_fiber_badge', { defaultValue: 'Matryca żelowa' })}
           </span>
         )}
 
         {/* Pigułka tekstury */}
-        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/5 text-slate-300 border border-white/10 text-[9px] font-bold uppercase tracking-wider">
+        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/10 text-[9px] font-bold uppercase tracking-wider">
           {matrix.textureForm === 'liquid_smoothie' 
             ? `🥤 ${t('meal.texture_liquid', { defaultValue: 'Koktajl / Płynne' })}` 
             : matrix.textureForm === 'mashed_puree'
@@ -147,8 +147,8 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
             className={cn(
               "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[9px] font-black uppercase tracking-wider transition-all active:scale-95",
               isAlDente
-                ? "bg-emerald-500/25 text-emerald-200 border-emerald-500/40"
-                : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
+                ? "bg-emerald-500/20 dark:bg-emerald-500/25 text-emerald-700 dark:text-emerald-200 border-emerald-500/40"
+                : "bg-white/80 dark:bg-white/5 text-slate-600 dark:text-slate-400 border-slate-200/70 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10"
             )}
           >
             {isAlDente ? <Check size={11} /> : null}
@@ -171,17 +171,17 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
             {/* Siatka wskaźników fizykochemicznych */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {/* Karta: Bufor Kwasowy */}
-              <div className="p-3 rounded-2xl bg-slate-900/60 border border-white/5">
+              <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                     <span>🍋</span>
                     {t('meal.acidic_factor_title', { defaultValue: 'Bufor Kwasowy' })}
                   </span>
-                  <span className="text-[9px] font-bold text-slate-400">
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">
                     {matrix.hasAcidicBuffer ? '+20m pasażu' : 'Neutralny'}
                   </span>
                 </div>
-                <p className="text-[9px] text-slate-300 leading-relaxed">
+                <p className="text-[9px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   {matrix.hasAcidicBuffer
                     ? t('meal.acidic_factor_desc_active', { 
                         defaultValue: 'Kwasy organiczne stymulują receptory dwunastnicy, naturalnie wydłużając czas przebywania posiłku w żołądku.',
@@ -194,17 +194,17 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
               </div>
 
               {/* Karta: Błonnik Żelujący */}
-              <div className="p-3 rounded-2xl bg-slate-900/60 border border-white/5">
+              <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-teal-400 flex items-center gap-1.5">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 flex items-center gap-1.5">
                     <span>🥣</span>
                     {t('meal.gel_fiber_title', { defaultValue: 'Błonnik Żelujący' })}
                   </span>
-                  <span className="text-[9px] font-bold text-slate-400">
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">
                     {matrix.hasGelFiber ? 'Wysoka lepkość' : 'Standard'}
                   </span>
                 </div>
-                <p className="text-[9px] text-slate-300 leading-relaxed">
+                <p className="text-[9px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   {matrix.hasGelFiber
                     ? t('meal.gel_fiber_desc_active', { 
                         defaultValue: 'Błonnik rozpuszczalny tworzy fizyczny żel otaczający cząsteczki węglowodanów, spowalniając ich kontakt z enzymami.',
@@ -217,17 +217,17 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
               </div>
 
               {/* Karta: Wolumetryka i Gęstość */}
-              <div className="p-3 rounded-2xl bg-slate-900/60 border border-white/5">
+              <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                     <Scale size={12} />
                     {t('meal.volumetrics_title', { defaultValue: 'Wolumetryka Talerza' })}
                   </span>
-                  <span className="text-[9px] font-bold text-slate-400 font-mono">
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 font-mono">
                     {matrix.volumetricsRatio} kcal/100g
                   </span>
                 </div>
-                <p className="text-[9px] text-slate-300 leading-relaxed">
+                <p className="text-[9px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   {matrix.volumetricsCategory === 'high_volume'
                     ? t('meal.volumetrics_high_desc', { defaultValue: 'Duża objętość kęsa przy niskiej kaloryczności – mechanicznie rozciąga ścianki żołądka, dając szybki sygnał sytości.' })
                     : matrix.volumetricsCategory === 'dense_energy'
@@ -237,19 +237,19 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
               </div>
 
               {/* Karta: Okno Trawienne (MMC) */}
-              <div className="p-3 rounded-2xl bg-slate-900/60 border border-white/5">
+              <div className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
                     <Clock size={12} />
                     {t('meal.digestive_window_title', { defaultValue: 'Odstęp Trawienny' })}
                   </span>
-                  <span className="text-[9px] font-bold text-slate-400 font-mono">
+                  <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 font-mono">
                     {matrix.timeSinceLastMealMinutes !== null 
                       ? formatHoursMinutes(matrix.timeSinceLastMealMinutes)
                       : t('meal.no_prev_meal', { defaultValue: 'Brak danych' })}
                   </span>
                 </div>
-                <p className="text-[9px] text-slate-300 leading-relaxed">
+                <p className="text-[9px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   {matrix.digestiveRestState === 'fasting_cleared'
                     ? t('meal.mmc_cleared_desc', { defaultValue: 'Upłynęło >4h od poprzedniego posiłku. Przewód pokarmowy zakończył pełny cykl oczyszczania mioelektrycznego (MMC).' })
                     : matrix.digestiveRestState === 'digestive_window'
@@ -262,8 +262,8 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
             </div>
 
             {/* Stopka edukacyjna */}
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 text-[9px] text-slate-400 font-medium leading-tight">
-              <Info size={13} className="text-emerald-400 shrink-0" />
+            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-200/60 dark:border-transparent text-[9px] text-slate-600 dark:text-slate-400 font-medium leading-tight">
+              <Info size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>
                 {t('meal.culinary_matrix_footer_note', { 
                   defaultValue: 'Czynniki fizykochemiczne (kwasowość, stopień ugotowania al dente, obecność błonnika żelującego) naturalnie modulują motorykę przewodu pokarmowego.' 

@@ -148,8 +148,6 @@ export function getCumulativeAbsorption(logs: LogEntry[], currentTime = Date.now
 
   for (const m of candidates) {
     const startTime = getTs(m.eatenAt || m.timestamp);
-    if (activeMeals.some((existing) => Math.abs(existing.startTime - startTime) < 60_000)) continue;
-
     const mSrc = m.linkedMeal ? m.linkedMeal : m;
     const mWW =
       (mSrc as any).value !== undefined
@@ -158,13 +156,25 @@ export function getCumulativeAbsorption(logs: LogEntry[], currentTime = Date.now
         ? Number((mSrc as any).carbs) / 10
         : 0;
     const mWBT = ((Number(mSrc.protein) || 0) * 4 + (Number(mSrc.fat) || 0) * 9) / 100;
+
+    // Deduplikujemy parę bolus+linkedMeal z już dodanym posiłkiem z tej samej minuty lub identyczny duplikat
+    if (
+      activeMeals.some(
+        (existing) =>
+          Math.abs(existing.startTime - startTime) < 60_000 &&
+          (m.type === 'bolus' || Math.abs(existing.ww - mWW) < 0.05)
+      )
+    ) {
+      continue;
+    }
+
     const durationH = getMealAbsorptionTime(mWW, mWBT);
     if (durationH <= 0 || (mWW <= 0 && mWBT <= 0)) continue;
 
     const endTime = startTime + durationH * 60 * 60 * 1000;
 
-    // Czy wciąż się wchłania w danej minucie?
-    if (currentTime >= startTime && currentTime < endTime) {
+    // Czy wciąż się wchłania w danej minucie? (tolerancja +60s dla świeżo dodanych wpisów przed kolejnym tikiem zegara)
+    if (currentTime + 60_000 >= startTime && currentTime < endTime) {
       const name =
         m.type === 'bolus' && m.linkedMeal
           ? m.linkedMeal.name || 'Posiłek z pompy'
@@ -206,7 +216,7 @@ export function getCumulativeAbsorption(logs: LogEntry[], currentTime = Date.now
   for (const m of activeMeals) {
     const energy = m.ww * 10 + m.wbt * 10; // w jednostkach równoważnika węglowodanów
     if (energy <= 0) continue;
-    const ageH = (currentTime - m.startTime) / (1000 * 60 * 60);
+    const ageH = Math.max(0, currentTime - m.startTime) / (1000 * 60 * 60);
     const frac = Math.max(0, Math.min(1, ageH / m.durationH));
     totalEnergy += energy;
     digestedEnergy += energy * frac;
@@ -382,21 +392,21 @@ export const getTimestampMs = (ts: any): number => {
  */
 export function extractInfusionSite(log?: any): string {
   if (!log) return "Lewy brzuch";
-  if (log.site && typeof log.site === "string" && log.site.trim() && !log.site.toLowerCase().includes("zbiorniczk")) {
+  if (log.site && typeof log.site === "string" && log.site.trim() && !log.site.toLowerCase().includes("zbiornicz")) {
     return log.site.trim();
   }
   const rawNote = (log.notes || "").trim();
   if (rawNote) {
     if (rawNote.includes(" - ")) {
       const part = rawNote.split(" - ")[1]?.replace(/\(Smart Equipment\)/gi, "").trim();
-      if (part && !part.toLowerCase().includes("zbiorniczk")) return part;
+      if (part && !part.toLowerCase().includes("zbiornicz")) return part;
     }
     if (rawNote.includes(":")) {
       const part = rawNote.split(":")[1]?.replace(/\(Smart Equipment\)/gi, "").trim();
-      if (part && !part.toLowerCase().includes("zbiorniczk")) return part;
+      if (part && !part.toLowerCase().includes("zbiornicz")) return part;
     }
     const match = rawNote.match(/\(([^)]+)\)/);
-    if (match && match[1] && !match[1].toLowerCase().includes("smart equipment") && !match[1].toLowerCase().includes("zbiorniczk")) {
+    if (match && match[1] && !match[1].toLowerCase().includes("smart equipment") && !match[1].toLowerCase().includes("zbiornicz")) {
       return match[1].trim();
     }
   }
@@ -477,4 +487,20 @@ export function sanitizeHtml(html: string): string {
     .replace(/<(script|iframe|object|embed|form|meta|base)[^>]*\/?>/gi, '')
     .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
     .replace(/(href|src)\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, '$1="#"');
+}
+
+export function scrollMainToTop(behavior: ScrollBehavior = 'auto') {
+  if (typeof document !== 'undefined') {
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      if (behavior === 'auto') {
+        mainEl.scrollTop = 0;
+      } else {
+        mainEl.scrollTo({ top: 0, behavior });
+      }
+    }
+  }
+  if (typeof window !== 'undefined') {
+    window.scrollTo({ top: 0, behavior });
+  }
 }

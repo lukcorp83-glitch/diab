@@ -49,6 +49,9 @@ export default function PrivacyPopup({ onAccept }: { onAccept: () => void }) {
  <p>
  <span className="text-accent-500 uppercase tracking-tighter mr-1">{t('auto.03_pełna_kontrola', { defaultValue: i18n.t('auto.03_pelna_kontrola', { defaultValue: "03. Pełna Kontrola:" }) })}</span> {t('auto.w_dowolnej_chwili_możesz_wyeksporto', { defaultValue: i18n.t('auto.w_dowolnej_chwili_mozesz', { defaultValue: "W dowolnej chwili możesz wyeksportować swoje dane lub usunąć je całkowicie jednym kliknięciem w ustawieniach profilu." }) })}
  </p>
+ <p>
+ <span className="text-accent-500 uppercase tracking-tighter mr-1">{t('auto.04_retencja_danych', { defaultValue: "04. Retencja danych:" })}</span> {t('auto.retencja_danych_opis', { defaultValue: "Dane są przechowywane do momentu usunięcia konta w ustawieniach. Tymczasowe konta Gościa oraz kody parowania wygasają i są czyszczone automatycznie." })}
+ </p>
  </div>
  </section>
 

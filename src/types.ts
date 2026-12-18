@@ -236,6 +236,7 @@ export interface UserSettings {
   floatingChatEnabled?: boolean; // Pływająca pigułka asystenta AI
   customNavSlot?: string; // Identyfikator wybranej zakładki na 4. pozycji dolnego paska
   atAGlanceEnabled?: boolean; // Pasek «W skrócie» (Pixel At a Glance) na pulpicie
+  cureEnabled?: boolean; // Karta kontekstowa «Cure» na Pulpicie 2.0
   reimbursementEndDate?: string; // Globalna data końca zlecenia / refundacji (np. NFZ) "YYYY-MM-DD"
   reimbursementNotes?: string; // Dodatkowe notatki do zlecenia (np. numer zlecenia, ilość sztuk)
   reimbursementTotalTranches?: number; // Całkowita liczba transz/miesięcy zlecenia (np. 1, 3, 6)

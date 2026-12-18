@@ -2,7 +2,7 @@ import { useAppStore } from '../../stores/useAppStore';
 import { useShallow } from 'zustand/react/shallow';
 import React from 'react';
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { cn } from "../../lib/utils";
+import { cn, scrollMainToTop } from "../../lib/utils";
 import { Haptics } from '../../lib/haptics';
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18n";
@@ -231,10 +231,20 @@ export function AppLayout({
   }, [user]);
 
   React.useEffect(() => {
-    if (mainRef && mainRef.current) {
-      mainRef.current.scrollTop = 0;
-    }
-  }, [activeTab]);
+    const resetScroll = () => {
+      if (mainRef && mainRef.current) {
+        mainRef.current.scrollTop = 0;
+      }
+      scrollMainToTop('auto');
+    };
+    resetScroll();
+    const rafId = window.requestAnimationFrame(resetScroll);
+    const timerId = window.setTimeout(resetScroll, 60);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [activeTab, profileCategory, mainRef]);
 
   const handleNavClick = (tabKey: string) => {
     if (activeTab === tabKey) {

@@ -38,7 +38,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
   };
 
   return (
-    <div className="mb-6 rounded-[1.75rem] bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-slate-900/40 border border-indigo-500/20 p-4 transition-all">
+    <div className="mb-6 rounded-[1.75rem] bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-slate-50/90 dark:to-slate-900/40 border border-indigo-500/20 p-4 transition-all">
       {/* Header */}
       <button
         type="button"
@@ -49,12 +49,12 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
         className="w-full flex items-center justify-between text-left group focus:outline-none"
       >
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-2xl bg-indigo-500/20 text-indigo-400 group-hover:scale-105 transition-transform">
+          <div className="p-2 rounded-2xl bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 group-hover:scale-105 transition-transform">
             <Layers size={16} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h5 className="text-[11px] font-black uppercase tracking-wider text-white">
+              <h5 className="text-[11px] font-black uppercase tracking-wider text-slate-900 dark:text-white">
                 {hasCompositeStep 
                   ? t('meal.plate_sequence_composite_title', { defaultValue: 'Danie złożone (Kompozycja)' })
                   : t('meal.plate_sequence_title', { defaultValue: 'Sugerowana kolejność kęsów' })}
@@ -62,10 +62,10 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
               <span className={cn(
                 "text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border",
                 hasCompositeStep
-                  ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
+                  ? "bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border-indigo-500/30"
                   : isWellBalanced
-                  ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                  : "bg-amber-500/15 text-amber-400 border-amber-500/30"
+                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                  : "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
               )}>
                 {hasCompositeStep
                   ? t('meal.sequence_composite_badge', { defaultValue: 'Całość' })
@@ -82,7 +82,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
           </div>
         </div>
 
-        <div className="p-1 rounded-xl bg-white/5 text-slate-400 group-hover:text-white transition-colors">
+        <div className="p-1 rounded-xl bg-slate-200/70 dark:bg-white/5 text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
           {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </div>
       </button>
@@ -97,7 +97,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="pt-3.5 mt-3 border-t border-white/5 space-y-2.5">
+            <div className="pt-3.5 mt-3 border-t border-slate-200/70 dark:border-white/5 space-y-2.5">
               {/* Oś kroków */}
               <div className="space-y-2">
                 {sequence.map((group, idx) => {
@@ -114,7 +114,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
                       <div className={cn(
                         "w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 font-black text-xs",
                         stepInfo.textColor,
-                        "bg-white/10 shadow-xs"
+                        "bg-white/80 dark:bg-white/10 shadow-xs"
                       )}>
                         {getStepIcon(stepInfo.iconName)}
                       </div>
@@ -137,7 +137,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
                           {items.map(({ item }, itemIdx) => (
                             <span
                               key={itemIdx}
-                              className="text-[9px] font-bold text-white bg-white/10 px-2 py-0.5 rounded-lg border border-white/5 inline-flex items-center gap-1"
+                              className="text-[9px] font-bold text-slate-800 dark:text-white bg-white/85 dark:bg-white/10 px-2 py-0.5 rounded-lg border border-slate-200/70 dark:border-white/5 inline-flex items-center gap-1"
                             >
                               <span className="opacity-60 font-mono text-[8px]">{item.weight}g</span>
                               {getProductName(item, i18n.language)}
@@ -145,7 +145,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
                           ))}
                         </div>
 
-                        <p className="text-[8px] text-slate-400 font-medium mt-1.5 leading-tight opacity-90">
+                        <p className="text-[8px] text-slate-600 dark:text-slate-400 font-medium mt-1.5 leading-tight opacity-90">
                           {t(stepInfo.descKey, { defaultValue: stepInfo.defaultDesc })}
                         </p>
                       </div>
@@ -155,8 +155,8 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
               </div>
 
               {/* Komentarz podsumowujący */}
-              <div className="p-2.5 rounded-xl bg-white/5 border border-white/5 flex items-start gap-2 text-[9px] text-slate-300">
-                <Info size={13} className="text-indigo-400 shrink-0 mt-0.5" />
+              <div className="p-2.5 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 flex items-start gap-2 text-[9px] text-slate-700 dark:text-slate-300">
+                <Info size={13} className="text-indigo-500 dark:text-indigo-400 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   {hasCompositeStep ? (
                     t('meal.sequence_composite_summary', { 

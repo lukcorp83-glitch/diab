@@ -18,7 +18,7 @@ import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { getEffectiveUid, getMealAbsorptionTime, getCumulativeAbsorption, getCarbAbsorptionRate, getWbtAbsorptionRate, pluralize } from "../lib/utils";
+import { getEffectiveUid, getMealAbsorptionTime, getCumulativeAbsorption, getCarbAbsorptionRate, getWbtAbsorptionRate, pluralize, scrollMainToTop } from "../lib/utils";
 import { requireParentalAuth } from "../lib/childPermissions";
 import React, { useState, useEffect, useMemo, useRef, forwardRef, useImperativeHandle } from "react";
 
@@ -204,6 +204,7 @@ export default function MealPlate({
  const lastAiMealScan = useMealPlateStore(state => state.lastAiMealScan);
  const clearLastAiMealScan = useMealPlateStore(state => state.clearLastAiMealScan);
  const setLastAiMealScan = useMealPlateStore(state => state.setLastAiMealScan);
+ const addRecentAiScan = useMealPlateStore(state => state.addRecentAiScan);
 
  const [plateView, setPlateView] = useState<"composer" | "diets" | "history">("composer");
  const [isScannerOpen, setIsScannerOpen] = useState(false);
@@ -460,10 +461,7 @@ export default function MealPlate({
 
  // Skrolujemy do góry by użytkownik widział dodany produkt na talerzu
  setTimeout(() => {
- document
- .querySelector("main")
- ?.scrollTo({ top: 0, behavior: "smooth" });
- window.scrollTo({ top: 0, behavior: "smooth" });
+ scrollMainToTop("smooth");
  }, 50);
  }
  };
@@ -622,6 +620,10 @@ export default function MealPlate({
  } = useMealPlateLogic(plate, cookingMethod);
 
  const [currentTime, setCurrentTime] = useState(Date.now());
+
+ useEffect(() => {
+   setCurrentTime(Date.now());
+ }, [logs]);
 
  useEffect(() => {
  const timer = setInterval(() => setCurrentTime(Date.now()), 10000);
@@ -1053,6 +1055,13 @@ export default function MealPlate({
     };
   }, []);
 
+    const ensureMinScanDuration = async (startedAt: number, minMs: number = 2400) => {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < minMs) {
+        await new Promise((resolve) => setTimeout(resolve, minMs - elapsed));
+      }
+    };
+
     const startPlateCameraAnalysis = async () => {
     setIsAnalyzing(true);
     setSearchError("");
@@ -1071,6 +1080,7 @@ export default function MealPlate({
       });
 
       if (image.dataUrl) {
+        const scanStartedAt = Date.now();
         useAppStore.getState().startAiScan({
           mode: 'plate',
           imagePreview: image.dataUrl,
@@ -1083,10 +1093,16 @@ export default function MealPlate({
             settings,
           );
 
+          await ensureMinScanDuration(scanStartedAt, 2400);
+          useAppStore.getState().stopAiScan();
+          await new Promise((resolve) => setTimeout(resolve, 120));
+
           setAiMealPhoto(image.dataUrl);
           setAiMealResult(result);
           setShowAiMealModal(true);
-          setLastAiMealScan({
+          addRecentAiScan({
+            id: `plate_${Date.now()}`,
+            source: 'plate',
             photo: image.dataUrl,
             result,
             timestamp: Date.now()
@@ -1189,6 +1205,7 @@ export default function MealPlate({
       });
 
       if (image.dataUrl) {
+        const scanStartedAt = Date.now();
         useAppStore.getState().startAiScan({
           mode: 'menu',
           imagePreview: image.dataUrl,
@@ -1198,9 +1215,20 @@ export default function MealPlate({
         try {
           const result = await geminiService.analyzeRestaurantMenu(image.dataUrl, settings);
 
+          await ensureMinScanDuration(scanStartedAt, 2400);
+          useAppStore.getState().stopAiScan();
+          await new Promise((resolve) => setTimeout(resolve, 120));
+
           if (result && Array.isArray(result.menuItems) && result.menuItems.length > 0) {
             setRestaurantMenuResult(result);
             setShowRestaurantMenuModal(true);
+            addRecentAiScan({
+              id: `menu_${Date.now()}`,
+              source: 'menu',
+              photo: image.dataUrl,
+              result,
+              timestamp: Date.now()
+            });
             toast.success(i18n.t('menu_advisor.detected_success', { 
               count: result.menuItems.length,
               defaultValue: `Rozpoznano ${result.menuItems.length} dań z karty menu!`
@@ -1227,6 +1255,7 @@ export default function MealPlate({
 
   const processLabelImageDataUrl = async (dataUrl: string) => {
     setIsAnalyzingLabel(true);
+    const scanStartedAt = Date.now();
     useAppStore.getState().startAiScan({
       mode: 'label',
       imagePreview: dataUrl,
@@ -1235,6 +1264,9 @@ export default function MealPlate({
     });
     try {
       const result = await geminiService.analyzeNutritionLabel(dataUrl);
+      await ensureMinScanDuration(scanStartedAt, 2400);
+      useAppStore.getState().stopAiScan();
+      await new Promise((resolve) => setTimeout(resolve, 120));
       const product: Product = {
         id: `scan_${unrecognizedBarcode || Date.now()}`,
         name: result.name || 'Rozpoznany Produkt (AI)',
@@ -1251,6 +1283,13 @@ export default function MealPlate({
       if (unrecognizedBarcode) {
         dbService.saveFoodProduct(product).catch(() => {});
       }
+      addRecentAiScan({
+        id: `label_${Date.now()}`,
+        source: 'label',
+        photo: dataUrl,
+        result: product,
+        timestamp: Date.now()
+      });
       setUnrecognizedBarcode(null);
       openWeightModal(product);
     } catch (err) {
@@ -1466,6 +1505,19 @@ export default function MealPlate({
      if (lastAiMealScan) {
        setAiMealPhoto(lastAiMealScan.photo);
        setAiMealResult(lastAiMealScan.result);
+       setShowAiMealModal(true);
+     }
+   }}
+   onResumeScan={(scan) => {
+     const src = scan.source || 'plate';
+     if (src === 'menu') {
+       setRestaurantMenuResult(scan.result);
+       setShowRestaurantMenuModal(true);
+     } else if (src === 'label' || src === 'barcode') {
+       openWeightModal(scan.result);
+     } else {
+       setAiMealPhoto(scan.photo);
+       setAiMealResult(scan.result);
        setShowAiMealModal(true);
      }
    }}

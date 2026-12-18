@@ -1,0 +1,55 @@
+name: Czyszczenie nieaktywnych kont (Firebase Spark)
+
+on:
+  schedule:
+    # Co niedzielę o 03:00 UTC
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Tryb podglądu (true = tylko lista bez usuwania)'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      delete_regular_users:
+        description: 'Czy usuwać też zwykłe konta po 730 dniach braku aktywności?'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v4
+
+      - name: Konfiguruj Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Zainstaluj zależności
+        run: npm ci --ignore-scripts
+
+      - name: Uruchom czyszczenie nieaktywnych kont
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
+          DELETE_REGULAR_USERS: ${{ github.event.inputs.delete_regular_users || 'false' }}
+          GUEST_INACTIVE_DAYS: '60'
+          USER_INACTIVE_DAYS: '730'
+          MAX_DELETE_PER_RUN: '50'
+        run: node scripts/cleanupInactiveAccounts.mjs
+
+      - name: Informacja o braku sekretu
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT == '' }}
+        run: echo "Pominięto — dodaj sekret FIREBASE_SERVICE_ACCOUNT w ustawieniach repozytorium GitHub, aby włączyć czyszczenie."

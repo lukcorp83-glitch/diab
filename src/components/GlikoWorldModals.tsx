@@ -188,14 +188,16 @@ export function GlikoExpeditionsView({
   };
 
   const activeGear = EXPEDITION_GEAR.find((g) => g.id === equippedGearId);
-  const ownedGearDefs = EXPEDITION_GEAR.filter((g) => unlockedGear.includes(g.id));
+  const expeditionGearList = EXPEDITION_GEAR.filter((g) => g.id !== 'peace_shield');
+  const ownedGearDefs = expeditionGearList.filter((g) => unlockedGear.includes(g.id));
+  const lockedGearDefs = expeditionGearList.filter((g) => !unlockedGear.includes(g.id));
 
   return (
     <div className="space-y-4">
       {/* Wybór 1 przedmiotu ułatwiającego wyprawę */}
       {!activeExpedition && onEquipGear && (
         <div className="p-3 rounded-2xl bg-[#efe4ce] dark:bg-slate-800/75 border-2 border-amber-800/20 dark:border-white/10 space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase tracking-wider text-amber-950 dark:text-slate-200">
               {t('pet_v2.equip_for_expedition', { defaultValue: 'Przedmiot na wyprawę (max 1)' })}
             </span>
@@ -205,41 +207,61 @@ export function GlikoExpeditionsView({
               </span>
             )}
           </div>
-          {ownedGearDefs.length === 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => onEquipGear('none')}
+              className={cn(
+                'px-2.5 py-1 rounded-xl text-[9px] font-black uppercase border transition-all cursor-pointer',
+                equippedGearId === 'none'
+                  ? 'bg-amber-800 text-white border-amber-900'
+                  : 'bg-[#fffaf0] dark:bg-slate-900 text-amber-950 dark:text-slate-300 border-amber-800/20'
+              )}
+            >
+              {t('pet_v2.equipped_slot_empty', { defaultValue: 'Brak' })}
+            </button>
+            {ownedGearDefs.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => onEquipGear(g.id)}
+                className={cn(
+                  'px-2.5 py-1 rounded-xl text-[9px] font-black flex items-center gap-1 border transition-all cursor-pointer',
+                  equippedGearId === g.id
+                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
+                    : 'bg-[#fffaf0] dark:bg-slate-900 text-amber-950 dark:text-slate-200 border-amber-800/20'
+                )}
+                title={isEn ? g.effectEn : g.effect}
+              >
+                <span>{g.icon}</span>
+                <span>{isEn ? g.nameEn : g.name}</span>
+              </button>
+            ))}
+            {lockedGearDefs.map((g) => {
+              const reqExp = EXPEDITIONS.find((e) => e.id === g.requiresExpeditionId);
+              const expTitle = reqExp
+                ? t(`pet_world.exp_${reqExp.id}_title`, { defaultValue: reqExp.title })
+                : '';
+              const hint = expTitle
+                ? (isEn ? `Unlock in ${expTitle}, buy in Workshop (${g.effectEn})` : `Odkryj: ${expTitle}, kup w Warsztacie (${g.effect})`)
+                : (isEn ? `Buy in Workshop (${g.effectEn})` : `Kup w Warsztacie (${g.effect})`);
+              return (
+                <span
+                  key={g.id}
+                  title={hint}
+                  className="px-2.5 py-1 rounded-xl text-[9px] font-bold flex items-center gap-1 border border-dashed border-amber-800/20 dark:border-white/10 bg-black/5 dark:bg-white/5 text-amber-900/60 dark:text-slate-400"
+                >
+                  <Lock size={10} />
+                  <span>{g.icon}</span>
+                  <span>{isEn ? g.nameEn : g.name}</span>
+                </span>
+              );
+            })}
+          </div>
+          {ownedGearDefs.length === 0 && (
             <p className="text-[10px] text-amber-900/70 dark:text-slate-400">
               {t('pet_v2.no_gear_yet', { defaultValue: 'Zdobądź przedmioty na wyprawach i kup je w Warsztacie, aby ułatwić kolejne misje!' })}
             </p>
-          ) : (
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => onEquipGear('none')}
-                className={cn(
-                  'px-2.5 py-1 rounded-xl text-[9px] font-black uppercase border transition-all cursor-pointer',
-                  equippedGearId === 'none'
-                    ? 'bg-amber-800 text-white border-amber-900'
-                    : 'bg-[#fffaf0] dark:bg-slate-900 text-amber-950 dark:text-slate-300 border-amber-800/20'
-                )}
-              >
-                {t('pet_v2.equipped_slot_empty', { defaultValue: 'Brak' })}
-              </button>
-              {ownedGearDefs.map((g) => (
-                <button
-                  key={g.id}
-                  type="button"
-                  onClick={() => onEquipGear(g.id)}
-                  className={cn(
-                    'px-2.5 py-1 rounded-xl text-[9px] font-black flex items-center gap-1 border transition-all cursor-pointer',
-                    equippedGearId === g.id
-                      ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm'
-                      : 'bg-[#fffaf0] dark:bg-slate-900 text-amber-950 dark:text-slate-200 border-amber-800/20'
-                  )}
-                >
-                  <span>{g.icon}</span>
-                  <span>{isEn ? g.nameEn : g.name}</span>
-                </button>
-              ))}
-            </div>
           )}
         </div>
       )}

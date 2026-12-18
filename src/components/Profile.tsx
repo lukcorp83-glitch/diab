@@ -7,8 +7,9 @@ import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 import { Haptics } from "../lib/haptics";
 import { healthService } from "../services/healthService";
 import { toast } from "react-hot-toast";
-import { getEffectiveUid, cn, isNativeApp, extractInfusionSite } from "../lib/utils";
+import { getEffectiveUid, cn, isNativeApp, extractInfusionSite, scrollMainToTop } from "../lib/utils";
 import ApkDownloadProgressBar from "./common/ApkDownloadProgressBar";
+import { PixelAlertDialog } from "./common/PixelAlertDialog";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { usePetStatus, useNightscoutSettings } from '../hooks/queries/useProfileData';
 import { useShortcuts } from "../hooks/queries/useShortcuts";
@@ -127,6 +128,7 @@ import LocalSync from "./LocalSync";
 import ApiIntegration from "./ApiIntegration";
 const PumpSimulator = React.lazy(() => import("./PumpSimulator"));
 import { dbService } from "../services/databaseService";
+import { purgeUserCloudAndLocalData } from "../lib/authCleanup";
 import ProfileMedications from "./Profile/ProfileMedications";
 import ProfileInventory from "./Profile/ProfileInventory";
 import ProfileNotifications from "./Profile/ProfileNotifications";
@@ -653,14 +655,14 @@ export default function Profile({
  category: "other",
  barcode: scannedBarcode
  });
- alert(i18n.t('auto.nieznany_kod_kreskowy_otwarto', { defaultValue: i18n.t('auto.nieznany_kod_kreskowy_otw', { defaultValue: "🆕 Nieznany kod kreskowy!\nOtwarto okno dodawania. Wpisz nazwę sprzętu, a aplikacja zapamięta go na przyszłość." }) }));
+ toast(i18n.t('auto.nieznany_kod_kreskowy_otwarto', { defaultValue: i18n.t('auto.nieznany_kod_kreskowy_otw', { defaultValue: "🆕 Nieznany kod kreskowy! Otwarto okno dodawania. Wpisz nazwę sprzętu, a aplikacja zapamięta go na przyszłość." }) }), { duration: 4500 });
  }
  }
  };
  useEffect(() => {
- if (activeCategory !== null) {
- window.scrollTo({ top: 0, behavior: "instant" });
- }
+ scrollMainToTop("auto");
+ const rafId = window.requestAnimationFrame(() => scrollMainToTop("auto"));
+ return () => window.cancelAnimationFrame(rafId);
  }, [activeCategory]);
  const tabsRef = useRef<HTMLDivElement>(null);
  const orderedCategories = useMemo(() => {
@@ -862,6 +864,7 @@ export default function Profile({
     return () => window.removeEventListener('openProfileCategory', handleOpenCat);
   }, []);
  const [nukeLoading, setNukeLoading] = useState(false);
+ const [nukeConfirmStep, setNukeConfirmStep] = useState<0 | 1 | 2>(0);
  const [showRodo, setShowRodo] = useState(false);
  const [apkVersion, setApkVersion] = useState<string>(CURRENT_VERSION);
  const [apkUrl, setApkUrl] = useState<string>("https://github.com/lukcorp83-glitch/diab/releases");
@@ -873,57 +876,11 @@ export default function Profile({
    }).catch(() => {});
  }, []);
  const nukeAllData = async () => {
- if (
- !window.confirm(
- i18n.t('auto.czy_na_pewno_chcesz_usunac_kon', { defaultValue: i18n.t('auto.czy_na_pewno_chcesz_usuna', { defaultValue: "Czy na pewno chcesz usunąć konto i wszystkie swoje dane? Ta operacja jest nieodwracalna." }) }),
- )
- ) {
- return;
- }
- if (
- !window.confirm(
- i18n.t('auto.czy_jestes_w_100_pewny_to_spow', { defaultValue: i18n.t('auto.czy_jestes_w_100_pewny_to', { defaultValue: "Czy jesteś w 100% pewny? To spowoduje bezpowrotne usunięcie konta i wylogowanie z aplikacji." }) }),
- )
- ) {
- return;
- }
  setNukeLoading(true);
  Haptics.impact();
  try {
  const uid = getEffectiveUid(user);
- const userDocPath = `users/${uid}`;
- // List of collections/docs to delete
- const collectionsToDelete = [
- "logs",
- "shortcuts",
- "customProducts",
- "notifications",
- "achievements",
- ];
- const docsToDelete = [
- "settings/profile",
- "settings/nightscout",
- "pet/status",
- "achievements/stats",
- ];
- for (const collName of collectionsToDelete) {
- const collRef = collection(db, userDocPath, collName);
- const snapshot = await getDocs(collRef);
- for (const d of snapshot.docs) {
- await deleteDoc(doc(db, userDocPath, collName, d.id));
- }
- }
- for (const docPath of docsToDelete) {
- await deleteDoc(doc(db, userDocPath, ...docPath.split("/")));
- }
- await deleteDoc(doc(db, "users", uid));
- if (auth.currentUser) {
- try {
- await deleteUser(auth.currentUser);
- } catch (e) {
- console.warn("Could not delete auth user", e);
- }
- }
+ await purgeUserCloudAndLocalData(uid, auth.currentUser);
  toast.success(i18n.t('auto.wszystkie_dane_i_konto_zostaly', { defaultValue: i18n.t('auto.wszystkie_dane_i_konto_zo', { defaultValue: "Wszystkie dane i konto zostały usunięte." }) }));
  setTimeout(() => {
  handleLogout();
@@ -1233,7 +1190,10 @@ export default function Profile({
  }
  root.classList.remove("light", "dark");
  root.classList.add(activeTheme);
- root.setAttribute("data-accent", settings.accentColor || "accent");
+ const isDynamic = localStorage.getItem("dynamicColorsEnabled") === "true" || Boolean(settings.dynamicColorsEnabled);
+ if (!isDynamic) {
+   root.setAttribute("data-accent", settings.accentColor || localStorage.getItem("accentColor") || "blue");
+ }
  root.setAttribute("data-bg", settings.bgOption || "default");
  }, [settings.theme, settings.accentColor, settings.bgOption, theme]);
  const saveSettings = async () => {
@@ -1274,8 +1234,8 @@ export default function Profile({
  toast.success(i18n.t('auto.ustawienia_zapisane_pomyslnie', { defaultValue: i18n.t('auto.ustawienia_zapisane_pomys', { defaultValue: "Ustawienia zapisane pomyślnie!" }) }));
  } catch (e) {
  console.error("Save settings error:", e);
- alert(
- i18n.t('auto.blad_podczas_zapisywania_ustaw', { defaultValue: i18n.t('auto.blad_podczas_zapisywania', { defaultValue: "Błąd podczas zapisywania ustawień:" }) }) +
+ toast.error(
+ i18n.t('auto.blad_podczas_zapisywania_ustaw', { defaultValue: i18n.t('auto.blad_podczas_zapisywania', { defaultValue: "Błąd podczas zapisywania ustawień:" }) }) + " " +
  (e instanceof Error ? e.message : String(e)),
  );
  } finally {
@@ -2120,7 +2080,7 @@ export default function Profile({
  </div>
  </div>
  <button
- onClick={nukeAllData}
+ onClick={() => setNukeConfirmStep(1)}
  disabled={nukeLoading}
  className="w-full bg-rose-600 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2"
  >
@@ -4315,7 +4275,6 @@ export default function Profile({
  )}
  <button
  onClick={async () => {
- console.log("==== PROFILE: Przycisk Pobierz dane kliknięty! ====", { nsUrl, nsSecret });
  if (!nsUrl) return;
  setNsSyncLoading(true);
  await saveNsUrl();
@@ -4967,6 +4926,30 @@ export default function Profile({
  onScan={handleBarcodeScan}
  />
  )}
+
+ <PixelAlertDialog
+   isOpen={nukeConfirmStep > 0}
+   onClose={() => setNukeConfirmStep(0)}
+   onConfirm={() => {
+     if (nukeConfirmStep === 1) {
+       setNukeConfirmStep(2);
+     } else {
+       setNukeConfirmStep(0);
+       void nukeAllData();
+     }
+   }}
+   title={nukeConfirmStep === 1
+     ? t('profile.nuke_step1_title', { defaultValue: 'Usunąć konto i dane?' })
+     : t('profile.nuke_step2_title', { defaultValue: 'Ostateczne potwierdzenie' })}
+   description={nukeConfirmStep === 1
+     ? i18n.t('auto.czy_na_pewno_chcesz_usunac_kon', { defaultValue: i18n.t('auto.czy_na_pewno_chcesz_usuna', { defaultValue: "Czy na pewno chcesz usunąć konto i wszystkie swoje dane? Ta operacja jest nieodwracalna." }) })
+     : i18n.t('auto.czy_jestes_w_100_pewny_to_spow', { defaultValue: i18n.t('auto.czy_jestes_w_100_pewny_to', { defaultValue: "Czy jesteś w 100% pewny? To spowoduje bezpowrotne usunięcie konta i wylogowanie z aplikacji." }) })}
+   variant="danger"
+   confirmLabel={nukeConfirmStep === 1
+     ? t('common.continue', { defaultValue: 'Dalej' })
+     : t('profile.nuke_confirm_btn', { defaultValue: 'Usuń trwale' })}
+   cancelLabel={t('common.cancel', { defaultValue: 'Anuluj' })}
+ />
  </motion.div>
  );
 }

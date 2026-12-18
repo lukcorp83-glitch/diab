@@ -16,6 +16,7 @@ import { Capacitor } from '@capacitor/core';
 
 import { motion, AnimatePresence } from 'motion/react';
 import { auth } from '../../lib/firebase';
+import { logoutWithGuestCleanup } from '../../lib/authCleanup';
 import { APP_VERSION, IS_BETA_CHANNEL } from '../../constants';
 import { PWA_VERSIONS, CURRENT_OTA_REVISION } from '../../constants/versions';
 import { NAV_SLOT_OPTIONS, resolveNavSlot, getNavSlotIcon } from '../../constants/navSlots';
@@ -959,6 +960,26 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
                 }}
               />
             </div>
+
+            {/* Cure Context Card Item */}
+            <div className="pixel-inset-item flex items-center justify-between p-4 sm:p-5">
+              <div className="text-left pr-3">
+                <h3 className="text-sm font-black dark:text-white leading-tight">{t('system.cure_title', { defaultValue: 'Karta kontekstowa «Cure» (2.0)' })}</h3>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{t('system.cure_desc', { defaultValue: 'Ucząca się karta w Dashboardzie 2.0 pokazująca najważniejsze dane i wzorce na dany moment' })}</p>
+              </div>
+              <PixelSwitch
+                checked={settings.cureEnabled ?? (localStorage.getItem("cureEnabled") !== "false")}
+                activeColor="bg-accent-500"
+                onChange={async (newVal) => {
+                  setSettings(prev => ({ ...prev, cureEnabled: newVal }));
+                  localStorage.setItem("cureEnabled", String(newVal));
+                  if (user) {
+                    await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { cureEnabled: newVal }, { merge: true });
+                    queryClient.invalidateQueries({ queryKey: ["userSettings"] });
+                  }
+                }}
+              />
+            </div>
           </div>
         </div>
         </motion.div>
@@ -1408,6 +1429,12 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  
  {t('auto.dane_są_szyfrowane_i_przechowywane_', { defaultValue: i18n.t('auto.dane_sa_szyfrowane_i_prze', { defaultValue: "Dane są szyfrowane i przechowywane w infrastrukturze Firebase (Google Cloud) na terenie UE. Nigdy nie sprzedajemy Twoich danych medycznych." }) })}
  </p>
+ <p>
+ <span className="font-black text-slate-700 dark:text-slate-200 uppercase text-[9px]">
+ {t('auto.04_retencja_danych', { defaultValue: "04. Retencja danych:" })}
+ </span>{" "}
+ {t('auto.retencja_danych_opis', { defaultValue: "Dane są przechowywane do momentu usunięcia konta w ustawieniach. Tymczasowe konta Gościa oraz kody parowania wygasają i są czyszczone automatycznie." })}
+ </p>
  </div>
  </motion.div>
  )}
@@ -1430,7 +1457,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </p>
  </div>
  <button
- onClick={() => auth.signOut()}
+ onClick={() => logoutWithGuestCleanup()}
  className="bg-rose-500 text-white w-full py-5 rounded-[2rem] font-black text-[12px] uppercase tracking-[0.2em] active:scale-95 transition-all shadow-xl shadow-rose-500/20"
  >
  

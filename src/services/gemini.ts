@@ -141,12 +141,13 @@ async function callDirectGeminiModel(
         .generateContent({
           model,
           contents,
-          ...(systemInstruction || temperature !== undefined || responseMimeType
+          ...(systemInstruction || temperature !== undefined || responseMimeType || thinkingLevel === "minimal"
             ? {
                 config: {
                   ...(systemInstruction ? { systemInstruction } : {}),
                   ...(temperature !== undefined ? { temperature } : {}),
                   ...(responseMimeType ? { responseMimeType } : {}),
+                  ...(thinkingLevel === "minimal" ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
                 },
               }
             : {}),
@@ -861,8 +862,8 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
           responseText = await callDirectGeminiModel(client, {
             model,
             contents: "Ping",
-            thinkingLevel: "low",
-            timeoutMs: 15000,
+            thinkingLevel: "minimal",
+            timeoutMs: 25000,
           });
           if (responseText) {
             activeModel = model;

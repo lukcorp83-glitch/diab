@@ -41,7 +41,12 @@ service cloud.firestore {
     // ROOT LEVEL (NEW APP V4/V5)
     // ==========================================
     match /syncCodes/{codeId} {
-      allow get, create, delete: if isSignedIn();
+      allow get: if isSignedIn() && (
+        (resource.data.expiresAt is timestamp && resource.data.expiresAt > request.time) ||
+        (!('expiresAt' in resource.data) && resource.data.createdAt is number &&
+          resource.data.createdAt > (request.time.toMillis() - 86400000))
+      );
+      allow create, delete: if isSignedIn();
       allow list, update: if false;
     }
 
@@ -93,7 +98,12 @@ service cloud.firestore {
     // ==========================================
     match /artifacts/diacontrolapp {
       match /syncCodes/{codeId} {
-        allow get, create, delete: if isSignedIn();
+        allow get: if isSignedIn() && (
+          (resource.data.expiresAt is timestamp && resource.data.expiresAt > request.time) ||
+          (!('expiresAt' in resource.data) && resource.data.createdAt is number &&
+            resource.data.createdAt > (request.time.toMillis() - 86400000))
+        );
+        allow create, delete: if isSignedIn();
         allow list, update: if false;
       }
 

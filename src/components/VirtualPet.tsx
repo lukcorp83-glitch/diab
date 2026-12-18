@@ -926,8 +926,18 @@ export default function VirtualPet({
   useEffect(() => {
     if (!petData || !activeExpedition || !isExpDone) return;
     const key = `${activeExpedition.id}-${activeExpedition.startedAt}`;
-    if (notifiedExpIdRef.current === key) return;
+    const storageKey = 'gliko_notified_expedition_key';
+    let alreadyNotified = notifiedExpIdRef.current === key;
+    try {
+      if (!alreadyNotified && localStorage.getItem(storageKey) === key) {
+        alreadyNotified = true;
+      }
+    } catch {}
+    if (alreadyNotified) return;
     notifiedExpIdRef.current = key;
+    try {
+      localStorage.setItem(storageKey, key);
+    } catch {}
     Haptics.success();
     toast.success(
       isEn

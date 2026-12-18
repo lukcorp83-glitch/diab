@@ -32,6 +32,7 @@ import { FloatingTrendArrow } from '../GlikoWidget';
 import ShortcutsWidget from './widgets/ShortcutsWidget';
 import MedicationsWidget from '../MedicationsWidget';
 import QuickActionsDock from './QuickActionsDock';
+import CureNowCard from './CureNowCard';
 import VirtualPet from '../VirtualPet';
 import i18n from '../../i18n';
 import { useAppStore } from '../../stores/useAppStore';
@@ -218,10 +219,15 @@ export default function DashboardV2({
     let lastSiteName = '';
 
     const sortedSiteLogs = logs
-      .filter((l) => l.type === 'site_change')
+      .filter((l) => l.type === 'site_change' && !(l.notes || '').toLowerCase().includes('zbiorniczk'))
       .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp));
     if (sortedSiteLogs.length > 0) {
-      lastSiteName = extractInfusionSite(sortedSiteLogs[0].notes || '') || sortedSiteLogs[0].notes || '';
+      lastSiteName = extractInfusionSite(sortedSiteLogs[0]);
+    } else {
+      lastSiteName =
+        (settings as any)?.lastInfusionSite ||
+        (typeof window !== 'undefined' ? localStorage.getItem('lastInfusionSite') : '') ||
+        '';
     }
 
     for (const l of logs) {
@@ -244,7 +250,7 @@ export default function DashboardV2({
       activityMins: Math.round(activityMins),
       lastSiteName,
     };
-  }, [logs, _todayStats]);
+  }, [logs, _todayStats, (settings as any)?.lastInfusionSite]);
 
   const isGlass = Boolean(settings.glassmorphismEnabled) && !settings.ecoMode;
   const isMaterial =
@@ -266,7 +272,11 @@ export default function DashboardV2({
 
   const targetMin = settings.targetMin || 70;
   const targetMax = settings.targetMax || 180;
-  const now = Date.now();
+  const [now, setNow] = useState<number>(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
   const windowMs = rangeHours * 60 * 60 * 1000;
   const windowStart = now - windowMs;
 
@@ -395,9 +405,27 @@ export default function DashboardV2({
           ? 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]'
           : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]';
 
-  // Czas do końca Sensora i Wkłucia
+  // Czas do końca Sensora i Wkłucia (z uwzględnieniem najnowszych logów wymiany)
+  const latestSensorLogTs = useMemo(() => {
+    const match = (logs || [])
+      .filter((l) => l.type === 'sensor_change')
+      .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp))[0];
+    return match ? getTs(match.timestamp) : 0;
+  }, [logs]);
+
+  const latestSiteLogTs = useMemo(() => {
+    const match = (logs || [])
+      .filter((l) => l.type === 'site_change' && !(l.notes || '').toLowerCase().includes('zbiorniczk'))
+      .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp))[0];
+    return match ? getTs(match.timestamp) : 0;
+  }, [logs]);
+
   const sensorStartRaw =
-    Number((settings as any).sensorChangeDate || localStorage.getItem('sensorChangeDate') || 0) || null;
+    Math.max(
+      Number((settings as any).sensorChangeDate || 0),
+      Number(typeof window !== 'undefined' ? localStorage.getItem('sensorChangeDate') || 0 : 0),
+      latestSensorLogTs
+    ) || null;
   const sensorTotalMs = (settings.sensorDurationDays || 10) * 24 * 60 * 60 * 1000;
   const sensorRemainingMs = sensorStartRaw ? sensorStartRaw + sensorTotalMs - now : null;
   const sensorInfo = sensorRemainingMs !== null ? formatRemainingTime(sensorRemainingMs) : null;
@@ -407,7 +435,11 @@ export default function DashboardV2({
       : 0;
 
   const siteStartRaw =
-    Number(settings.infusionSetChangeDate || localStorage.getItem('infusionSetChangeDate') || 0) || null;
+    Math.max(
+      Number(settings.infusionSetChangeDate || 0),
+      Number(typeof window !== 'undefined' ? localStorage.getItem('infusionSetChangeDate') || 0 : 0),
+      latestSiteLogTs
+    ) || null;
   const siteTotalMs = (settings.infusionSetDurationDays || 3) * 24 * 60 * 60 * 1000;
   const siteRemainingMs = siteStartRaw ? siteStartRaw + siteTotalMs - now : null;
   const siteInfo = siteRemainingMs !== null ? formatRemainingTime(siteRemainingMs) : null;
@@ -786,7 +818,7 @@ export default function DashboardV2({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.12 }}
-        className="grid grid-cols-2 gap-2.5 items-stretch"
+        className={cn('grid gap-2.5 items-stretch', isInsulinMode ? 'grid-cols-2' : 'grid-cols-1')}
       >
         {[
           {
@@ -798,15 +830,19 @@ export default function DashboardV2({
             iconTone: 'bg-accent-500/15 text-accent-500',
             barTone: 'bg-accent-500',
           },
-          {
-            id: 'site',
-            title: 'Wkłucie',
-            info: siteInfo,
-            progress: siteProgress,
-            icon: <Droplet size={17} />,
-            iconTone: 'bg-teal-500/15 text-teal-500',
-            barTone: 'bg-teal-500',
-          },
+          ...(isInsulinMode
+            ? [
+                {
+                  id: 'site',
+                  title: 'Wkłucie',
+                  info: siteInfo,
+                  progress: siteProgress,
+                  icon: <Droplet size={17} />,
+                  iconTone: 'bg-teal-500/15 text-teal-500',
+                  barTone: 'bg-teal-500',
+                },
+              ]
+            : []),
         ].map((item) => (
           <motion.div
             key={item.id}
@@ -855,6 +891,36 @@ export default function DashboardV2({
           </motion.div>
         ))}
       </motion.div>
+
+      {/* Karta kontekstowa CURE: najważniejsze dane na ten moment */}
+      {(settings.cureEnabled ?? (localStorage.getItem('cureEnabled') !== 'false')) && (
+        <CureNowCard
+          logs={logs}
+          settings={settings}
+          currentGlucose={lastG?.value ?? null}
+          trendText={trend?.text || '→'}
+          iob={iob}
+          cob={cob}
+          sensorRemainingMs={sensorRemainingMs}
+          infusionRemainingMs={siteRemainingMs}
+          onAction={(actionTab) => {
+            if (actionTab === 'bedside-clock') {
+              useAppStore.getState().setShowBedsideClock(true);
+              return;
+            }
+            if (actionTab === 'profile:devices') {
+              try {
+                sessionStorage.setItem('gliko_devices_subtab', 'changes');
+                localStorage.setItem('gliko_profile_active_tab', 'devices');
+              } catch {}
+              useAppStore.getState().setInitialAction('devices');
+              setTab('profile');
+              return;
+            }
+            setTab(actionTab);
+          }}
+        />
+      )}
 
       {/* 5. POZIOMA KARUZELA DODATKOWYCH WIDŻETÓW 2.0 */}
       <motion.div

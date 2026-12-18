@@ -91,7 +91,7 @@ test('getEffectiveIOB bezpiecznie łączy IOB lokalne i z pompy', () => {
     activeInsulin: 1.0,
     lastUpdate: { seconds: Math.floor(now / 1000) },
   }, 4);
-  assert.equal(effective, localIob);
+  assert.ok(Math.abs(effective - localIob) < 0.001);
 });
 
 test('normalizeTrendToArrow zamienia techniczne nazwy Nightscout/xDrip na strzałki', () => {

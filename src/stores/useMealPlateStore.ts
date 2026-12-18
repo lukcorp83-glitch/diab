@@ -4,7 +4,11 @@ import { Product, PlateItem } from '../types';
 import { Haptics } from '../lib/haptics';
 import { toast } from 'react-hot-toast';
 
+export type AiScanSource = 'plate' | 'menu' | 'label' | 'barcode';
+
 export interface SavedAiMealScan {
+  id?: string;
+  source?: AiScanSource;
   photo: string | null;
   result: any;
   timestamp: number;
@@ -20,6 +24,10 @@ interface MealPlateState {
   lastAiMealScan: SavedAiMealScan | null;
   setLastAiMealScan: (scan: SavedAiMealScan | null) => void;
   clearLastAiMealScan: () => void;
+
+  recentAiScans: SavedAiMealScan[];
+  addRecentAiScan: (scan: SavedAiMealScan) => void;
+  clearRecentAiScans: () => void;
   
   searchTerm: string;
   setSearchTerm: (term: string) => void;
@@ -33,6 +41,23 @@ interface MealPlateState {
   communityProducts: Product[];
   setCommunityProducts: (products: Product[]) => void;
   setIsSearching: (isSearching: boolean) => void;
+}
+
+export function appendRecentAiScan(
+  current: SavedAiMealScan[],
+  scan: SavedAiMealScan,
+): { entry: SavedAiMealScan; next: SavedAiMealScan[] } {
+  const entry: SavedAiMealScan = {
+    ...scan,
+    id: scan.id || `scan_${scan.timestamp || Date.now()}`,
+    source: scan.source || 'plate',
+  };
+  const safeCurrent = Array.isArray(current) ? current : [];
+  // Zachowujemy max 10 ostatnich pozycji; zdjęcia Base64 przechowujemy dla 4 najnowszych, aby nie przekroczyć limitu localStorage
+  const next = [entry, ...safeCurrent]
+    .slice(0, 10)
+    .map((item, idx) => (idx >= 4 && item.photo && item.photo.length > 80_000 ? { ...item, photo: null } : item));
+  return { entry, next };
 }
 
 export const useMealPlateStore = create<MealPlateState>()(
@@ -51,6 +76,16 @@ export const useMealPlateStore = create<MealPlateState>()(
       lastAiMealScan: null,
       setLastAiMealScan: (lastAiMealScan) => set({ lastAiMealScan }),
       clearLastAiMealScan: () => set({ lastAiMealScan: null }),
+
+      recentAiScans: [],
+      addRecentAiScan: (scan) => set((state) => {
+        const { entry, next } = appendRecentAiScan(state.recentAiScans, scan);
+        return {
+          recentAiScans: next,
+          ...(entry.source === 'plate' ? { lastAiMealScan: entry } : {}),
+        };
+      }),
+      clearRecentAiScans: () => set({ recentAiScans: [], lastAiMealScan: null }),
       
       searchTerm: "",
       setSearchTerm: (searchTerm) => set({ searchTerm }),
@@ -69,11 +104,15 @@ export const useMealPlateStore = create<MealPlateState>()(
       name: 'diacontrol_shared_plate',
       partialize: (state) => ({ 
         plate: Array.isArray(state.plate) ? state.plate : [],
-        lastAiMealScan: state.lastAiMealScan || null
+        lastAiMealScan: state.lastAiMealScan || null,
+        recentAiScans: Array.isArray(state.recentAiScans) ? state.recentAiScans : []
       }),
       onRehydrateStorage: () => (state) => {
         if (state && (!state.plate || !Array.isArray(state.plate))) {
           state.plate = [];
+        }
+        if (state && (!state.recentAiScans || !Array.isArray(state.recentAiScans))) {
+          state.recentAiScans = state.lastAiMealScan ? [state.lastAiMealScan] : [];
         }
       }
     }

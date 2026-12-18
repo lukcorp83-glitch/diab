@@ -238,24 +238,24 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
               </h4>
               
               {/* Oficjalne Wzory Diabetologiczne */}
-              <div className="p-3 bg-slate-900 text-white dark:bg-slate-950 rounded-xl border border-slate-700/60 space-y-2 text-[9.5px]">
-                <div className="flex items-center justify-between text-indigo-400 font-black uppercase tracking-wider text-[9px]">
+              <div className="p-3 bg-indigo-50/70 dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl border border-indigo-200/70 dark:border-slate-700/60 space-y-2 text-[9.5px]">
+                <div className="flex items-center justify-between text-indigo-600 dark:text-indigo-400 font-black uppercase tracking-wider text-[9px]">
                   <span className="flex items-center gap-1.5">
                     <Calculator size={13} />
                     {t('auto.emergency_formulas_badge', { defaultValue: 'Oficjalne wzory diabetologiczne (ISPAD / PTD)' })}
                   </span>
-                  <span className="text-[8px] bg-indigo-500/20 text-indigo-300 font-bold px-1.5 py-0.2 rounded">
+                  <span className="text-[8px] bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 font-bold px-1.5 py-0.2 rounded">
                     Edukacja
                   </span>
                 </div>
-                <div className="space-y-1 font-mono text-[9px] text-slate-300">
-                  <div className="p-1.5 bg-slate-800/80 rounded-lg border border-slate-700">
-                    📐 <strong>ISF (Wrażliwość)</strong> = 1800 / TDD <span className="text-slate-400">(obniżenie glikemii przez 1j)</span>
+                <div className="space-y-1 font-mono text-[9px] text-slate-700 dark:text-slate-300">
+                  <div className="p-1.5 bg-white/90 dark:bg-slate-800/80 rounded-lg border border-indigo-200/60 dark:border-slate-700">
+                    📐 <strong>ISF (Wrażliwość)</strong> = 1800 / TDD <span className="text-slate-500 dark:text-slate-400">(obniżenie glikemii przez 1j)</span>
                   </div>
-                  <div className="p-1.5 bg-slate-800/80 rounded-lg border border-slate-700">
-                    🍞 <strong>Współczynnik WW</strong> = TDD / 50 <span className="text-slate-400">(zapotrzebowanie j./WW)</span>
+                  <div className="p-1.5 bg-white/90 dark:bg-slate-800/80 rounded-lg border border-indigo-200/60 dark:border-slate-700">
+                    🍞 <strong>Współczynnik WW</strong> = TDD / 50 <span className="text-slate-500 dark:text-slate-400">(zapotrzebowanie j./WW)</span>
                   </div>
-                  <div className="p-1.5 bg-slate-800/80 rounded-lg border border-slate-700">
+                  <div className="p-1.5 bg-white/90 dark:bg-slate-800/80 rounded-lg border border-indigo-200/60 dark:border-slate-700">
                     🎯 <strong>Korekta</strong> = (Aktualny Cukier - Cel) / ISF
                   </div>
                 </div>

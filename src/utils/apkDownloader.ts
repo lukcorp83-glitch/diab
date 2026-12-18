@@ -107,7 +107,9 @@ interface ApkInstallerPluginInterface {
   openApkInstaller(options: { path: string }): Promise<{ success: boolean }>;
 }
 
-const ApkInstaller = registerPlugin<ApkInstallerPluginInterface>('ApkInstaller');
+const ApkInstaller: ApkInstallerPluginInterface =
+  ((Capacitor as any).Plugins?.ApkInstaller as ApkInstallerPluginInterface) ||
+  registerPlugin<ApkInstallerPluginInterface>('ApkInstaller');
 
 /**
  * Bezpiecznie inicjuje pobieranie pliku APK na Androidzie i w przeglądarce.

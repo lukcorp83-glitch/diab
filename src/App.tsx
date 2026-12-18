@@ -36,6 +36,7 @@ import { nightscoutService } from "./services/nightscout";
 import { healthService } from "./services/healthService";
 import { useNightscoutWorker } from "./hooks/useNightscoutWorker";
 import { loadLocalLogs, saveLocalLogs, deleteLocalLog } from "./lib/localLogs";
+import { logoutWithGuestCleanup } from "./lib/authCleanup";
 import { downloadCloudPackage, uploadCloudPackage } from "./components/CloudPackageSync";
 import { useGlucoseAlerts } from "./hooks/useGlucoseAlerts";
 import { NotificationBridge } from './lib/notificationBridge';
@@ -1892,7 +1893,7 @@ export default function App() {
     }
   };
 
-  const handleLogout = () => signOut(auth);
+  const handleLogout = () => logoutWithGuestCleanup();
 
   if (!user && !loading) {
     return (

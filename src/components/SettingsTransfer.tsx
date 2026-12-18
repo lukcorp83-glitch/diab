@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Download, Upload, Copy, Check, Info, Loader2 } from 'lucide-react';
-import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, deleteDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { UserSettings } from '../types';
 import { useTranslation } from "react-i18next";
@@ -36,7 +36,8 @@ export default function SettingsTransfer({
  const codeRef = doc(db, 'syncCodes', code);
  await setDoc(codeRef, {
  settings,
- createdAt: Date.now()
+ createdAt: Date.now(),
+ expiresAt: Timestamp.fromDate(new Date(Date.now() + 24 * 60 * 60 * 1000))
  });
  setSyncCode(code);
  } catch (e) {
@@ -55,18 +56,24 @@ export default function SettingsTransfer({
  const snapshot = await getDoc(codeRef);
  if (snapshot.exists()) {
  const data = snapshot.data();
+ const expiresAtMs = data?.expiresAt?.toMillis ? data.expiresAt.toMillis() : 0;
+ if (expiresAtMs && expiresAtMs < Date.now()) {
+   deleteDoc(codeRef).catch(() => {});
+   toast.error(i18n.t('auto.nieprawidlowy_lub_wygasly_kod', { defaultValue: i18n.t('auto.nieprawidlowy_lub_wygasly', { defaultValue: "Nieprawidłowy lub wygasły kod." }) }));
+   return;
+ }
  if (data && data.settings) {
  onImport(data.settings);
  deleteDoc(codeRef).catch(() => {});
- alert(i18n.t('auto.ustawienia_pomyslnie_zaimporto', { defaultValue: i18n.t('auto.ustawienia_pomyslnie_zaim', { defaultValue: "Ustawienia pomyślnie zaimportowane!" }) }));
+ toast.success(i18n.t('auto.ustawienia_pomyslnie_zaimporto', { defaultValue: i18n.t('auto.ustawienia_pomyslnie_zaim', { defaultValue: "Ustawienia pomyślnie zaimportowane!" }) }));
  setInputCode('');
  }
  } else {
- alert(i18n.t('auto.nieprawidlowy_lub_wygasly_kod', { defaultValue: i18n.t('auto.nieprawidlowy_lub_wygasly', { defaultValue: "Nieprawidłowy lub wygasły kod." }) }));
+ toast.error(i18n.t('auto.nieprawidlowy_lub_wygasly_kod', { defaultValue: i18n.t('auto.nieprawidlowy_lub_wygasly', { defaultValue: "Nieprawidłowy lub wygasły kod." }) }));
  }
  } catch (e) {
  console.error(e);
- alert(i18n.t('auto.blad_podczas_pobierania_ustawi', { defaultValue: i18n.t('auto.blad_podczas_pobierania_u', { defaultValue: "Błąd podczas pobierania ustawień." }) }));
+ toast.error(i18n.t('auto.blad_podczas_pobierania_ustawi', { defaultValue: i18n.t('auto.blad_podczas_pobierania_u', { defaultValue: "Błąd podczas pobierania ustawień." }) }));
  } finally {
  setLoading(false);
  }

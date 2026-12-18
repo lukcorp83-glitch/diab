@@ -375,15 +375,19 @@ async function fetchNightscoutData(url: string, secret: string | undefined, coun
     fetchWithFallbacks(profileUrl, headers, signal)
   ]);
 
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
+
   const entriesRaw = entriesRes.status === 'fulfilled' && Array.isArray(entriesRes.value) ? entriesRes.value : [];
   const treatmentsRaw = treatmentsRes.status === 'fulfilled' && Array.isArray(treatmentsRes.value) ? treatmentsRes.value : [];
   const deviceRaw = deviceRes.status === 'fulfilled' ? deviceRes.value : null;
   const profileRaw = profileRes.status === 'fulfilled' ? profileRes.value : null;
 
-  if (entriesRes.status === 'rejected') {
+  if (entriesRes.status === 'rejected' && entriesRes.reason?.name !== 'AbortError') {
     console.warn('[Worker] Zapytanie entries nie powiodło się:', entriesRes.reason);
   }
-  if (treatmentsRes.status === 'rejected') {
+  if (treatmentsRes.status === 'rejected' && treatmentsRes.reason?.name !== 'AbortError') {
     console.warn('[Worker] Zapytanie treatments nie powiodło się:', treatmentsRes.reason);
   }
   console.log(`[Worker] Zakończono pobieranie z Nightscout (otrzymano ${entriesRaw.length} entries, ${treatmentsRaw.length} treatments).`);

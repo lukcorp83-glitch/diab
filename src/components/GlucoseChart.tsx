@@ -737,15 +737,15 @@ export default function GlucoseChart({
   const tHeight = Math.max(0, yMin - yMax);
 
   const targetGrad = ctx.createLinearGradient(0, yMax, 0, yMin);
-  targetGrad.addColorStop(0, isDark ? 'rgba(16, 185, 129, 0.16)' : 'rgba(16, 185, 129, 0.12)');
-  targetGrad.addColorStop(0.5, isDark ? 'rgba(16, 185, 129, 0.08)' : 'rgba(16, 185, 129, 0.04)');
-  targetGrad.addColorStop(1, isDark ? 'rgba(16, 185, 129, 0.16)' : 'rgba(16, 185, 129, 0.12)');
+  targetGrad.addColorStop(0, isDark ? 'rgba(110, 231, 183, 0.09)' : 'rgba(52, 211, 153, 0.08)');
+  targetGrad.addColorStop(0.5, isDark ? 'rgba(110, 231, 183, 0.03)' : 'rgba(52, 211, 153, 0.02)');
+  targetGrad.addColorStop(1, isDark ? 'rgba(110, 231, 183, 0.09)' : 'rgba(52, 211, 153, 0.08)');
   ctx.fillStyle = targetGrad;
   ctx.fillRect(pL, Math.max(0, yMax), cw, tHeight);
 
-  ctx.strokeStyle = isDark ? 'rgba(16, 185, 129, 0.55)' : 'rgba(16, 185, 129, 0.45)';
-  ctx.lineWidth = 1.2;
-  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = isDark ? 'rgba(110, 231, 183, 0.32)' : 'rgba(52, 211, 153, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5, 5]);
   ctx.beginPath();
   ctx.moveTo(pL, yMin);
   ctx.lineTo(pL + cw, yMin);
@@ -755,33 +755,29 @@ export default function GlucoseChart({
   ctx.lineTo(pL + cw, yMax);
   ctx.stroke();
   ctx.setLineDash([]);
-
-  ctx.font = 'bold 8px sans-serif';
-  ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.6)' : 'rgba(5, 150, 105, 0.7)';
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'bottom';
-  ctx.fillText(`CEL ${targetMin || 70}–${targetMax || 140} mg/dL`, pL + cw - 6, yMin - 3);
  
  // X axis ticks
  ctx.font = 'bold 9px sans-serif';
  ctx.textAlign = 'center';
  ctx.textBaseline = 'top';
  ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
- ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+ ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)';
  ctx.lineWidth = 1;
  
+ let shownFuture2h = false;
  for (const t of xAxisTicks) {
  const x = getX(t);
  const diff = Math.abs(t - now);
  let text = '';
  if (diff < 30000) text = 'TERAZ';
- else if (t > now + 30000) { if (t - now >= 110*60*1000) text = '+2H'; }
+ else if (t > now + 30000) {
+   if (t - now >= 110 * 60 * 1000 && !shownFuture2h) {
+     text = '+2H';
+     shownFuture2h = true;
+   }
+ }
  else text = new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
  
- ctx.beginPath();
- ctx.moveTo(x, pT);
- ctx.lineTo(x, h - pB);
- ctx.stroke();
  if (text) ctx.fillText(text, x, h - pB + 5);
  }
  
@@ -1030,10 +1026,10 @@ export default function GlucoseChart({
  const pMax = clamp((getY(targetMax || 140) - pT) / ch);
  const pMin = clamp((getY(targetMin || 70) - pT) / ch);
 
- const colorHighV = '#f97316'; // orange
- const colorHigh = '#eab308'; // yellow
- const colorNormal = isDark ? '#818cf8' : '#4f46e5';
- const colorLow = '#ef4444'; // red
+ const colorHighV = isDark ? '#fdba74' : '#fb923c'; // pastel peach
+ const colorHigh = isDark ? '#fde047' : '#facc15'; // pastel amber
+ const colorNormal = isDark ? '#6ee7b7' : '#34d399'; // pastel mint green in target range
+ const colorLow = isDark ? '#fda4af' : '#fb7185'; // pastel coral rose
 
  try {
  lineGrad.addColorStop(0, colorHighV);
@@ -1073,9 +1069,9 @@ export default function GlucoseChart({
       ctx.closePath();
 
       const ambientGrad = ctx.createLinearGradient(0, pT, 0, pT + ch);
-      ambientGrad.addColorStop(0, isDark ? 'rgba(99, 102, 241, 0.30)' : 'rgba(79, 70, 229, 0.20)');
-      ambientGrad.addColorStop(pMax, isDark ? 'rgba(99, 102, 241, 0.16)' : 'rgba(79, 70, 229, 0.10)');
-      ambientGrad.addColorStop(pMin, isDark ? 'rgba(99, 102, 241, 0.05)' : 'rgba(79, 70, 229, 0.03)');
+      ambientGrad.addColorStop(0, isDark ? 'rgba(110, 231, 183, 0.16)' : 'rgba(52, 211, 153, 0.12)');
+      ambientGrad.addColorStop(pMax, isDark ? 'rgba(110, 231, 183, 0.09)' : 'rgba(52, 211, 153, 0.06)');
+      ambientGrad.addColorStop(pMin, isDark ? 'rgba(110, 231, 183, 0.03)' : 'rgba(52, 211, 153, 0.02)');
       ambientGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = ambientGrad;
       ctx.fill();
@@ -1095,13 +1091,13 @@ export default function GlucoseChart({
     }
   }
   ctx.strokeStyle = lineGrad;
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 3;
   if (isDark) {
-    ctx.shadowBlur = 16;
-    ctx.shadowColor = 'rgba(129, 140, 248, 0.75)';
+    ctx.shadowBlur = 4;
+    ctx.shadowColor = 'rgba(110, 231, 183, 0.35)';
   } else {
-    ctx.shadowBlur = 8;
-    ctx.shadowColor = 'rgba(99, 102, 241, 0.35)';
+    ctx.shadowBlur = 2;
+    ctx.shadowColor = 'rgba(52, 211, 153, 0.2)';
   }
   ctx.stroke();
   ctx.shadowBlur = 0;
@@ -1123,13 +1119,15 @@ export default function GlucoseChart({
  fill = colorHigh;
  }
  
+ if (d.isLatest) {
  ctx.beginPath();
- ctx.arc(x, y, d.isLatest ? 5 : 2.5, 0, 2*Math.PI);
+ ctx.arc(x, y, 5.5, 0, 2*Math.PI);
  ctx.fillStyle = fill;
  ctx.fill();
- ctx.lineWidth = d.isLatest ? 2 : 1;
+ ctx.lineWidth = 2;
  ctx.strokeStyle = isDark ? '#0f172a' : '#ffffff';
  ctx.stroke();
+ }
  
  if (d.isLatest && d.velocity !== undefined) {
  let arrow = '→';
@@ -1745,45 +1743,62 @@ export default function GlucoseChart({
  onTouchCancel={handleMouseUpNative}
  >
  
- {/* View Controls */}
- <div className="absolute top-4 left-4 z-20 flex flex-col gap-2 pointer-events-auto">
- <button 
- onClick={handleZoomIn}
- className="w-10 h-10 rounded-2xl bg-white/10 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-white/10 text-slate-600 dark:text-white flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all glass-target"
- title={t('auto.powiększ', { defaultValue: i18n.t('auto.powieksz', { defaultValue: "Powiększ" }) })}
- >
- <Plus size={20} className="font-black" />
- </button>
- <button 
- onClick={handleZoomOut}
- className="w-10 h-10 rounded-2xl bg-white/10 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-white/10 text-slate-600 dark:text-white flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all glass-target"
- title={t('auto.pomniejsz', { defaultValue: 'Pomniejsz' })}
- >
- <Minus size={20} className="font-black" />
- </button>
- <button 
- onClick={handleReset}
- className="w-10 h-10 rounded-2xl bg-white/10 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-white/10 text-slate-600 dark:text-white flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all glass-target"
- title={t('auto.reset', { defaultValue: 'Reset' })}
- >
- <Maximize2 size={18} className="font-black" />
- </button>
- <button 
- onClick={handleToggleBasal}
- className={cn(
-   "w-10 h-10 rounded-2xl backdrop-blur-xl border flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all glass-target",
-   showBasal
-     ? "bg-sky-500/20 text-sky-500 border-sky-500/30 dark:bg-sky-500/30 dark:text-sky-300 dark:border-sky-500/40"
-     : "bg-white/10 dark:bg-slate-800/80 border-white/20 dark:border-white/10 text-slate-400 dark:text-slate-500"
- )}
- title={t('chart.basal_toggle', { defaultValue: 'Przełącz wykres bazy (ON/OFF)' })}
- >
- <Waves size={17} className="font-black" />
- </button>
+ {/* Kompaktowy pasek sterowania nad wykresem (nie zasłania krzywej) */}
+ <div className="flex items-center justify-between gap-2 px-1 pb-2 pointer-events-auto">
+   <div className="flex items-center gap-1.5">
+     <button
+       onClick={handleZoomIn}
+       className="h-8 px-2.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200/80 dark:hover:bg-slate-700/80 active:scale-95 transition-all cursor-pointer"
+       title={t('auto.powiększ', { defaultValue: i18n.t('auto.powieksz', { defaultValue: "Powiększ" }) })}
+     >
+       <Plus size={15} />
+     </button>
+     <button
+       onClick={handleZoomOut}
+       className="h-8 px-2.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200/80 dark:hover:bg-slate-700/80 active:scale-95 transition-all cursor-pointer"
+       title={t('auto.pomniejsz', { defaultValue: 'Pomniejsz' })}
+     >
+       <Minus size={15} />
+     </button>
+     <button
+       onClick={handleReset}
+       className="h-8 px-2.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200/80 dark:hover:bg-slate-700/80 active:scale-95 transition-all cursor-pointer"
+       title={t('auto.reset', { defaultValue: 'Reset' })}
+     >
+       <Maximize2 size={14} />
+     </button>
+     <button
+       onClick={handleToggleBasal}
+       className={cn(
+         "h-8 px-2.5 rounded-xl border flex items-center gap-1.5 text-[10px] font-bold active:scale-95 transition-all cursor-pointer",
+         showBasal
+           ? "bg-sky-500/15 text-sky-600 border-sky-500/30 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-500/35"
+           : "bg-slate-100/90 dark:bg-slate-800/80 border-slate-200/70 dark:border-white/10 text-slate-500 dark:text-slate-400"
+       )}
+       title={t('chart.basal_toggle', { defaultValue: 'Przełącz wykres bazy (ON/OFF)' })}
+     >
+       <Waves size={13} />
+       <span>{t('chart.basal', { defaultValue: 'Baza' })}</span>
+     </button>
+   </div>
+
+   <AnimatePresence>
+     {isMlProcessing && (
+       <motion.div
+         initial={{ opacity: 0 }}
+         animate={{ opacity: 1 }}
+         exit={{ opacity: 0 }}
+         className="bg-slate-100/90 dark:bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-200/70 dark:border-slate-700/50 flex items-center gap-1.5"
+       >
+         <div className="w-2 h-2 rounded-full border-2 border-accent-500 border-t-transparent animate-spin" />
+         <span className="text-[9px] font-black uppercase tracking-wider text-accent-500 dark:text-accent-400">{t('auto.glikosense_myśli', { defaultValue: i18n.t('auto.glikosense_mysli', { defaultValue: "GlikoSense myśli..." }) })}</span>
+       </motion.div>
+     )}
+   </AnimatePresence>
  </div>
 
 
- <div className="w-full relative h-[400px] landscape:h-[230px] md:landscape:h-[320px] lg:landscape:h-[400px] outline-none focus:outline-none focus-visible:outline-none">
+ <div className="w-full relative h-[280px] sm:h-[340px] landscape:h-[230px] md:landscape:h-[300px] lg:landscape:h-[340px] outline-none focus:outline-none focus-visible:outline-none">
  {!hasData && (
  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-6 bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-[2px] rounded-3xl border border-dashed border-slate-200 dark:border-slate-800 glass-target">
  <div className="w-12 h-12 rounded-full bg-accent-500/10 flex items-center justify-center mb-4 animate-pulse">
@@ -1884,20 +1899,6 @@ export default function GlucoseChart({
  )}
  </AnimatePresence>
  </div>
-
- <AnimatePresence>
- {isMlProcessing && (
- <motion.div
- initial={{ opacity: 0 }}
- animate={{ opacity: 1 }}
- exit={{ opacity: 0 }}
- className="absolute top-2 right-2 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full border border-slate-700/50 flex items-center gap-2"
- >
- <div className="w-2 h-2 rounded-full border-2 border-accent-500 border-t-transparent animate-spin" />
- <span className="text-[8px] font-black uppercase tracking-widest text-accent-400">{t('auto.glikosense_myśli', { defaultValue: i18n.t('auto.glikosense_mysli', { defaultValue: "GlikoSense myśli..." }) })}</span>
- </motion.div>
- )}
- </AnimatePresence>
  </div>
  );
 }

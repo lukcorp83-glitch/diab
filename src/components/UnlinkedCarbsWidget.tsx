@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import React, { useState, useMemo } from 'react';
-import { createPortal } from 'react-dom';
+import BottomSheet from './common/BottomSheet';
 import { LIB_BASE } from '../data/foodDatabase';
 import { useLogsStore } from "../stores/useLogsStore";
 import { useAuthStore } from '../stores/useAuthStore';
@@ -365,21 +365,18 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
   );
 
   if (isModal) {
-    return createPortal(
-      <AnimatePresence>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[99999] bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-4 pb-20 sm:pb-4"
-          onClick={() => onClose?.()}
-        >
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md">
-            {cardContent}
-          </div>
-        </motion.div>
-      </AnimatePresence>,
-      document.body
+    return (
+      <BottomSheet
+        isOpen={true}
+        onClose={() => onClose?.()}
+        zIndexClass="z-[99999]"
+        maxWidthClass="max-w-md"
+        variant="solid"
+        noPadding
+        className="overflow-hidden"
+      >
+        {cardContent}
+      </BottomSheet>
     );
   }
 

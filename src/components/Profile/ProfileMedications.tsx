@@ -251,7 +251,7 @@ export default function ProfileMedications({ user, settings, setSettings }: any)
           category: "other",
           barcode: scannedBarcode
         });
-        alert(i18n.t('auto.nieznany_kod_kreskowy_otwarto', { defaultValue: "🆕 Nieznany kod kreskowy!\nOtwarto okno dodawania. Wpisz nazwę sprzętu, a aplikacja zapamięta go na przyszłość." }));
+        toast(i18n.t('auto.nieznany_kod_kreskowy_otwarto', { defaultValue: "🆕 Nieznany kod kreskowy! Otwarto okno dodawania. Wpisz nazwę sprzętu, a aplikacja zapamięta go na przyszłość." }), { duration: 4500 });
       }
     }
   };

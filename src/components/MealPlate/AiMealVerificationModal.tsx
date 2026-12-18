@@ -23,6 +23,7 @@ import { Haptics } from '../../lib/haptics';
 import { geminiService } from '../../services/gemini';
 import { toast } from 'react-hot-toast';
 import { useMealPlateStore } from '../../stores/useMealPlateStore';
+import CureIcon from '../CureIcon';
 
 export interface AiMealIngredient {
   name: string;
@@ -226,8 +227,8 @@ export default function AiMealVerificationModal({
           <div className="pt-5 px-6 pb-4 border-b border-slate-100 dark:border-white/5 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
               <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/20">
-                <Sparkles size={12} className="animate-pulse" />
-                {t('camera.verification_badge', { defaultValue: 'AI Wizja • Weryfikacja' })}
+                <CureIcon size={14} />
+                {t('camera.verification_badge', { defaultValue: 'Cure • Weryfikacja' })}
               </span>
             </div>
 

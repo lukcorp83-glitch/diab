@@ -5,6 +5,7 @@ import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 import { Haptics } from "../../lib/haptics";
 import { healthService } from "../../services/healthService";
 import { toast } from "react-hot-toast";
+import { PixelAlertDialog } from "../common/PixelAlertDialog";
 import { getEffectiveUid, cn, isNativeApp } from "../../lib/utils";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, Reorder, AnimatePresence } from "motion/react";
@@ -176,6 +177,7 @@ const [medLoading, setMedLoading] = useState(false);
   const [newInventoryItem, setNewInventoryItem] =
     useState<InventoryItem | null>(null);
   const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState<{ title: string; description: string; onConfirm: () => void | Promise<void> } | null>(null);
 
   const handleBarcodeScan = async (scannedBarcodeRaw: string) => {
     setShowBarcodeScanner(false);
@@ -232,7 +234,7 @@ const [medLoading, setMedLoading] = useState(false);
           category: "other",
           barcode: scannedBarcode
         });
-        alert(i18n.t('auto.nieznany_kod_kreskowy_otwarto', { defaultValue: "🆕 Nieznany kod kreskowy!\nOtwarto okno dodawania. Wpisz nazwę sprzętu, a aplikacja zapamięta go na przyszłość." }));
+        toast(i18n.t('auto.nieznany_kod_kreskowy_otwarto', { defaultValue: "🆕 Nieznany kod kreskowy! Otwarto okno dodawania. Wpisz nazwę sprzętu, a aplikacja zapamięta go na przyszłość." }), { duration: 4500 });
       }
     }
   };
@@ -856,35 +858,39 @@ const saveInventoryItem = async () => {
        {(settings.reimbursementEndDate || settings.reimbursementNotes) && (
          <button
            type="button"
-           onClick={async () => {
+           onClick={() => {
              Haptics.medium();
              const confirmMsg = i18n.language?.startsWith('en') 
                ? 'Are you sure you want to remove and clear this supply prescription?' 
                : 'Czy na pewno chcesz usunąć i wyczyścić to zlecenie na zaopatrzenie?';
-             if (window.confirm(confirmMsg)) {
-               const newSettings = { 
-                 ...settings, 
-                 reimbursementEndDate: "", 
-                 reimbursementNotes: "",
-                 reimbursementTotalTranches: null,
-                 reimbursementClaimedTranches: null
-               };
-               setSettings(newSettings);
-               if (user) {
-                 await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), {
-                   reimbursementEndDate: null,
+             setConfirmDialog({
+               title: t('inventory.clear_reimbursement_title', { defaultValue: 'Usuń zlecenie' }),
+               description: confirmMsg,
+               onConfirm: async () => {
+                 const newSettings = { 
+                   ...settings, 
+                   reimbursementEndDate: "", 
                    reimbursementNotes: "",
                    reimbursementTotalTranches: null,
                    reimbursementClaimedTranches: null
-                 }, { merge: true });
-                 queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+                 };
+                 setSettings(newSettings);
+                 if (user) {
+                   await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), {
+                     reimbursementEndDate: null,
+                     reimbursementNotes: "",
+                     reimbursementTotalTranches: null,
+                     reimbursementClaimedTranches: null
+                   }, { merge: true });
+                   queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+                 }
+                 try {
+                   const todayStr = new Date().toISOString().split('T')[0];
+                   localStorage.removeItem(`reimbursement_pill_dismissed_${todayStr}`);
+                 } catch (e) {}
+                 toast.success(t('inventory.reimbursement_cleared', { defaultValue: 'Usunięto zlecenie refundacji' }));
                }
-               try {
-                 const todayStr = new Date().toISOString().split('T')[0];
-                 localStorage.removeItem(`reimbursement_pill_dismissed_${todayStr}`);
-               } catch (e) {}
-               toast.success(t('inventory.reimbursement_cleared', { defaultValue: 'Usunięto zlecenie refundacji' }));
-             }
+             });
            }}
            title={t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}
            className="flex items-center gap-1 text-[9px] font-bold text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 px-2 py-0.5 rounded-lg border border-rose-500/20 transition-all cursor-pointer active:scale-95"
@@ -1184,28 +1190,32 @@ const saveInventoryItem = async () => {
          </p>
          <button
            type="button"
-           onClick={async (e) => {
+           onClick={(e) => {
              e.stopPropagation();
              Haptics.medium();
              const confirmMsg = i18n.language?.startsWith('en')
                ? 'Remove supply prescription from this item?'
                : 'Czy na pewno chcesz odłączyć zlecenie od tego przedmiotu?';
-             if (window.confirm(confirmMsg)) {
-               const updatedInventory = [...settings.inventory!];
-               const itemIdx = updatedInventory.findIndex((m) => m.id === item.id);
-               if (itemIdx !== -1) {
-                 updatedInventory[itemIdx].isReimbursed = false;
-                 delete updatedInventory[itemIdx].reimbursementEndDate;
-                 delete updatedInventory[itemIdx].reimbursementTotalTranches;
-                 delete updatedInventory[itemIdx].reimbursementClaimedTranches;
-                 setSettings((prev: any) => ({ ...prev, inventory: updatedInventory }));
-                 if (user) {
-                   await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { inventory: updatedInventory }, { merge: true });
-                   queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+             setConfirmDialog({
+               title: t('inventory.detach_reimbursement_title', { defaultValue: 'Odłącz zlecenie' }),
+               description: confirmMsg,
+               onConfirm: async () => {
+                 const updatedInventory = [...settings.inventory!];
+                 const itemIdx = updatedInventory.findIndex((m) => m.id === item.id);
+                 if (itemIdx !== -1) {
+                   updatedInventory[itemIdx].isReimbursed = false;
+                   delete updatedInventory[itemIdx].reimbursementEndDate;
+                   delete updatedInventory[itemIdx].reimbursementTotalTranches;
+                   delete updatedInventory[itemIdx].reimbursementClaimedTranches;
+                   setSettings((prev: any) => ({ ...prev, inventory: updatedInventory }));
+                   if (user) {
+                     await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { inventory: updatedInventory }, { merge: true });
+                     queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+                   }
+                   toast.success(t('inventory.reimbursement_item_cleared', { defaultValue: 'Usunięto zlecenie z przedmiotu' }));
                  }
-                 toast.success(t('inventory.reimbursement_item_cleared', { defaultValue: 'Usunięto zlecenie z przedmiotu' }));
                }
-             }
+             });
            }}
            title={t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}
            className="p-1 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 active:scale-95 transition-all cursor-pointer"
@@ -1453,6 +1463,21 @@ const saveInventoryItem = async () => {
  onScan={handleBarcodeScan}
  />
  )}
+
+ <PixelAlertDialog
+   isOpen={Boolean(confirmDialog)}
+   onClose={() => setConfirmDialog(null)}
+   onConfirm={() => {
+     const action = confirmDialog?.onConfirm;
+     setConfirmDialog(null);
+     if (action) void action();
+   }}
+   title={confirmDialog?.title || ''}
+   description={confirmDialog?.description}
+   variant="danger"
+   confirmLabel={t('common.confirm', { defaultValue: 'Potwierdź' })}
+   cancelLabel={t('common.cancel', { defaultValue: 'Anuluj' })}
+ />
  </motion.div>
  );
 }

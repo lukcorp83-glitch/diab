@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { UserSettings, ChildPermissions } from "../types";
-import { doc, getDoc, setDoc, serverTimestamp, collection, getDocs } from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp, collection, getDocs, Timestamp } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { ConnectedDevice } from "../hooks/useGlikoServer";
 import { useBackButton } from "../hooks/useBackButton";
@@ -214,14 +214,14 @@ export default function DevicePairing({
  if (parsed.action === "pair" && parsed.ts) {
  const age = now - parsed.ts;
  if (age > 5 * 60 * 1000) {
- alert(i18n.t('auto.ten_kod_parowania_wygasl_wygen', { defaultValue: i18n.t('auto.ten_kod_parowania_wygasl', { defaultValue: "Ten kod parowania wygasł. Wygeneruj nowy kod na drugim urządzeniu." }) }));
+ toast.error(i18n.t('auto.ten_kod_parowania_wygasl_wygen', { defaultValue: i18n.t('auto.ten_kod_parowania_wygasl', { defaultValue: "Ten kod parowania wygasł. Wygeneruj nowy kod na drugim urządzeniu." }) }));
  return;
  }
  }
 
  if (parsed.action === "pair" && parsed.uid) {
  if (parsed.uid === getEffectiveUid(user)) {
- alert(i18n.t('auto.nie_mozesz_sparowac_konta_ze_s', { defaultValue: i18n.t('auto.nie_mozesz_sparowac_konta', { defaultValue: "Nie możesz sparować konta ze sobą samym." }) }));
+ toast.error(i18n.t('auto.nie_mozesz_sparowac_konta_ze_s', { defaultValue: i18n.t('auto.nie_mozesz_sparowac_konta', { defaultValue: "Nie możesz sparować konta ze sobą samym." }) }));
  return;
  }
 
@@ -238,6 +238,7 @@ export default function DevicePairing({
  {
  syncSecret: parsed.syncSecret,
  createdAt: serverTimestamp(),
+ expiresAt: Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
  },
  );
  } catch (err) {
@@ -263,13 +264,13 @@ export default function DevicePairing({
  
  onUpdateSettings(settingsToUpdate);
  
- alert(i18n.t('auto.polaczono_pomyslnie_aplikacja', { defaultValue: i18n.t('auto.polaczono_pomyslnie_aplik', { defaultValue: "Połączono pomyślnie! Aplikacja zostanie przeładowana." }) }));
- window.location.reload();
+ toast.success(i18n.t('auto.polaczono_pomyslnie_aplikacja', { defaultValue: i18n.t('auto.polaczono_pomyslnie_aplik', { defaultValue: "Połączono pomyślnie! Aplikacja zostanie przeładowana." }) }));
+ setTimeout(() => window.location.reload(), 1200);
  } else if (parsed && typeof parsed === "object") {
  onImport(parsed);
  setShowImport(false);
  setImportText("");
- alert(i18n.t('auto.zaimportowano_ustawienia_pomys', { defaultValue: i18n.t('auto.zaimportowano_ustawienia', { defaultValue: "Zaimportowano ustawienia pomyślnie!" }) }));
+ toast.success(i18n.t('auto.zaimportowano_ustawienia_pomys', { defaultValue: i18n.t('auto.zaimportowano_ustawienia', { defaultValue: "Zaimportowano ustawienia pomyślnie!" }) }));
  } else {
  throw new Error("Invalid format");
  }
@@ -286,11 +287,11 @@ export default function DevicePairing({
  );
  setIsBlocked(true);
  setTimeout(() => setIsBlocked(false), lockoutTime);
- alert(
+ toast.error(
  i18n.t('auto.zbyt_wiele_nieudanych_prob_moz', { defaultValue: i18n.t('auto.zbyt_wiele_nieudanych_pro', { defaultValue: "Zbyt wiele nieudanych prób. Możliwość parowania zablokowana na 5 minut." }) }),
  );
  } else {
- alert(`Nieprawidłowy kod. Pozostało prób: ${5 - newCount}`);
+ toast.error(`Nieprawidłowy kod. Pozostało prób: ${5 - newCount}`);
  }
  }
  };

@@ -3,6 +3,7 @@ import { safeJsonParse } from '../lib/utils';
 import { useAuthStore } from '../stores/useAuthStore';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useLogsStore } from "../stores/useLogsStore";
+import { PixelAlertDialog } from './common/PixelAlertDialog';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
  Send, 
@@ -563,45 +564,18 @@ export default function GlikoAssistant({
  </p>
  </div>
  
-      {/* Custom In-App Modal do czyszczenia czatu */}
-      <AnimatePresence>
-        {showClearConfirm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2.5rem] p-6 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center overflow-hidden"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-500 flex items-center justify-center mb-4 shadow-sm">
-                <Trash2 size={26} />
-              </div>
-              <h3 className="font-black text-base text-slate-900 dark:text-white mb-1.5">
-                {t('auto.wyczyscic_historie_rozmowy', { defaultValue: "Wyczyścić historię rozmowy?" })}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mb-6 max-w-[260px] leading-relaxed">
-                {t('auto.wszystkie_wiadomosci_zostana_usuniete', { defaultValue: "Wszystkie dotychczasowe wiadomości z asystentem zostaną bezpowrotnie usunięte." })}
-              </p>
-
-              <div className="flex gap-2.5 w-full">
-                <button
-                  onClick={() => setShowClearConfirm(false)}
-                  className="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black text-xs uppercase tracking-wider hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
-                >
-                  {t('auto.anuluj', { defaultValue: "Anuluj" })}
-                </button>
-                <button
-                  onClick={handleConfirmClear}
-                  className="flex-1 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-rose-500/25 transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Trash2 size={14} />
-                  {t('auto.wyczysc', { defaultValue: "Wyczyść" })}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Ujednolicony dialog czyszczenia czatu */}
+      <PixelAlertDialog
+        isOpen={showClearConfirm}
+        onClose={() => setShowClearConfirm(false)}
+        onConfirm={handleConfirmClear}
+        title={t('auto.wyczyscic_historie_rozmowy', { defaultValue: "Wyczyścić historię rozmowy?" })}
+        description={t('auto.wszystkie_wiadomosci_zostana_usuniete', { defaultValue: "Wszystkie dotychczasowe wiadomości z asystentem zostaną bezpowrotnie usunięte." })}
+        icon={Trash2}
+        variant="danger"
+        confirmLabel={t('auto.wyczysc', { defaultValue: "Wyczyść" })}
+        cancelLabel={t('auto.anuluj', { defaultValue: "Anuluj" })}
+      />
     </div>
  );
 }

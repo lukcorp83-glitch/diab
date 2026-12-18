@@ -13,6 +13,7 @@ import GlikoSenseIcon from './GlikoSenseIcon';
 import { db, auth } from '../lib/firebase';
 import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { toast } from 'react-hot-toast';
+import { PixelAlertDialog } from './common/PixelAlertDialog';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -80,6 +81,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  });
   const [showBackupPanel, setShowBackupPanel] = useState(false);
   const [isBackupActionRunning, setIsBackupActionRunning] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState<{ title: string; description: string; variant?: 'primary' | 'danger' | 'warning'; onConfirm: () => void | Promise<void> } | null>(null);
   const [isInsightsExpanded, setIsInsightsExpanded] = useState(false);
   const [isPatternsExpanded, setIsPatternsExpanded] = useState(false);
 
@@ -313,65 +315,71 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  return;
  }
 
- const confirmRestore = window.confirm(
- i18n.t('auto.uwaga_przywrocenie_modelu_z_ch', { glikoName, defaultValue: i18n.t('auto.uwaga_przywrocenie_modelu', { glikoName, defaultValue: `UWAGA: Przywrócenie modelu z chmury CAŁKOWICIE nadpisze obecne lokalne parametry sieci neuronowej ${glikoName} zainstalowane w przeglądarce. Czy chcesz kontynuować?` }) })
- );
- if (!confirmRestore) return;
+ setConfirmDialog({
+   title: t('ml.restore_backup_title', { defaultValue: 'Przywracanie modelu' }),
+   description: i18n.t('auto.uwaga_przywrocenie_modelu_z_ch', { glikoName, defaultValue: i18n.t('auto.uwaga_przywrocenie_modelu', { glikoName, defaultValue: `UWAGA: Przywrócenie modelu z chmury CAŁKOWICIE nadpisze obecne lokalne parametry sieci neuronowej ${glikoName} zainstalowane w przeglądarce. Czy chcesz kontynuować?` }) }),
+   variant: 'warning',
+   onConfirm: async () => {
+     setIsBackupActionRunning(true);
+     const toastId = toast.loading(`Archiwizowanie modelu {glikoName} w chmurze...`);
+     const docPath = `/users/${getEffectiveUid(user)}/neural_model/backup`;
+     try {
+       const docRef = doc(db, 'users', getEffectiveUid(user), 'neural_model', 'backup');
+       const docSnap = await getDoc(docRef);
 
- setIsBackupActionRunning(true);
- const toastId = toast.loading(`Archiwizowanie modelu {glikoName} w chmurze...`);;
- const docPath = `/users/${getEffectiveUid(user)}/neural_model/backup`;
- try {
- const docRef = doc(db, 'users', getEffectiveUid(user), 'neural_model', 'backup');
- const docSnap = await getDoc(docRef);
+       if (!docSnap.exists()) {
+         toast.dismiss(toastId);
+         toast.error("Brak kopii zapasowej w chmurze.");
+         setIsBackupActionRunning(false);
+         return;
+       }
 
- if (!docSnap.exists()) {
- toast.dismiss(toastId);
- toast.error("Brak kopii zapasowej w chmurze.");
- setIsBackupActionRunning(false);
- return;
- }
+       const backupData = docSnap.data();
+       const success = await MLAnalyzer.importModelFromBackup({
+         modelTopology: backupData.modelTopology,
+         weightSpecs: backupData.weightSpecs,
+         weightDataB64: backupData.weightDataB64
+       });
 
- const backupData = docSnap.data();
- const success = await MLAnalyzer.importModelFromBackup({
- modelTopology: backupData.modelTopology,
- weightSpecs: backupData.weightSpecs,
- weightDataB64: backupData.weightDataB64
+       if (success) {
+         toast.success(i18n.t('auto.model_glikosense_3_0_zostal_po', { glikoName, defaultValue: i18n.t('auto.model_glikosense_3_0_zost', { glikoName, defaultValue: `Model ${glikoName} został pomyślnie przywrócony z chmury!` }) }), { id: toastId });
+         runML(true);
+       } else {
+         toast.error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.wystapil_nieznany_problem', { glikoName, defaultValue: "Wystąpił nieznany problem z plikiem modelu." }) }), { id: toastId });
+       }
+     } catch (err) {
+       toast.error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.blad_podczas_przywracania', { glikoName, defaultValue: "Błąd podczas przywracania kopii zapasowej." }) }), { id: toastId });
+       handleFirestoreError(err, OperationType.GET, docPath);
+     } finally {
+       setIsBackupActionRunning(false);
+     }
+   }
  });
-
- if (success) {
- toast.success(i18n.t('auto.model_glikosense_3_0_zostal_po', { glikoName, defaultValue: i18n.t('auto.model_glikosense_3_0_zost', { glikoName, defaultValue: `Model ${glikoName} został pomyślnie przywrócony z chmury!` }) }), { id: toastId });
- runML(true);
- } else {
- toast.error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.wystapil_nieznany_problem', { glikoName, defaultValue: "Wystąpił nieznany problem z plikiem modelu." }) }), { id: toastId });
- }
- } catch (err) {
- toast.error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.blad_podczas_przywracania', { glikoName, defaultValue: "Błąd podczas przywracania kopii zapasowej." }) }), { id: toastId });
- handleFirestoreError(err, OperationType.GET, docPath);
- } finally {
- setIsBackupActionRunning(false);
- }
  };
 
  const handleDeleteBackup = async () => {
  if (!user || user.isAnonymous) return;
- const confirmDelete = window.confirm(i18n.t('', { glikoName, defaultValue: i18n.t('auto.czy_na_pewno_chcesz_usunac_kop', { glikoName, defaultValue: "Czy na pewno chcesz usunąć kopię zapasową modelu z chmury? Ta operacja jest nieodwracalna." }) }));
- if (!confirmDelete) return;
-
- setIsBackupActionRunning(true);
- const toastId = toast.loading(`Archiwizowanie modelu {glikoName} w chmurze...`);;
- const docPath = `/users/${getEffectiveUid(user)}/neural_model/backup`;
- try {
- const docRef = doc(db, 'users', getEffectiveUid(user), 'neural_model', 'backup');
- await deleteDoc(docRef);
- setBackupInfo(null);
- toast.success(i18n.t('', { glikoName, defaultValue: i18n.t('auto.kopia_zapasowa_w_chmurze', { glikoName, defaultValue: "Kopia zapasowa w chmurze została usunięta." }) }), { id: toastId });
- } catch (err) {
- toast.error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.blad_podczas_usuwania_kop', { glikoName, defaultValue: "Błąd podczas usuwania kopii zapasowej." }) }), { id: toastId });
- handleFirestoreError(err, OperationType.DELETE, docPath);
- } finally {
- setIsBackupActionRunning(false);
- }
+ setConfirmDialog({
+   title: t('ml.delete_backup_title', { defaultValue: 'Usuń kopię zapasową' }),
+   description: i18n.t('', { glikoName, defaultValue: i18n.t('auto.czy_na_pewno_chcesz_usunac_kop', { glikoName, defaultValue: "Czy na pewno chcesz usunąć kopię zapasową modelu z chmury? Ta operacja jest nieodwracalna." }) }),
+   variant: 'danger',
+   onConfirm: async () => {
+     setIsBackupActionRunning(true);
+     const toastId = toast.loading(`Archiwizowanie modelu {glikoName} w chmurze...`);
+     const docPath = `/users/${getEffectiveUid(user)}/neural_model/backup`;
+     try {
+       const docRef = doc(db, 'users', getEffectiveUid(user), 'neural_model', 'backup');
+       await deleteDoc(docRef);
+       setBackupInfo(null);
+       toast.success(i18n.t('', { glikoName, defaultValue: i18n.t('auto.kopia_zapasowa_w_chmurze', { glikoName, defaultValue: "Kopia zapasowa w chmurze została usunięta." }) }), { id: toastId });
+     } catch (err) {
+       toast.error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.blad_podczas_usuwania_kop', { glikoName, defaultValue: "Błąd podczas usuwania kopii zapasowej." }) }), { id: toastId });
+       handleFirestoreError(err, OperationType.DELETE, docPath);
+     } finally {
+       setIsBackupActionRunning(false);
+     }
+   }
+ });
  };
 
  const handleExportToFile = async () => {
@@ -418,18 +426,20 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  throw new Error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.nieprawidlowy_format_plik', { glikoName, defaultValue: "Nieprawidłowy format pliku modelu GlikoSense." }) }));
  }
  
- const confirmRestore = window.confirm(
- i18n.t('', { glikoName, defaultValue: i18n.t('auto.uwaga_wgranie_modelu_z_pl', { glikoName, defaultValue: "Uwaga: Wgranie modelu z pliku nadpisze aktualny model w przeglądarce. Czy chcesz kontynuować?" }) })
- );
- if (!confirmRestore) return;
- 
- const success = await MLAnalyzer.importModelFromBackup(parsed);
- if (success) {
- toast.success(i18n.t('', { glikoName, defaultValue: i18n.t('auto.pomyslnie_wgrano_model_z', { glikoName, defaultValue: "Pomyślnie wgrano model z pliku JSON!" }) }));
- runML(true);
- } else {
- toast.error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.blad_podczas_importu_mode', { glikoName, defaultValue: "Błąd podczas importu modelu." }) }));
- }
+ setConfirmDialog({
+   title: t('ml.import_backup_title', { defaultValue: 'Wgranie modelu z pliku' }),
+   description: i18n.t('', { glikoName, defaultValue: i18n.t('auto.uwaga_wgranie_modelu_z_pl', { glikoName, defaultValue: "Uwaga: Wgranie modelu z pliku nadpisze aktualny model w przeglądarce. Czy chcesz kontynuować?" }) }),
+   variant: 'warning',
+   onConfirm: async () => {
+     const success = await MLAnalyzer.importModelFromBackup(parsed);
+     if (success) {
+       toast.success(i18n.t('', { glikoName, defaultValue: i18n.t('auto.pomyslnie_wgrano_model_z', { glikoName, defaultValue: "Pomyślnie wgrano model z pliku JSON!" }) }));
+       runML(true);
+     } else {
+       toast.error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.blad_podczas_importu_mode', { glikoName, defaultValue: "Błąd podczas importu modelu." }) }));
+     }
+   }
+ });
  } catch (err) {
  toast.error(err instanceof Error ? err.message : i18n.t('', { glikoName, defaultValue: i18n.t('auto.blad_odczytu_pliku_upewni', { glikoName, defaultValue: "Błąd odczytu pliku. Upewnij się, że plik jest poprawnym JSONem modelu." }) }));
  console.error(err);
@@ -1216,17 +1226,17 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {/* Real-World Prediction Verification Box - FULL WIDTH */}
  {mlResult && (
- <div className="bg-gradient-to-br from-indigo-900/80 via-slate-900/90 to-purple-900/80 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border border-indigo-500/30 text-white shadow-xl w-full relative overflow-hidden">
- <div className="flex items-center justify-between mb-3 pb-2 border-b border-indigo-500/20">
+ <div className="bg-gradient-to-br from-indigo-50/95 via-white to-purple-50/95 dark:from-indigo-900/80 dark:via-slate-900/90 dark:to-purple-900/80 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border border-indigo-200/80 dark:border-indigo-500/30 text-slate-900 dark:text-white shadow-xl w-full relative overflow-hidden">
+ <div className="flex items-center justify-between mb-3 pb-2 border-b border-indigo-200/70 dark:border-indigo-500/20">
  <div className="flex items-center gap-2.5">
- <div className="bg-indigo-500/25 p-2 rounded-xl border border-indigo-500/30 shrink-0">
- <Target size={16} className="text-indigo-300 animate-pulse" />
+ <div className="bg-indigo-500/15 dark:bg-indigo-500/25 p-2 rounded-xl border border-indigo-500/25 dark:border-indigo-500/30 shrink-0">
+ <Target size={16} className="text-indigo-600 dark:text-indigo-300 animate-pulse" />
  </div>
  <div>
- <h4 className="text-xs font-black uppercase tracking-wider text-indigo-100">
+ <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-indigo-100">
  {t('auto.glikosense_real_accuracy', { defaultValue: 'Trafność Prognoz GlikoSense' })}
  </h4>
- <p className="text-[10px] text-indigo-300/80 font-medium">
+ <p className="text-[10px] text-indigo-600/80 dark:text-indigo-300/80 font-medium">
  {t('auto.glikosense_evaluated_forecasts', { defaultValue: 'Zweryfikowano prognoz' })}: {realAccuracyStats.totalEvaluated}
  </p>
  </div>
@@ -1234,24 +1244,24 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {realAccuracyStats.totalEvaluated > 0 && (
  <div className="text-right shrink-0">
- <span className="text-2xl font-black text-emerald-400 tracking-tight">{realAccuracyStats.realAccuracyPercentage}%</span>
+ <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">{realAccuracyStats.realAccuracyPercentage}%</span>
  </div>
  )}
  </div>
 
  {realAccuracyStats.totalEvaluated > 0 ? (
  <div className="grid grid-cols-2 gap-3 mt-2">
- <div className="bg-slate-950/50 rounded-2xl p-2.5 border border-indigo-500/15 flex items-center justify-between">
- <span className="text-[10px] text-slate-400 font-bold uppercase">{t('auto.glikosense_avg_error', { defaultValue: 'Śr. błąd' })}</span>
- <span className="text-sm font-black text-amber-300">±{realAccuracyStats.avgErrorMgDl} mg/dL</span>
+ <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border border-indigo-200/60 dark:border-indigo-500/15 flex items-center justify-between">
+ <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{t('auto.glikosense_avg_error', { defaultValue: 'Śr. błąd' })}</span>
+ <span className="text-sm font-black text-amber-600 dark:text-amber-300">±{realAccuracyStats.avgErrorMgDl} mg/dL</span>
  </div>
- <div className="bg-slate-950/50 rounded-2xl p-2.5 border border-indigo-500/15 flex items-center justify-between">
- <span className="text-[10px] text-slate-400 font-bold uppercase">{t('auto.glikosense_hit_rate', { defaultValue: 'Trafienia' })}</span>
- <span className="text-sm font-black text-emerald-400">🎯 {realAccuracyStats.exactHitRatePercentage}%</span>
+ <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border border-indigo-200/60 dark:border-indigo-500/15 flex items-center justify-between">
+ <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{t('auto.glikosense_hit_rate', { defaultValue: 'Trafienia' })}</span>
+ <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">🎯 {realAccuracyStats.exactHitRatePercentage}%</span>
  </div>
  </div>
  ) : (
- <p className="text-[10px] text-indigo-200/70 italic mt-1">
+ <p className="text-[10px] text-indigo-700/75 dark:text-indigo-200/70 italic mt-1">
  {t('auto.glikosense_no_evaluated_yet', { defaultValue: 'Zbieram dane do weryfikacji (weryfikacja po 1-2 godzinach od pierwszej analizy)...' })}
  </p>
  )}
@@ -1567,6 +1577,20 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
   </motion.div>
   ) : null}
   </AnimatePresence>
+  <PixelAlertDialog
+    isOpen={Boolean(confirmDialog)}
+    onClose={() => setConfirmDialog(null)}
+    onConfirm={() => {
+      const action = confirmDialog?.onConfirm;
+      setConfirmDialog(null);
+      if (action) void action();
+    }}
+    title={confirmDialog?.title || ''}
+    description={confirmDialog?.description}
+    variant={confirmDialog?.variant || 'warning'}
+    confirmLabel={t('common.confirm', { defaultValue: 'Potwierdź' })}
+    cancelLabel={t('common.cancel', { defaultValue: 'Anuluj' })}
+  />
   </div>
   </div>
  );

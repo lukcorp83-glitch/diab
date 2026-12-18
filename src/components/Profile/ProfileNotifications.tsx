@@ -97,8 +97,9 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         onChange={async () => {
       if (!settings.notificationsEnabled) {
         if (window.self !== window.top && !Capacitor.isNativePlatform()) {
-          alert(
-            i18n.t('auto.wazne_przegladarki_blokuja_pow', { defaultValue: i18n.t('auto.wazne_przegladarki_blokuj', { defaultValue: "📢 WAŻNE: Przeglądarki blokują powiadomienia PUSH wewnątrz podglądu (iframe).\n\nAby włączyć powiadomienia, kliknij przycisk \"Otwórz w nowej karcie\" (prawy górny róg) i spróbuj tam jesze raz." }) }),
+          toast.error(
+            i18n.t('auto.wazne_przegladarki_blokuja_pow', { defaultValue: i18n.t('auto.wazne_przegladarki_blokuj', { defaultValue: "📢 WAŻNE: Przeglądarki blokują powiadomienia PUSH wewnątrz podglądu (iframe). Aby włączyć powiadomienia, otwórz aplikację w nowej karcie." }) }),
+            { duration: 5000 }
           );
           return;
         }
@@ -219,7 +220,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
       activeColor="bg-accent-500"
       onChange={async () => {
         if (window.self !== window.top && !Capacitor.isNativePlatform()) {
-          alert(i18n.t('auto.wazne_przegladarki_blokuja_pow', { defaultValue: i18n.t('auto.wazne_przegladarki_blokuj', { defaultValue: "📢 WAŻNE: Przeglądarki blokują powiadomienia wewnątrz podglądu (iframe).\n\nAby włączyć ten widżet, otwórz aplikację w nowej karcie (przycisk w prawym górnym rogu tego okna)." }) }));
+          toast.error(i18n.t('auto.wazne_przegladarki_blokuja_pow', { defaultValue: i18n.t('auto.wazne_przegladarki_blokuj', { defaultValue: "📢 WAŻNE: Przeglądarki blokują powiadomienia wewnątrz podglądu (iframe). Otwórz aplikację w nowej karcie." }) }), { duration: 5000 });
           return;
         }
 
@@ -231,13 +232,13 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
             const { PushNotifications } = await import('@capacitor/push-notifications');
             const result = await PushNotifications.requestPermissions();
             if (result.receive !== 'granted') {
-              alert(i18n.t('auto.zezwol_na_powiadomienia_w_syst', { defaultValue: i18n.t('auto.zezwol_na_powiadomienia_w', { defaultValue: "Zezwól na powiadomienia w systemie, aby używać tego widżetu." }) }));
+              toast.error(i18n.t('auto.zezwol_na_powiadomienia_w_syst', { defaultValue: i18n.t('auto.zezwol_na_powiadomienia_w', { defaultValue: "Zezwól na powiadomienia w systemie, aby używać tego widżetu." }) }));
               return;
             }
           } else if (window.Notification) {
             const perm = await window.Notification.requestPermission();
             if (perm !== 'granted') {
-              alert(i18n.t('auto.zezwol_na_powiadomienia_w_prze', { defaultValue: i18n.t('auto.zezwol_na_powiadomienia_w', { defaultValue: "Zezwól na powiadomienia w przeglądarce, aby używać tego widżetu." }) }));
+              toast.error(i18n.t('auto.zezwol_na_powiadomienia_w_prze', { defaultValue: i18n.t('auto.zezwol_na_powiadomienia_w', { defaultValue: "Zezwól na powiadomienia w przeglądarce, aby używać tego widżetu." }) }));
               return;
             }
           }

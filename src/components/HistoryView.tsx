@@ -1,6 +1,6 @@
 import i18n from '../i18n';
 import { useLogsStore } from "../stores/useLogsStore";
-import { getEffectiveUid, extractInfusionSite } from "../lib/utils";
+import { getEffectiveUid, extractInfusionSite, scrollMainToTop } from "../lib/utils";
 import { requireParentalAuth } from "../lib/childPermissions";
 import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -65,7 +65,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    scrollMainToTop("auto");
   }, []);
 
   useEffect(() => {

@@ -161,13 +161,18 @@ export const MealComposer = ({
  return (
  <>
  {(mode === "plate" || mode === "both") && safePlate.length > 0 && (
- <div className="bg-slate-900/95 dark:bg-slate-900/85 backdrop-blur-md rounded-[2rem] p-5 sm:p-6 text-white shadow-[0_14px_30px_-10px_rgba(15,23,42,0.35)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)] border border-white/10">
+ <div className={cn(
+   "backdrop-blur-md rounded-[2rem] p-5 sm:p-6 text-slate-900 dark:text-white transition-colors",
+   (settings as any)?.material3Enabled || (typeof window !== 'undefined' && localStorage.getItem('material3Enabled') === 'true')
+     ? "bg-[color-mix(in_srgb,var(--app-accent-100)_38%,white)] dark:bg-[color-mix(in_srgb,var(--app-accent-950)_36%,#16181f)] border border-[color-mix(in_srgb,var(--app-accent-200)_60%,transparent)] dark:border-white/10 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)]"
+     : "bg-white/95 dark:bg-slate-900/85 border border-slate-200/80 dark:border-white/10 shadow-[0_14px_30px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)]"
+ )}>
  <div className="flex justify-between items-center mb-4 border-b border-accent-500/20 pb-4">
  <div className="flex items-center gap-2">
  <div className="p-2 bg-accent-500/10 rounded-xl">
- <Utensils size={16} className="text-accent-400" />
+ <Utensils size={16} className="text-accent-600 dark:text-accent-400" />
  </div>
- <span className="text-xs font-black uppercase tracking-widest text-white">
+ <span className="text-xs font-black uppercase tracking-widest text-slate-900 dark:text-white">
  {t('meal.your_plate', { defaultValue: i18n.t('auto.twoj_talerz', { defaultValue: "Centrum Żywieniowe" }) })}
  </span>
  <span className="bg-accent-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full">
@@ -179,7 +184,7 @@ export const MealComposer = ({
  Haptics.impact();
  setPlate([]);
  }}
- className="text-[9px] font-black uppercase tracking-widest bg-rose-500/10 text-rose-400 px-4 py-2 rounded-xl active:bg-rose-500 active:text-white transition-all"
+ className="text-[9px] font-black uppercase tracking-widest bg-rose-500/10 text-rose-600 dark:text-rose-400 px-4 py-2 rounded-xl active:bg-rose-500 active:text-white transition-all"
  >
  {t('meal.clear', { defaultValue: i18n.t('auto.wyczysc', { defaultValue: "Wyczyść" }) })}
  </button>
@@ -227,12 +232,12 @@ export const MealComposer = ({
  <SwipeableItem
  id={item.plateItemId || `${item.id}-${idx}`}
  onDelete={() => removeFromPlate(idx)}
- bgClass="bg-slate-900"
+ bgClass="bg-slate-100 dark:bg-slate-900"
  >
- <div className="bg-white/10 p-4 rounded-[1.5rem] flex justify-between items-center text-[10px] font-bold group border border-transparent hover:border-accent-500/30 transition-all">
+ <div className="bg-slate-50/90 dark:bg-white/10 p-4 rounded-[1.5rem] flex justify-between items-center text-[10px] font-bold group border border-slate-200/70 dark:border-transparent hover:border-accent-500/30 transition-all">
  <div className="flex-1 pr-4">
  <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-   <span className="text-sm font-black text-white">
+   <span className="text-sm font-black text-slate-900 dark:text-white">
      {getProductName(item, i18n.language)}
    </span>
    {(() => {
@@ -267,7 +272,7 @@ export const MealComposer = ({
  <span className="text-[9px] uppercase tracking-tighter opacity-50 font-black">
  {t('meal.weight_label', { defaultValue: 'Waga:' })}
  </span>
- <div className="flex items-center bg-white/5 px-2 py-0.5 rounded-lg border border-white/5">
+ <div className="flex items-center bg-white dark:bg-white/5 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-white/5">
  <input
  type="number"
  value={item.weight}
@@ -277,7 +282,7 @@ export const MealComposer = ({
  parseFloat(e.target.value) || 0,
  )
  }
- className="bg-transparent w-10 text-center outline-none text-accent-300 font-black"
+ className="bg-transparent w-10 text-center outline-none text-accent-600 dark:text-accent-300 font-black"
  />
  <span className="text-[8px] opacity-40 ml-1">
  g
@@ -301,7 +306,7 @@ export const MealComposer = ({
  </div>
  </div>
  <div className="text-right flex flex-col items-end gap-1">
- <div className="text-accent-400 font-black text-sm">
+ <div className="text-accent-600 dark:text-accent-400 font-black text-sm">
  {((item.carbs * item.weight) / 100).toFixed(1)}g
  </div>
  <div className="flex gap-1">
@@ -368,8 +373,8 @@ export const MealComposer = ({
    />
  )}
 
- <div className="mb-6 p-4 bg-white/5 rounded-2xl border border-white/5 glass-target">
- <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">
+ <div className="mb-6 p-4 bg-slate-50/80 dark:bg-white/5 rounded-2xl border border-slate-200/70 dark:border-white/5 glass-target">
+ <h5 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
  {t('meal.thermal_processing', { defaultValue: i18n.t('auto.obrobka_termiczna_posilku', { defaultValue: "Obróbka Termiczna Posiłku" }) })}
  </h5>
  <div className="flex flex-wrap gap-2">
@@ -391,7 +396,7 @@ export const MealComposer = ({
  "text-[10px] font-bold px-3 py-1.5 rounded-xl uppercase tracking-wider transition-all",
  cookingMethod === method.id
  ? "bg-accent-500 text-white"
- : "bg-white/5 text-slate-400 hover:bg-white/10",
+ : "bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-transparent hover:bg-slate-100 dark:hover:bg-white/10",
  )}
  >
  {method.label}
@@ -570,21 +575,21 @@ export const MealComposer = ({
  <div className="flex flex-wrap gap-4 justify-between">
  <div className="flex items-center gap-1.5">
  <div className="w-1.5 h-1.5 rounded-full bg-accent-500" />
- <span className="text-[9px] font-bold text-slate-300">
+ <span className="text-[9px] font-bold text-slate-600 dark:text-slate-300">
  
  {t('auto.w', { defaultValue: 'W:' })} {carbsPct.toFixed(0)}%
  </span>
  </div>
  <div className="flex items-center gap-1.5">
  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
- <span className="text-[9px] font-bold text-slate-300">
+ <span className="text-[9px] font-bold text-slate-600 dark:text-slate-300">
  
  {t('auto.b', { defaultValue: 'B:' })} {proteinPct.toFixed(0)}%
  </span>
  </div>
  <div className="flex items-center gap-1.5">
  <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
- <span className="text-[9px] font-bold text-slate-300">
+ <span className="text-[9px] font-bold text-slate-600 dark:text-slate-300">
  
  {t('auto.t', { defaultValue: 'T:' })} {fatPct.toFixed(0)}%
  </span>
@@ -592,33 +597,33 @@ export const MealComposer = ({
  </div>
  </div>
 
- <div className="flex justify-center flex-col items-center py-6 border-t border-white/10 mb-2 mt-2">
- <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1 block">
+ <div className="flex justify-center flex-col items-center py-6 border-t border-slate-200/80 dark:border-white/10 mb-2 mt-2">
+ <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest mb-1 block">
  {t('meal.calories_from_macros', { defaultValue: i18n.t('auto.kalorie_z_makroskladnikow', { defaultValue: "Kalorie z makroskładników" }) })}
  </span>
- <span className="text-4xl font-black text-white drop-shadow-md flex items-baseline gap-1">
+ <span className="text-4xl font-black text-slate-900 dark:text-white drop-shadow-sm dark:drop-shadow-md flex items-baseline gap-1">
  {Math.round(totalCalsFromMacros)}
  <span className="text-sm font-bold opacity-40">{t('auto.kcal', { defaultValue: 'kcal' })}</span>
  </span>
  </div>
 
- <div className="grid grid-cols-2 gap-4 mb-6 border-t border-white/10 pt-4">
+ <div className="grid grid-cols-2 gap-4 mb-6 border-t border-slate-200/80 dark:border-white/10 pt-4">
  <div>
  <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
  {t('meal.exchanges_ww', { defaultValue: 'Wymienniki WW' })}
  </span>
- <span className="text-2xl font-black text-accent-400">
+ <span className="text-2xl font-black text-accent-600 dark:text-accent-400">
  {totalWW.toFixed(1)}
- <span className="text-xs font-bold opacity-30 ml-1">{t('auto.ww', { defaultValue: 'WW' })}</span>
+ <span className="text-xs font-bold opacity-40 dark:opacity-30 ml-1">{t('auto.ww', { defaultValue: 'WW' })}</span>
  </span>
  </div>
  <div className="text-right">
  <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
  {t('meal.exchanges_wbt', { defaultValue: 'Wymienniki WBT' })}
  </span>
- <span className="text-2xl font-black text-amber-300">
+ <span className="text-2xl font-black text-amber-600 dark:text-amber-300">
  {totalWBT.toFixed(1)}
- <span className="text-xs font-bold opacity-30 ml-1">{t('auto.wbt', { defaultValue: 'WBT' })}</span>
+ <span className="text-xs font-bold opacity-40 dark:opacity-30 ml-1">{t('auto.wbt', { defaultValue: 'WBT' })}</span>
  </span>
  </div>
  </div>
@@ -628,36 +633,36 @@ export const MealComposer = ({
    initial={{ scale: 0.985 }}
    animate={{ scale: 1 }}
    transition={{ type: "spring", stiffness: 450, damping: 24 }}
-   className="grid grid-cols-4 gap-2 mb-6 border-t border-white/10 pt-4"
+   className="grid grid-cols-4 gap-2 mb-6 border-t border-slate-200/80 dark:border-white/10 pt-4"
  >
  <div>
  <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
  {t('meal.carbohydrates', { defaultValue: i18n.t('auto.weglowodany', { defaultValue: "Węglowodany" }) })}
  </span>
- <span className="text-lg font-black text-accent-300">
+ <span className="text-lg font-black text-accent-600 dark:text-accent-300">
  <AnimatedNumber value={totalCarbs} decimals={1} />
- <span className="text-[9px] font-bold opacity-30 ml-1">g</span>
+ <span className="text-[9px] font-bold opacity-40 dark:opacity-30 ml-1">g</span>
  </span>
  </div>
- <div className="text-center border-l border-white/10">
+ <div className="text-center border-l border-slate-200/80 dark:border-white/10">
  <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
  {t('meal.protein', { defaultValue: i18n.t('auto.bialko', { defaultValue: "Białko" }) })}
  </span>
- <span className="text-lg font-black text-emerald-400">
+ <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
  <AnimatedNumber value={totalProtein} decimals={1} />
- <span className="text-[9px] font-bold opacity-30 ml-1">g</span>
+ <span className="text-[9px] font-bold opacity-40 dark:opacity-30 ml-1">g</span>
  </span>
  </div>
- <div className="text-center border-l border-white/10">
+ <div className="text-center border-l border-slate-200/80 dark:border-white/10">
  <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
  {t('meal.fats', { defaultValue: i18n.t('auto.tluszcze', { defaultValue: "Tłuszcze" }) })}
  </span>
- <span className="text-lg font-black text-amber-400">
+ <span className="text-lg font-black text-amber-600 dark:text-amber-400">
  <AnimatedNumber value={totalFat} decimals={1} />
- <span className="text-[9px] font-bold opacity-30 ml-1">g</span>
+ <span className="text-[9px] font-bold opacity-40 dark:opacity-30 ml-1">g</span>
  </span>
  </div>
- <div className="text-right border-l border-white/10">
+ <div className="text-right border-l border-slate-200/80 dark:border-white/10">
  <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
  {t('meal.glycemic_load_abbr', { defaultValue: i18n.t('auto.ladunek_gl', { defaultValue: "Ładunek Gl." }) })}
  </span>
@@ -685,14 +690,14 @@ export const MealComposer = ({
  </div>
  <div className="min-w-0 flex-1">
  <div className="flex items-center gap-1.5 flex-wrap">
- <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 shrink-0">
+ <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 shrink-0">
  {t('meal.fiber_title', { defaultValue: 'Błonnik pokarmowy' })}:
  </span>
- <span className="text-xs font-black text-white font-mono">
+ <span className="text-xs font-black text-slate-900 dark:text-white font-mono">
  {totalFiber.toFixed(1)}g
  </span>
  </div>
- <p className="text-[10px] font-medium text-emerald-300/80 line-clamp-1">
+ <p className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300/80 line-clamp-1">
  {totalFiber >= 8 
  ? t('meal.fiber_high', { defaultValue: 'Wysoka zawartość • Płaska krzywa wchłaniania' })
  : totalFiber >= 3
@@ -710,8 +715,8 @@ export const MealComposer = ({
  totalFiber >= 8
  ? "bg-emerald-500 text-white"
  : totalFiber >= 3
- ? "bg-emerald-500/20 text-emerald-300"
- : "bg-white/10 text-slate-300"
+ ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+ : "bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-300"
  )}>
  {totalFiber >= 8 ? 'Shield+' : totalFiber >= 3 ? 'Shield' : 'Normal'}
  </span>
@@ -722,19 +727,19 @@ export const MealComposer = ({
  {satietyInfo && (
  <div className="mt-3 p-3 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
    <div className="flex items-center gap-2.5 min-w-0">
-     <div className="p-1.5 rounded-xl bg-sky-500/20 text-sky-400 shrink-0">
+     <div className="p-1.5 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0">
        <Clock size={15} />
      </div>
      <div className="min-w-0 flex-1">
        <div className="flex items-center gap-1.5 flex-wrap">
-         <span className="text-[10px] font-black uppercase tracking-wider text-sky-400 shrink-0">
+         <span className="text-[10px] font-black uppercase tracking-wider text-sky-600 dark:text-sky-400 shrink-0">
            {t('meal.satiety_title', { defaultValue: 'Szacowana sytość' })}:
          </span>
-         <span className="text-xs font-black text-white font-mono">
+         <span className="text-xs font-black text-slate-900 dark:text-white font-mono">
            {satietyInfo.label}
          </span>
        </div>
-       <p className="text-[10px] font-medium text-sky-300/80 leading-snug break-words">
+       <p className="text-[10px] font-medium text-sky-700 dark:text-sky-300/80 leading-snug break-words">
          {satietyInfo.desc}
        </p>
      </div>
@@ -752,20 +757,20 @@ export const MealComposer = ({
  )}
 
  {/* Czas spożycia posiłku & Szybkie chipy przesunięcia czasu */}
- <div className="mt-4 p-4 rounded-2xl bg-white/5 border border-white/5 space-y-2.5">
+ <div className="mt-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/5 space-y-2.5">
  <div className="flex justify-between items-center">
- <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">
+ <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest text-center">
  {t('meal.time_of_eating', { defaultValue: 'Czas podania zjedzenia:' })}
  </span>
  <input
  type="datetime-local"
  value={entryTime}
  onChange={(e) => setEntryTime(e.target.value)}
- className="bg-slate-50 dark:bg-slate-800 text-slate-500 text-[10px] font-black p-2 rounded-xl border border-slate-100 dark:border-slate-700 outline-none"
+ className="bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-black p-2 rounded-xl border border-slate-200 dark:border-slate-700 outline-none"
  />
  </div>
 
- <div className="flex items-center justify-between pt-1 border-t border-white/5">
+ <div className="flex items-center justify-between pt-1 border-t border-slate-200/70 dark:border-white/5">
  <span className="text-[9px] font-black uppercase text-slate-500 tracking-wider">
  {t('meal.quick_time_label', { defaultValue: 'Szybki czas:' })}
  </span>
@@ -780,7 +785,7 @@ export const MealComposer = ({
  key={chip.mins}
  type="button"
  onClick={() => handleQuickTimeOffset(chip.mins)}
- className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-[10px] font-black text-slate-200 hover:text-white transition-all cursor-pointer"
+ className="px-2.5 py-1 rounded-xl bg-white dark:bg-white/10 hover:bg-slate-100 dark:hover:bg-white/20 border border-slate-200/70 dark:border-transparent active:scale-95 text-[10px] font-black text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
  >
  {chip.label}
  </button>
@@ -799,7 +804,7 @@ export const MealComposer = ({
  <button
  onClick={analyzeMeal}
  disabled={isAnalyzing}
- className="bg-slate-800 text-accent-400 p-4 rounded-2xl active:scale-95 transition-all flex items-center justify-center min-w-[56px]"
+ className="bg-slate-100 dark:bg-slate-800 text-accent-600 dark:text-accent-400 p-4 rounded-2xl active:scale-95 transition-all flex items-center justify-center min-w-[56px]"
  title={t('meal.ai_analysis_title', { defaultValue: 'Analiza AI' })}
  >
  {isAnalyzing ? (
@@ -810,7 +815,7 @@ export const MealComposer = ({
  </button>
  <button
  onClick={() => saveMealToLibrary()}
- className="bg-slate-800 text-slate-400 p-4 rounded-2xl active:scale-95 transition-all flex items-center justify-center min-w-[56px]"
+ className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 p-4 rounded-2xl active:scale-95 transition-all flex items-center justify-center min-w-[56px]"
  title={t('meal.save_as_template', { defaultValue: 'Zapisz jako szablon (ulubiony)' })}
  >
  <Star size={20} />
@@ -848,21 +853,21 @@ export const MealComposer = ({
  );
  setTab("bolus");
  }}
- className="w-full bg-slate-800 py-3 rounded-xl mt-3 font-black text-[9px] uppercase tracking-widest text-slate-400 active:scale-95 transition-all"
+ className="w-full bg-slate-100 dark:bg-slate-800 py-3 rounded-xl mt-3 font-black text-[9px] uppercase tracking-widest text-slate-700 dark:text-slate-400 active:scale-95 transition-all"
  >
  {t('meal.go_to_calculator', { defaultValue: i18n.t('auto.przejdz_do_kalkulatora', { defaultValue: "Przejdź do Kalkulatora" }) })}
  </button>
  )}
 
  {/* Dynamic absorption wizard for composing food - ALWAYS at the bottom as requested */}
- <div className="mt-6 border-t border-white/10 pt-6">
+ <div className="mt-6 border-t border-slate-200/80 dark:border-white/10 pt-6">
  <div className="flex justify-between items-center mb-4">
  <div>
- <h4 className="font-bold text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
- <Zap size={14} className="text-accent-400 animate-pulse" />
+ <h4 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
+ <Zap size={14} className="text-accent-500 dark:text-accent-400 animate-pulse" />
  {t('meal.absorption_profile', { defaultValue: i18n.t('auto.profil_wchlaniania_posilk', { defaultValue: "Profil wchłaniania posiłku" }) })}
  </h4>
- <p className="text-[10px] text-slate-400">
+ <p className="text-[10px] text-slate-500 dark:text-slate-400">
  {t('meal.absorption_profile_desc', { defaultValue: i18n.t('auto.planowane_tempo_uwalniani', { defaultValue: "Planowane tempo uwalniania się energii ze składników na talerzu" }) })}
  </p>
  </div>
@@ -870,7 +875,7 @@ export const MealComposer = ({
  <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest block">
  {t('meal.absorption_end', { defaultValue: i18n.t('auto.koniec_wchlaniania', { defaultValue: "Koniec wchłaniania" }) })}
  </span>
- <span className="text-xs font-black text-accent-300">
+ <span className="text-xs font-black text-accent-600 dark:text-accent-300">
  {new Date(
  new Date(entryTime).getTime() +
  getMealAbsorptionTime(totalWW, totalWBT) * 60 * 60 * 1000

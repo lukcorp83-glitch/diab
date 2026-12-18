@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import { Haptics } from "../../lib/haptics";
 import toast from "react-hot-toast";
 import { dbService } from "../../services/databaseService";
+import { useMealPlateStore } from "../../stores/useMealPlateStore";
 import BottomSheet from "../common/BottomSheet";
 
 export const MealPlateModals = (props: any) => {
@@ -144,6 +145,13 @@ export const MealPlateModals = (props: any) => {
      handleCloseScanner();
      Haptics.success();
      toast.success(t('barcode_found_offline', { defaultValue: 'Znaleziono w bazie offline!' }));
+     useMealPlateStore.getState().addRecentAiScan({
+       id: `barcode_${cleanCode}_${Date.now()}`,
+       source: 'barcode',
+       photo: null,
+       result: offlineMatch,
+       timestamp: Date.now()
+     });
      openWeightModal(offlineMatch);
      return;
    }
@@ -156,6 +164,13 @@ export const MealPlateModals = (props: any) => {
  if (localMatch) {
  handleCloseScanner();
  Haptics.success();
+ useMealPlateStore.getState().addRecentAiScan({
+   id: `barcode_${cleanCode}_${Date.now()}`,
+   source: 'barcode',
+   photo: null,
+   result: localMatch,
+   timestamp: Date.now()
+ });
  openWeightModal(localMatch);
  return;
  }
@@ -199,6 +214,13 @@ export const MealPlateModals = (props: any) => {
  await dbService.saveFoodProduct(product);
  Haptics.success();
  toast.success(t('barcode_saved_offline', { defaultValue: 'Zapisano w bazie telefonu offline!' }));
+ useMealPlateStore.getState().addRecentAiScan({
+   id: `barcode_${cleanCode}_${Date.now()}`,
+   source: 'barcode',
+   photo: null,
+   result: product,
+   timestamp: Date.now()
+ });
  openWeightModal(product);
  } else {
  // Zamiast szukać online, dajemy fallback AI

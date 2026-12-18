@@ -257,7 +257,9 @@
     "custom_nav_slot_modal_desc": "Wybierz zakładkę lub funkcję, która zastąpi domyślny przycisk czatu na dolnej belce:",
     "custom_nav_slot_child_note": "Salon gier oraz Sklepik są dostępne wyłącznie w trybie dziecka.",
     "at_a_glance_title": "Pasek «W skrócie»",
-    "at_a_glance_desc": "Inteligentny pasek na górze pulpitu informujący o stoperze, osprzęcie i stanie cukru"
+    "at_a_glance_desc": "Inteligentny pasek na górze pulpitu informujący o stoperze, osprzęcie i stanie cukru",
+    "cure_title": "Karta kontekstowa «Cure» (2.0)",
+    "cure_desc": "Ucząca się karta w Dashboardzie 2.0 pokazująca najważniejsze dane i wzorce na dany moment"
   },
   "at_a_glance": {
     "glucose_in_range": "Odczyt w zakresie docelowym",
@@ -3245,5 +3247,7 @@
   },
   "auto.wszystkie_wiadomosci_zostana_usuniete": "Wszystkie poprzednie wiadomości zostaną trwale usunięte.",
   "auto.pobrano_z_kalkulatora": "Pobrano z kalkulatora",
-  "auto.kalkulator_bolusa": "Kalkulator bolusa"
+  "auto.kalkulator_bolusa": "Kalkulator bolusa",
+  "auto.04_retencja_danych": "04. Retencja danych:",
+  "auto.retencja_danych_opis": "Dane są przechowywane do momentu usunięcia konta w ustawieniach. Tymczasowe konta Gościa oraz kody parowania wygasają i są czyszczone automatycznie."
 }
