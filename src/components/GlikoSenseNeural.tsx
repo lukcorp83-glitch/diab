@@ -45,16 +45,6 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
       localStorage.setItem('glikosense_engine_mode', next);
       window.dispatchEvent(new CustomEvent('glikosense_backend_changed', { detail: next }));
     };
-  // Generate stable random nodes for the background animation
-  const nodes = useMemo(() => {
-    return Array.from({ length: 15 }).map((_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 4 + 2
-    }));
-  }, []);
-
   const nextTarget = useMemo(() => {
     if (!datasetSize) return 300;
     const targets = [300, 1000, 3000, 10000, 25000, 50000, 100000];
@@ -75,23 +65,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
     return 'rgba(16, 185, 129, 0.5)';
   }, [glucose]);
 
-  const dynamicBg = useMemo(() => {
-    const isHigh = glucose && glucose > 180;
-    const isLow = glucose && (glucose < 70 || glucose < 55);
-    const rising = trend === 'DoubleUp' || trend === 'SingleUp' || trend === 'FortyFiveUp';
-    const dropping = trend === 'DoubleDown' || trend === 'SingleDown' || trend === 'FortyFiveDown';
-
-    if (isHigh || rising) {
-      // Soft, warm golden-coral tint for high glucose or rapid rise
-      return "bg-gradient-to-br from-orange-50/90 via-rose-50/80 to-amber-50/70 dark:from-orange-950/20 dark:via-red-950/15 dark:to-orange-950/20 border border-orange-100/80 dark:border-orange-900/30 shadow-orange-500/5";
-    }
-    if (isLow || dropping) {
-      // Soft, warm sand-rose tint for low glucose or rapid fall
-      return "bg-gradient-to-br from-yellow-50/90 via-orange-50/80 to-rose-50/80 dark:from-yellow-950/25 dark:via-red-950/20 dark:to-yellow-950/20 border border-yellow-100/80 dark:border-red-900/30 shadow-yellow-500/5";
-    }
-    // Deep premium soft teal-blue for stable/in-range
-    return "bg-gradient-to-br from-teal-50 to-blue-50 dark:from-teal-900/20 dark:to-blue-950/25 border border-teal-100 dark:border-teal-900/30";
-  }, [glucose, trend]);
+  const dynamicBg = "bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07]";
 
   const shieldCards = useMemo(() => {
     // 1. Analiza Trendu
@@ -227,25 +201,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
 
   if (compact) {
     return (
-      <div className={cn("relative w-full p-4 rounded-[2.5rem] overflow-hidden shadow-lg transition-all duration-700 text-slate-800 dark:text-slate-100 h-full flex flex-col justify-between min-h-[160px]", dynamicBg)}>
-        {/* Neural Background Animation */}
-        <svg className="absolute inset-0 w-full h-full opacity-10 pointer-events-none">
-          {nodes.map((node, i) => {
-            const nextNode = nodes[(i + 1) % nodes.length];
-            return (
-              <line
-                key={`line-compact-${node.id}`}
-                x1={`${node.x}%`}
-                y1={`${node.y}%`}
-                x2={`${nextNode.x}%`}
-                y2={`${nextNode.y}%`}
-                stroke={statusColor.replace('bg-', '') === 'slate-400' ? '#94a3b8' : statusColor.replace('bg-', '') === 'rose-500' ? '#f43f5e' : statusColor.replace('bg-', '') === 'amber-500' ? '#f59e0b' : '#10b981'}
-                strokeWidth="0.5"
-                style={{ opacity: 0.2 }}
-              />
-            );
-          })}
-        </svg>
+      <div className={cn("relative w-full p-4 rounded-[2rem] overflow-hidden shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] transition-colors text-slate-800 dark:text-slate-100 h-full flex flex-col justify-between min-h-[160px]", dynamicBg)}>
 
         <div className="relative z-10 flex flex-col justify-between h-full flex-1">
           {/* Header */}
@@ -320,65 +276,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
   }
 
   return (
-    <div className={cn("relative w-full p-4 md:p-6 rounded-[2rem] md:rounded-[2.5rem] overflow-hidden shadow-lg transition-all duration-700 text-slate-800 dark:text-slate-100", dynamicBg)}>
-      {/* Neural Background Animation */}
-      <svg className="absolute inset-0 w-full h-full opacity-10 pointer-events-none">
-        {nodes.map((node, i) => {
-          const nextNode = nodes[(i + 1) % nodes.length];
-          return (
-            <motion.line
-              key={`line-${node.id}`}
-              x1={`${node.x}%`}
-              y1={`${node.y}%`}
-              x2={`${nextNode.x}%`}
-              y2={`${nextNode.y}%`}
-              stroke={statusColor.replace('bg-', '') === 'slate-400' ? '#94a3b8' : statusColor.replace('bg-', '') === 'rose-500' ? '#f43f5e' : statusColor.replace('bg-', '') === 'amber-500' ? '#f59e0b' : '#10b981'}
-              strokeWidth="0.5"
-              animate={{ opacity: [0.1, 0.4, 0.1] }}
-              transition={{ duration: 3, repeat: Infinity, delay: i * 0.2 }}
-            />
-          );
-        })}
-      </svg>
-      <div className="absolute inset-0 opacity-10 pointer-events-none">
-        {nodes.map((node, i) => (
-          <React.Fragment key={node.id}>
-            <motion.div
-              initial={{ scale: 1, opacity: 0.3 }}
-              animate={{ 
-                scale: [1, 1.5, 1],
-                opacity: [0.3, 0.6, 0.3],
-                x: [`${node.x}%`, `${node.x + 2}%`, `${node.x}%`],
-                y: [`${node.y}%`, `${node.y - 2}%`, `${node.y}%`]
-              }}
-              transition={{ 
-                duration: 4 + Math.random() * 4, 
-                repeat: Infinity,
-                ease: "easeInOut" 
-              }}
-              className={`absolute rounded-full ${statusColor}`}
-              style={{ 
-                width: node.size, 
-                height: node.size,
-                left: `${node.x}%`,
-                top: `${node.y}%`
-              }}
-            />
-            {/* Flying Data Packet */}
-            {i % 3 === 0 && (
-              <motion.div
-                animate={{ 
-                  x: [`${node.x}%`, `${(node.x + 40) % 100}%`],
-                  y: [`${node.y}%`, `${(node.y + 30) % 100}%`],
-                  opacity: [0, 1, 0]
-                }}
-                transition={{ duration: 6, repeat: Infinity, delay: Math.random() * 5 }}
-                className={`absolute w-1 h-1 rounded-full ${statusColor} blur-[1px]`}
-              />
-            )}
-          </React.Fragment>
-        ))}
-      </div>
+    <div className={cn("relative w-full p-4 md:p-6 rounded-[2rem] overflow-hidden shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] transition-colors text-slate-800 dark:text-slate-100", dynamicBg)}>
 
       <div className="relative z-10">
         <div className="flex items-center justify-between gap-2 mb-3 md:mb-4 min-w-0">

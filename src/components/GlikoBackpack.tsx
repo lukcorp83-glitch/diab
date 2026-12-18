@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ShoppingBag, Target, Trophy, Coins, RotateCcw, Info, Zap } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useTranslation } from "react-i18next";
+import { dispatchArcadeReward } from "../data/petWorldData";
 
 export default function GlikoBackpack() {
  const { t } = useTranslation();
@@ -71,6 +72,7 @@ export default function GlikoBackpack() {
  
  setScore(s => s + earnedPoints);
  setResultMsg(msg);
+ dispatchArcadeReward(Math.max(2, Math.round(earnedPoints / 3)), Math.max(5, Math.round(earnedPoints / 2)), 'Rzut Plecakiem');
 
  if (score + earnedPoints > highScore) {
  const newHigh = score + earnedPoints;

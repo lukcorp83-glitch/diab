@@ -263,7 +263,7 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
                       setEditingLog(log);
                     }
                   }}
-                  className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5 rounded-[2rem] flex items-center gap-4 group hover:border-amber-200 dark:hover:border-amber-900 transition-all cursor-pointer shadow-sm hover:shadow-md"
+                  className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] p-4 sm:p-5 rounded-[2rem] flex items-center gap-4 group hover:border-amber-200 dark:hover:border-amber-500/30 transition-colors cursor-pointer"
                 >
                   <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner shadow-slate-200 dark:shadow-slate-950 bg-amber-500/10 text-amber-500 shrink-0">
                     <Utensils size={20} strokeWidth={2.5} />

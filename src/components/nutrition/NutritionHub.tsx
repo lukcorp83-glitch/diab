@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { Utensils, PieChart, History, Salad, Sparkles, BookOpen, Activity, ArrowLeft, Camera, Mic } from "lucide-react";
+import { Utensils, PieChart, History, Salad, Sparkles, BookOpen, Activity, ArrowLeft, Camera, Mic, Database } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { PlateItem, UserSettings, LogEntry } from "../../types";
 import MealPlate from "../MealPlate";
@@ -18,7 +18,7 @@ export interface NutritionHubProps {
   setSharedPlate: React.Dispatch<React.SetStateAction<PlateItem[]>>;
   settings?: UserSettings;
   logs?: LogEntry[];
-  initialSubTab?: "creator" | "diet" | "history" | "nutri";
+  initialSubTab?: "creator" | "database" | "diet" | "history" | "nutri";
 }
 
 export default function NutritionHub({
@@ -32,18 +32,34 @@ export default function NutritionHub({
 }: NutritionHubProps) {
   const { t } = useTranslation();
   const safePlate = Array.isArray(sharedPlate) ? sharedPlate : [];
-  const [activeSubTab, setActiveSubTab] = useState<"creator" | "diet" | "history" | "nutri">(initialSubTab);
+  const [activeSubTab, setActiveSubTab] = useState<"creator" | "database" | "diet" | "history" | "nutri">(() => {
+    if (initialSubTab === "database") return "database";
+    try {
+      const saved = sessionStorage.getItem("gliko_nutrition_subtab");
+      if (saved === "creator" || saved === "database" || saved === "diet" || saved === "history" || saved === "nutri") {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return initialSubTab;
+  });
 
   useEffect(() => {
-    if (initialSubTab && initialSubTab !== activeSubTab) {
-      setActiveSubTab(initialSubTab);
+    if (initialSubTab === "database" && activeSubTab !== "database") {
+      setActiveSubTab("database");
     }
   }, [initialSubTab]);
 
-  const handleTabChange = (tab: "creator" | "diet" | "history" | "nutri") => {
+  const handleTabChange = (tab: "creator" | "database" | "diet" | "history" | "nutri") => {
     if (tab !== activeSubTab) {
       Haptics.selection();
       setActiveSubTab(tab);
+      try {
+        sessionStorage.setItem("gliko_nutrition_subtab", tab);
+      } catch {
+        // ignore
+      }
     }
   };
 
@@ -53,6 +69,11 @@ export default function NutritionHub({
       label: t("nutrition.tab_creator", { defaultValue: "Talerz" }),
       icon: <Utensils className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
       badge: safePlate.length > 0 ? safePlate.length : undefined,
+    },
+    {
+      id: "database" as const,
+      label: t("sidebar.sections.database", { defaultValue: "Baza" }),
+      icon: <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
     {
       id: "diet" as const,
@@ -77,7 +98,7 @@ export default function NutritionHub({
       {/* Pływający górny przełącznik zakładek (Segmented Control) */}
       <div className="sticky top-0 z-40 px-2 sm:px-4 pt-2.5 sm:pt-4 pb-2 sm:pb-3 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 transition-colors">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-1 sm:gap-2">
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-slate-900/90 rounded-2xl border border-slate-300/40 dark:border-slate-800/80 shadow-inner w-full">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-white/[0.06] rounded-2xl w-full">
             {tabs.map((tab) => {
               const isActive = activeSubTab === tab.id;
               return (
@@ -133,7 +154,13 @@ export default function NutritionHub({
               <div className="w-full">
                 <MealPlate
                   user={user}
-                  setTab={setTab}
+                  setTab={(nextTab: string, action?: string) => {
+                    if (nextTab === "database") {
+                      handleTabChange("database");
+                    } else {
+                      setTab(nextTab, action);
+                    }
+                  }}
                   sharedPlate={safePlate}
                   setSharedPlate={setSharedPlate}
                   mode="plate"
@@ -143,6 +170,35 @@ export default function NutritionHub({
                   hideInternalTabs={true}
                 />
               </div>
+            </motion.div>
+          )}
+
+          {activeSubTab === "database" && (
+            <motion.div
+              key="tab-database"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.2 }}
+              className="w-full"
+            >
+              <MealPlate
+                key="db-plate-hub"
+                user={user}
+                setTab={(nextTab: string, action?: string) => {
+                  if (nextTab === "meal") {
+                    handleTabChange("creator");
+                  } else {
+                    setTab(nextTab, action);
+                  }
+                }}
+                sharedPlate={safePlate}
+                setSharedPlate={setSharedPlate}
+                mode="search"
+                openHistory={() => handleTabChange("history")}
+                settings={settings}
+                logs={logs}
+              />
             </motion.div>
           )}
 

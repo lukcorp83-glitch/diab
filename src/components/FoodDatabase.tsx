@@ -18,6 +18,7 @@ import toast from "react-hot-toast";
 import SwipeableItem from "./SwipeableItem";
 import { cn } from "../lib/utils";
 import SegmentedButton from "./common/SegmentedButton";
+import BottomSheet from "./common/BottomSheet";
 import { db } from "../lib/firebase";
 import {
  collection,
@@ -498,30 +499,20 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   </div>
   </div>
 
- {typeof document !== 'undefined' ? createPortal(
- <AnimatePresence>
- {isModalOpen && (
- <motion.div 
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[120] flex items-end sm:items-center justify-center bg-black/60 p-4"
- >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-50 dark:bg-slate-900 w-full max-w-md rounded-[3rem] p-8 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-y-auto max-h-[90vh] will-change-transform relative"
+ <BottomSheet
+   isOpen={isModalOpen}
+   onClose={() => setIsModalOpen(false)}
+   maxWidthClass="max-w-md"
+   zIndexClass="z-[120]"
+   className="max-h-[90vh] overflow-y-auto scrollbar-none relative"
  >
  <button 
  onClick={() => setIsModalOpen(false)} 
- className="absolute top-6 right-6 p-2 bg-slate-200 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors"
+ className="absolute top-5 right-5 p-2 bg-slate-200/80 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
  >
- <X size={20} />
+ <X size={18} />
  </button>
- <h2 className="text-xl font-black mb-6 dark:text-white pr-8 leading-tight">
+ <h2 className="text-xl font-black mb-5 dark:text-white pr-8 leading-tight">
  
  {t('auto.dodaj_własny_produkt', { defaultValue: i18n.t('auto.dodaj_wlasny_produkt', { defaultValue: "Dodaj własny produkt" }) })}
  </h2>
@@ -668,19 +659,16 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  </label>
  </div>
  </div>
- <div className="flex gap-3 mt-8">
+ <div className="flex gap-3 mt-6">
  <button
  onClick={handleAddProduct}
- className="w-full bg-accent-600 text-white py-5 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl transition-all active:scale-95"
+ className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg transition-all active:scale-95 cursor-pointer"
  >
  
  {t('auto.dodaj_produkt', { defaultValue: 'Dodaj Produkt' })}
  </button>
  </div>
- </motion.div>
- </motion.div>
- )}
- </AnimatePresence>, document.body) : null}
+ </BottomSheet>
 
  <div className="flex flex-col gap-3">
  <SegmentedButton

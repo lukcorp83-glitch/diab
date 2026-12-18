@@ -281,19 +281,16 @@ export const MLAnalyzer = {
 
           resolve(payload);
         } else if (type === 'storage_update') {
-          localStorage.setItem(key, value);
+          const storageKey = key || payload?.key;
+          const storageValue = value !== undefined ? value : payload?.value;
+          if (typeof storageKey === 'string' && storageKey.length > 0 && storageValue !== undefined && storageValue !== null) {
+            localStorage.setItem(storageKey, String(storageValue));
+          }
         } else if (type === 'error') {
           worker.terminate();
           console.error("GlikoSense Worker Error:", error);
           reject(new Error(error));
         }
-      };
-      
-      worker.onerror = (err) => {
-        clearTimeout(timeoutId);
-        worker.terminate();
-        console.error("GlikoSense Worker runtime error:", err);
-        reject(err);
       };
 
       const rules = GlikoSenseLearner.getRules();

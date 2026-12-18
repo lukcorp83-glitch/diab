@@ -93,11 +93,11 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
 
  return (
  <motion.div 
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.4 }}
- className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 p-4"
+ initial={{ opacity: 0 }}
+ animate={{ opacity: 1 }}
+ exit={{ opacity: 0 }}
+ transition={{ duration: 0.25 }}
+ className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4"
  >
  <div className="w-full max-w-md relative overflow-hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl border border-white/20 dark:border-slate-700/50 flex flex-col h-[600px] max-h-[90vh]">
  

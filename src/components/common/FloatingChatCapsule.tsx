@@ -3,9 +3,10 @@ import { motion, AnimatePresence } from 'motion/react';
 import { MessageSquare } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
-import { SKINS, ACCESSORIES } from '../../data/petDatabase';
-import GlikoAssistant from '../GlikoAssistant';
+import GlikoPetAvatar from '../GlikoPetAvatar';
 import { useTranslation } from 'react-i18next';
+
+const GlikoAssistant = React.lazy(() => import('../GlikoAssistant'));
 
 interface FloatingChatCapsuleProps {
   settings?: any;
@@ -30,7 +31,6 @@ export default function FloatingChatCapsule({
 }: FloatingChatCapsuleProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [imageError, setImageError] = useState(false);
   const isDraggingRef = useRef(false);
 
   // Ukryj pigułkę, jeśli wyłączono w ustawieniach lub aktywna jest pełna zakładka asystenta/czatu
@@ -39,53 +39,18 @@ export default function FloatingChatCapsule({
 
   const isChild = settings?.childMode ?? false;
 
-  // Mini-awatar dla trybu dziecka
+  // Mini-awatar nowej rudej pandy dla trybu dziecka
   const renderPetIcon = () => {
-    let src = '';
-    let emoji = '';
-
-    const targetSkin = petData?.skin || 'default';
-    const foundSkin = SKINS.find(s => s.id === targetSkin);
-    if (foundSkin) {
-      emoji = foundSkin.icon;
-      if (foundSkin.imageUrl) src = foundSkin.imageUrl;
-    }
-
-    if (!src) {
-      const lvl = petData?.level || 1;
-      if (lvl < 5) src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Egg.png';
-      else if (lvl < 10) src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Turtle.png';
-      else if (lvl < 15) src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Sauropod.png';
-      else if (lvl < 20) src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/T-Rex.png';
-      else src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Dragon.png';
-    }
-
-    const currentAccId = petData?.currentAccessory || 'none';
-    const currentAccessory = ACCESSORIES.find(a => a.id === currentAccId);
-
     return (
-      <div className="relative w-8 h-8 rounded-full flex items-center justify-center overflow-hidden pointer-events-none">
-        {src && !imageError ? (
-          <img
-            src={src}
-            alt="Pet"
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-contain"
-            referrerPolicy="no-referrer"
-            onError={() => setImageError(true)}
-          />
-        ) : (
-          <span className="text-lg">{emoji || '🐾'}</span>
-        )}
-        {currentAccessory && currentAccessory.id !== 'none' && currentAccessory.imageUrl && (
-          <img
-            src={currentAccessory.imageUrl}
-            alt="Accessory"
-            className="absolute top-0 right-0 w-3 h-3 object-contain pointer-events-none"
-            referrerPolicy="no-referrer"
-          />
-        )}
+      <div className="relative w-9 h-9 rounded-full flex items-center justify-center overflow-hidden pointer-events-none">
+        <GlikoPetAvatar
+          mood="idle"
+          level={petData?.level || 1}
+          colorId={petData?.colorId || 'accent'}
+          auraId={petData?.auraId || 'none'}
+          accessoryId={petData?.currentAccessory || 'none'}
+          size={36}
+        />
       </div>
     );
   };
@@ -179,16 +144,24 @@ export default function FloatingChatCapsule({
 
               {/* Zawartość czatu */}
               <div className="flex-1 overflow-hidden p-3 md:p-4">
-                <GlikoAssistant
-                  settings={settings}
-                  petData={petData}
-                  onAddToPlate={onAddToPlate}
-                  messages={messages}
-                  setMessages={setMessages}
-                  isTyping={isTyping}
-                  onSend={onSend}
-                  onClose={() => setIsOpen(false)}
-                />
+                <React.Suspense
+                  fallback={
+                    <div className="w-full h-full flex items-center justify-center">
+                      <div className="w-6 h-6 rounded-full border-2 border-accent-500/30 border-t-accent-500 animate-spin" />
+                    </div>
+                  }
+                >
+                  <GlikoAssistant
+                    settings={settings}
+                    petData={petData}
+                    onAddToPlate={onAddToPlate}
+                    messages={messages}
+                    setMessages={setMessages}
+                    isTyping={isTyping}
+                    onSend={onSend}
+                    onClose={() => setIsOpen(false)}
+                  />
+                </React.Suspense>
               </div>
             </motion.div>
           </div>

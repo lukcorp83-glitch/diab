@@ -411,9 +411,9 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative z-50 p-4 md:px-8 pt-safe flex items-center justify-between bg-gradient-to-b from-black/90 via-black/60 to-transparent"
+              className="relative z-50 p-3 sm:p-4 md:px-8 pt-safe flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-black/95 via-black/70 to-transparent"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
                   {(['amber', 'red', 'emerald', 'white'] as ColorTheme[]).map((theme) => {
                     const colors: Record<ColorTheme, string> = {
@@ -437,8 +437,8 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
                   })}
                 </div>
 
-                {/* Szybkie poziomy jasności */}
-                <div className="hidden sm:flex items-center gap-1 p-1 rounded-2xl bg-white/5 border border-white/10 text-[10px] font-bold">
+                {/* Szybkie poziomy jasności (widoczne także na telefonie) */}
+                <div className="flex items-center gap-1 p-1 rounded-2xl bg-white/5 border border-white/10 text-[10px] font-bold">
                   {[0.15, 0.35, 0.7, 1.0].map((level) => (
                     <button
                       key={level}
@@ -535,7 +535,7 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
                     Haptics.light();
                     onClose();
                   }}
-                  className="p-2 text-white bg-rose-600/80 hover:bg-rose-500 rounded-xl transition-all active:scale-95 cursor-pointer shadow-lg shadow-rose-600/30"
+                  className="p-2 text-slate-300 hover:text-white bg-white/10 hover:bg-rose-500/80 rounded-xl border border-white/10 transition-all active:scale-95 cursor-pointer"
                   title={t('nightstand.close_title', { defaultValue: 'Wyjdź z trybu nocnego' })}
                 >
                   <X size={16} />
@@ -606,6 +606,20 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
                       </span>
                     )}
 
+                    {/* Dyskretna plakietka zakresu */}
+                    {(isHypo || isHyper) && (
+                      <span
+                        className={cn(
+                          'text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border',
+                          isHypo
+                            ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                            : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                        )}
+                      >
+                        {isHypo ? t('nightstand.low', { defaultValue: 'Niski' }) : t('nightstand.high', { defaultValue: 'Wysoki' })}
+                      </span>
+                    )}
+
                     {/* Aktywna Insulina IOB */}
                     {currentIOB > 0 && (
                       <span className={cn('text-xs font-black tracking-wider flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/5 border border-white/5', themeClasses.secondary)}>
@@ -627,10 +641,10 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
           </div>
         </div>
 
-        {/* Dolna linia: Nowoczesny miniaturowy wykres nocny (ostatnie 3h) */}
+        {/* Dolna linia: Bezramkowy, minimalistyczny wykres nocny OLED (ostatnie 3h) */}
         {showSparkline && (
           <div className="relative z-10 w-full px-4 sm:px-8 pb-5 pt-1 pb-safe" style={{ opacity: Math.max(0.25, brightness * 0.9) }}>
-            <div className="w-full max-w-4xl mx-auto rounded-2xl bg-white/[0.02] border border-white/[0.06] p-3 backdrop-blur-xs">
+            <div className="w-full max-w-4xl mx-auto p-2 sm:p-3">
               {/* Nagłówek wykresu: informacja o oknie 3h i skrajnych wartościach */}
               <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider mb-1.5 px-1">
                 <div className="flex items-center gap-1.5 opacity-60">
@@ -705,19 +719,18 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
                       strokeLinejoin="round"
                     />
 
-                    {/* Pulsujący punkt czołowy */}
+                    {/* Delikatny punkt czołowy (bez migania w ciemności) */}
                     <circle
                       cx={sparklineData.last.x}
                       cy={sparklineData.last.y}
-                      r="4.5"
+                      r="4.2"
                       fill={themeClasses.stroke}
-                      className="animate-ping"
-                      style={{ transformOrigin: `${sparklineData.last.x}% ${sparklineData.last.y}%` }}
+                      opacity="0.22"
                     />
                     <circle
                       cx={sparklineData.last.x}
                       cy={sparklineData.last.y}
-                      r="3.2"
+                      r="3.0"
                       fill="#000000"
                       stroke={themeClasses.stroke}
                       strokeWidth="1.8"

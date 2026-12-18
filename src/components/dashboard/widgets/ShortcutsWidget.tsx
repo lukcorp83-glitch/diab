@@ -8,6 +8,7 @@ import { Haptics } from '../../../lib/haptics';
 import { addDoc, collection } from "firebase/firestore";
 import { toast } from "react-hot-toast";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import EmptyStateIllustration from "../../common/EmptyStateIllustration";
 
 // @ts-ignore
 import { db } from "../../../lib/firebase";
@@ -115,7 +116,7 @@ export default function ShortcutsWidget({
             : "glass-card !p-6 border border-white/50 dark:border-white/5 shadow-lg"
         )}
       >
-        <span className="text-2xl mb-1">🍔</span>
+        <EmptyStateIllustration variant="shortcuts" className="w-14 h-14 rounded-2xl mb-2" />
         <h4 className="text-[10px] font-black uppercase tracking-wider leading-none mb-1">{t('auto.brak_szybkich_skrotow', { defaultValue: 'Brak Szybkich Skrótów' })}</h4>
         <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold">{t('auto.dotknij_tutaj_aby_dodac_skroty', { defaultValue: 'Dotknij tutaj, aby dodać szybkie skróty w Profilu' })}</span>
       </div>

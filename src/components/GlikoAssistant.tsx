@@ -23,7 +23,7 @@ import {
 import { geminiService, getLastAiModel, formatGeminiModelName } from '../services/gemini';
 import { cn, getTrendInfo, sanitizeHtml } from '../lib/utils';
 import { LogEntry, UserSettings, AssistantMessage } from '../types';
-import { SKINS, ACCESSORIES } from '../data/petDatabase';
+import GlikoPetAvatar from './GlikoPetAvatar';
 import { Capacitor } from '@capacitor/core';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import toast from 'react-hot-toast';
@@ -261,78 +261,22 @@ export default function GlikoAssistant({
  return null;
  }
 
- // Children Mode: Render Pet
- let src = '';
- let emoji = '';
- 
- const targetSkin = petData?.skin || 'default';
- const foundSkin = SKINS.find(s => s.id === targetSkin);
- if (foundSkin) {
- emoji = foundSkin.icon;
- if (foundSkin.imageUrl) src = foundSkin.imageUrl;
- }
-
- if (!src) {
- const lvl = petData?.level || 1;
- if (lvl < 5) {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Egg.png';
- emoji = '🥚';
- } else if (lvl < 10) {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Turtle.png';
- emoji = '🐢'; 
- } else if (lvl < 15) {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Sauropod.png';
- emoji = '🦕';
- } else if (lvl < 20) {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/T-Rex.png';
- emoji = '🦖';
- } else {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Dragon.png';
- emoji = '🐉';
- }
- }
-
- const currentAccId = petData?.currentAccessory || 'none';
- const currentAccessory = ACCESSORIES.find(a => a.id === currentAccId);
-
  const containerClasses = cn(
- "relative bg-white/30 dark:bg-[#121212]/50 rounded-full flex items-center justify-center overflow-hidden backdrop-blur-xl",
+ "relative bg-white/40 dark:bg-[#121212]/50 rounded-full flex items-center justify-center overflow-hidden backdrop-blur-xl",
  size === 'sm' ? "w-10 h-10" : size === 'md' ? "w-14 h-14" : "w-16 h-16"
  );
 
- const assetSize = size === 'sm' ? "text-xl" : size === 'md' ? "text-3xl" : "text-4xl";
-
  return (
  <div className={containerClasses}>
- {src && imageError !== src ? (
- <img 
- src={src} 
- alt="Pet" 
- loading="eager"
- decoding="async"
- className="w-full h-full object-contain p-1" 
- referrerPolicy="no-referrer" 
- onError={() => setImageError(src)}
- />
- ) : (
- <span className={assetSize}>{emoji || '🐾'}</span>
- )}
- 
- {currentAccessory && currentAccessory.id !== 'none' && currentAccessory.imageUrl && (
- <img 
- src={currentAccessory.imageUrl} 
- alt="Accessory" 
- loading="eager"
- decoding="async"
- className={cn(
- "absolute pointer-events-none object-contain",
- currentAccessory.id.includes('hat') ? "top-[-10%] left-1/2 -translate-x-1/2 w-1/2 h-1/2" :
- currentAccessory.id.includes('glasses') ? "top-[15%] left-1/2 -translate-x-1/2 w-1/2 h-1/2" :
- "bottom-[10%] left-1/2 -translate-x-1/2 w-1/3 h-1/3"
- )}
- referrerPolicy="no-referrer"
- />
- )}
+   <GlikoPetAvatar
+     mood="idle"
+     level={petData?.level || 1}
+     colorId={petData?.colorId || 'accent'}
+     auraId={petData?.auraId || 'none'}
+     accessoryId={petData?.currentAccessory || 'none'}
+     preferredStage={petData?.preferredStage || null}
+     size={size === 'sm' ? 38 : size === 'md' ? 52 : 60}
+   />
  </div>
  );
  };

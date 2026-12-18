@@ -130,17 +130,26 @@ export function getCumulativeAbsorption(logs: LogEntry[], currentTime = Date.now
     };
   }
 
-  // Okno posiłków z ostatnich 10 godzin
+  // Okno posiłków z ostatnich 10 godzin (preferujemy bezpośredni wpis meal/carbs nad linkedMeal z tej samej minuty)
   const windowMs = 10 * 60 * 60 * 1000;
-  const candidates = logs.filter((l) => {
-    const ts = getTs(l.eatenAt || l.timestamp);
-    if (!ts || currentTime - ts > windowMs || currentTime < ts - 60000) return false;
-    return l.type === 'meal' || l.type === 'carbs' || !!l.linkedMeal;
-  });
+  const candidates = logs
+    .filter((l) => {
+      const ts = getTs(l.eatenAt || l.timestamp);
+      if (!ts || currentTime - ts > windowMs || currentTime < ts - 60000) return false;
+      return l.type === 'meal' || l.type === 'carbs' || !!l.linkedMeal;
+    })
+    .sort((a, b) => {
+      const aPri = a.type === 'meal' || a.type === 'carbs' ? 0 : 1;
+      const bPri = b.type === 'meal' || b.type === 'carbs' ? 0 : 1;
+      return aPri - bPri;
+    });
 
   const activeMeals: ActiveAbsorptionMealInfo[] = [];
 
   for (const m of candidates) {
+    const startTime = getTs(m.eatenAt || m.timestamp);
+    if (activeMeals.some((existing) => Math.abs(existing.startTime - startTime) < 60_000)) continue;
+
     const mSrc = m.linkedMeal ? m.linkedMeal : m;
     const mWW =
       (mSrc as any).value !== undefined
@@ -152,7 +161,6 @@ export function getCumulativeAbsorption(logs: LogEntry[], currentTime = Date.now
     const durationH = getMealAbsorptionTime(mWW, mWBT);
     if (durationH <= 0 || (mWW <= 0 && mWBT <= 0)) continue;
 
-    const startTime = getTs(m.eatenAt || m.timestamp);
     const endTime = startTime + durationH * 60 * 60 * 1000;
 
     // Czy wciąż się wchłania w danej minucie?
@@ -281,22 +289,24 @@ export function getEffectiveIOB(logs: LogEntry[], pumpStatus: any, diaHours: num
 
 export function calculateCOB(logs: LogEntry[], absorptionMinutes: number = 180) {
   const now = Date.now();
-  const absMs = absorptionMinutes * 60 * 1000;
+  const baseAbsMs = absorptionMinutes * 60 * 1000;
+  const maxWindowMs = Math.max(baseAbsMs, 10 * 60 * 60 * 1000);
   
   // Track processed timestamps to avoid double counting if meal and bolus are separate but for same time
   const processedTimestamps = new Set<string>();
 
   return logs
     .filter(l => {
-      const ts = getTs(l.timestamp);
-      return (l.type === 'meal' || l.linkedMeal) && now - ts < absMs;
+      const ts = getTs(l.eatenAt || l.timestamp);
+      return (l.type === 'meal' || l.type === 'carbs' || !!l.linkedMeal) && now - ts < maxWindowMs && now >= ts - 60000;
     })
-    .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp)) // processing newest first
+    .sort((a, b) => getTs(b.eatenAt || b.timestamp) - getTs(a.eatenAt || a.timestamp)) // processing newest first
     .reduce((sum, l) => {
-      const ts = getTs(l.timestamp);
+      const ts = getTs(l.eatenAt || l.timestamp);
       const tsKey = `${Math.floor(ts / 60000)}`; // Minute precision
       
-      const carbValue = l.type === 'meal' ? (l.value || 0) : (l.linkedMeal?.carbs || 0);
+      const mSrc = l.linkedMeal ? l.linkedMeal : l;
+      const carbValue = (mSrc as any).value !== undefined ? Number((mSrc as any).value) : Number((mSrc as any).carbs || 0);
       if (carbValue <= 0) return sum;
 
       // Avoid double counting if we already processed a meal/bolus at this same minute
@@ -304,8 +314,11 @@ export function calculateCOB(logs: LogEntry[], absorptionMinutes: number = 180) 
       if (processedTimestamps.has(tsKey)) return sum;
       processedTimestamps.add(tsKey);
 
-      const timeSince = now - ts;
-      const decay = Math.max(0, 1 - (timeSince / absMs));
+      const mWBT = ((Number(mSrc.protein) || 0) * 4 + (Number(mSrc.fat) || 0) * 9) / 100;
+      const mealAbsMs = Math.max(baseAbsMs, getMealAbsorptionTime(carbValue / 10, mWBT) * 60 * 60 * 1000);
+      const timeSince = Math.max(0, now - ts);
+      if (timeSince >= mealAbsMs) return sum;
+      const decay = Math.max(0, 1 - (timeSince / mealAbsMs));
       return sum + (carbValue * decay);
     }, 0);
 }

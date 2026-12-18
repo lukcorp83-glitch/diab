@@ -436,7 +436,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
         whileHover={{ scale: 1.008 }}
         whileTap={{ scale: 0.992 }}
         className={cn(
-          "glass-card p-4 sm:p-5 rounded-[2rem] border transition-all shadow-sm flex flex-col justify-between gap-3.5 relative overflow-hidden",
+          "bg-white/95 dark:bg-slate-900/75 p-4 sm:p-5 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col justify-between gap-3.5 relative overflow-hidden",
           isGolden
             ? "bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-white/70 dark:from-emerald-950/20 dark:via-slate-900/90 dark:to-slate-900/90 border-emerald-500/25 dark:border-emerald-400/20"
             : "bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-white/70 dark:from-amber-950/20 dark:via-slate-900/90 dark:to-slate-900/90 border-amber-500/25 dark:border-amber-400/20"
@@ -663,7 +663,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         className={cn(
-          "glass-card relative p-4 sm:p-5 rounded-[2.2rem] overflow-hidden border transition-all shadow-md",
+          "bg-white/95 dark:bg-slate-900/75 relative p-4 sm:p-5 rounded-[2rem] overflow-hidden border border-slate-200/60 dark:border-white/[0.07] transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]",
           isGoodTolerance
             ? "bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-indigo-500/10 border-emerald-500/30 dark:border-emerald-400/20 bg-white/80 dark:bg-slate-900/80"
             : "bg-gradient-to-br from-amber-500/15 via-rose-500/10 to-purple-500/10 border-amber-500/30 dark:border-amber-400/20 bg-white/80 dark:bg-slate-900/80"
@@ -761,7 +761,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
       </motion.div>
 
       {/* PASEK FILTRÓW, WYSZUKIWARKI I WIDOKÓW */}
-      <div className="glass-card flex items-center justify-between gap-2.5 flex-wrap bg-white/85 dark:bg-slate-900/90 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm backdrop-blur-md">
+      <div className="flex items-center justify-between gap-2.5 flex-wrap bg-white/95 dark:bg-slate-900/75 p-3 rounded-2xl border border-slate-200/60 dark:border-white/[0.07] shadow-[0_8px_20px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md">
         {/* Wyszukiwarka */}
         <div className="flex-1 min-w-[200px] relative flex items-center">
           <Search size={14} className="absolute left-3 text-slate-400" />

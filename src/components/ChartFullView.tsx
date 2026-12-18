@@ -87,10 +87,10 @@ export default function ChartFullView({ settings,
  setShowLoopSimulation(!showLoopSimulation);
  }}
  className={cn(
- "flex-1 flex justify-center items-center gap-1.5 py-2.5 rounded-xl text-[10px] font-black uppercase transition-all tracking-tight border",
+ "flex-1 flex justify-center items-center gap-1.5 py-2.5 rounded-full text-[10px] font-black uppercase transition-colors tracking-tight cursor-pointer active:scale-95",
  showLoopSimulation
- ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 shadow-sm"
- : "bg-white/50 text-slate-400 border-slate-200/50 dark:bg-slate-800/50 dark:border-slate-700/50",
+ ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+ : "bg-slate-200/60 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400",
  )}
  >
  <Activity size={14} />
@@ -104,10 +104,10 @@ export default function ChartFullView({ settings,
  setShowMLPrediction(!showMLPrediction);
  }}
  className={cn(
- "flex-1 flex justify-center items-center gap-1.5 py-2.5 rounded-xl text-[10px] font-black uppercase transition-all tracking-tight border",
+ "flex-1 flex justify-center items-center gap-1.5 py-2.5 rounded-full text-[10px] font-black uppercase transition-colors tracking-tight cursor-pointer active:scale-95",
  showMLPrediction
- ? "bg-accent-500/10 text-accent-600 border-accent-500/20 shadow-sm"
- : "bg-white/50 text-slate-400 border-slate-200/50 dark:bg-slate-800/50 dark:border-slate-700/50",
+ ? "bg-accent-500/15 text-accent-600 dark:text-accent-400"
+ : "bg-slate-200/60 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400",
  )}
  >
  <GlikoSenseIcon size={14} isAnalyzing={showMLPrediction} />
@@ -121,10 +121,10 @@ export default function ChartFullView({ settings,
  setShowBasal(!showBasal);
  }}
  className={cn(
- "flex-1 flex justify-center items-center gap-1.5 py-2.5 rounded-xl text-[10px] font-black uppercase transition-all tracking-tight border",
+ "flex-1 flex justify-center items-center gap-1.5 py-2.5 rounded-full text-[10px] font-black uppercase transition-colors tracking-tight cursor-pointer active:scale-95",
  showBasal
- ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20 shadow-sm"
- : "bg-white/50 text-slate-400 border-slate-200/50 dark:bg-slate-800/50 dark:border-slate-700/50",
+ ? "bg-sky-500/15 text-sky-600 dark:text-sky-400"
+ : "bg-slate-200/60 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400",
  )}
  >
  <Waves size={14} />
@@ -133,7 +133,7 @@ export default function ChartFullView({ settings,
  </div>
  </div>
 
- <div className="flex-1 w-full bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-xl border border-slate-200/50 dark:border-slate-800/50 flex flex-col relative min-h-[400px] glass-target">
+ <div className="flex-1 w-full bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-3.5 sm:p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border border-slate-200/60 dark:border-white/[0.07] flex flex-col relative min-h-[400px] glass-target">
  <div className="flex-1 w-full relative min-h-0 h-full">
  <GlucoseChart
  hours={range}

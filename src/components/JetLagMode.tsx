@@ -71,26 +71,26 @@ Zasady formatowania:
   };
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto pb-20">
-      {/* Sticky Header */}
-      <div className="p-4 sm:p-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20 backdrop-blur-md">
-        <div className="max-w-3xl mx-auto flex items-center justify-between">
+    <div className="flex flex-col text-slate-900 dark:text-slate-100 pb-24 max-w-3xl mx-auto w-full space-y-5">
+      {/* Header */}
+      <div className="p-5 sm:p-6 bg-white/95 dark:bg-slate-900/75 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             {onClose && (
               <button
                 type="button"
                 onClick={onClose}
-                className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                className="w-9 h-9 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                 title="Wróć"
               >
-                <ChevronLeft size={20} />
+                <ChevronLeft size={18} />
               </button>
             )}
-            <div className="w-11 h-11 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-              <Plane size={22} />
+            <div className="w-10 h-10 rounded-2xl bg-accent-500/10 flex items-center justify-center text-accent-600 dark:text-accent-400 shrink-0">
+              <Plane size={20} />
             </div>
             <div className="text-left">
-              <h1 className="text-lg sm:text-xl font-black tracking-tight">{t('auto.jet_lag_mode', { defaultValue: 'Asystent Podróży (Jet-Lag)' })}</h1>
+              <h1 className="text-base sm:text-lg font-black tracking-tight">{t('auto.jet_lag_mode', { defaultValue: 'Asystent Podróży (Jet-Lag)' })}</h1>
               <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
                 {t('auto.asystent_podróży_i_zmiany_stref_cza', { defaultValue: 'Planowanie dawek insuliny i zmiany stref czasowych' })}
               </p>
@@ -99,9 +99,9 @@ Zasady formatowania:
         </div>
       </div>
 
-      <div className="p-4 sm:p-6 max-w-3xl mx-auto w-full space-y-6">
+      <div className="w-full space-y-5">
         {/* Intro Card */}
-        <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm text-left">
+        <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left">
           <div className="flex items-start gap-4">
             <div className="mt-1 p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
               <ShieldCheck size={22} />
@@ -122,7 +122,7 @@ Zasady formatowania:
         {/* Quick Presets */}
         <div className="space-y-2 text-left">
           <label className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5 ml-1">
-            <Compass size={14} className="text-indigo-500" />
+            <Compass size={14} className="text-accent-500" />
             Szybkie szablony tras:
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -135,7 +135,7 @@ Zasady formatowania:
                   setToLocation(p.to);
                   setDepartureTime(p.time);
                 }}
-                className="p-3 bg-white dark:bg-slate-900 hover:border-indigo-400 dark:hover:border-indigo-600 border border-slate-200 dark:border-slate-800 rounded-2xl text-[11px] font-bold text-slate-700 dark:text-slate-300 transition-all text-left flex items-center justify-between active:scale-[0.98]"
+                className="p-3 bg-white/95 dark:bg-slate-900/75 hover:border-accent-400 dark:hover:border-accent-500 border border-slate-200/60 dark:border-white/[0.07] rounded-2xl text-[11px] font-bold text-slate-700 dark:text-slate-300 transition-all text-left flex items-center justify-between active:scale-[0.98] cursor-pointer"
               >
                 <span>{p.label}</span>
               </button>
@@ -144,8 +144,8 @@ Zasady formatowania:
         </div>
 
         {/* Input Form */}
-        <div className="bg-white dark:bg-slate-900 p-5 sm:p-7 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm text-left space-y-4">
-          <h2 className="font-black text-sm uppercase tracking-wide flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+        <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-7 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left space-y-4">
+          <h2 className="font-black text-sm uppercase tracking-wide flex items-center gap-2 text-accent-600 dark:text-accent-400">
             <MapPin size={16} />
             {t('auto.szczegóły_lotu', { defaultValue: 'Szczegóły Twojej podróży' })}
           </h2>
@@ -229,7 +229,7 @@ Zasady formatowania:
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-xl text-left space-y-4 animate-in fade-in"
+            className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border border-slate-200 dark:border-slate-800 shadow-xl text-left space-y-4 animate-in fade-in"
           >
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-base font-black flex items-center gap-2.5 text-indigo-600 dark:text-indigo-400 uppercase tracking-tight">

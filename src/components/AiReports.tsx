@@ -4,7 +4,7 @@ import { useLogsStore } from "../stores/useLogsStore";
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { LogEntry, UserSettings } from '../types';
-import { MessageSquare, Calculator, History, TrendingUp, Activity, Loader2, Calendar, Trash2, Plane } from 'lucide-react';
+import { MessageSquare, Calculator, History, TrendingUp, Activity, Loader2, Calendar, Trash2, Plane, AlertTriangle } from 'lucide-react';
 import { db } from '../lib/firebase';
 import SwipeableItem from './SwipeableItem';
 import { collection, addDoc, doc, deleteDoc } from 'firebase/firestore';
@@ -17,6 +17,7 @@ import MLAnalysisWidget from './MLAnalysisWidget';
 import InfusionPerformanceWidget from './InfusionPerformanceWidget';
 import InsulinDetectiveAlert from './InsulinDetectiveAlert';
 import AGPReport from './AGPReport';
+import EmptyStateIllustration from './common/EmptyStateIllustration';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
@@ -186,7 +187,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  
  {/* Glucose Trend Chart - Theme-Compliant & Redesigned */}
  {chartData.length > 0 && stats30d && (
- <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] p-5 sm:p-6 shadow-sm transition-colors">
+ <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors">
  <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
  <div className="flex items-center gap-2.5">
  <div className="p-2.5 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-2xl border border-indigo-500/20">
@@ -380,93 +381,69 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </div>
  )}
 
- <div className="relative p-6 sm:p-7 rounded-[2.5rem] shadow-2xl text-center flex flex-col gap-5 overflow-hidden border border-indigo-500/20 dark:border-indigo-500/30">
- <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-transparent to-purple-500/10 dark:from-indigo-500/20 dark:to-purple-500/20 backdrop-blur-3xl z-0" />
- <div className="absolute inset-0 bg-white/60 dark:bg-slate-900/80 -z-10" />
- <div className="absolute -top-10 -right-10 opacity-10 blur-xl pointer-events-none">
- <GlikoSenseIcon size={150} isAnalyzing={true} />
+ <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border border-slate-200/60 dark:border-white/[0.07] flex flex-col gap-5 transition-colors">
+ <div className="flex items-center justify-between gap-3">
+ <div className="flex items-center gap-3">
+ <div className="w-10 h-10 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-2xl border border-accent-500/20 flex items-center justify-center shrink-0">
+ <GlikoSenseIcon size={20} isAnalyzing={loading} />
  </div>
- <div className="relative z-10 pt-2">
- <h2 className="text-3xl font-black mb-1 bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 text-transparent bg-clip-text tracking-tighter">{t('auto.raport', { defaultValue: 'Raport' })}</h2>
- <p className="text-slate-600 dark:text-slate-300 text-[10px] font-black tracking-widest uppercase opacity-80">{t('auto.inteligentna_analiza_glikemii', { defaultValue: 'Inteligentna analiza glikemii' })}</p>
+ <div>
+ <h2 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">{t('auto.raport', { defaultValue: 'Raport' })}</h2>
+ <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500">{t('auto.inteligentna_analiza_glikemii', { defaultValue: 'Inteligentna analiza glikemii' })}</p>
+ </div>
+ </div>
  </div>
 
- <div className="grid gap-4 relative z-10">
- <motion.button 
+ <div className="grid gap-3">
+ <button
  disabled={loading}
  onClick={() => generateReport('master')}
- whileHover={{ scale: 1.02 }}
- whileTap={{ scale: 0.95 }}
- animate={loading ? {} : {
- boxShadow: ["0px 0px 0px 0px rgba(99,102,241,0)", "0px 0px 30px 10px rgba(99,102,241,0.3)", "0px 0px 0px 0px rgba(99,102,241,0)"]
- }}
- transition={{ repeat: Infinity, duration: 2.5 }}
- className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white py-6 rounded-2xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 disabled:opacity-50 relative overflow-hidden shadow-lg border border-white/10"
+ className="w-full bg-accent-600 hover:bg-accent-500 active:scale-[0.98] text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
  >
- {loading ? <Loader2 className="animate-spin" /> : <GlikoSenseIcon size={24} isAnalyzing={true} className="text-white drop-shadow-md" />}
+ {loading ? <Loader2 className="animate-spin" size={18} /> : <GlikoSenseIcon size={18} isAnalyzing={true} className="text-white" />}
+ <span>{t('auto.wygeneruj_raport_kompletny', { defaultValue: 'Wygeneruj Raport Kompletny' })}</span>
+ </button>
  
- <span className="drop-shadow-md">{t('auto.wygeneruj_raport_kompletny', { defaultValue: 'Wygeneruj Raport Kompletny' })}</span>
- 
- {!loading && (
- <motion.div 
- animate={{ x: ['-100%', '200%'] }}
- transition={{ repeat: Infinity, duration: 2, ease: 'linear', repeatDelay: 4 }}
- className="absolute top-0 left-0 w-1/3 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12"
- />
- )}
- </motion.button>
- 
- <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
- <motion.button 
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+ <button
  disabled={loading}
  onClick={() => generateReport('day')}
- whileHover={{ scale: 1.02 }}
- whileTap={{ scale: 0.95 }}
- className="bg-white dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700 shadow-sm disabled:opacity-50 hover:bg-slate-50 dark:hover:bg-slate-800"
+ className="bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-slate-200/60 dark:border-white/[0.06] disabled:opacity-50 transition-all cursor-pointer"
  >
- <Calendar size={16} className="text-indigo-500" />
- 
+ <Calendar size={15} className="text-accent-500" />
  {t('auto.raport_dzienny', { defaultValue: 'Raport Dzienny' })}
- </motion.button>
+ </button>
 
- <motion.button 
+ <button
  onClick={() => setShowAGP(true)}
- whileHover={{ scale: 1.02 }}
- whileTap={{ scale: 0.95 }}
- className="bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-indigo-200 dark:border-indigo-800 shadow-sm overflow-hidden hover:bg-indigo-100 dark:hover:bg-indigo-900/40"
+ className="bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-slate-200/60 dark:border-white/[0.06] transition-all cursor-pointer"
  >
- <Activity size={16} />
- 
+ <Activity size={15} className="text-emerald-500" />
  {t('auto.wykres_agp_kliniczny', { defaultValue: 'Wykres AGP (Kliniczny)' })}
- </motion.button>
+ </button>
 
- <motion.button 
+ <button
  disabled={loading}
  onClick={() => setTab && setTab('insulin_detective')}
- whileHover={{ scale: 1.02 }}
- whileTap={{ scale: 0.95 }}
- className="bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-rose-200 dark:border-rose-800 shadow-sm overflow-hidden hover:bg-rose-100 dark:hover:bg-rose-900/40"
+ className="bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-slate-200/60 dark:border-white/[0.06] disabled:opacity-50 transition-all cursor-pointer"
  >
- <span>⚠️</span>
- 
+ <AlertTriangle size={15} className="text-rose-500" />
  {t('auto.insulina_nie_działa', { defaultValue: i18n.t('auto.insulina_nie_dziala', { defaultValue: "Insulina nie działa?" }) })}
- </motion.button>
+ </button>
 
- <motion.button 
+ <button
  disabled={loading}
  onClick={() => setTab && setTab('travel')}
- whileHover={{ scale: 1.02 }}
- whileTap={{ scale: 0.95 }}
- className="bg-sky-50 dark:bg-sky-900/20 text-sky-700 dark:text-sky-300 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-sky-200 dark:border-sky-800 shadow-sm overflow-hidden hover:bg-sky-100 dark:hover:bg-sky-900/40"
+ className="bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border border-slate-200/60 dark:border-white/[0.06] disabled:opacity-50 transition-all cursor-pointer"
  >
- <Plane size={16} />
+ <Plane size={15} className="text-sky-500" />
  {t('auto.jet_lag_mode', { defaultValue: 'Asystent Podróży' })}
- </motion.button>
+ </button>
  </div>
  
- <p className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-tighter">{t('auto.analiza_obejmuje_trendy_posiłki_wzo', { defaultValue: i18n.t('auto.analiza_obejmuje_trendy_p', { defaultValue: "Analiza obejmuje: trendy, posiłki, wzorce i hba1c" }) })}</p>
- <div className="mt-4 p-3 bg-rose-50/50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-900/50 backdrop-blur-sm">
- <p className="text-[10px] font-black text-rose-600 dark:text-rose-400 text-center uppercase tracking-widest leading-relaxed">
+ <p className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-tight text-center">{t('auto.analiza_obejmuje_trendy_posiłki_wzo', { defaultValue: i18n.t('auto.analiza_obejmuje_trendy_p', { defaultValue: "Analiza obejmuje: trendy, posiłki, wzorce i hba1c" }) })}</p>
+ <div className="p-3 bg-slate-100/70 dark:bg-slate-800/50 rounded-2xl border border-slate-200/60 dark:border-white/[0.06]">
+ <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 text-center uppercase tracking-wider leading-relaxed">
  {t('ai_medical_disclaimer', { defaultValue: "Uwaga: O zmianie dawek insuliny decyduje lekarz." })}
  </p>
  </div>
@@ -488,7 +465,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  }
  }}
  >
- <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm transition-all mb-2 cursor-pointer glass-target" onClick={() => setActiveReport(activeReport === report.id ? null : report.id)}>
+ <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 border border-slate-200/60 dark:border-white/[0.07] transition-colors cursor-pointer glass-target" onClick={() => setActiveReport(activeReport === report.id ? null : report.id)}>
  <div className="flex justify-between items-center">
  <div className="flex flex-col">
  <span className="text-[9px] font-black text-accent-600 dark:text-accent-400 uppercase tracking-widest">{report.type}</span>
@@ -520,11 +497,9 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </SwipeableItem>
  ))}
  {reports.length === 0 && !loading && (
- <div className="flex flex-col items-center justify-center py-20 bg-gradient-to-b from-slate-50/50 to-slate-100/50 dark:from-slate-800/10 dark:to-slate-900/10 rounded-[2.5rem] border-2 border-dashed border-slate-200/60 dark:border-slate-800/60 opacity-90 backdrop-blur-sm">
- <div className="w-16 h-16 rounded-[2rem] bg-indigo-50/50 dark:bg-indigo-900/20 flex items-center justify-center mb-4 shadow-inner ring-1 ring-indigo-100 dark:ring-indigo-800/50">
- <span className="text-2xl opacity-80">🤖</span>
- </div>
- <p className="text-[11px] font-black text-indigo-400 dark:text-indigo-400/80 uppercase tracking-widest text-center">
+ <div className="flex flex-col items-center justify-center py-16 bg-white/60 dark:bg-slate-900/40 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] backdrop-blur-sm">
+ <EmptyStateIllustration variant="reports" className="mb-4" />
+ <p className="text-[11px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest text-center">
  
  {t('auto.brak_raportów', { defaultValue: i18n.t('auto.brak_raportow', { defaultValue: "Brak raportów" }) })}
  </p>

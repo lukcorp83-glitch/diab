@@ -44,6 +44,7 @@ export const ACCESSORIES: PetAccessory[] = [
   { id: 'crown', name: "Korona", namePl: "Korona", nameEn: "Crown", icon: '👑', imageUrl: 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Crown.png', price: 500 },
   { id: 'scarf', name: "Szalik", namePl: "Szalik", nameEn: "Scarf", icon: '🧣', imageUrl: 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Scarf.png', price: 100 },
   { id: 'ribbon', name: "Kokarda", namePl: "Kokarda", nameEn: "Bow", icon: '🎀', imageUrl: 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Ribbon.png', price: 75 },
+  { id: 'backpack', name: "Plecak", namePl: "Plecak", nameEn: "Backpack", icon: '🎒', imageUrl: '', price: 140 },
   { id: 'magic_wand', name: i18n.t('auto.rozdzka', { defaultValue: i18n.t('auto.rozdzka', { defaultValue: "Różdżka" }) }), icon: '🪄', imageUrl: 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Magic%20Wand.png', price: 300 },
   { id: 'shield', name: "Tarcza", namePl: "Tarcza", nameEn: "Shield", icon: '🛡️', imageUrl: 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Shield.png', price: 400 },
   { id: 'balloon', name: "Balon", namePl: "Balon", nameEn: "Balloon", icon: '🎈', imageUrl: 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Balloon.png', price: 50 },
@@ -61,7 +62,7 @@ export interface PetBackground {
 }
 
 export const BACKGROUNDS: PetBackground[] = [
-  { id: 'room', name: i18n.t('auto.pokoj', { defaultValue: i18n.t('auto.pokoj', { defaultValue: "Pokój" }) }), icon: '🏠', gradient: 'from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900', price: 0 },
+  { id: 'room', name: i18n.t('auto.pokoj', { defaultValue: i18n.t('auto.pokoj', { defaultValue: "Pokój" }) }), icon: '🏠', gradient: 'from-amber-50 via-orange-50/70 to-amber-100/80 dark:from-indigo-950/55 dark:via-slate-900 dark:to-slate-950', price: 0 },
   { id: 'forest', name: "Las", namePl: "Las", nameEn: "Forest", icon: '🌲', gradient: 'from-emerald-50 to-green-100 dark:from-emerald-900/40 dark:to-green-900/20', price: 300 },
   { id: 'space', name: "Kosmos", namePl: "Kosmos", nameEn: "Cosmos", icon: '🚀', gradient: 'from-indigo-900 to-slate-900 dark:from-indigo-950 dark:to-black', price: 750 },
   { id: 'beach', name: i18n.t('auto.plaza', { defaultValue: i18n.t('auto.plaza', { defaultValue: "Plaża" }) }), icon: '🏖️', gradient: 'from-sky-100 to-amber-50 dark:from-sky-900/30 dark:to-amber-900/20', price: 500 },

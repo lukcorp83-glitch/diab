@@ -32,6 +32,8 @@ import { FloatingTrendArrow } from '../GlikoWidget';
 import ShortcutsWidget from './widgets/ShortcutsWidget';
 import MedicationsWidget from '../MedicationsWidget';
 import QuickActionsDock from './QuickActionsDock';
+import VirtualPet from '../VirtualPet';
+import i18n from '../../i18n';
 import { useAppStore } from '../../stores/useAppStore';
 
 interface DashboardV2Props {
@@ -254,7 +256,7 @@ export default function DashboardV2({
     isGlass
       ? 'backdrop-blur-xl bg-white/75 dark:bg-slate-900/55 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.16),0_3px_8px_-3px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.09)]'
       : isMaterial
-        ? 'bg-white/95 dark:bg-slate-900/80 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.15),0_3px_8px_-3px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.08)]'
+        ? 'bg-[color-mix(in_srgb,var(--app-accent-100)_42%,white)] dark:bg-[color-mix(in_srgb,var(--app-accent-950)_36%,#16181f)] shadow-[0_6px_18px_-8px_rgba(15,23,42,0.12),0_2px_6px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.06)]'
         : 'bg-white/95 dark:bg-slate-900/75 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.15),0_3px_8px_-3px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.08)]'
   );
   const interactiveCardSurface = cn(
@@ -619,17 +621,43 @@ export default function DashboardV2({
           </div>
         </div>
 
-        {/* Pełny, czytelny GlucoseChart z aplikacji */}
+        {/* Pełny, czytelny GlucoseChart z aplikacji lub pusty stan dla nowych użytkowników */}
         <div className="w-full">
-          <GlucoseChart
-            hours={rangeHours}
-            targetMin={targetMin}
-            targetMax={targetMax}
-            theme={settings.theme || 'system'}
-            settings={settings}
-            showMLPrediction={showMLPrediction}
-            pumpStatus={pumpStatus}
-          />
+          {glucosePoints.length > 0 ? (
+            <GlucoseChart
+              hours={rangeHours}
+              targetMin={targetMin}
+              targetMax={targetMax}
+              theme={settings.theme || 'system'}
+              settings={settings}
+              showMLPrediction={showMLPrediction}
+              pumpStatus={pumpStatus}
+            />
+          ) : (
+            <div className="py-10 px-4 rounded-2xl border border-dashed border-slate-200/80 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] flex flex-col items-center justify-center text-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-accent-500/15 text-accent-500 flex items-center justify-center">
+                <Activity size={20} />
+              </div>
+              <div className="max-w-xs space-y-1">
+                <p className="text-sm font-black text-slate-800 dark:text-white">
+                  {i18n.t('dashboard_v2.no_glucose_title', { defaultValue: 'Brak odczytów w tym oknie' })}
+                </p>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {i18n.t('dashboard_v2.no_glucose_desc', { defaultValue: 'Połącz Nightscout, xDrip+ lub nasłuch powiadomień, aby zobaczyć wykres glikemii na żywo.' })}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  Haptics.light();
+                  setTab('profile');
+                }}
+                className="px-4 py-2 rounded-full bg-accent-500 hover:bg-accent-600 text-white text-[11px] font-black uppercase tracking-wider shadow-sm active:scale-95 transition-all cursor-pointer"
+              >
+                {i18n.t('dashboard_v2.connect_btn', { defaultValue: 'Połącz Nightscout / xDrip+' })}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Przesuwany suwak osi czasu */}
@@ -1112,6 +1140,22 @@ export default function DashboardV2({
             isEditingLayout={false}
             size="2x1"
             borderless
+          />
+        </motion.div>
+      )}
+
+      {/* 7. ZWIERZAK (tylko w Trybie Dziecka) */}
+      {settings.childMode && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.18 }}
+        >
+          <VirtualPet
+            user={user}
+            glucose={lastG ? Math.round(lastG.value) : null}
+            setTab={setTab}
+            embedded={true}
           />
         </motion.div>
       )}

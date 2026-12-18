@@ -4,6 +4,7 @@ import { getEffectiveUid, cn } from "../lib/utils";
 import { createPortal } from "react-dom";
 import QRCode from "react-qr-code";
 import ModernQRCard from "./ModernQRCard";
+import BottomSheet from "./common/BottomSheet";
 import { Html5Qrcode } from "html5-qrcode";
 import {
  Share2,
@@ -723,28 +724,19 @@ export default function DevicePairing({
  </div>
  </div>
 
- {createPortal(
- <AnimatePresence>
- {showExport && (
- <motion.div
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[100] flex items-end sm:items-center justify-center p-4 bg-black/60"
+ <BottomSheet
+ isOpen={showExport}
+ onClose={() => setShowExport(false)}
+ maxWidthClass="max-w-sm"
+ zIndexClass="z-[100]"
+ className="relative"
  >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-50 dark:bg-slate-900 rounded-[3rem] p-8 pb-12 w-full max-w-sm flex flex-col items-center relative shadow-2xl border border-slate-200 dark:border-slate-800 will-change-transform"
- >
+ <div className="flex flex-col items-center">
  <button
  onClick={() => setShowExport(false)}
- className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-700 transition-colors"
+ className="absolute top-5 right-5 p-2 bg-slate-200/80 dark:bg-slate-800 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
  >
- <X size={20} />
+ <X size={18} />
  </button>
  <h3 className="text-xl font-black dark:text-white mb-2 self-start">
  
@@ -757,40 +749,27 @@ export default function DevicePairing({
  <ModernQRCard value={qrPayload} />
  <button
  onClick={handleCopy}
- className="w-full flex items-center justify-center gap-2 py-4 bg-accent-600 text-white rounded-[2rem] font-black text-[12px] uppercase active:scale-95 transition-all shadow-xl"
+ className="w-full flex items-center justify-center gap-2 py-4 bg-accent-600 hover:bg-accent-500 text-white rounded-2xl font-black text-[12px] uppercase active:scale-95 transition-all shadow-lg shadow-accent-600/20 cursor-pointer"
  >
  {copied ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
  {copied ? "Skopiowano!" : "Kopiuj jako tekst"}
  </button>
- </motion.div>
- </motion.div>
- )}
- </AnimatePresence>,
- document.body,
- )}
+ </div>
+ </BottomSheet>
 
- {createPortal(
- <AnimatePresence>
- {showImport && (
- <motion.div
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[100] flex items-end sm:items-center justify-center p-4 bg-black/60 overflow-y-auto"
+ <BottomSheet
+ isOpen={showImport}
+ onClose={() => setShowImport(false)}
+ maxWidthClass="max-w-sm"
+ zIndexClass="z-[100]"
+ className="max-h-[90vh] overflow-y-auto scrollbar-none relative"
  >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-50 dark:bg-slate-900 rounded-[3rem] p-8 pb-12 w-full max-w-sm flex flex-col items-center relative shadow-2xl border border-slate-200 dark:border-slate-800 will-change-transform my-auto"
- >
+ <div className="flex flex-col items-center">
  <button
  onClick={() => setShowImport(false)}
- className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-700 transition-colors"
+ className="absolute top-5 right-5 p-2 bg-slate-200/80 dark:bg-slate-800 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
  >
- <X size={20} />
+ <X size={18} />
  </button>
  <h3 className="text-xl font-black dark:text-white mb-2 self-start">
  
@@ -824,17 +803,13 @@ export default function DevicePairing({
  <button
  onClick={() => handleImportText()}
  disabled={isBlocked}
- className={`w-full mt-4 flex items-center justify-center gap-2 rounded-[2rem] py-4 font-black text-[12px] uppercase tracking-widest transition-all shadow-xl ${isBlocked ? "bg-slate-300 text-slate-500 dark:text-slate-400 cursor-not-allowed" : "bg-accent-600 text-white hover:bg-accent-700 active:scale-95"}`}
+ className={`w-full mt-4 flex items-center justify-center gap-2 rounded-2xl py-4 font-black text-[12px] uppercase tracking-widest transition-all shadow-lg ${isBlocked ? "bg-slate-300 text-slate-500 dark:text-slate-400 cursor-not-allowed" : "bg-accent-600 text-white hover:bg-accent-500 active:scale-95 cursor-pointer"}`}
  >
  {isBlocked ? "Blokada czasowa..." : i18n.t('auto.polacz_konta', { defaultValue: i18n.t('auto.polacz_konta', { defaultValue: "Połącz Konta" }) })}
  </button>
  </div>
- </motion.div>
- </motion.div>
- )}
- </AnimatePresence>,
- document.body,
- )}
+ </div>
+ </BottomSheet>
  </div>
  );
 }

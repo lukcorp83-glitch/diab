@@ -761,18 +761,18 @@ const saveInventoryItem = async () => {
       className="space-y-4"
     >
 
-      <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 dark:from-indigo-500/20 dark:to-purple-500/20 rounded-[2.5rem] p-6 border border-indigo-200/50 dark:border-indigo-500/20 shadow-xl backdrop-blur-sm">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-indigo-500 text-white rounded-2xl shadow-lg shadow-indigo-500/20">
-              <Sparkles size={20} />
+      <div className="bg-slate-100/80 dark:bg-slate-900/70 rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-white/[0.08]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2 bg-accent-500/15 text-accent-500 rounded-xl shrink-0">
+              <Sparkles size={17} />
             </div>
-            <div className="text-left">
-              <h3 className="text-sm font-black dark:text-white uppercase tracking-tight">
+            <div className="text-left min-w-0">
+              <h3 className="text-xs font-black dark:text-white uppercase tracking-tight truncate">
                 {t('auto.inteligentne_wykrywanie_wymian', { defaultValue: 'Inteligentne wykrywanie wymian' })}
               </h3>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">
-                {t('auto.automatycznie_pytaj_o_wymiane', { defaultValue: 'Automatycznie pytaj o wymianę sprzętu (potrącając zapasy), gdy wykryto duży skok insuliny lub lukę w CGM.' })}
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium leading-snug line-clamp-2">
+                {t('auto.automatycznie_pytaj_o_wymiane', { defaultValue: 'Automatycznie pytaj o wymianę sprzętu, gdy wykryto duży skok lub lukę w CGM.' })}
               </p>
             </div>
           </div>
@@ -791,7 +791,7 @@ const saveInventoryItem = async () => {
       </div>
  <div
  className={cn(
- "rounded-[2.5rem] p-6 border shadow-xl space-y-6 mt-4",
+ "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-5 mt-3",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",

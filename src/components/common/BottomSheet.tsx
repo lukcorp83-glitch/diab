@@ -11,8 +11,9 @@ interface BottomSheetProps {
   className?: string;
   maxWidthClass?: string;
   zIndexClass?: string;
-  variant?: 'glass' | 'solid';
+  variant?: 'surface' | 'glass' | 'solid';
   noPadding?: boolean;
+  fullScreenOnMobile?: boolean;
 }
 
 /**
@@ -28,8 +29,9 @@ export default function BottomSheet({
   className,
   maxWidthClass = 'max-w-md',
   zIndexClass = 'z-[100]',
-  variant = 'glass',
+  variant = 'surface',
   noPadding = false,
+  fullScreenOnMobile = false,
 }: BottomSheetProps) {
   const dragControls = useDragControls();
   const [mounted, setMounted] = React.useState(false);
@@ -50,7 +52,8 @@ export default function BottomSheet({
           transition={{ duration: 0.18 }}
           onClick={onClose}
           className={cn(
-            'fixed inset-0 pt-safe pb-safe flex items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-md p-2 sm:p-4',
+            'fixed inset-0 flex items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-md',
+            fullScreenOnMobile ? 'p-0 sm:p-4' : 'pt-safe pb-safe p-2 sm:p-4',
             zIndexClass
           )}
         >
@@ -72,11 +75,16 @@ export default function BottomSheet({
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              'w-full rounded-t-[2.5rem] sm:rounded-[3rem] shadow-2xl overflow-hidden',
+              'w-full shadow-2xl overflow-hidden',
+              fullScreenOnMobile
+                ? 'h-[100dvh] sm:h-auto sm:max-h-[88vh] rounded-none sm:rounded-[2.5rem] pt-safe pb-safe flex flex-col'
+                : 'rounded-t-[2.25rem] sm:rounded-[2.5rem]',
               variant === 'glass'
                 ? 'glass border border-white/20 dark:border-white/10'
-                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800',
-              !noPadding && 'p-6 sm:p-10',
+                : variant === 'solid'
+                  ? 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
+                  : 'bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07]',
+              !noPadding && 'p-5 sm:p-7',
               maxWidthClass,
               className
             )}

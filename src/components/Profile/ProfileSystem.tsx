@@ -106,7 +106,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* Follower Mode (Tryb Obserwatora) */}
  <div
  className={cn(
- "rounded-[2.5rem] p-6 border shadow-xl space-y-4",
+ "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
@@ -170,7 +170,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* System & Experience Section */}
  <div
  className={cn(
- "rounded-[2.5rem] p-6 border shadow-xl space-y-4",
+ "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
@@ -639,7 +639,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* Visual Appearance Cards */}
  <div
  className={cn(
- "p-6 rounded-[2.5rem] border space-y-6",
+ "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-5",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
@@ -976,7 +976,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* Program Testów Beta OTA */}
  <div
  className={cn(
- "p-6 rounded-[2.5rem] border space-y-4 mt-4 transition-all relative overflow-hidden",
+ "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-4 mt-4 transition-all relative overflow-hidden",
  settings.betaProgram
  ? "bg-gradient-to-br from-pink-500/10 via-rose-500/5 to-amber-500/10 border-pink-500/40 dark:border-pink-500/30 shadow-lg shadow-pink-500/5"
  : settings.glassmorphismEnabled
@@ -1415,7 +1415,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {/* Logout Card */}
- <div className="bg-rose-500/10 p-8 rounded-[2.5rem] border border-rose-500/20 text-center space-y-4 shadow-xl">
+ <div className="bg-rose-500/10 p-5 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border border-rose-500/20 text-center space-y-4 shadow-xl">
  <div className="w-16 h-16 bg-rose-500 text-white rounded-[1.5rem] flex items-center justify-center mx-auto shadow-[0_10px_40px_-10px_rgba(244,63,94,0.5)]">
  <LogOut size={32} />
  </div>
@@ -1441,7 +1441,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
        {/* Version History */}
       <div
         className={cn(
-          "rounded-[2.5rem] p-8 border shadow-sm opacity-60 hover:opacity-100 transition-opacity",
+          "rounded-[1.75rem] sm:rounded-[2.25rem] p-5 sm:p-6 border shadow-sm opacity-60 hover:opacity-100 transition-opacity",
           settings.glassmorphismEnabled
             ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
             : "bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-800"

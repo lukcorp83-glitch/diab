@@ -36,6 +36,7 @@ import { toast } from 'react-hot-toast';
 import { NotificationBridge } from '../lib/notificationBridge';
 import PixelSwitch from './common/PixelSwitch';
 import SegmentedButton from './common/SegmentedButton';
+import EmptyStateIllustration from './common/EmptyStateIllustration';
 import { useBackButton } from '../hooks/useBackButton';
 
 interface AppNotification {
@@ -558,11 +559,9 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
 
                     <div className="flex-1 overflow-y-auto p-4 space-y-3">
                       {notifications.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center p-10 mt-4 mx-2 bg-gradient-to-b from-slate-50/50 to-slate-100/50 dark:from-slate-800/20 dark:to-slate-900/20 rounded-[2.5rem] border-2 border-dashed border-slate-200/60 dark:border-slate-800/60 opacity-90 backdrop-blur-sm">
-                          <div className="w-14 h-14 rounded-2xl bg-indigo-50/50 dark:bg-indigo-900/20 flex items-center justify-center mb-3 shadow-inner ring-1 ring-indigo-100 dark:ring-indigo-800/50">
-                            <Bell size={22} className="text-indigo-400" />
-                          </div>
-                          <p className="text-[11px] font-black text-indigo-400 uppercase tracking-widest text-center">
+                        <div className="flex flex-col items-center justify-center p-10 mt-4 mx-2 bg-white/60 dark:bg-slate-900/40 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] backdrop-blur-sm">
+                          <EmptyStateIllustration variant="notifications" className="w-16 h-16 rounded-2xl mb-3" />
+                          <p className="text-[11px] font-black text-accent-500 uppercase tracking-widest text-center">
                             {t('auto.brak_powiadomień', { defaultValue: 'Brak powiadomień' })}
                           </p>
                           <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 mt-1 text-center max-w-[200px]">

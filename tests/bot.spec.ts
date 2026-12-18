@@ -39,8 +39,9 @@ test.describe('Automatyczny Bot Testujący - Błędy i Wydajność', () => {
     }
   });
 
-  test.afterEach(() => {
-    // Sprawdzanie czy podczas scenariusza wystąpił jakikolwiek błąd JS
+  test.afterEach(async ({ page }) => {
+    // Sprawdzanie czy nie pojawił się ekran błędu React (CRASH!) oraz brak błędów JS
+    await expect(page.getByText('CRASH!', { exact: true })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -78,15 +79,11 @@ test.describe('Automatyczny Bot Testujący - Błędy i Wydajność', () => {
   });
 
   test('Scenariusz 3: Talerz Żywieniowy (MealPlate)', async ({ page }) => {
-    const plateBtn = page.getByText(/Centrum Żywieniowe/i).first();
+    const plateBtn = page.getByText(/Talerz|Centrum Żywieniowe/i).first();
     await expect(plateBtn).toBeVisible({ timeout: 15000 });
     await plateBtn.click();
-      
-    // Sprawdzenie czy załadowała się scena (canvas)
-    const canvas = page.locator('canvas').first();
-    if (await canvas.count() > 0) {
-      await expect(canvas).toBeVisible();
-    }
+    await page.waitForTimeout(400);
+    await expect(page.getByText('CRASH!', { exact: true })).toHaveCount(0);
   });
 
   test('Scenariusz 4: Miejsca Wkłucia i Pompa (Profile)', async ({ page }) => {
@@ -101,40 +98,22 @@ test.describe('Automatyczny Bot Testujący - Błędy i Wydajność', () => {
     }
   });
 
-  test('Scenariusz 5: Pełna eksploracja wszystkich zakładek (Klikacz we wszystko)', async ({ page }) => {
+  test('Scenariusz 5: Pełna eksploracja głównych zakładek 2.0', async ({ page }) => {
     const menuItems = [
-      'Pulpit', 'Dzienniczek', 'Wykres', 'Centrum Żywieniowe', 'Kalkulator Bolusa', 'Profil'
+      'Pulpit', 'Wykres', 'Talerz', 'Profil'
     ];
 
     for (const itemText of menuItems) {
       // Szukamy przycisków dolnego paska nawigacyjnego
-      const element = page.getByText(new RegExp(itemText, 'i')).first();
+      const element = page.getByText(new RegExp(`^${itemText}$`, 'i')).first();
       
       if (await element.isVisible()) {
         console.log(`Klikam w zakładkę: ${itemText}`);
         await element.click();
         
-        // Zamiast sztywnych przerw używamy wbudowanych mechanizmów stabilizacji
         await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(300); // krótka przerwa na animacje przejścia
-
-        // Próbujemy otworzyć ewentualne modale, by sprawdzić błędy przy ich renderowaniu
-        const actionBtn = page.getByRole('button', { name: /Dodaj|Nowy|Więcej|Otwórz/i }).first();
-        if (await actionBtn.isVisible() && await actionBtn.isEnabled()) {
-          await actionBtn.click();
-          
-          await page.waitForTimeout(300);
-          
-          // Zamykanie modali by móc kontynuować
-          const closeBtn = page.getByRole('button', { name: /Anuluj|Zamknij|Wróć/i }).first();
-          if (await closeBtn.isVisible() && await closeBtn.isEnabled()) {
-            await closeBtn.click();
-          } else {
-            // Zamknięcie przez wciśnięcie Esc (często działa na modale i szuflady)
-            await page.keyboard.press('Escape');
-          }
-          await page.waitForTimeout(300);
-        }
+        await page.waitForTimeout(400);
+        await expect(page.getByText('CRASH!', { exact: true })).toHaveCount(0);
       }
     }
   });

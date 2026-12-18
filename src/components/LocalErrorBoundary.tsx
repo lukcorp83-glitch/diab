@@ -2,19 +2,20 @@ import React, { Component, ReactNode } from "react";
 import i18n from "../i18n";
 
 interface Props { children: ReactNode; fallback?: ReactNode; }
-interface State { hasError: boolean; error: Error | null; }
+interface State { hasError: boolean; error: Error | null; componentStack: string; }
 
 export class LocalErrorBoundary extends Component<Props, State> {
- public state: State = { hasError: false, error: null };
+ public state: State = { hasError: false, error: null, componentStack: "" };
 
- public static getDerivedStateFromError(error: Error): State {
+ public static getDerivedStateFromError(error: Error): Partial<State> {
  return { hasError: true, error };
  }
 
  public componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
  console.error("Uncaught error:", error, errorInfo);
+ this.setState({ componentStack: errorInfo?.componentStack || "" });
  try {
- localStorage.setItem("lastAppError", JSON.stringify({ message: error.message, stack: error.stack, time: new Date().toISOString() }));
+ localStorage.setItem("lastAppError", JSON.stringify({ message: error.message, stack: error.stack, componentStack: errorInfo?.componentStack, time: new Date().toISOString() }));
  } catch (e) {}
  }
 
@@ -27,6 +28,11 @@ export class LocalErrorBoundary extends Component<Props, State> {
  <p className="text-sm border border-white/50 p-4 bg-black/20 rounded-xl max-w-full break-words">
  {this.state.error?.message}
  </p>
+ {this.state.componentStack && (
+ <pre className="mt-3 text-[10px] leading-snug opacity-80 bg-black/25 p-3 rounded-xl max-w-full max-h-36 overflow-auto whitespace-pre-wrap">
+ {this.state.componentStack.trim().split('\n').slice(0, 4).join('\n')}
+ </pre>
+ )}
  <button 
  onClick={() => window.location.reload()}
  className="mt-6 px-6 py-3 bg-white text-rose-600 rounded-full font-black uppercase"

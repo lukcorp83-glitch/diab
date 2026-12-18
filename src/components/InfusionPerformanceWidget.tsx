@@ -43,15 +43,13 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 md:p-6 rounded-[2.5rem] shadow-xl border border-slate-200/60 dark:border-slate-800/80 relative overflow-hidden flex flex-col gap-4"
+      className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border border-slate-200/60 dark:border-white/[0.07] relative overflow-hidden flex flex-col gap-4 transition-colors"
     >
-      <div className="absolute -top-24 -right-24 w-60 h-60 bg-teal-500/10 dark:bg-teal-500/15 blur-[60px] rounded-full pointer-events-none" />
-
       {/* Header */}
       <div className="flex items-center justify-between z-10">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl shadow-lg shadow-teal-500/20 text-white flex items-center justify-center">
-            <Droplets size={20} className="fill-white/20" strokeWidth={2.5} />
+          <div className="w-10 h-10 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-2xl border border-accent-500/20 flex items-center justify-center shrink-0">
+            <Droplets size={18} strokeWidth={2.2} />
           </div>
           <div className="flex flex-col">
             <h3 className="text-base font-black text-slate-800 dark:text-white tracking-tight flex items-center gap-2">

@@ -1602,7 +1602,7 @@ export default function Profile({
                   "flex items-center justify-center shrink-0",
                   isMaterial
                     ? cn("w-9 h-9 rounded-xl", mTheme.iconBg, mTheme.iconColor)
-                    : cn("w-9 h-9 rounded-xl text-white shadow-sm", cat.color)
+                    : "w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-white/[0.08] text-slate-700 dark:text-slate-200"
                 )}
               >
                 {cat.icon}
@@ -1698,13 +1698,13 @@ export default function Profile({
                 "w-full h-32 flex flex-col p-4 transition-[transform,background-color,border-color,box-shadow] duration-200 relative overflow-hidden group select-none cursor-pointer",
                 isMaterial
                   ? cn(
-                      "rounded-[2rem] border-2 shadow-xs active:shadow-inner",
+                      "rounded-[2rem] border shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)]",
                       mTheme.bg,
                       mTheme.border
                     )
                   : settings.glassmorphismEnabled
-                  ? "rounded-[1.75rem] backdrop-blur-md bg-white/30 dark:bg-white/10 shadow-md border border-white/50 dark:border-white/10"
-                  : "rounded-[1.75rem] bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50",
+                  ? "rounded-[1.75rem] backdrop-blur-xl bg-white/75 dark:bg-slate-900/55 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.09)] border border-white/40 dark:border-white/[0.08]"
+                  : "rounded-[1.75rem] bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]",
                 !isEditingTiles &&
                   (isMaterial
                     ? "hover:brightness-95 dark:hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.96]"
@@ -3075,16 +3075,15 @@ export default function Profile({
              </div>
            </div>
 
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-20">
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 pb-20">
  <div
  className={cn(
- "group relative rounded-[2.5rem] p-6 border shadow-xl overflow-hidden",
+ "group relative rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl overflow-hidden",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
  )}
  >
- <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 blur-3xl -mr-16 -mt-16 group-hover:bg-indigo-500/10 transition-colors"></div>
  <div className="flex items-center gap-3 mb-6 relative z-10">
  <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-500 flex items-center justify-center shadow-inner">
  <Signal size={22} />
@@ -3315,13 +3314,12 @@ export default function Profile({
  <>
  <div
  className={cn(
- "group relative rounded-[2.5rem] p-6 border shadow-xl overflow-hidden",
+ "group relative rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl overflow-hidden",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
  )}
  >
- <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/5 blur-3xl -mr-16 -mt-16 group-hover:bg-teal-500/10 transition-colors"></div>
  <div className="flex items-center gap-3 mb-6 relative z-10">
  <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-500/10 text-teal-600 flex items-center justify-center shadow-inner">
  <Droplets size={22} />
@@ -3589,13 +3587,12 @@ export default function Profile({
  </div>
  <div
  className={cn(
- "group relative rounded-[2.5rem] p-6 border shadow-xl overflow-hidden",
+ "group relative rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl overflow-hidden",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
  )}
  >
- <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 blur-3xl -mr-16 -mt-16 group-hover:bg-indigo-500/10 transition-colors"></div>
  <div className="flex items-center gap-3 mb-6 relative z-10">
  <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 flex items-center justify-center shadow-inner">
  <Cylinder size={22} />

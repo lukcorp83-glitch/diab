@@ -6,6 +6,7 @@ import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from "r
 import { motion, AnimatePresence } from "motion/react";
 import BottomSheet from "./common/BottomSheet";
 import SegmentedButton from "./common/SegmentedButton";
+import EmptyStateIllustration from "./common/EmptyStateIllustration";
 
 const PAGE_SIZE = 40;
 import { LogEntry } from "../types";
@@ -84,7 +85,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
             ? now - 30 * 24 * 60 * 60 * 1000
             : 0;
 
-    return (logs || []).filter((log) => {
+    const baseFiltered = (logs || []).filter((log) => {
       if (listFilter === "glucose" && log.type !== "glucose") return false;
       if (listFilter === "equipment" && log.type !== "site_change" && log.type !== "sensor_change") return false;
       if (listFilter === "treatment") {
@@ -123,6 +124,53 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
 
       return true;
     });
+
+    // Grupowanie osobnego bolusa i posiłku z tej samej minuty (< 60s) w jeden czytelny wiersz
+    const consumedMealIds = new Set<string>();
+    const mealCandidates = baseFiltered.filter(
+      (l) => (l.type === "meal" || (l.type as any) === "carbs") && Number(l.value || (l as any).carbs || 0) > 0
+    );
+
+    const pairedResult: LogEntry[] = [];
+    for (const item of baseFiltered) {
+      const isBolus = item.type === "bolus" || (item.type as any) === "insulin";
+      if (isBolus && !item.linkedMeal) {
+        const bTs = new Date(item.timestamp).getTime();
+        const matchingMeal = mealCandidates.find((m) => {
+          const mKey = String(m.id || m.timestamp);
+          if (consumedMealIds.has(mKey)) return false;
+          const mTs = new Date(m.timestamp).getTime();
+          return Number.isFinite(bTs) && Number.isFinite(mTs) && Math.abs(bTs - mTs) < 60_000;
+        });
+        if (matchingMeal) {
+          consumedMealIds.add(String(matchingMeal.id || matchingMeal.timestamp));
+          const mealName =
+            (matchingMeal as any).name ||
+            (matchingMeal as any).description ||
+            matchingMeal.notes ||
+            (Array.isArray((matchingMeal as any).items)
+              ? (matchingMeal as any).items.map((i: any) => i?.name).filter(Boolean).join(", ")
+              : "");
+          pairedResult.push({
+            ...item,
+            linkedMeal: {
+              name: mealName || "Posiłek",
+              carbs: Number(matchingMeal.value || (matchingMeal as any).carbs || 0),
+              protein: Number((matchingMeal as any).protein || 0),
+              fat: Number((matchingMeal as any).fat || 0),
+              items: (matchingMeal as any).items,
+            },
+          });
+          continue;
+        }
+      }
+      if ((item.type === "meal" || (item.type as any) === "carbs") && consumedMealIds.has(String(item.id || item.timestamp))) {
+        continue;
+      }
+      pairedResult.push(item);
+    }
+
+    return pairedResult;
   }, [logs, listFilter, dateRange, deferredSearch]);
 
   const displayedLogs = useMemo(() => {
@@ -697,11 +745,9 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   )}
 
   {filteredLogs.length === 0 && (
- <div className="flex flex-col items-center justify-center py-20 bg-gradient-to-b from-slate-50/50 to-slate-100/50 dark:from-slate-800/20 dark:to-slate-900/20 rounded-[3rem] border-2 border-dashed border-slate-200/60 dark:border-slate-700/50 opacity-80 backdrop-blur-sm">
- <div className="w-16 h-16 rounded-[2rem] bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4 shadow-inner ring-1 ring-slate-200 dark:ring-slate-700/50 text-slate-300 dark:text-slate-600">
- <span className="text-2xl">📝</span>
- </div>
- <p className="text-[11px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest text-center">
+ <div className="flex flex-col items-center justify-center py-16 bg-white/60 dark:bg-slate-900/40 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] backdrop-blur-sm">
+ <EmptyStateIllustration variant="history" className="mb-4" />
+ <p className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest text-center">
  
  {t('auto.dziennik_jest_pusty', { defaultValue: 'Dziennik jest pusty' })}
  </p>

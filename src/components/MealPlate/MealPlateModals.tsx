@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import { Haptics } from "../../lib/haptics";
 import toast from "react-hot-toast";
 import { dbService } from "../../services/databaseService";
+import BottomSheet from "../common/BottomSheet";
 
 export const MealPlateModals = (props: any) => {
  const { t } = useTranslation();
@@ -50,23 +51,20 @@ export const MealPlateModals = (props: any) => {
  }}
  />
 
- <AnimatePresence>
- {unrecognizedBarcode && !isAnalyzingLabel && (
- <motion.div
- key="modal-unrecognized-barcode"
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- className="fixed inset-0 pt-safe pb-safe z-[150] flex items-end sm:items-center justify-center p-4 bg-black/60"
+ <BottomSheet
+ isOpen={Boolean(unrecognizedBarcode && !isAnalyzingLabel)}
+ onClose={() => setUnrecognizedBarcode(null)}
+ maxWidthClass="max-w-sm"
+ zIndexClass="z-[150]"
+ className="relative"
  >
- <div className="bg-slate-50 dark:bg-slate-900 w-full max-w-sm rounded-[3rem] p-8 border border-slate-200 dark:border-slate-800 shadow-2xl relative">
- <h2 className="text-xl font-black mb-4 dark:text-white">Produkt nieznany</h2>
+ <h2 className="text-xl font-black mb-3 dark:text-white">Produkt nieznany</h2>
  <p className="text-sm text-slate-500 mb-6">{t('barcode_not_found_use_ai')}</p>
  
  <div className="flex flex-col gap-3">
  <button
  onClick={() => (onScanLabel ? onScanLabel() : labelFileInputRef.current?.click())}
- className="bg-accent-500 text-white rounded-2xl p-4 font-black uppercase text-xs active:scale-95 transition-all flex justify-center items-center gap-2 shadow-lg shadow-accent-500/20"
+ className="bg-accent-600 hover:bg-accent-500 text-white rounded-2xl p-4 font-black uppercase text-xs active:scale-95 transition-all flex justify-center items-center gap-2 shadow-lg shadow-accent-600/20 cursor-pointer"
  >
  <Camera size={18} />
  {t('auto.wczytaj_etykiete_ai', { defaultValue: 'Wczytaj etykietę AI' })}
@@ -83,21 +81,20 @@ export const MealPlateModals = (props: any) => {
  setUnrecognizedBarcode(null);
  openWeightModal(product);
  }}
- className="bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl p-4 font-black uppercase text-xs active:scale-95 transition-all"
+ className="bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl p-4 font-black uppercase text-xs active:scale-95 transition-all cursor-pointer"
  >
  {t('auto.wpisz_recznie_0g', { defaultValue: 'Wpisz ręcznie (0g)' })}
  </button>
  <button
  onClick={() => setUnrecognizedBarcode(null)}
- className="text-slate-400 font-bold uppercase text-[10px] mt-2 tracking-widest p-2"
+ className="text-slate-400 font-bold uppercase text-[10px] mt-1 tracking-widest p-2 cursor-pointer"
  >
  {t('auto.anuluj', { defaultValue: 'Anuluj' })}
  </button>
  </div>
- </div>
- </motion.div>
- )}
+ </BottomSheet>
 
+ <AnimatePresence>
  {isAnalyzingLabel && (
  <motion.div
  key="modal-analyzing-label"
@@ -112,30 +109,23 @@ export const MealPlateModals = (props: any) => {
  </div>
  </motion.div>
  )}
+ </AnimatePresence>
 
- {isScannerOpen && (
- <motion.div
- key="modal-scanner"
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[150] flex items-end sm:items-center justify-center p-4 bg-black/60"
- >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-900 w-full max-w-sm rounded-[3rem] p-8 border border-slate-800 shadow-2xl relative overflow-hidden will-change-transform"
+ <BottomSheet
+ isOpen={Boolean(isScannerOpen)}
+ onClose={handleCloseScanner}
+ maxWidthClass="max-w-sm"
+ zIndexClass="z-[150]"
+ variant="solid"
+ className="!bg-slate-900 !border-slate-800 relative"
  >
  <button
  onClick={handleCloseScanner}
- className="absolute top-6 right-6 p-2 bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors z-10"
+ className="absolute top-5 right-5 p-2 bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors z-10 cursor-pointer"
  >
- <X size={20} />
+ <X size={18} />
  </button>
- <h2 className="text-xl font-black text-white mb-6 pr-8">
+ <h2 className="text-xl font-black text-white mb-5 pr-8">
  
  {t('auto.skaner_produktów', { defaultValue: i18n.t('auto.skaner_produktow', { defaultValue: "Skaner Produktów" }) })}
  </h2>
@@ -226,52 +216,63 @@ export const MealPlateModals = (props: any) => {
  
  {t('auto.nakieruj_na_kod_kreskowy', { defaultValue: 'Nakieruj na kod kreskowy' })}
  </p>
- </motion.div>
- </motion.div>
- )}
+ </BottomSheet>
 
- {isWeightModalOpen && selectedProduct && (
- <motion.div
- key="modal-weight"
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[110] flex items-end sm:items-center justify-center bg-black/60 p-4"
+ <BottomSheet
+ isOpen={Boolean(isWeightModalOpen && selectedProduct)}
+ onClose={() => setIsWeightModalOpen(false)}
+ maxWidthClass="max-w-sm"
+ zIndexClass="z-[110]"
+ className="relative"
  >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-50 dark:bg-slate-900 w-full max-w-sm rounded-[3rem] p-8 shadow-2xl border border-slate-200 dark:border-slate-800 will-change-transform relative"
- >
+ {selectedProduct && (
+ <>
  <button
  onClick={() => setIsWeightModalOpen(false)}
- className="absolute top-6 right-6 p-2 bg-slate-200 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors"
+ className="absolute top-5 right-5 p-2 bg-slate-200/80 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
  >
- <X size={20} />
+ <X size={18} />
  </button>
- <h2 className="text-xl font-black mb-6 dark:text-white pr-8 leading-tight">
+ <h2 className="text-xl font-black mb-5 dark:text-white pr-8 leading-tight">
  
  {t('auto.dodaj', { defaultValue: 'Dodaj:' })} {selectedProduct.name}
  </h2>
- <div className="bg-white dark:bg-slate-800 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-700 mb-6 text-center shadow-inner">
+ <div className="bg-slate-100/80 dark:bg-slate-800/70 p-6 rounded-[1.75rem] border border-slate-200/60 dark:border-white/[0.06] mb-5 text-center">
  <input
  type="number"
  pattern="[0-9]*"
  inputMode="decimal"
  value={weightInput}
  onChange={(e) => setWeightInput(e.target.value)}
- className="text-6xl font-black w-full bg-transparent outline-none text-center dark:text-white"
+ className="text-5xl sm:text-6xl font-black w-full bg-transparent outline-none text-center dark:text-white"
  autoFocus
  />
- <span className="text-sm font-black text-slate-400 mt-2 block uppercase tracking-widest">
+ <span className="text-xs font-black text-slate-400 mt-1.5 block uppercase tracking-widest">
  
  {t('auto.gramy_g', { defaultValue: 'Gramy (g)' })}
  </span>
- {parseFloat(weightInput) > 0 && selectedProduct && (
- <div className="mt-4 p-3 bg-accent-50 dark:bg-accent-900/20 rounded-2xl flex justify-center gap-4 text-xs font-black flex-wrap">
+ <div className="flex gap-2 mt-4">
+ {["50", "100", "150", "200"].map((w) => (
+ <button
+ key={w}
+ type="button"
+ onClick={() => {
+ Haptics.light();
+ setWeightInput(w);
+ }}
+ className={cn(
+ "flex-1 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer active:scale-95",
+ weightInput === w
+ ? "bg-accent-600 text-white shadow-sm"
+ : "bg-white/90 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-white/[0.06] hover:bg-white dark:hover:bg-slate-800"
+ )}
+ >
+ {w}g
+ </button>
+ ))}
+ </div>
+ {parseFloat(weightInput) > 0 && (
+ <div className="mt-4 p-3 bg-accent-500/10 dark:bg-accent-500/15 rounded-2xl flex justify-center gap-4 text-xs font-black flex-wrap">
  <span className="text-accent-600 dark:text-accent-400">
  
  {t('auto.węgle', { defaultValue: i18n.t('auto.wegle', { defaultValue: "Węgle:" }) })}{" "}
@@ -309,7 +310,7 @@ export const MealPlateModals = (props: any) => {
  glV <= 10
  ? "text-emerald-600 dark:text-emerald-400"
  : glV < 20
- ? "text-amber-600 dark:bg-amber-400"
+ ? "text-amber-600 dark:text-amber-400"
  : "text-rose-600 dark:text-rose-400",
  )}
  >
@@ -323,35 +324,28 @@ export const MealPlateModals = (props: any) => {
  </div>
  <button
  onClick={handleWeightSubmit}
- className="w-full bg-accent-600 text-white py-5 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl transition-all active:scale-95"
+ className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-accent-600/20 transition-all active:scale-95 cursor-pointer"
  >
  {t('meal.add_to_plate', { defaultValue: 'Dodaj do Talerza' })}
  </button>
- </motion.div>
- </motion.div>
+ </>
  )}
+ </BottomSheet>
 
- {isShortcutConfirmModalOpen && shortcutToConfirm && (
- <motion.div
- key="modal-shortcut-confirm"
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[110] flex items-end sm:items-center justify-center bg-black/60 p-4"
+ <BottomSheet
+ isOpen={Boolean(isShortcutConfirmModalOpen && shortcutToConfirm)}
+ onClose={() => setIsShortcutConfirmModalOpen(false)}
+ maxWidthClass="max-w-sm"
+ zIndexClass="z-[110]"
+ className="relative"
  >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-50 dark:bg-slate-900 w-full max-w-sm rounded-[3rem] p-8 shadow-2xl border border-slate-200 dark:border-slate-800 will-change-transform relative"
- >
+ {shortcutToConfirm && (
+ <>
  <button
  onClick={() => setIsShortcutConfirmModalOpen(false)}
- className="absolute top-6 right-6 p-2 bg-slate-200 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors"
+ className="absolute top-5 right-5 p-2 bg-slate-200/80 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
  >
- <X size={20} />
+ <X size={18} />
  </button>
  <h2 className="text-xl font-black mb-4 dark:text-white pr-8 leading-tight">
  {t('meal.save_shortcut', { defaultValue: i18n.t('auto.zapisz_skrot', { defaultValue: "Zapisz skrót?" }) })}
@@ -422,41 +416,32 @@ export const MealPlateModals = (props: any) => {
  </button>
  <button
  onClick={handleShortcutConfirm}
- className="flex-2 bg-amber-500 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-amber-500/20 transition-all active:scale-95"
+ className="flex-2 bg-amber-500 hover:bg-amber-600 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer"
  >
  {t('meal.yes_save', { defaultValue: 'Tak, Zapisz' })}
  </button>
  </div>
- </motion.div>
- </motion.div>
+ </>
  )}
+ </BottomSheet>
 
- {isSaveModalOpen && (
- <motion.div
- key="modal-save-template"
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[110] flex items-end sm:items-center justify-center bg-black/60 p-4"
- >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-50 dark:bg-slate-900 w-full max-w-md rounded-[3rem] p-8 shadow-2xl border border-slate-200 dark:border-slate-800 will-change-transform relative"
+ <BottomSheet
+ isOpen={Boolean(isSaveModalOpen)}
+ onClose={() => setIsSaveModalOpen(false)}
+ maxWidthClass="max-w-md"
+ zIndexClass="z-[110]"
+ className="relative"
  >
  <button
  onClick={() => setIsSaveModalOpen(false)}
- className="absolute top-6 right-6 p-2 bg-slate-200 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors"
+ className="absolute top-5 right-5 p-2 bg-slate-200/80 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
  >
- <X size={20} />
+ <X size={18} />
  </button>
- <h2 className="text-xl font-black mb-1 dark:text-white">
+ <h2 className="text-xl font-black mb-1 dark:text-white pr-8">
  {t('meal.save_as_template', { defaultValue: 'Zapisz jako szablon' })}
  </h2>
- <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-6">
+ <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-5 border-b border-slate-200/60 dark:border-white/[0.06] pb-4">
  {t('meal.template_hint', { defaultValue: i18n.t('auto.szybkie_dodawanie_zestawu', { defaultValue: "Szybkie dodawanie zestawu w przyszłości" }) })}
  </p>
  <input
@@ -464,40 +449,31 @@ export const MealPlateModals = (props: any) => {
  placeholder={t('meal.template_name_placeholder', { defaultValue: i18n.t('auto.nazwa_zestawu_np_sniadani', { defaultValue: "Nazwa zestawu (np. Śniadanie)" }) })}
  value={mealName}
  onChange={(e) => setMealName(e.target.value)}
- className="w-full bg-white dark:bg-slate-800 p-5 rounded-[2rem] border border-slate-100 dark:border-slate-700 font-bold mb-6 outline-none dark:text-white focus:border-accent-500 transition-colors"
+ className="w-full bg-slate-100/80 dark:bg-slate-800 p-4 rounded-2xl border border-slate-200/60 dark:border-white/[0.06] font-bold mb-5 outline-none dark:text-white focus:border-accent-500 transition-colors"
  autoFocus
  />
  <button
  onClick={saveMealSet}
- className="w-full bg-accent-600 text-white py-5 rounded-[2rem] font-black text-xs uppercase shadow-xl transition-all active:scale-95 tracking-widest"
+ className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-2xl font-black text-xs uppercase shadow-lg shadow-accent-600/20 transition-all active:scale-95 tracking-widest cursor-pointer"
  >
  {t('meal.save_template_btn', { defaultValue: 'Zapisz Szablon' })}
  </button>
- </motion.div>
- </motion.div>
- )}
+ </BottomSheet>
 
+ <BottomSheet
+ isOpen={Boolean(expandedMeal)}
+ onClose={() => setExpandedMeal(null)}
+ maxWidthClass="max-w-md"
+ zIndexClass="z-[120]"
+ className="max-h-[90vh] overflow-y-auto scrollbar-none relative"
+ >
  {expandedMeal && (
- <motion.div
- key="modal-expanded-meal"
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[120] flex items-end sm:items-center justify-center bg-black/60 p-4"
- >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-50 dark:bg-slate-900 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[3rem] p-8 shadow-2xl border border-slate-200 dark:border-slate-800 will-change-transform relative scrollbar-none"
- >
+ <>
  <button
  onClick={() => setExpandedMeal(null)}
- className="absolute top-6 right-6 p-2 bg-slate-200 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors z-10"
+ className="absolute top-5 right-5 p-2 bg-slate-200/80 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors z-10 cursor-pointer"
  >
- <X size={20} />
+ <X size={18} />
  </button>
  <h2 className="text-xl font-black mb-1 dark:text-white pr-10">
  {expandedMeal.meal.name}
@@ -540,29 +516,23 @@ export const MealPlateModals = (props: any) => {
  setExpandedMeal(null);
  toast.success(`Dodano zmodyfikowany zestaw: ${expandedMeal.meal.name}`);
  }}
- className="w-full bg-accent-600 text-white py-5 rounded-[2rem] font-black text-[11px] uppercase shadow-xl transition-all active:scale-95 tracking-[0.2em]"
+ className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-2xl font-black text-[11px] uppercase shadow-lg shadow-accent-600/20 transition-all active:scale-95 tracking-[0.2em] cursor-pointer"
  >
  {t('meal.to_plate', { defaultValue: 'Do Talerza' })}
  </button>
- </motion.div>
- </motion.div>
+ </>
  )}
+ </BottomSheet>
+
+ <BottomSheet
+ isOpen={Boolean(mergeCandidates)}
+ onClose={() => setMergeCandidates(null)}
+ maxWidthClass="max-w-md"
+ zIndexClass="z-[120]"
+ className="max-h-[90vh] overflow-y-auto scrollbar-none relative"
+ >
  {mergeCandidates && (
- <motion.div
- key="modal-merge-candidates"
- initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
- animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
- exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
- transition={{ duration: 0.3 }}
- className="fixed inset-0 pt-safe pb-safe z-[120] flex items-end sm:items-center justify-center bg-black/60 p-4"
- >
- <motion.div
- initial={{ y: "100%", opacity: 0 }}
- animate={{ y: 0, opacity: 1 }}
- exit={{ y: "100%", opacity: 0 }}
- transition={{ type: "spring", damping: 25, stiffness: 300 }}
- className="bg-slate-50 dark:bg-slate-900 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[3rem] p-8 shadow-2xl border border-slate-200 dark:border-slate-800 will-change-transform relative scrollbar-none"
- >
+ <>
  <h2 className="text-2xl font-black text-slate-800 dark:text-white mb-2 leading-tight">
  {t('meal.entry_found', { defaultValue: 'Znaleziono wpis' })}
  </h2>
@@ -606,15 +576,14 @@ export const MealPlateModals = (props: any) => {
  </button>
  <button
  onClick={() => setMergeCandidates(null)}
- className="w-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white py-4 rounded-[2rem] font-black text-[11px] uppercase transition-all active:scale-95 tracking-[0.2em]"
+ className="w-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white py-4 rounded-2xl font-black text-[11px] uppercase transition-all active:scale-95 tracking-[0.2em] cursor-pointer"
  >
  {t('meal.cancel', { defaultValue: 'Anuluj' })}
  </button>
  </div>
- </motion.div>
- </motion.div>
+ </>
  )}
- </AnimatePresence>
+ </BottomSheet>
  </>,
  document.body,
  );

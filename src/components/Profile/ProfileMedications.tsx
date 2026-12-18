@@ -401,7 +401,7 @@ const saveInventoryItem = async () => {
 
   {/* Wybór typu insuliny szybkodziałającej (do wyliczania stopera i wchłaniania) */}
   <div className={cn(
-    "rounded-[2.5rem] p-5 border shadow-xl space-y-3",
+    "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-5 border shadow-xl space-y-3",
     settings.glassmorphismEnabled
       ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/30 dark:border-white/10 ring-1 ring-white/20 shadow-lg"
       : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800"
@@ -479,7 +479,7 @@ const saveInventoryItem = async () => {
 
  <div
  className={cn(
- "rounded-[2.5rem] p-6 border shadow-xl space-y-6",
+ "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-5",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",

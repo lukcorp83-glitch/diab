@@ -11,22 +11,28 @@ import { DEFAULT_SETTINGS } from "../../constants";
 
 import Dashboard from "../Dashboard";
 import ChartFullView from "../ChartFullView";
-import BolusCalculator from "../BolusCalculator";
-import MealPlate from "../MealPlate";
-import FoodDatabase from "../FoodDatabase";
-import NutritionHub from "../nutrition/NutritionHub";
-import AiReports from "../AiReports";
-import Profile from "../Profile";
-import Achievements from "../Achievements";
-import HistoryView from "../HistoryView";
-import GlikoGames from "../GlikoGames";
-import GlikoChat from "../GlikoChat";
-import GlikoAssistant from "../GlikoAssistant";
-import InsulinDetective from "../InsulinDetective";
-import { Diets } from "../Diets";
-import JetLagMode from "../JetLagMode";
-import { preloadPetAssets } from "../../lib/assetCache";
 import FloatingChatCapsule from "../common/FloatingChatCapsule";
+
+const BolusCalculator = React.lazy(() => import("../BolusCalculator"));
+const MealPlate = React.lazy(() => import("../MealPlate"));
+const FoodDatabase = React.lazy(() => import("../FoodDatabase"));
+const NutritionHub = React.lazy(() => import("../nutrition/NutritionHub"));
+const AiReports = React.lazy(() => import("../AiReports"));
+const Profile = React.lazy(() => import("../Profile"));
+const Achievements = React.lazy(() => import("../Achievements"));
+const HistoryView = React.lazy(() => import("../HistoryView"));
+const GlikoGames = React.lazy(() => import("../GlikoGames"));
+const GlikoChat = React.lazy(() => import("../GlikoChat"));
+const GlikoAssistant = React.lazy(() => import("../GlikoAssistant"));
+const InsulinDetective = React.lazy(() => import("../InsulinDetective"));
+const Diets = React.lazy(() => import("../Diets").then((m) => ({ default: m.Diets })));
+const JetLagMode = React.lazy(() => import("../JetLagMode"));
+
+const TabLoadingFallback = () => (
+  <div className="w-full min-h-[240px] flex items-center justify-center">
+    <div className="w-7 h-7 rounded-full border-2 border-accent-500/30 border-t-accent-500 animate-spin" />
+  </div>
+);
 
 export const AppContent = (props: any) => {
   const {
@@ -38,10 +44,6 @@ export const AppContent = (props: any) => {
   const { data: userSettings = null } = useUserSettings(user) as any;
   const pumpStatus = propPumpStatus || null;
   const { data: petData = null } = usePetStatus(user);
-
-  React.useEffect(() => {
-    preloadPetAssets(petData);
-  }, [petData?.skin, petData?.currentAccessory, petData?.level]);
 
   const { data: nsSettings = null } = useNightscoutSettings(user);
   const nsUrl = nsSettings?.url || "";
@@ -72,6 +74,7 @@ export const AppContent = (props: any) => {
 
   const content = (
     <LocalErrorBoundary>
+      <React.Suspense fallback={<TabLoadingFallback />}>
       <div className="flex-1 w-full relative z-0">
         {/* 1. Grupa 1: Wykres i Pulpit */}
         {["dashboard", "chart"].includes(activeTab) && (
@@ -135,18 +138,7 @@ export const AppContent = (props: any) => {
         {["database", "meal"].includes(activeTab) && (
           <>
             <div className="block lg:hidden w-full">
-              {activeTab === "database" && !userSettings?.followerMode && (
-                <MealPlate
-                  key="db-plate"
-                  setTab={changeTab}
-                  sharedPlate={sharedPlate}
-                  setSharedPlate={setSharedPlate}
-                  mode="search"
-                  openHistory={() => changeTab("history")}
-                  settings={userSettings || undefined}
-                />
-              )}
-              {activeTab === "meal" && !userSettings?.followerMode && (
+              {(activeTab === "database" || activeTab === "meal") && !userSettings?.followerMode && (
                 <NutritionHub
                   key="nutrition-hub"
                   user={user}
@@ -155,6 +147,7 @@ export const AppContent = (props: any) => {
                   setSharedPlate={setSharedPlate}
                   settings={userSettings || undefined}
                   logs={logs}
+                  initialSubTab={activeTab === "database" ? "database" : "creator"}
                 />
               )}
             </div>
@@ -336,6 +329,7 @@ export const AppContent = (props: any) => {
           activeTab={activeTab}
         />
       </div>
+      </React.Suspense>
     </LocalErrorBoundary>
   );
 

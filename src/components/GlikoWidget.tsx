@@ -2,7 +2,7 @@ import { useLogsStore } from "../stores/useLogsStore";
 import { motion } from 'motion/react';
 import { Radio, Droplet, Cylinder, Clock, ChevronRight, Utensils, Syringe, Waves } from 'lucide-react';
 import { LogEntry } from '../types';
-import { cn, getMealAbsorptionTime } from '../lib/utils';
+import { cn, getCumulativeAbsorption } from '../lib/utils';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { AnimatedNumber } from "./common/AnimatedNumber";
@@ -63,7 +63,7 @@ export default function GlikoWidget({ setTab, iob, todayStats, trend, tir, hba1c
  const { t } = useTranslation();
  const lastGlucose = logs.find(l => l.type === 'glucose');
  const lastBolus = logs.find(l => l.type === 'bolus');
- const lastMeal = logs.find(l => l.type === 'meal');
+ const lastMeal = logs.find(l => l.type === 'meal' || l.type === 'carbs' || !!l.linkedMeal);
 
  const getTimeAgo = (timestamp: number) => {
  const min = Math.round((Date.now() - timestamp) / 60000);
@@ -73,19 +73,8 @@ export default function GlikoWidget({ setTab, iob, todayStats, trend, tir, hba1c
  };
 
  const currentTime = Date.now();
- let mealProgress = -1;
- 
- if (lastMeal) {
- const mWW = lastMeal.value !== undefined ? lastMeal.value / 10 : (lastMeal as any).carbs !== undefined ? (lastMeal as any).carbs / 10 : 0;
- const mWBT = ((lastMeal.protein || 0) * 4 + (lastMeal.fat || 0) * 9) / 100;
- const durationH = getMealAbsorptionTime(mWW, mWBT);
- if (durationH > 0) {
- const ageH = (currentTime - (lastMeal.timestamp || 0)) / (1000 * 60 * 60);
- if (ageH < durationH) {
- mealProgress = Math.max(0, Math.min(1, ageH / durationH));
- }
- }
- }
+ const cumulativeAbsorption = getCumulativeAbsorption(logs, currentTime);
+ const mealProgress = cumulativeAbsorption.isAbsorbing ? cumulativeAbsorption.overallProgress : -1;
 
  if (compact) {
  return (

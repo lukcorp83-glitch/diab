@@ -98,7 +98,12 @@ public class GlikoForegroundService extends Service implements SensorEventListen
             android.content.IntentFilter screenFilter = new android.content.IntentFilter();
             screenFilter.addAction(Intent.ACTION_SCREEN_OFF);
             screenFilter.addAction(Intent.ACTION_SCREEN_ON);
-            registerReceiver(screenToggleReceiver, screenFilter);
+            androidx.core.content.ContextCompat.registerReceiver(
+                this,
+                screenToggleReceiver,
+                screenFilter,
+                androidx.core.content.ContextCompat.RECEIVER_EXPORTED
+            );
             android.util.Log.i("GlikoForegroundService", "Zarejestrowano screenToggleReceiver dla odczytu słuchawkowego");
         } catch (Exception e) {
             android.util.Log.e("GlikoForegroundService", "Błąd rejestracji screenToggleReceiver", e);

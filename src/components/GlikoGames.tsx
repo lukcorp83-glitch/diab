@@ -98,7 +98,7 @@ export default function GlikoGames({ user, setTab }: GlikoGamesProps) {
  exit={{ opacity: 0, y: -10 }}
  className="space-y-6"
  >
- <div className="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-xl shadow-indigo-500/20">
+ <div className="bg-slate-900 dark:bg-slate-900/90 border border-slate-800 rounded-[2rem] p-6 sm:p-7 text-white relative overflow-hidden">
  <Stars className="absolute -right-4 -top-4 w-32 h-32 opacity-20 rotate-12" />
  <div className="relative z-10">
  <h2 className="text-2xl font-black italic tracking-tighter mb-2 flex items-center gap-2">

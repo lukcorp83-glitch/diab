@@ -48,49 +48,46 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  };
 
  return (
- <div className="flex flex-col h-full bg-slate-50 dark:bg-[#0a0a0a] text-slate-900 dark:text-slate-100 overflow-y-auto">
+ <div className="flex flex-col text-slate-900 dark:text-slate-100 space-y-5 pb-24 max-w-3xl mx-auto w-full">
  {/* Header */}
- <div className="p-6 bg-white dark:bg-[#121212] border-b border-slate-200 dark:border-white/10 sticky top-0 z-10 flex items-center justify-between">
+ <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] flex items-center justify-between">
  <div className="flex items-center gap-3">
- <div className="w-12 h-12 rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400">
- <Search size={24} />
+ <div className="w-10 h-10 rounded-2xl bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+ <Search size={20} />
  </div>
  <div>
- <h1 className="text-xl font-bold tracking-tight">{t('auto.insulina_nie_działa', { defaultValue: i18n.t('auto.insulina_nie_dziala', { defaultValue: "Insulina Nie Działa?" }) })}</h1>
- <p className="text-sm text-slate-500 dark:text-slate-400">{t('auto.detektyw_skuteczności_insuliny', { defaultValue: i18n.t('auto.detektyw_skutecznosci_ins', { defaultValue: "Detektyw skuteczności insuliny" }) })}</p>
+ <h1 className="text-base sm:text-lg font-black tracking-tight">{t('auto.insulina_nie_działa', { defaultValue: i18n.t('auto.insulina_nie_dziala', { defaultValue: "Insulina Nie Działa?" }) })}</h1>
+ <p className="text-xs text-slate-500 dark:text-slate-400">{t('auto.detektyw_skuteczności_insuliny', { defaultValue: i18n.t('auto.detektyw_skutecznosci_ins', { defaultValue: "Detektyw skuteczności insuliny" }) })}</p>
  </div>
  </div>
  {onClose && (
  <button 
  onClick={onClose}
- className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-white transition-all shadow-sm"
+ className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700 dark:hover:text-white transition-all cursor-pointer"
  >
- <AlertTriangle size={18} className="hidden" />
- <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
  </button>
  )}
  </div>
 
- <div className="p-6 max-w-3xl mx-auto w-full space-y-8 pb-32">
  {/* Intro */}
- <div className="bg-white dark:bg-[#121212] p-6 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
- <div className="flex items-start gap-4 relative z-10">
- <div className="mt-1">
- <AlertTriangle className="text-amber-500" size={24} />
+ <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]">
+ <div className="flex items-start gap-3.5">
+ <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
+ <AlertTriangle size={18} />
  </div>
  <div>
- <h3 className="font-semibold text-lg mb-2">{t('auto.podejrzewasz_zepsutą_insulinę_lub_p', { defaultValue: i18n.t('auto.podejrzewasz_zepsuta_insu', { defaultValue: "Podejrzewasz zepsutą insulinę lub problem z wkłuciem?" }) })}</h3>
- <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+ <h3 className="font-bold text-sm sm:text-base mb-1.5">{t('auto.podejrzewasz_zepsutą_insulinę_lub_p', { defaultValue: i18n.t('auto.podejrzewasz_zepsuta_insu', { defaultValue: "Podejrzewasz zepsutą insulinę lub problem z wkłuciem?" }) })}</h3>
+ <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">
  
  {t('auto.insulina_to_białko_w_słońcu_czy_w_u', { defaultValue: i18n.t('auto.insulina_to_bialko_w_slon', { defaultValue: "Insulina to białko - w słońcu czy w upale szybko traci właściwości. Z kolei przy pompie insulinowej problemem może być niedrożne lub zagięte wkłucie. Jeśli podajesz kolejne dawki, a cukier stoi w miejscu - pozwól asystentowi przeanalizować ryzyko leku / wkłucia." }) })}
  </p>
  </div>
  </div>
- <AlertTriangle size={150} className="absolute right-0 bottom-0 text-slate-100 dark:text-white/5 opacity-50 transform translate-x-1/4 translate-y-1/4" />
  </div>
 
  {/* Input Form */}
- <div className="bg-white dark:bg-[#121212] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm">
+ <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]">
  <h2 className="font-semibold text-lg flex items-center gap-2 mb-6">
  <Activity size={18} className="text-rose-500" />
  
@@ -106,7 +103,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  value={openDate}
  onChange={(e) => setOpenDate(e.target.value)}
  placeholder={t('auto.np_3_dni_temu_wkłucie_wczoraj_pen', { defaultValue: i18n.t('auto.np_3_dni_temu_wklucie_wcz', { defaultValue: "np. 3 dni temu wkłucie, wczoraj pen" }) })}
- className="w-full bg-slate-50 dark:bg-[#0f0f0f] border border-slate-200 dark:border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+ className="w-full bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/60 dark:border-white/[0.06] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40"
  />
  </div>
  
@@ -119,7 +116,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  value={temperature}
  onChange={(e) => setTemperature(e.target.value)}
  placeholder={t('auto.np_auto_w_słońcu_basen_w_kieszeni', { defaultValue: i18n.t('auto.np_auto_w_sloncu_basen_w', { defaultValue: "np. auto w słońcu, basen, w kieszeni" }) })}
- className="w-full bg-slate-50 dark:bg-[#0f0f0f] border border-slate-200 dark:border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+ className="w-full bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/60 dark:border-white/[0.06] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40"
  />
  </div>
 
@@ -132,7 +129,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  value={correctionDoses}
  onChange={(e) => setCorrectionDoses(e.target.value)}
  placeholder={t('auto.np_2_dawki_po_4j_co_2h', { defaultValue: 'np. 2 dawki po 4j co 2h' })}
- className="w-full bg-slate-50 dark:bg-[#0f0f0f] border border-slate-200 dark:border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+ className="w-full bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/60 dark:border-white/[0.06] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40"
  />
  </div>
 
@@ -145,7 +142,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  value={currentBg}
  onChange={(e) => setCurrentBg(e.target.value)}
  placeholder={t('auto.np_280', { defaultValue: 'np. 280' })}
- className="w-full bg-slate-50 dark:bg-[#0f0f0f] border border-slate-200 dark:border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50"
+ className="w-full bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/60 dark:border-white/[0.06] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40"
  />
  </div>
  </div>
@@ -208,7 +205,6 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  </motion.div>
  )}
  </AnimatePresence>
- </div>
  </div>
  );
 }

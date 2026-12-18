@@ -363,18 +363,27 @@ export function DynamicActionCapsule({
                 : "bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 shadow-2xl shadow-orange-500/40 border border-orange-300/30"
               : "bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 shadow-2xl shadow-emerald-500/40 border border-emerald-300/30"
             : capsuleState === 'unlinked'
-            ? "bg-gradient-to-r from-indigo-600 via-purple-600 to-violet-700 shadow-2xl shadow-indigo-500/40 border border-indigo-300/30"
+            ? "shadow-xl border border-white/15"
             : capsuleState === 'absorbing'
-            ? "bg-amber-500 shadow-lg shadow-amber-500/30 cursor-pointer"
+            ? "bg-amber-600 shadow-lg shadow-amber-500/30 cursor-pointer"
             : cn(
                 "shadow-lg cursor-pointer",
-                hardwareWarning ? "bg-slate-800 shadow-slate-900/30" : "bg-indigo-600 shadow-indigo-500/30"
+                hardwareWarning ? "bg-slate-800 shadow-slate-900/30" : "shadow-accent-600/25"
               )
         )}
         style={{
           maxWidth: v2Mode ? '100%' : '90vw',
           transformOrigin: v2Mode ? 'left center' : 'bottom center',
           willChange: 'transform, width',
+          ...(capsuleState === 'default' && !hardwareWarning
+            ? {
+                backgroundColor: 'color-mix(in srgb, var(--app-accent-600, #4f46e5) 84%, #0f172a)',
+              }
+            : capsuleState === 'unlinked'
+              ? {
+                  backgroundColor: 'color-mix(in srgb, var(--app-accent-700, #4338ca) 86%, #0f172a)',
+                }
+              : {}),
         }}
         onClick={() => {
           if (capsuleState === 'default' || capsuleState === 'absorbing') {
@@ -396,10 +405,8 @@ export function DynamicActionCapsule({
           </motion.span>
         )}
 
-        {/* Wewnętrzny kontener tła i progresu - ściśle przycięty do kształtu zaokrąglenia kapsuły, aby żaden kwadrat nie wystawał na zewnątrz */}
+        {/* Wewnętrzny kontener tła i progresu - ściśle przycięty do kształtu zaokrąglenia kapsuły */}
         <div className="absolute inset-0 rounded-[inherit] overflow-hidden pointer-events-none">
-          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay" />
-
           {capsuleState === 'absorbing' && (
             <div 
               className="absolute top-0 left-0 right-0 bg-black/30 transition-all duration-1000 ease-linear"

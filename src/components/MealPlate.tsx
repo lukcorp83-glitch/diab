@@ -708,6 +708,18 @@ export default function MealPlate({
     const data = [];
     const stepMs = 30 * 60 * 1000; // krok co 30 minut
 
+    // Normalizacja krzywych dla każdego aktywnego posiłku (spójna skala gramów na 30 min jak w projectedChartData)
+    const mealNorms = activeMeals.map((m) => {
+      const mGi = Number((m.mSrc as any)?.gi) || 50;
+      let tCarbSum = 0;
+      let tWbtSum = 0;
+      for (let h = 0; h <= m.durationH; h += 0.5) {
+        tCarbSum += getCarbAbsorptionRate(h, m.durationH, mGi);
+        tWbtSum += getWbtAbsorptionRate(h, m.durationH);
+      }
+      return { m, mGi, tCarbSum, tWbtSum };
+    });
+
     // Zaczynamy 30 min przed pierwszym posiłkiem, a kończymy dokładnie na latestEndTime (+30m bufor)
     const startTimeMs = Math.floor((earliestStartTime - stepMs) / stepMs) * stepMs;
     const endTimeMs = Math.ceil((latestEndTime + stepMs / 2) / stepMs) * stepMs;
@@ -716,13 +728,13 @@ export default function MealPlate({
       let totalMealImpact = 0;
       let totalInsImpact = 0;
 
-      // 1. Wpływ wszystkich aktywnych posiłków w tym punkcie czasowym
-      for (const m of activeMeals) {
+      // 1. Wpływ wszystkich aktywnych posiłków w tym punkcie czasowym (w gramach ekwiwalentu / 30 min)
+      for (const { m, mGi, tCarbSum, tWbtSum } of mealNorms) {
         const timeFromMealH = (pointTime - m.startTime) / (1000 * 60 * 60);
         if (timeFromMealH >= 0 && timeFromMealH <= m.durationH) {
-          const carbRate = getCarbAbsorptionRate(timeFromMealH, m.durationH, 50) * m.ww;
-          const wbtRate = getWbtAbsorptionRate(timeFromMealH, m.durationH) * m.wbt;
-          totalMealImpact += (carbRate + wbtRate) * 10;
+          const carbGrams = tCarbSum > 0 ? (getCarbAbsorptionRate(timeFromMealH, m.durationH, mGi) / tCarbSum) * m.ww * 10 : 0;
+          const wbtGrams = tWbtSum > 0 ? (getWbtAbsorptionRate(timeFromMealH, m.durationH) / tWbtSum) * m.wbt * 10 : 0;
+          totalMealImpact += carbGrams + wbtGrams;
         }
       }
 
@@ -1512,21 +1524,12 @@ export default function MealPlate({
  ))}
  </div>
 
- <motion.div
- animate={{
- y: [0, -15, 0],
- rotate: [0, 5, -5, 0],
- scale: [1, 1.05, 1],
- }}
- transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
- className="w-32 h-32 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-8 shadow-inner relative z-10"
- >
- <div className="absolute inset-0 rounded-full border-4 border-accent-500/20 animate-ping opacity-20" />
+ <div className="w-32 h-32 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-8 shadow-inner relative z-10">
  <Utensils
  size={64}
  className="text-accent-500/40 dark:text-accent-400/30"
  />
- </motion.div>
+ </div>
 
  <h3 className="text-2xl font-black text-slate-800 dark:text-white mb-3 relative z-10 font-display">
  {t('meal.plate_empty_title', { defaultValue: 'Talerz jeszcze pusty' })}
@@ -1540,7 +1543,7 @@ export default function MealPlate({
  Haptics.medium();
  setTab("database");
  }}
- className="group relative px-10 py-5 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-[2rem] font-black text-[10px] uppercase tracking-[0.2em] flex items-center gap-3 shadow-2xl shadow-accent-600/40 z-10"
+ className="group relative px-10 py-4 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-[2rem] font-black text-[10px] uppercase tracking-[0.2em] flex items-center gap-3 shadow-sm z-10"
  >
  <Database
  size={18}
@@ -1587,7 +1590,7 @@ export default function MealPlate({
 
   {(mode === "plate" || mode === "both") && activeMeal && (
   <div className="mt-6 mb-6 space-y-4">
-  <div className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-md rounded-[2.5rem] border border-slate-200 dark:border-slate-800 p-6 shadow-xl">
+  <div className="bg-white/95 dark:bg-slate-900/75 backdrop-blur-md rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]">
   <div className="flex justify-between items-center mb-6">
   <div className="flex items-center gap-3">
   <div className="relative w-12 h-12 flex items-center justify-center">

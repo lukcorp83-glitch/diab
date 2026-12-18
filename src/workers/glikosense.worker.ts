@@ -277,10 +277,13 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     if (logsToAnalyze.filter(l => l.type === 'glucose').length < 5) {
       logsToAnalyze = logs.filter(l => l.type === 'glucose').slice(-20);
     }
-    if (mode === 'full' && logsToAnalyze.length > 1500) logsToAnalyze = logsToAnalyze.slice(0, 1500);
     if (logsToAnalyze.length < 5) logsToAnalyze = logs.slice(0, 20);
 
-    const sorted = [...logsToAnalyze].sort((a,b) => (a.timestamp || new Date(a.createdAt).getTime()) - (b.timestamp || new Date(b.createdAt).getTime()));
+    let sorted = [...logsToAnalyze].sort((a,b) => (a.timestamp || new Date(a.createdAt).getTime()) - (b.timestamp || new Date(b.createdAt).getTime()));
+    if (mode === 'full' && sorted.length > 1500) {
+      sorted = sorted.slice(-1500);
+      logsToAnalyze = sorted;
+    }
     const glucoseLogsOrig = sorted.filter(l => l.type === 'glucose' || l.bg);
     
     const glucoseCount = glucoseLogsOrig.length;

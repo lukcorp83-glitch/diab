@@ -243,7 +243,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  <div className="flex-1 overflow-y-auto p-4 space-y-6">
  
  {/* Kontrolki */}
- <div className="glass-card rounded-3xl p-4 flex flex-wrap gap-4 items-center justify-between">
+ <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)] rounded-[2rem] p-4 flex flex-wrap gap-4 items-center justify-between">
  <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-sm font-bold">
  <Calendar size={18} />
  
@@ -280,7 +280,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  </div>
 
  {/* Wykres */}
- <div className="glass-card rounded-3xl p-4 md:p-6 h-[400px] md:h-[500px] flex flex-col relative">
+ <div className="bg-white/95 dark:bg-slate-900/75 border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)] rounded-[2rem] p-4 md:p-6 h-[400px] md:h-[500px] flex flex-col relative">
  {agpData.length === 0 ? (
  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
  <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
@@ -357,7 +357,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  {/* Statystyki Incydentów */}
  {agpData.length > 0 && (
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-10">
- <div className="bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-800/30 rounded-3xl p-5 flex flex-col relative overflow-hidden group shadow-sm hover:shadow-md transition-shadow">
+ <div className="bg-rose-500/10 dark:bg-rose-950/30 border border-rose-500/20 rounded-[1.75rem] p-5 flex flex-col relative overflow-hidden group transition-colors">
  <div className="flex items-center justify-between mb-4">
  <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold">
  <AlertTriangle size={20} />
@@ -386,7 +386,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  )}
  </div>
 
- <div className="bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-800/30 rounded-3xl p-5 flex flex-col relative overflow-hidden group shadow-sm hover:shadow-md transition-shadow">
+ <div className="bg-orange-500/10 dark:bg-orange-950/30 border border-orange-500/20 rounded-[1.75rem] p-5 flex flex-col relative overflow-hidden group transition-colors">
  <div className="flex items-center justify-between mb-4">
  <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400 font-bold">
  <ActivitySquare size={20} />

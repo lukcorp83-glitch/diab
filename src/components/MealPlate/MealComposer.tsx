@@ -161,7 +161,7 @@ export const MealComposer = ({
  return (
  <>
  {(mode === "plate" || mode === "both") && safePlate.length > 0 && (
- <div className="bg-slate-900 rounded-[2.5rem] p-6 text-white shadow-2xl border-l-[6px] border-accent-500">
+ <div className="bg-slate-900/95 dark:bg-slate-900/85 backdrop-blur-md rounded-[2rem] p-5 sm:p-6 text-white shadow-[0_14px_30px_-10px_rgba(15,23,42,0.35)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)] border border-white/10">
  <div className="flex justify-between items-center mb-4 border-b border-accent-500/20 pb-4">
  <div className="flex items-center gap-2">
  <div className="p-2 bg-accent-500/10 rounded-xl">
@@ -624,7 +624,7 @@ export const MealComposer = ({
  </div>
 
  <motion.div
-   key={`macros-${plate.length}`}
+   key={`macros-${safePlate.length}`}
    initial={{ scale: 0.985 }}
    animate={{ scale: 1 }}
    transition={{ type: "spring", stiffness: 450, damping: 24 }}

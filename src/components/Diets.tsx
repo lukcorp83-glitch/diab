@@ -179,7 +179,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  </div>
  
- <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-6 shadow-xl border border-slate-100 dark:border-slate-800 relative overflow-hidden">
+ <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border border-slate-200/60 dark:border-white/[0.07] relative overflow-hidden">
  <div className={`absolute -right-12 -top-12 w-48 h-48 rounded-full opacity-[0.03] ${activeDietData.color}`} />
  
  <div className="space-y-6 relative z-10">
@@ -287,7 +287,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  </div>
 
- <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-6 shadow-xl border border-slate-100 dark:border-slate-800 relative overflow-hidden">
+ <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border border-slate-200/60 dark:border-white/[0.07] relative overflow-hidden">
  <div className={`absolute -right-12 -top-12 w-48 h-48 rounded-full opacity-[0.03] dark:opacity-[0.08] ${selectedDiet.color}`} />
  
  <div className="flex items-center gap-4 mb-6">
@@ -394,7 +394,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  Haptics.medium();
  setSelectedDiet(diet);
  }}
- className="w-full p-4 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 flex items-center gap-4 hover:scale-[1.02] active:scale-95 transition-all outline-none text-left"
+ className="w-full p-4 bg-white/95 dark:bg-slate-900/75 rounded-[1.75rem] shadow-[0_8px_20px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.07)] border border-slate-200/60 dark:border-white/[0.07] flex items-center gap-4 hover:-translate-y-0.5 active:scale-[0.98] transition-all outline-none text-left cursor-pointer"
  >
  <div className={`p-3 rounded-2xl bg-slate-50 dark:bg-slate-800`}>
  {diet.icon}

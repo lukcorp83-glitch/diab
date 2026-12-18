@@ -26,7 +26,7 @@ import { cn } from '../lib/utils';
 import { Capacitor } from '@capacitor/core';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { Virtuoso } from 'react-virtuoso';
-import { SKINS, ACCESSORIES } from '../data/petDatabase';
+import GlikoPetAvatar from './GlikoPetAvatar';
 import { addAiItemToPlate } from '../stores/useMealPlateStore';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
@@ -192,97 +192,34 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  const renderPetAvatar = (size: 'sm' | 'md' | 'lg' = 'md') => {
  if (!isKidMode) {
  const containerClasses = cn(
- "relative bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-inner overflow-hidden border-2 border-indigo-200/50",
- size === 'sm' ? "w-10 h-10" : size === 'md' ? "w-14 h-14 md:w-16 md:h-16" : "w-20 h-20"
+ "relative rounded-2xl flex items-center justify-center shadow-sm overflow-hidden",
+ size === 'sm' ? "w-10 h-10" : size === 'md' ? "w-12 h-12 md:w-14 md:h-14" : "w-20 h-20"
  );
  return (
- <div className={containerClasses}>
- <Bot size={size === 'sm' ? 20 : size === 'md' ? 28 : 36} className="text-white" />
+ <div
+   className={containerClasses}
+   style={{ backgroundColor: 'color-mix(in srgb, var(--app-accent-600, #4f46e5) 86%, #0f172a)' }}
+ >
+ <Bot size={size === 'sm' ? 20 : size === 'md' ? 24 : 36} className="text-white" />
  </div>
  );
  }
- // Logic extracted from VirtualPet.tsx to be consistent
- const getPetVisual = () => {
- let src = '';
- let emoji = '';
- 
- // skins check
- const targetSkin = petData?.skin || 'default';
- const foundSkin = SKINS.find(s => s.id === targetSkin);
- if (foundSkin) {
- emoji = foundSkin.icon;
- if (foundSkin.imageUrl) {
- src = foundSkin.imageUrl;
- } 
- }
-
- // Default to level based forms if no special imageUrl found
- if (!src) {
- const lvl = petData?.level || 1;
- if (lvl < 5) {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Egg.png';
- emoji = '🥚';
- } else if (lvl < 10) {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Turtle.png';
- emoji = '🐢'; 
- } else if (lvl < 15) {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Sauropod.png';
- emoji = '🦕';
- } else if (lvl < 20) {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/T-Rex.png';
- emoji = '🦖';
- } else {
- src = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Dragon.png';
- emoji = '🐉';
- }
- }
- return { src, emoji };
- };
-
- const { src, emoji } = getPetVisual();
- const currentAccId = petData?.currentAccessory || 'none';
- const currentAccessory = ACCESSORIES.find(a => a.id === currentAccId);
-
  const containerClasses = cn(
- "relative bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center shadow-inner overflow-hidden border-2 border-white/50",
+ "relative bg-white/95 dark:bg-slate-800 rounded-2xl flex items-center justify-center shadow-sm overflow-hidden border border-slate-200/60 dark:border-white/10",
  size === 'sm' ? "w-10 h-10" : size === 'md' ? "w-14 h-14 md:w-16 md:h-16" : "w-20 h-20"
  );
 
- const assetSize = size === 'sm' ? "text-xl" : size === 'md' ? "text-3xl" : "text-5xl";
-
  return (
-  <div className={containerClasses}>
-  {src && imageError !== src ? (
-  <img 
-  src={src} 
-  alt="Pet" 
-  loading="eager"
-  decoding="async"
-  className="w-full h-full object-contain p-1" 
-  referrerPolicy="no-referrer" 
-  onError={() => setImageError(src)}
-  />
-  ) : (
-  <span className={assetSize}>{emoji || '🐾'}</span>
-  )}
-  
-  {currentAccessory && currentAccessory.id !== 'none' && currentAccessory.imageUrl && (
-  <img 
-  src={currentAccessory.imageUrl} 
-  alt="Accessory" 
-  loading="eager"
-  decoding="async"
-  className={cn(
-  "absolute pointer-events-none",
-  currentAccessory.id.includes('hat') ? "top-[-10%] left-1/2 -translate-x-1/2 w-1/2 h-1/2" :
-  currentAccessory.id.includes('glasses') ? "top-[20%] left-1/2 -translate-x-1/2 w-1/2 h-1/2" :
-  currentAccessory.id.includes('crown') ? "top-[-20%] left-1/2 -translate-x-1/2 w-1/2 h-1/2" :
-  "bottom-[10%] left-1/2 -translate-x-1/2 w-1/3 h-1/3"
-  )}
-  referrerPolicy="no-referrer"
-  />
-  )}
-  </div>
+   <div className={containerClasses}>
+     <GlikoPetAvatar
+       mood="idle"
+       level={petData?.level || 1}
+       colorId={petData?.colorId || 'accent'}
+       auraId={petData?.auraId || 'none'}
+       accessoryId={petData?.currentAccessory || 'none'}
+       size={size === 'sm' ? 38 : size === 'md' ? 54 : 76}
+     />
+   </div>
  );
  };
  const [messages, setMessages] = useState<Message[]>(() => {
@@ -290,7 +227,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  {
  id: 'initial',
  role: 'model',
- text: !isKidMode ? i18n.t('auto.witaj_w_czym_moge_ci_pomoc_w_a', { defaultValue: i18n.t('auto.witaj_w_czym_moge_ci_pomo', { defaultValue: "Witaj, w czym mogę Ci pomóc w analizie Twojej glikemii?" }) }) : i18n.t('auto.czesc_jestem_var0_bardzo', { defaultValue: "Cześć! Jestem {{var0}}! 🐾 Bardzo się cieszę, że ze mną rozmawiasz. O czym dzisiaj pogadamy? Mogę Ci opowiedzieć o cukrzycy, albo po prostu dotrzymać towarzystwa! ✨", var0: petData?.name || 'Gliko' }),
+ text: !isKidMode ? i18n.t('auto.witaj_w_czym_moge_ci_pomoc_w_a', { defaultValue: i18n.t('auto.witaj_w_czym_moge_ci_pomo', { defaultValue: "Witaj, w czym mogę Ci pomóc w analizie Twojej glikemii?" }) }) : `Cześć! Jestem ${petData?.name || 'Gliko'} 🦊 Chętnie pomogę Ci z quizami, ogrodem albo po prostu dotrzymam towarzystwa w każdej chwili! ✨`,
  timestamp: Date.now()
  }
  ];
@@ -415,24 +352,20 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  ];
 
  return (
- <div className="flex flex-col h-[calc(100dvh-140px)] landscape:h-[calc(100dvh-80px)] md:h-[75dvh] w-full max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-[2rem] md:rounded-[2.5rem] shadow-2xl overflow-hidden border-4 border-indigo-100 dark:border-indigo-900/30">
+ <div className="flex flex-col h-[calc(100dvh-140px)] landscape:h-[calc(100dvh-80px)] md:h-[75dvh] w-full max-w-4xl mx-auto bg-white/95 dark:bg-slate-900/75 rounded-[2rem] md:rounded-[2.5rem] shadow-[0_12px_28px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.62)] overflow-hidden border border-slate-200/60 dark:border-white/[0.07]">
  {/* Header */}
- <div className="p-3 landscape:py-2 md:p-6 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-between shadow-lg relative overflow-hidden shrink-0">
- {/* Animated bubbles in the background */}
- <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10 blur-2xl" />
- <div className="absolute bottom-0 left-0 w-24 h-24 bg-pink-400/20 rounded-full -ml-10 -mb-10 blur-xl" />
- 
+ <div className="p-3 landscape:py-2 md:p-5 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200/60 dark:border-white/[0.07] text-slate-800 dark:text-white flex items-center justify-between relative shrink-0">
  <div className="flex items-center gap-3 landscape:gap-2 relative z-10">
           <div className="landscape:hidden">{renderPetAvatar('md')}</div>
           <div className="hidden landscape:block">{renderPetAvatar('sm')}</div>
           <div>
-            <h2 className="text-xl landscape:text-lg md:text-2xl font-black flex items-center gap-2">
+            <h2 className="text-lg landscape:text-base md:text-xl font-black flex items-center gap-2 tracking-tight">
               {(!isKidMode) ? t('auto.asystent_medyczny_ai', { defaultValue: 'Inteligentny Asystent AI' }) : (petData?.name || 'Gliko')}
-              <Sparkles size={16} className="text-yellow-300 animate-pulse" />
+              <Sparkles size={15} className="text-accent-500" />
             </h2>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-wider text-white bg-black/25 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/20 shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-800 px-2 py-0.5 rounded-full">
                 ⚡ {formatGeminiModelName(activeAiModel)}
               </span>
             </div>
@@ -441,17 +374,17 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  <div className="flex items-center gap-2">
  <button 
  onClick={toggleVoice}
- className="p-3 hover:bg-white/20 rounded-2xl transition-all text-white/80 hover:text-white bg-white/10 border border-white/20 shadow-sm glass-target"
+ className="p-2.5 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 rounded-2xl transition-all text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-white/[0.06] glass-target cursor-pointer"
  title={voiceEnabled ? i18n.t('auto.wycisz_glos', { defaultValue: i18n.t('auto.wycisz_glos', { defaultValue: "Wycisz głos" }) }) : i18n.t('auto.wlacz_glos', { defaultValue: i18n.t('auto.wlacz_glos', { defaultValue: "Włącz głos" }) })}
  >
- {voiceEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+ {voiceEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
  </button>
  <button 
  onClick={clearChat}
- className="p-3 hover:bg-white/20 rounded-2xl transition-all text-white/80 hover:text-white bg-white/10 border border-white/20 shadow-sm glass-target"
+ className="p-2.5 hover:bg-rose-500/10 rounded-2xl transition-all text-slate-600 hover:text-rose-500 dark:text-slate-300 dark:hover:text-rose-400 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-white/[0.06] glass-target cursor-pointer"
  title={t('auto.wyczyść_rozmowę', { defaultValue: i18n.t('auto.wyczysc_rozmowe', { defaultValue: "Wyczyść rozmowę" }) })}
  >
- <Trash2 size={20} />
+ <Trash2 size={18} />
  </button>
  </div>
  </div>
@@ -481,7 +414,10 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  message.role === 'user' ? "" : ""
  )}>
  {message.role === 'user' ? (
- <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-br-none shadow-lg">
+ <div
+   className="w-10 h-10 rounded-2xl flex items-center justify-center text-white rounded-br-none shadow-sm"
+   style={{ backgroundColor: 'color-mix(in srgb, var(--app-accent-600, #4f46e5) 86%, #0f172a)' }}
+ >
  <User size={20} />
  </div>
  ) : (
@@ -492,7 +428,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  <div className={cn(
  "max-w-[85%] md:max-w-[75%] rounded-[1.75rem] px-5 py-4 border",
  message.role === 'user' 
- ? "bg-white/95 dark:bg-indigo-950/75 text-slate-800 dark:text-white border-indigo-200/70 dark:border-indigo-500/25 shadow-[0_8px_22px_-10px_rgba(79,70,229,0.2)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.6)] rounded-tr-sm" 
+ ? "bg-accent-50/85 dark:bg-accent-950/40 text-slate-800 dark:text-white border-accent-200/70 dark:border-accent-500/25 shadow-sm rounded-tr-sm" 
  : "bg-white/95 dark:bg-slate-900/80 text-slate-800 dark:text-slate-100 border-slate-200/70 dark:border-white/[0.08] shadow-[0_8px_22px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.6)] rounded-tl-sm font-medium"
  )}>
  <p className="text-sm md:text-base leading-relaxed whitespace-pre-wrap">{message.text}</p>
@@ -615,11 +551,16 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  onClick={() => handleSend()}
  disabled={!input.trim() || isTyping}
  className={cn(
- "w-14 h-14 landscape:w-10 landscape:h-10 rounded-[1.25rem] flex items-center justify-center transition-all shadow-xl active:scale-95 group",
+ "w-14 h-14 landscape:w-10 landscape:h-10 rounded-[1.25rem] flex items-center justify-center transition-all shadow-md active:scale-95 group cursor-pointer",
  input.trim() && !isTyping 
- ? "bg-gradient-to-br from-indigo-500 to-purple-600 text-white hover:shadow-indigo-500/40" 
+ ? "text-white" 
  : "bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-700 cursor-not-allowed shadow-none"
  )}
+ style={
+   input.trim() && !isTyping
+     ? { backgroundColor: 'color-mix(in srgb, var(--app-accent-600, #4f46e5) 86%, #0f172a)' }
+     : undefined
+ }
  >
  <Send size={24} className={cn("transition-transform landscape:w-5 landscape:h-5", input.trim() && "group-hover:translate-x-1 group-hover:-translate-y-1")} />
  </button>

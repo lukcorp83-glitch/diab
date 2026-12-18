@@ -4,6 +4,7 @@ import { Cloud, Plane, Trophy, RotateCcw, AlertTriangle, Zap, Info } from 'lucid
 import { cn } from '../lib/utils';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import { dispatchArcadeReward } from "../data/petWorldData";
 
 export default function GlikoSkyHigher() {
  const { t } = useTranslation();
@@ -79,6 +80,12 @@ export default function GlikoSkyHigher() {
  localStorage.setItem('glikosky_highscore', String(score));
  }
  }, [score, highScore]);
+
+ useEffect(() => {
+ if (gameState === 'gameOver' && score >= 2) {
+   dispatchArcadeReward(Math.min(30, score * 2), Math.min(40, score * 3), 'Sky Higher');
+ }
+ }, [gameState]);
 
  const jump = () => {
  if (gameState === 'playing') {

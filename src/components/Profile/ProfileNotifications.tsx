@@ -67,7 +67,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  <>
  
  <div className="space-y-4">
- <div className="glass p-6 rounded-[2.5rem] space-y-4">
+ <div className="glass p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] space-y-4">
  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">
  
  {t('auto.centrum_powiadomien', { defaultValue: "Centrum powiadomień" })}

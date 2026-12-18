@@ -4,6 +4,7 @@ import { Utensils, CheckCircle2, XCircle, Info, Trophy, ChevronRight } from 'luc
 import { cn } from '../lib/utils';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import { dispatchArcadeReward } from "../data/petWorldData";
 
 const MEALS = [
  { name: i18n.t('auto.owsianka_z_borowkami', { defaultValue: i18n.t('auto.owsianka_z_borowkami', { defaultValue: "Owsianka z borówkami" }) }), carbs: 45, image: '🥣', tips: i18n.t('auto.pelna_blonnika_ale_platki_owsi', { defaultValue: i18n.t('auto.pelna_blonnika_ale_platki', { defaultValue: "Pełna błonnika, ale płatki owsiane mają sporo węgli." }) }) },
@@ -43,6 +44,7 @@ export default function PlatePuzzle() {
  setFeedback('success');
  setScore(s => s + 10);
  setStreak(st => st + 1);
+ dispatchArcadeReward(10, 15, 'Zagadka Talerzy');
  } else {
  setFeedback('error');
  setStreak(0);

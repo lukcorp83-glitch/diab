@@ -64,23 +64,16 @@ export default function InsulinDetectiveAlert({}: InsulinDetectiveAlertProps) {
  return (
  <div className="mb-6">
  {!showSurvey ? (
- <motion.div 
- initial={{ opacity: 0, y: -20, scale: 0.95 }}
- animate={{ opacity: 1, y: 0, scale: 1 }}
- className="bg-gradient-to-r from-rose-950/20 to-orange-950/20 border-2 border-rose-500/30 p-6 rounded-3xl relative overflow-hidden shadow-2xl shadow-rose-900/10"
- >
- {/* Neural Background styling */}
- <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 pointer-events-none mix-blend-overlay"></div>
- 
- <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
- <div className="flex items-start gap-4">
- <div className="w-12 h-12 rounded-2xl bg-rose-500/20 flex flex-shrink-0 items-center justify-center text-rose-500 relative">
- <AlertCircle size={24} className="animate-pulse" />
- <span className="absolute -top-1 -right-1 flex h-3 w-3">
- <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
- <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
- </span>
- </div>
+      <motion.div
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-white/95 dark:bg-slate-900/75 border border-rose-500/25 dark:border-rose-500/20 p-5 sm:p-6 rounded-[2rem] relative overflow-hidden shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]"
+      >
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-2xl bg-rose-500/10 flex flex-shrink-0 items-center justify-center text-rose-500">
+              <AlertCircle size={20} />
+            </div>
  <div>
  <h3 className="text-sm font-black dark:text-white uppercase tracking-wider mb-1 flex items-center gap-2">
  

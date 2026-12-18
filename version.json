@@ -1,10 +1,10 @@
 {
-    "version": "7.0.6",
+    "version": "7.0.7",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.6-beta_OTA.apk",
-    "buildNumber": 191,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.7-beta_OTA.apk",
+    "buildNumber": 192,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.6 (Beta): Odświeżono Dashboard 2.0 o unoszące się karty bez ramek, przełącznik zakresu czasu i GlikoSense ON/OFF na wykresie oraz ikonę pełnego ekranu. Uproszczono dolny pasek w 2.0 do płynnie rozsuwanej w lewo kapsuły Talerza, dodano przycisk powrotu «← Pulpit» w nagłówku oraz rozsuwany dok szybkich akcji (4+4 z edycją kolejności i 2 własnymi slotami «+»). Zsynchronizowano nawodnienie (1 szklanka = 250 ml, przycisk «-»), odświeżono Historię (wyszukiwarka, filtr dat, podział na dni), Bazę produktów, Czat AI i Centrum Powiadomień (9+, Wstecz, Wyczyść). Dodano pasek postępu pobierania APK, skanowanie etykiet z aparatu oraz diagnostykę testu klucza Gemini AI.",
-    "whatsNewEn": "Release 7.0.6 (Beta): Refreshed Dashboard 2.0 with borderless floating cards, a chart range switcher, GlikoSense ON/OFF toggle, and a fullscreen chart button. Streamlined the V2 bottom bar to a smoothly expanding Talerz capsule, added a «← Dashboard» header button, and introduced an expandable 4+4 quick actions dock (with reordering and 2 custom «+» slots). Synced hydration (1 glass = 250 ml, «-» button), refreshed History (search, date filter, day headers), Food Database, AI Chat, and Notification Center (9+ badge, Back support, Clear all). Added an APK download progress bar, camera nutrition label scanning, and Gemini AI key diagnostics.",
-    "otaRevision": 351
+    "whatsNew": "Wydanie 7.0.7 (Beta): Nowy towarzysz 2.0 (ruda panda) z etapami ewolucji, leśnym Ogrodem-Bazą, Warsztatem i bezpośrednim przyciskiem Wypraw z ekwipunkiem, pełnym ekranem na telefonie oraz żywymi reakcjami w Quizie i na czacie. Wyciszono i ujednolicono styl 2.0 (spokojniejsze ikony, Nocny Stolik 2.0 OLED, lżejszy Osprzęt i pełnoekranowa Rotacja Miejsc Wkłuć). Dodano grupowanie posiłku i bolusa w Historii, szybszy start dzięki podziałowi modułów (React.lazy), poprawki obliczeń GlikoSense, wchłaniania i timera pre-bolusa oraz naprawiono kafelek szybkich ustawień Android 14+.",
+    "whatsNewEn": "Release 7.0.7 (Beta): New Companion 2.0 (red panda) featuring evolution stages, Garden Hub, Workshop, direct Expeditions with gear bonuses, fullscreen mobile view, and live reactions in Quiz & Chat. Refined minimalist 2.0 visuals (calmer icons, OLED Nightstand 2.0, lighter Equipment cards, and fullscreen Site Rotation). Added History meal+bolus pairing, faster startup via lazy-loaded tabs, GlikoSense/absorption/pre-bolus timer calculation fixes, and fixed the Android 14+ Quick Settings tile.",
+    "otaRevision": 352
 }

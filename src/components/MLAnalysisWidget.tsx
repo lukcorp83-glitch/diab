@@ -707,7 +707,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  }, [logs, settings]);
 
  return (
- <div className="flex flex-col h-full bg-slate-50/50 dark:bg-slate-900 overflow-y-auto overflow-x-hidden p-4 pb-24 gap-4">
+ <div className="flex flex-col gap-4">
     
     <AnimatePresence>
       {autoTuningEnabled && autoTunerResult?.observationAvailable && autoTunerResult.timeBlock && (
@@ -751,19 +751,15 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
       )}
     </AnimatePresence>
 
- <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-6 md:p-8 rounded-[2.5rem] shadow-2xl border border-accent-100 dark:border-accent-900/40 relative overflow-hidden group">
- {/* Background decoration */}
- <div className="absolute -top-32 -right-32 w-[30rem] h-[30rem] bg-accent-500/10 blur-[80px] rounded-full pointer-events-none group-hover:bg-accent-500/20 transition-all duration-1000" />
- <div className="absolute -bottom-32 -left-32 w-[20rem] h-[20rem] bg-indigo-500/10 blur-[60px] rounded-full pointer-events-none" />
- 
- <div className="flex items-center justify-between mb-8 relative z-10">
- <div className="flex items-center gap-4">
- <div className="p-3.5 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-lg shadow-indigo-500/20 ring-4 ring-indigo-50 dark:ring-indigo-900/30">
- <GlikoSenseIcon size={24} isAnalyzing={isAnalyzing} />
+ <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border border-slate-200/60 dark:border-white/[0.07] relative overflow-hidden transition-colors">
+ <div className="flex items-center justify-between mb-6 relative z-10">
+ <div className="flex items-center gap-3">
+ <div className="w-10 h-10 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-2xl border border-accent-500/20 flex items-center justify-center shrink-0">
+ <GlikoSenseIcon size={20} isAnalyzing={isAnalyzing} />
  </div>
  <div className="flex flex-col">
  <div className="flex items-center gap-2">
- <h3 className="text-xl font-black tracking-tighter text-slate-800 dark:text-white">{t('auto.glikosense', { defaultValue: 'GlikoSense' })}<span className="text-indigo-500 text-2xl leading-none">.</span></h3>
+ <h3 className="text-base font-black tracking-tight text-slate-800 dark:text-white">{t('auto.glikosense', { defaultValue: 'GlikoSense' })}<span className="text-accent-500 text-lg leading-none">.</span></h3>
  <button 
  onClick={() => setShowEngineSettings(!showEngineSettings)} 
  className="p-1 text-slate-400 hover:text-indigo-500 transition-colors"
