@@ -141,13 +141,13 @@ async function callDirectGeminiModel(
         .generateContent({
           model,
           contents,
-          ...(systemInstruction || temperature !== undefined || responseMimeType || thinkingLevel === "minimal"
+          ...(systemInstruction || temperature !== undefined || responseMimeType || (thinkingLevel === "minimal" && model.startsWith("gemini-2.5-"))
             ? {
                 config: {
                   ...(systemInstruction ? { systemInstruction } : {}),
                   ...(temperature !== undefined ? { temperature } : {}),
                   ...(responseMimeType ? { responseMimeType } : {}),
-                  ...(thinkingLevel === "minimal" ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+                  ...(thinkingLevel === "minimal" && model.startsWith("gemini-2.5-") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
                 },
               }
             : {}),
@@ -175,6 +175,7 @@ import { auth } from "../lib/firebase";
 
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 import { buildLocalIntelligenceSummary } from "./cureContextEngine";
+import { executeModelsWithBackoff } from "../lib/aiFallback";
 
 let genAITuple: { key: string; baseUrl?: string; client: GoogleGenAI } | null =
   null;
@@ -359,54 +360,35 @@ export const geminiService = {
       );
     }
 
-    // Standardowa ścieżka z bezpośrednim kluczem API
+    // Standardowa ścieżka z bezpośrednim kluczem API (backoff + wspólny budżet czasu)
     const client = await getClient();
-    let lastError = null;
-
-    // Use AbortSignal to timeout hanging generateContent calls
-    const abortController = new AbortController();
-    const timeoutId = setTimeout(
-      () => abortController.abort(new Error("Request Timeout")),
-      120000,
-    );
-
-    for (const model of modelsToTry) {
-        try {
-          console.log(i18n.t('auto.proba_uzycia_modelu_var0', { defaultValue: "Próba użycia modelu: {{var0}}...", var0: model }));
-
-          // Race the actual call against a Rejecting Promise wrapped in timeout
-          const text = await callDirectGeminiModel(client, {
+    try {
+      const { model, result } = await executeModelsWithBackoff(
+        modelsToTry,
+        (model, timeoutMs) =>
+          callDirectGeminiModel(client, {
             model,
             contents,
             thinkingLevel: "medium",
-            timeoutMs: 90000,
-          });
-
-        clearTimeout(timeoutId);
-        recordModelSuccess(model);
-        console.log(`Sukces z modelem: ${model}`);
-        return text || "";
-      } catch (error: any) {
-        lastError = error;
-        console.warn(i18n.t('auto.blad_dla_modelu_var0', { defaultValue: "Błąd dla modelu {{var0}}:", var0: model }), error);
-
-        const errMessage = error?.message || String(error) || "";
-        // Zatrzymujemy od razu, jeśli klucz API jest nieważny
-        if (
-          errMessage.includes("API key not valid") ||
-          errMessage.includes("API_KEY_INVALID")
-        ) {
-          clearTimeout(timeoutId);
-          console.warn(i18n.t('auto.podany_klucz_api_gemini_jest_n', { defaultValue: i18n.t('auto.podany_klucz_api_gemini_j', { defaultValue: "Podany klucz API Gemini jest nieprawidłowy." }) }));
-          throw error;
+            timeoutMs,
+          }),
+        {
+          perAttemptTimeoutMs: 45000,
+          totalBudgetMs: 95000,
+          maxRetriesPerModel: 1,
+          stopOnError: (err: any) => {
+            const msg = String(err?.message || err || "");
+            return msg.includes("API key not valid") || msg.includes("API_KEY_INVALID");
+          },
         }
-        // W innym przypadku kontynuujemy pętle i próbujemy następny model
-      }
+      );
+      recordModelSuccess(model);
+      console.log(`Sukces z modelem: ${model}`);
+      return result || "";
+    } catch (error: any) {
+      console.error("Wszystkie dostepne modele zawiodly.", error?.failures || error);
+      throw error;
     }
-
-    clearTimeout(timeoutId);
-    console.error("Wszystkie dostepne modele zawiodly.", lastError);
-    throw lastError || new Error(i18n.t('auto.wszystkie_modele_ai_zawiodly', { defaultValue: i18n.t('auto.wszystkie_modele_ai_zawio', { defaultValue: "Wszystkie modele AI zawiodły." }) }));
   },
 
   async getLivePrediction(recentLogs: any[], settings?: any) {
@@ -860,43 +842,46 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
         ...(baseUrlToTest ? { baseUrl: baseUrlToTest } : {}),
       });
 
-      let responseText = "";
-      let activeModel = "";
-      const failures: string[] = [];
-
-      for (const model of GEMINI_FALLBACK_MODELS) {
-        try {
-          responseText = await callDirectGeminiModel(client, {
-            model,
-            contents: "Ping",
-            thinkingLevel: "minimal",
-            timeoutMs: 30000,
-          });
-          if (responseText) {
-            activeModel = model;
-            recordModelSuccess(model);
-            break;
+      try {
+        const { model: activeModel, result: responseText, failures } = await executeModelsWithBackoff(
+          GEMINI_FALLBACK_MODELS,
+          (model, timeoutMs) =>
+            callDirectGeminiModel(client, {
+              model,
+              contents: "Ping",
+              thinkingLevel: "minimal",
+              timeoutMs,
+            }),
+          {
+            perAttemptTimeoutMs: 15000,
+            totalBudgetMs: 35000,
+            maxRetriesPerModel: 1,
           }
-          failures.push(`${model}: pusta odpowiedź`);
-        } catch (e: any) {
-          const rawMsg = String(e?.message || e || 'nieznany błąd').replace(/\s+/g, ' ').trim();
-          const shortMsg = rawMsg.length > 140 ? `${rawMsg.slice(0, 137)}...` : rawMsg;
-          failures.push(`${model}: ${shortMsg}`);
-          console.warn(`Test connection for model ${model} failed, trying next...`, e);
+        );
+        if (responseText && activeModel) {
+          recordModelSuccess(activeModel);
+          const failureText = failures.length > 0
+            ? failures.map((f) => `${f.model} [${f.code}]: ${f.message}`).join(' | ')
+            : undefined;
+          return {
+            success: true,
+            model: activeModel,
+            fallbackReason: failureText,
+          };
         }
-      }
-
-      if (responseText && activeModel) {
+      } catch (testErr: any) {
+        const failureList = Array.isArray(testErr?.failures)
+          ? testErr.failures.map((f: any) => `${f.model} [${f.code}]: ${f.message}`)
+          : [testErr?.message || "Brak odpowiedzi z API Gemini"];
         return {
-          success: true,
-          model: activeModel,
-          fallbackReason: failures.length > 0 ? failures.join(' | ') : undefined,
+          success: false,
+          error: failureList[0] || "Brak odpowiedzi z API Gemini",
+          fallbackReason: failureList.join(' | '),
         };
       }
       return {
         success: false,
-        error: failures[0] || "Brak odpowiedzi z API Gemini",
-        fallbackReason: failures.join(' | '),
+        error: "Brak odpowiedzi z API Gemini",
       };
     } catch (err: any) {
       console.error("Gemini connection test error:", err);
@@ -1046,24 +1031,25 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
     }
 
     const client = await getClient();
-    for (const model of GEMINI_FALLBACK_MODELS) {
-      try {
-        const text = await callDirectGeminiModel(client, {
-          model,
-          contents: fullHistory,
-          systemInstruction,
-          temperature: 0.8,
-          thinkingLevel: "medium",
-          timeoutMs: 45000,
-        });
-        if (text) {
-          recordModelSuccess(model);
-          console.log(`SmartPet sukces z modelem (Direct): ${model}`);
-          return text;
-        }
-      } catch (error) {
-        console.warn(`SmartPet direct model ${model} failed, trying next...`, error);
-      }
+    try {
+      const { model, result } = await executeModelsWithBackoff(
+        GEMINI_FALLBACK_MODELS,
+        (model, timeoutMs) =>
+          callDirectGeminiModel(client, {
+            model,
+            contents: fullHistory,
+            systemInstruction,
+            temperature: 0.8,
+            thinkingLevel: "medium",
+            timeoutMs,
+          }),
+        { perAttemptTimeoutMs: 20000, totalBudgetMs: 45000, maxRetriesPerModel: 1 }
+      );
+      recordModelSuccess(model);
+      console.log(`SmartPet sukces z modelem (Direct): ${model}`);
+      return result;
+    } catch (error) {
+      console.warn("SmartPet - błąd dla modeli:", error);
     }
     return i18n.t('gemini.belly_confused', { defaultValue: i18n.t('auto.ojej_cos_mi_sie_pomieszal', { defaultValue: "Ojej, coś mi się pomieszało w brzuszku! Spróbuj jeszcze raz! 🐾" }) });
   },
@@ -1401,25 +1387,26 @@ Odpowiedz TYLKO czystym JSON-em:
     const modelsToTry = GEMINI_FALLBACK_MODELS;
     let lastError = null;
 
-    for (const model of modelsToTry) {
-      try {
-        const text = await callDirectGeminiModel(client, {
-          model,
-          contents: fullContents,
-          systemInstruction,
-          temperature: 0.15,
-          thinkingLevel: "medium",
-          timeoutMs: 45000,
-        });
-        if (text) {
-          recordModelSuccess(model);
-          console.log(`Assistant sukces z modelem (Direct): ${model}`);
-          return text;
-        }
-      } catch (error) {
-        console.warn(i18n.t('auto.assistant_blad_dla_modelu', { defaultValue: "Assistant - błąd dla modelu {{var0}}:", var0: model }), error);
-        lastError = error;
-      }
+    try {
+      const { model, result } = await executeModelsWithBackoff(
+        modelsToTry,
+        (model, timeoutMs) =>
+          callDirectGeminiModel(client, {
+            model,
+            contents: fullContents,
+            systemInstruction,
+            temperature: 0.15,
+            thinkingLevel: "medium",
+            timeoutMs,
+          }),
+        { perAttemptTimeoutMs: 20000, totalBudgetMs: 45000, maxRetriesPerModel: 1 }
+      );
+      recordModelSuccess(model);
+      console.log(`Assistant sukces z modelem (Direct): ${model}`);
+      return result;
+    } catch (error) {
+      console.warn("Assistant - błąd dla modeli:", error);
+      lastError = error;
     }
 
     console.error("Assistant API Error:", lastError);
@@ -1483,25 +1470,25 @@ Format JSON:
         }
       } else {
         const client = await getClient();
-        for (const model of GEMINI_FALLBACK_MODELS) {
-          try {
-            const resultText = await callDirectGeminiModel(client, {
-              model,
-              contents: prompt,
-              temperature: 0.2,
-              responseMimeType: "application/json",
-              thinkingLevel: "medium",
-              timeoutMs: 20000,
-            });
-            if (resultText) {
-              recordModelSuccess(model);
-              console.log(`searchFood sukces z modelem (Direct): ${model}`);
-              text = resultText;
-              break;
-            }
-          } catch (e) {
-            console.warn(`searchFood direct model ${model} failed, trying next...`, e);
-          }
+        try {
+          const { model, result } = await executeModelsWithBackoff(
+            GEMINI_FALLBACK_MODELS,
+            (model, timeoutMs) =>
+              callDirectGeminiModel(client, {
+                model,
+                contents: prompt,
+                temperature: 0.2,
+                responseMimeType: "application/json",
+                thinkingLevel: "medium",
+                timeoutMs,
+              }),
+            { perAttemptTimeoutMs: 15000, totalBudgetMs: 35000, maxRetriesPerModel: 1 }
+          );
+          recordModelSuccess(model);
+          console.log(`searchFood sukces z modelem (Direct): ${model}`);
+          text = result;
+        } catch (e) {
+          console.warn("searchFood direct models failed:", e);
         }
       }
 
