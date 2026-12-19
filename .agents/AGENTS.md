@@ -55,3 +55,7 @@ Te reguły definiują specyficzne procedury i standardy pracy w tym projekcie. Z
     - Zamiast „czas na posiłek, możesz bezpiecznie jeść” -> „odliczanie zakończone / upłynął zaplanowany czas”,
     - Zamiast „zalecana dawka” -> „zarejestrowana dawka” / „wartość wprowadzona przez użytkownika”.
 
+- **Licencje Open Source i `.gitignore`**:
+  - Przy dodawaniu, aktualizacji lub usuwaniu paczki npm w `package.json` ZAWSZE od razu zaktualizuj jej wpis (wersję i licencję) w `public/THIRD_PARTY_LICENSES.txt` (oraz sprawdź, czy nie wprowadza licencji typu GPL/AGPL).
+  - W głównym `.gitignore` obowiązuje reguła `*.txt` — tworząc nowy plik `.txt`, który ma trafić do repozytorium (np. do `public/`), ZAWSZE od razu dopisuj wyjątek `!<ścieżka>` w `.gitignore`, aby był widoczny w GitHub Desktop i git.
+
