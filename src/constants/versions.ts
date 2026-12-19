@@ -14,12 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.10';
+export const CURRENT_VERSION = '7.0.11';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.11",
+    date: "2026-12-19",
+    title: "Naprawa Nawigacji i Kart Cure, Powrót Strzałka+Domek, Licencje i Gemini 4",
+    changes: [
+      "Naprawiono wszystkie odnośniki z karty Cure (Talerz, Statystyki, Detektyw), usunięto duplikowanie obserwacji tej samej pory posiłku oraz ucinanie tekstu na telefonie",
+      "Zastąpiono szeroki napis «Pulpit» w nagłówku na małych ekranach kompaktową ikoną strzałki i domku, aby nie przesuwać ikony profilu",
+      "Zwiększono widoczność numeru wersji na dole Pulpitu (zarówno w widoku klasycznym, jak i 2.0)",
+      "Przyspieszono test połączenia Gemini 4 (usunięto Timeout_AI na Ping) i podniesiono limit czasu dla czatu oraz asystenta",
+      "Dodano pełny plik THIRD_PARTY_LICENSES.txt (MIT + Apache-2.0) widoczny w repozytorium dzięki wyjątkowi w .gitignore"
+    ]
+  },
   {
     version: "7.0.10",
     date: "2026-12-19",
@@ -66,23 +78,22 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Grupowanie osobnego bolusa i posiłku z tej samej minuty w Historii, pamięć podzakładki w Centrum Żywienia oraz pusty stan wykresu 2.0",
       "Poprawki obliczeń GlikoSense, deduplikacji wchłaniania, timera pre-bolusa i wykresu w Talerzu, a także ~45% lżejszy start aplikacji dzięki React.lazy"
     ]
-  },
-  {
-    version: "7.0.6",
-    date: "2026-12-14",
-    title: "Dashboard 2.0: Pasek Talerza, Rozsuwane Skróty 4+4, Nowa Historia i Pasek Pobierania",
-    changes: [
-      "Odświeżono Dashboard 2.0: unoszące się karty bez ramek, przełącznik zakresu (3h/6h/12h/24h), GlikoSense ON/OFF i pełny ekran na wykresie",
-      "Uproszczono dolny pasek w trybie 2.0 do samego Talerza (płynnie rozsuwana w lewo kapsuła) i dodano powrót «← Pulpit» w nagłówku",
-      "Dodano rozsuwany pasek szybkich akcji (4 główne ikony + 4 w wysuwanym rzędzie, edycja kolejności i 2 własne sloty «+»)",
-      "Zsynchronizowano nawodnienie (1 szklanka = 250 ml) między górną pigułką a karuzelą oraz dodano przycisk «-»",
-      "Odświeżono Historię (wyszukiwarka, filtr dni, nagłówki dat, czystsze karty), Bazę produktów, Czat AI i Centrum Powiadomień (9+, Wstecz, Wyczyść wszystko)",
-      "Dodano pasek postępu pobierania aktualizacji, skanowanie etykiet z aparatu oraz diagnostykę testu klucza Gemini AI"
-    ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.11",
+    date: "2026-12-19",
+    title: "Naprawa Nawigacji i Kart Cure, Powrót Strzałka+Domek, Licencje i Gemini 4",
+    changes: [
+      "Naprawiono wszystkie odnośniki z karty Cure (Talerz, Statystyki, Detektyw), usunięto duplikowanie obserwacji tej samej pory posiłku oraz ucinanie tekstu na telefonie",
+      "Zastąpiono szeroki napis «Pulpit» w nagłówku na małych ekranach kompaktową ikoną strzałki i domku, aby nie przesuwać ikony profilu",
+      "Zwiększono widoczność numeru wersji na dole Pulpitu (zarówno w widoku klasycznym, jak i 2.0)",
+      "Przyspieszono test połączenia Gemini 4 (usunięto Timeout_AI na Ping) i podniesiono limit czasu dla czatu oraz asystenta",
+      "Dodano pełny plik THIRD_PARTY_LICENSES.txt (MIT + Apache-2.0) widoczny w repozytorium dzięki wyjątkowi w .gitignore"
+    ]
+  },
   {
     version: "7.0.10",
     date: "2026-12-19",
@@ -128,19 +139,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Wyciszony minimalizm 2.0: spokojniejsze ikony w szybkich akcjach i menu «Więcej», odświeżony Nocny Stolik 2.0 OLED, lżejszy Osprzęt i pełnoekranowa Rotacja Wkłuć",
       "Grupowanie osobnego bolusa i posiłku z tej samej minuty w Historii oraz ~45% lżejszy start aplikacji dzięki React.lazy",
       "Naprawiono zamykanie aplikacji po kliknięciu kafelka szybkich ustawień na Androidzie 14/15 (GlucoseTileService) oraz zgodność odbiornika w tle (GlikoForegroundService)"
-    ]
-  },
-  {
-    version: "7.0.6",
-    date: "2026-12-14",
-    title: "Dashboard 2.0: Pasek Talerza, Rozsuwane Skróty 4+4, Nowa Historia i Pasek Pobierania",
-    changes: [
-      "Odświeżono Dashboard 2.0: unoszące się karty bez ramek, przełącznik zakresu (3h/6h/12h/24h), GlikoSense ON/OFF i pełny ekran na wykresie",
-      "Uproszczono dolny pasek w trybie 2.0 do samego Talerza (płynnie rozsuwana w lewo kapsuła) i dodano powrót «← Pulpit» w nagłówku",
-      "Dodano rozsuwany pasek szybkich akcji (4 główne ikony + 4 w wysuwanym rzędzie, edycja kolejności i 2 własne sloty «+»)",
-      "Zsynchronizowano nawodnienie (1 szklanka = 250 ml) między górną pigułką a karuzelą oraz dodano przycisk «-»",
-      "Odświeżono Historię (wyszukiwarka, filtr dni, nagłówki dat, czystsze karty), Bazę produktów, Czat AI i Centrum Powiadomień (9+, Wstecz, Wyczyść wszystko)",
-      "Dodano natywny pasek postępu pobierania pliku APK (Android DownloadManager), skanowanie etykiet z aparatu oraz diagnostykę testu klucza Gemini AI"
     ]
   }
 ];

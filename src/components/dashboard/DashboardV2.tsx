@@ -33,6 +33,7 @@ import ShortcutsWidget from './widgets/ShortcutsWidget';
 import MedicationsWidget from '../MedicationsWidget';
 import QuickActionsDock from './QuickActionsDock';
 import CureNowCard from './CureNowCard';
+import { APP_VERSION, IS_BETA_CHANNEL } from '../../constants';
 import VirtualPet from '../VirtualPet';
 import i18n from '../../i18n';
 import { useAppStore } from '../../stores/useAppStore';
@@ -913,6 +914,19 @@ export default function DashboardV2({
               setTab('profile');
               return;
             }
+            if (actionTab === 'statistics') {
+              useAppStore.getState().setInitialAction('stats');
+              setTab('profile');
+              return;
+            }
+            if (actionTab === 'meal-plate') {
+              setTab('meal');
+              return;
+            }
+            if (actionTab === 'detective') {
+              setTab('insulin_detective');
+              return;
+            }
             if (actionTab === 'profile:devices') {
               try {
                 sessionStorage.setItem('gliko_devices_subtab', 'changes');
@@ -1292,6 +1306,15 @@ export default function DashboardV2({
           </>
         )}
       </BottomSheet>
+
+      <div className="pt-2 pb-2 text-center">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/75 dark:bg-slate-800/80 text-[11px] font-black uppercase tracking-[0.18em] text-slate-600 dark:text-slate-300">
+          GlikoControl v{APP_VERSION}
+          {IS_BETA_CHANNEL && (
+            <span className="text-[9px] font-black text-amber-600 dark:text-amber-400">BETA</span>
+          )}
+        </span>
+      </div>
     </div>
   );
 }

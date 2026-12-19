@@ -132,7 +132,7 @@ async function callDirectGeminiModel(
           ...(systemInstruction ? { system_instruction: systemInstruction } : {}),
           ...(responseMimeType ? { response_mime_type: responseMimeType } : {}),
           generation_config: {
-            thinking_level: thinkingLevel === "minimal" ? "medium" : thinkingLevel,
+            thinking_level: thinkingLevel === "minimal" ? "low" : thinkingLevel,
             ...(temperature !== undefined ? { temperature } : {}),
           },
         })
@@ -869,8 +869,8 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
           responseText = await callDirectGeminiModel(client, {
             model,
             contents: "Ping",
-            thinkingLevel: "medium",
-            timeoutMs: 25000,
+            thinkingLevel: "minimal",
+            timeoutMs: 30000,
           });
           if (responseText) {
             activeModel = model;
@@ -1054,7 +1054,7 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
           systemInstruction,
           temperature: 0.8,
           thinkingLevel: "medium",
-          timeoutMs: 25000,
+          timeoutMs: 45000,
         });
         if (text) {
           recordModelSuccess(model);
@@ -1409,7 +1409,7 @@ Odpowiedz TYLKO czystym JSON-em:
           systemInstruction,
           temperature: 0.15,
           thinkingLevel: "medium",
-          timeoutMs: 25000,
+          timeoutMs: 45000,
         });
         if (text) {
           recordModelSuccess(model);

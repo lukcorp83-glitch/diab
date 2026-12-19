@@ -1270,9 +1270,10 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
     });
   }
 
-  // 5. Wyuczone powtarzalne danie / rytm dnia (14 dni)
+  // 5. Wyuczone powtarzalne danie / rytm dnia (14 dni) + brakujące okno posiłku (bez duplikatu)
   const habit = detectLearnedMealHabit(logs, now);
-  if (habit.matched) {
+  const missingMeal = detectMissingMealWindow(logs, now);
+  if (habit.matched && !(missingMeal.missing && !habit.topMealName)) {
     const habitNutri = findMatchingNutriMeal(habit.topMealName, input.nutriProfile);
     const habitChips: CureMetricChip[] = [
       { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'neutral' },
@@ -1402,9 +1403,8 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
     });
   }
 
-  // 9. Wykrywanie brakującego wpisu w typowym oknie posiłku (14 dni)
-  const missingMeal = detectMissingMealWindow(logs, now);
-  if (missingMeal.missing) {
+  // 9. Wykrywanie brakującego wpisu w typowym oknie posiłku (14 dni) — tylko gdy nie dubluje karty meal_habit z nazwą dania
+  if (missingMeal.missing && !(habit.matched && habit.topMealName)) {
     candidates.push({
       score: 72 * weightOf('missing_meal_window'),
       result: {

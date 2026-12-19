@@ -15,6 +15,7 @@ import {
   Sun,
   Menu,
   ArrowLeft,
+  Home,
   CheckCircle2,
   X,
   TrendingUp,
@@ -340,7 +341,7 @@ export function AppLayout({
         {!isShortcutMode && (
           <header className="bg-white/40 dark:bg-[#020617]/40 backdrop-blur-lg p-4 sticky top-0 z-40 border-b border-black/5 dark:border-white/5 pt-12 transition-colors">
             <div className="flex justify-between items-center max-w-md md:max-w-5xl lg:max-w-7xl mx-auto">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
                 {isV2Nav && activeTab !== 'dashboard' ? (
                   <button
                     type="button"
@@ -350,10 +351,11 @@ export function AppLayout({
                     }}
                     aria-label="Wróć na Pulpit"
                     title="Wróć na Pulpit"
-                    className="px-2.5 py-2 -ml-2 rounded-2xl bg-slate-100/90 dark:bg-slate-900/75 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-800 transition-all border border-slate-200/70 dark:border-white/10 shadow-sm active:scale-90 flex items-center gap-1.5 cursor-pointer"
+                    className="px-2.5 py-2 -ml-2 rounded-2xl bg-slate-100/90 dark:bg-slate-900/75 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-800 transition-all border-0 shadow-sm active:scale-90 flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
-                    <ArrowLeft size={17} strokeWidth={2.5} />
-                    <span className="text-[11px] font-black uppercase tracking-wider">Pulpit</span>
+                    <ArrowLeft size={16} strokeWidth={2.5} />
+                    <Home size={15} strokeWidth={2.3} className="sm:hidden" />
+                    <span className="hidden sm:inline text-[11px] font-black uppercase tracking-wider">Pulpit</span>
                   </button>
                 ) : (
                   <button

@@ -2423,11 +2423,10 @@ export default function Dashboard({
 
       {editingLog && (editingLog.type === "meal" ? <MealEditModal log={editingLog} user={user} onClose={() => setEditingLog(null)} /> : <DoseEditModal log={editingLog} user={user} onClose={() => setEditingLog(null)} />)}
       
-      <div className="pt-8 pb-4 text-center space-y-2 opacity-30">
-        <p className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-500">
-          
-                            {t('auto.wersja', { defaultValue: 'Wersja' })} {APP_VERSION}
-        </p>
+      <div className="pt-8 pb-6 text-center">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800/80 text-[11px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-300">
+          {t('auto.wersja', { defaultValue: 'Wersja' })} {APP_VERSION}
+        </span>
       </div>
     </div>
   );

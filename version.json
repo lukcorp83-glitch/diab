@@ -1,10 +1,10 @@
 {
-    "version": "7.0.10",
+    "version": "7.0.11",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.10-beta_OTA.apk",
-    "buildNumber": 195,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.11-beta_OTA.apk",
+    "buildNumber": 196,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.10 (Beta): Odświeżono wszystkie ekrany i widżety do bezramkowego stylu 2.0 z czytelną separacją warstw, połączono silniki Cure, GlikoSense i Gemini 4 (wspólna ocena stabilności posiłków w skanerze AI i na pulpicie, obserwacja trendu przy wysokiej pewności modelu, filtr luk CGM oraz 14-dniowe okno w trybie pełnym), dodano obsługę Gemini 4 (poziom medium) oraz eksport zanonimizowanych danych treningowych AI.",
-    "whatsNewEn": "Release 7.0.10 (Beta): Refreshed all screens and widgets to the borderless 2.0 style with clear layer separation, connected Cure, GlikoSense, and Gemini 4 engines (shared meal stability insights in AI scanner and dashboard, high-confidence trend watch, CGM gap filtering, and 14-day full-mode training), added Gemini 4 support (medium thinking level), and introduced anonymized AI training data export.",
-    "otaRevision": 355
+    "whatsNew": "Wydanie 7.0.11 (Beta): Poprawiono obsługę zapytań Gemini 4 (szybszy test połączenia bez Timeout_AI oraz wyższy limit czasu dla czatu), naprawiono wszystkie odnośniki nawigacji z karty Cure (Talerz, Statystyki, Detektyw), wyeliminowano duplikowanie obserwacji tej samej pory posiłku i ucinanie tekstu na telefonie, zastąpiono przycisk powrotu na małych ekranach kompaktową strzałką z domkiem, zwiększono widoczność numeru wersji na dole Pulpitu oraz dodano pełne wykazy licencji Open Source.",
+    "whatsNewEn": "Release 7.0.11 (Beta): Improved Gemini 4 request handling (faster connection test without Timeout_AI and extended chat timeouts), fixed all Cure card navigation routes (Meal Plate, Statistics, Detective), removed duplicate meal-window insights and mobile text truncation, replaced the wide back label on small screens with a compact arrow + home icon, improved footer version visibility on the Dashboard, and added full Open Source license notices.",
+    "otaRevision": 356
 }

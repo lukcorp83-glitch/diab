@@ -153,12 +153,12 @@ export default function CureNowCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.12 }}
       className={cn(
-        'rounded-3xl border transition-all',
+        'rounded-3xl border-0 transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]',
         isAttention
-          ? 'bg-amber-500/8 dark:bg-amber-500/10 border-amber-500/25'
+          ? 'bg-amber-500/10 dark:bg-amber-500/15'
           : isCalm
-            ? 'bg-white/75 dark:bg-slate-900/55 border-slate-200/70 dark:border-white/[0.06]'
-            : 'bg-white/90 dark:bg-slate-900/75 border-slate-200/80 dark:border-white/[0.08]',
+            ? 'bg-white/85 dark:bg-slate-900/65'
+            : 'bg-white/95 dark:bg-slate-900/80',
         settings.glassmorphismEnabled && 'backdrop-blur-md'
       )}
     >
@@ -179,7 +179,7 @@ export default function CureNowCard({
               <span className="text-[9px] font-black uppercase tracking-[0.16em] text-slate-400 block leading-none mb-0.5">
                 {focus.badge}
               </span>
-              <h4 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
+              <h4 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 leading-snug break-words">
                 {focus.title}
               </h4>
             </div>
@@ -298,17 +298,17 @@ export default function CureNowCard({
                     {extraInsights.map((item) => (
                       <div
                         key={item.mode}
-                        className="p-2.5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/50 border border-slate-200/60 dark:border-white/[0.05] flex items-center justify-between gap-2"
+                        className="p-3 rounded-2xl bg-slate-100/85 dark:bg-slate-800/65 border-0 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-6 h-6 rounded-lg bg-white dark:bg-slate-900/80 flex items-center justify-center shrink-0">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <div className="w-6 h-6 rounded-lg bg-white dark:bg-slate-900/80 flex items-center justify-center shrink-0 mt-0.5">
                             {MODE_ICON_MAP[item.mode]}
                           </div>
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 truncate">
+                          <div className="min-w-0 space-y-0.5">
+                            <p className="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 leading-snug break-words">
                               {item.title}
                             </p>
-                            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug break-words">
                               {item.subtitle}
                             </p>
                           </div>
