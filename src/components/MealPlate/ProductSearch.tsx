@@ -148,6 +148,8 @@ export const ProductSearch = ({
   // Ulubione i Ostatnie produkty (zarządzane lokalnie w pamięci urządzenia)
   const [favoriteKeys, setFavoriteKeys] = useState<Set<string>>(() => new Set(getFavoriteProductKeys()));
   const [recentProducts, setRecentProducts] = useState<Product[]>(() => getRecentProducts());
+  const safeRecentProducts = Array.isArray(recentProducts) ? recentProducts : [];
+  const safeOnlineResults = Array.isArray(onlineResults) ? onlineResults : [];
 
   useEffect(() => {
     const handleFavChange = () => setFavoriteKeys(new Set(getFavoriteProductKeys()));
@@ -418,12 +420,12 @@ export const ProductSearch = ({
         </div>
 
         <div className="flex gap-2 pb-1 overflow-x-auto hide-scrollbar snap-x snap-mandatory">
-          <button onClick={startScanner} className="snap-start shrink-0 flex items-center gap-2 bg-white dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl border-2 border-slate-100 dark:border-slate-700/50 hover:text-accent-500 hover:border-accent-200 transition-all active:scale-95 shadow-sm">
+          <button onClick={startScanner} className="snap-start shrink-0 flex items-center gap-2 bg-slate-100/85 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl hover:text-accent-500 transition-all active:scale-95">
             <Barcode size={18} strokeWidth={2.5} className="text-accent-500" />
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('meal.barcode_scanner', { defaultValue: 'Kody EAN' })}</span>
           </button>
 
-          <button onClick={startCameraAnalysis} className="snap-start shrink-0 flex items-center gap-2 bg-white dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl border-2 border-slate-100 dark:border-slate-700/50 hover:text-accent-500 hover:border-accent-200 transition-all active:scale-95 shadow-sm">
+          <button onClick={startCameraAnalysis} className="snap-start shrink-0 flex items-center gap-2 bg-slate-100/85 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl hover:text-accent-500 transition-all active:scale-95">
             {isAnalyzing ? <Loader2 size={18} className="animate-spin text-rose-500" /> : <Camera size={18} strokeWidth={2.5} className="text-accent-500" />}
             <div className="flex flex-col text-left">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white leading-tight">{t('meal.ai_camera', { defaultValue: 'Aparat AI' })}</span>
@@ -431,7 +433,7 @@ export const ProductSearch = ({
             </div>
           </button>
 
-          <button onClick={startVoiceSearch} className="snap-start shrink-0 flex items-center gap-2 bg-white dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl border-2 border-slate-100 dark:border-slate-700/50 hover:text-accent-500 hover:border-accent-200 transition-all active:scale-95 shadow-sm">
+          <button onClick={startVoiceSearch} className="snap-start shrink-0 flex items-center gap-2 bg-slate-100/85 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl hover:text-accent-500 transition-all active:scale-95">
             <Mic size={18} strokeWidth={2.5} className={isListening ? "text-rose-500 animate-pulse" : "text-accent-500"} />
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('meal.voice_search', { defaultValue: 'Głosowe' })}</span>
           </button>
@@ -474,7 +476,7 @@ export const ProductSearch = ({
           >
             {[
               { id: 'favorites', label: `⭐ ${t('food.tab_favorites', { defaultValue: 'Ulubione' })}`, count: favoriteKeys.size },
-              { id: 'recents', label: `🕒 ${t('food.tab_recents', { defaultValue: 'Ostatnie' })}`, count: recentProducts.length },
+              { id: 'recents', label: `🕒 ${t('food.tab_recents', { defaultValue: 'Ostatnie' })}`, count: safeRecentProducts.length },
               { id: 'all', label: t('food.tab_all', { defaultValue: 'Wszystkie' }) },
               { id: 'meals', label: t('food.tab_meals', { defaultValue: 'Zestawy' }) },
               { id: 'custom', label: t('food.tab_custom', { defaultValue: 'Własne' }) },
@@ -601,7 +603,7 @@ export const ProductSearch = ({
           </div>
         )}
 
-        {onlineResults.length > 0 && (
+        {safeOnlineResults.length > 0 && (
           <div className="space-y-3 mb-6">
             <h3 className="text-xs font-black text-accent-500 uppercase tracking-widest px-2">Baza Online (FatSecret / OpenFoodFacts)</h3>
             {onlineResults.map((p, i) => {
@@ -769,7 +771,7 @@ export const ProductSearch = ({
                     Haptics.light();
                     setVisibleCount((prev) => Math.min(prev + 30, browseResults.length));
                   }}
-                  className="w-full py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700 shadow-sm active:scale-95 cursor-pointer"
+                  className="w-full py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
                 >
                   {t('common.loadMore', { defaultValue: 'Pokaż więcej produktów' })} ({browseResults.length - visibleCount} pozostało)
                 </button>
@@ -777,7 +779,7 @@ export const ProductSearch = ({
             )}
           </div>
         ) : (
-          <div className="text-center py-12 p-8 bg-slate-100 dark:bg-slate-800/50 rounded-[2.5rem] border-2 border-dashed border-slate-200 dark:border-slate-800">
+          <div className="text-center py-12 p-8 bg-slate-100/80 dark:bg-slate-800/50 rounded-[2.5rem]">
             {activeCategory === 'favorites' ? (
               <div className="flex flex-col items-center">
                 <Star size={32} className="text-amber-400 mb-2 fill-amber-400/20" />

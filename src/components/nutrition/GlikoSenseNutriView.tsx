@@ -385,7 +385,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
     const gradId = `spark_${isGolden ? 'g' : 't'}_${Math.abs(points[0] + points[points.length - 1])}`;
 
     return (
-      <div className="w-full flex items-center justify-between bg-slate-50/60 dark:bg-slate-800/40 p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/60">
+      <div className="w-full flex items-center justify-between bg-slate-50/60 dark:bg-slate-800/40 p-2.5 rounded-xl /60">
         <div className="flex flex-col text-[9.5px] font-bold text-slate-400">
           <span>Krzywa poposiłkowa</span>
           <span className="text-[8px] text-slate-500 dark:text-slate-400">0h ➔ 3h</span>
@@ -501,28 +501,28 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
         {/* Przestronne Kapsułki Metryk (Elastyczne 4 kolumny z truncate) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
-          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50 flex flex-col justify-center min-w-0">
+          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
             <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">Śr. Szczyt</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               {meal.avgMaxBg || 140} <span className="text-[9px] font-normal text-slate-400">mg/dL</span>
             </span>
           </div>
 
-          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50 flex flex-col justify-center min-w-0">
+          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
             <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">Powrót</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               ~{meal.avgReturnTime || 90} <span className="text-[9px] font-normal text-slate-400">min</span>
             </span>
           </div>
 
-          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50 flex flex-col justify-center min-w-0">
+          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
             <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">Korekty</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               {meal.avgCorrections || 0}× <span className="text-[9px] font-normal text-slate-400">/ posiłek</span>
             </span>
           </div>
 
-          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50 flex flex-col justify-center min-w-0">
+          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
             <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">Powtarzalność</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               {meal.consistencyIndex}%
@@ -584,7 +584,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
   const renderTableView = (meals: NutriMealEntry[], isGolden: boolean) => {
     return (
-      <div className="w-full overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/90 shadow-sm backdrop-blur-md">
+      <div className="w-full overflow-x-auto rounded-2xl bg-white/80 dark:bg-slate-900/90 shadow-sm backdrop-blur-md">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -813,7 +813,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
         {/* Sortowanie i Przełącznik Widoków */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2 py-1.5 rounded-xl">
             <ArrowUpDown size={12} className="text-slate-400 shrink-0" />
             <select
               value={sortBy}
@@ -832,7 +832,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
             </select>
           </div>
 
-          <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl">
             <button
               onClick={() => {
                 Haptics.light();
@@ -972,7 +972,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
       )}
 
       {allMeals.length === 0 && (
-        <div className="p-8 rounded-[2.5rem] bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+        <div className="p-8 rounded-[2.5rem] bg-slate-100/60 dark:bg-slate-900/60 text-center space-y-2">
           <Utensils size={32} className="mx-auto text-slate-400" />
           <h4 className="text-base font-black text-slate-900 dark:text-white">Brak zapisanych posiłków z nazwami</h4>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">

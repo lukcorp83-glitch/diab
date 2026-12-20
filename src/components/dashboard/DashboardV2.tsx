@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Droplet,
   Utensils,
@@ -18,6 +18,12 @@ import {
   Minus,
   BarChart2,
   Maximize2,
+  Camera,
+  Database,
+  ChevronDown,
+  ChevronUp,
+  Zap,
+  Cylinder,
 } from 'lucide-react';
 import { LogEntry, UserSettings } from '../../types';
 import { cn, getTs, extractInfusionSite, safeJsonParse } from '../../lib/utils';
@@ -29,9 +35,8 @@ import SegmentedButton from '../common/SegmentedButton';
 import GlucoseChart from '../GlucoseChart';
 import GlikoSenseIcon from '../GlikoSenseIcon';
 import { FloatingTrendArrow } from '../GlikoWidget';
-import ShortcutsWidget from './widgets/ShortcutsWidget';
 import MedicationsWidget from '../MedicationsWidget';
-import QuickActionsDock from './QuickActionsDock';
+import WeatherWidget from '../WeatherWidget';
 import CureNowCard from './CureNowCard';
 import { APP_VERSION, IS_BETA_CHANNEL } from '../../constants';
 import VirtualPet from '../VirtualPet';
@@ -97,7 +102,7 @@ export default function DashboardV2({
   trend,
   isInsulinMode,
   pumpStatus,
-  shortcuts = [],
+  shortcuts: _shortcuts = [],
   user,
   setTab,
   onOpenGlucoseModal,
@@ -118,17 +123,28 @@ export default function DashboardV2({
   }, [showMLPrediction]);
   const [scrubPct, setScrubPct] = useState<number>(100);
   const [selectedEvent, setSelectedEvent] = useState<LogEntry | null>(null);
-  const eventsScrollRef = useRef<HTMLDivElement>(null);
-  const isDraggingEventsRef = useRef(false);
-  const dragStartXRef = useRef(0);
-  const dragScrollLeftRef = useRef(0);
-  const hasDraggedEventsRef = useRef(false);
+  const [showTirSheet, setShowTirSheet] = useState<boolean>(false);
+  const [isDrawerExpanded, setIsDrawerExpanded] = useState<boolean>(false);
+  const [isStreamExpanded, setIsStreamExpanded] = useState<boolean>(false);
+  const dataDrawerRef = useRef<HTMLDivElement>(null);
 
   const widgetsCarouselRef = useRef<HTMLDivElement>(null);
   const isDraggingWidgetsRef = useRef(false);
   const hasDraggedWidgetsRef = useRef(false);
   const widgetsDragStartXRef = useRef(0);
   const widgetsDragScrollLeftRef = useRef(0);
+
+  const navigateToProfileSection = (category: string, devicesSubtab?: 'changes' | 'inventory') => {
+    if (hasDraggedWidgetsRef.current) return;
+    Haptics.light();
+    if (devicesSubtab) {
+      try { sessionStorage.setItem('gliko_devices_subtab', devicesSubtab); } catch {}
+    }
+    useAppStore.getState().setProfileCategory(category);
+    useAppStore.getState().setInitialAction(category);
+    window.dispatchEvent(new CustomEvent('openProfileCategory', { detail: category }));
+    setTab('profile');
+  };
 
   const todayKey = useMemo(() => new Date().toISOString().split('T')[0], []);
   const parseHydrationGlasses = (raw: string | null): number => {
@@ -456,246 +472,306 @@ export default function DashboardV2({
     return '💧 Wkłucie';
   };
 
+  const inventoryList = Array.isArray(settings?.inventory) ? settings.inventory : [];
+  const sensorStockItem = inventoryList.find((i: any) => i.category === 'sensors');
+  const siteStockItem = inventoryList.find((i: any) => i.category === 'cannulas' || i.category === 'infusion_sets');
+  const reservoirStockItem = inventoryList.find((i: any) => i.category === 'reservoirs');
+  const insulinStockItem = inventoryList.find((i: any) => i.category === 'insulin' || i.category === 'pens');
+
+  const isItemLowStock = (item: any) => {
+    if (!item || typeof item.quantity !== 'number') return false;
+    const threshold = typeof item.lowStockThreshold === 'number' ? item.lowStockThreshold : 1;
+    return item.quantity <= threshold;
+  };
+
+  const hasEquipmentAlert = Boolean(
+    sensorInfo?.expired ||
+      siteInfo?.expired ||
+      isItemLowStock(sensorStockItem) ||
+      isItemLowStock(siteStockItem) ||
+      isItemLowStock(reservoirStockItem) ||
+      isItemLowStock(insulinStockItem) ||
+      (pumpStatus?.battery !== undefined && pumpStatus.battery < 25) ||
+      (pumpStatus?.reservoir !== undefined && pumpStatus.reservoir <= 20)
+  );
+
+  const quickActions = [
+    {
+      id: 'glucose',
+      label: 'Cukier',
+      icon: <Activity size={18} />,
+      tone: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
+      onClick: () => {
+        Haptics.light();
+        onOpenGlucoseModal();
+      },
+    },
+    isInsulinMode
+      ? {
+          id: 'bolus',
+          label: 'Bolus',
+          icon: <Syringe size={18} />,
+          tone: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
+          onClick: () => {
+            Haptics.light();
+            setTab('bolus');
+          },
+        }
+      : {
+          id: 'database',
+          label: 'Baza',
+          icon: <Database size={18} />,
+          tone: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
+          onClick: () => {
+            Haptics.light();
+            setTab('database');
+          },
+        },
+    {
+      id: 'ai',
+      label: 'GlikoSense',
+      icon: <GlikoSenseIcon size={18} isAnalyzing={false} />,
+      tone: 'bg-accent-500/12 text-accent-600 dark:text-accent-400',
+      onClick: () => {
+        Haptics.light();
+        setTab('ai');
+      },
+    },
+    {
+      id: 'camera',
+      label: 'Aparat',
+      icon: <Camera size={18} />,
+      tone: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400',
+      onClick: () => {
+        Haptics.light();
+        setTab('meal');
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('open_meal_camera'));
+        }, 120);
+      },
+    },
+  ];
+
   return (
-    <div className="space-y-4">
-      {/* 1. OTWARTA SCENA STANU (BEZ RAMKI) ze Smart Strzałką i obsługą motywów */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-        whileTap={{ scale: 0.99 }}
-        onClick={() => {
-          Haptics.light();
-          setTab('chart');
-        }}
-        className="px-1.5 pt-1 pb-2 space-y-4 relative overflow-visible cursor-pointer"
-      >
-        {/* Subtelna poświata tła (wyłączana w trybie Eco) */}
-        {!settings.ecoMode && (
-          <motion.div
-            animate={{ scale: [1, 1.15, 1], opacity: [0.12, 0.22, 0.12] }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-            className={cn(
-              'pointer-events-none absolute -top-10 left-4 w-56 h-36 rounded-full blur-3xl',
-              currentGlucose !== null && currentGlucose > targetMax
-                ? 'bg-amber-500'
-                : currentGlucose !== null && currentGlucose < targetMin
-                  ? 'bg-rose-500'
-                  : 'bg-emerald-500'
-            )}
-          />
-        )}
-
-        <div className="flex items-start justify-between gap-3 relative z-10">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className={cn('w-2 h-2 rounded-full', statusDot)} />
-              <span className={cn('text-[10px] font-black uppercase tracking-[0.22em]', statusTone)}>
-                Stan odczytów
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3.5 mt-2">
-              <span className="text-6xl font-black tracking-tighter dark:text-white tabular-nums font-display leading-none">
-                {currentGlucose !== null ? <AnimatedNumber value={currentGlucose} /> : '--'}
-              </span>
-
-              {/* Nasza Smart Strzałka */}
-              {trend?.icon && (
-                <div className="flex items-center justify-center p-2.5 rounded-2xl bg-slate-200/60 dark:bg-white/10">
-                  <FloatingTrendArrow trend={trend} />
-                </div>
+    <div className="space-y-6">
+      {/* PIERWSZY EKRAN 2.1: KOKPIT HORIZON (100% BEZ ŚCISKU, BEZ RAMEK) */}
+      <div className="min-h-[calc(100dvh-145px)] flex flex-col justify-between gap-2.5">
+        {/* 1. KOMPAKTOWY AMBIENT HERO (POZIOMY) */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+          className="px-1 pt-0.5 relative overflow-visible"
+        >
+          {!settings.ecoMode && (
+            <motion.div
+              animate={{ scale: [1, 1.12, 1], opacity: [0.12, 0.2, 0.12] }}
+              transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+              className={cn(
+                'pointer-events-none absolute -top-8 left-2 w-48 h-28 rounded-full blur-3xl',
+                currentGlucose !== null && currentGlucose > targetMax
+                  ? 'bg-amber-500'
+                  : currentGlucose !== null && currentGlucose < targetMin
+                    ? 'bg-rose-500'
+                    : 'bg-emerald-500'
               )}
+            />
+          )}
 
-              <div className="flex flex-col">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  mg/dL
-                </span>
-                <span className={cn('text-xs font-bold', statusTone)}>
-                  {trend?.deltaText ? `${trend.deltaText} • ` : ''}
-                  {trend?.text || trend?.label || 'stabilnie'}
-                </span>
-              </div>
-            </div>
-
-            {lastAgeMin !== null && (
-              <p className="text-[10px] font-bold text-slate-400 mt-2 flex items-center gap-1">
-                <Clock size={11} />
-                {lastAgeMin === 0 ? 'Przed chwilą' : `${lastAgeMin} min temu`} • zakres {targetMin}–{targetMax}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-col items-end gap-1.5 shrink-0 pt-1">
-            {isInsulinMode && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  Haptics.light();
-                  setTab('bolus');
-                }}
-                className="px-3 py-1 rounded-full text-[11px] font-black bg-accent-500/15 text-accent-600 dark:text-accent-400 tabular-nums cursor-pointer hover:brightness-95 active:scale-95 transition-transform"
-              >
-                IOB <AnimatedNumber value={iob} decimals={1} suffix="j" />
-              </button>
-            )}
+          <div className="flex items-center justify-between gap-3 relative z-10">
+            {/* Lewa strona: Duża glikemia + nasza Smart Strzałka (klik -> wpis cukru) */}
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
+              onClick={() => {
                 Haptics.light();
-                setTab('meal');
+                onOpenGlucoseModal();
               }}
-              className="px-3 py-1 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 tabular-nums cursor-pointer hover:brightness-95 active:scale-95 transition-transform"
+              className="text-left group cursor-pointer active:scale-[0.98] transition-transform"
             >
-              COB <AnimatedNumber value={cob} suffix="g" />
+              <div className="flex items-center gap-2.5">
+                <span className="text-5xl sm:text-6xl font-black tracking-tighter dark:text-white tabular-nums font-display leading-none">
+                  {currentGlucose !== null ? <AnimatedNumber value={currentGlucose} /> : '--'}
+                </span>
+
+                {trend?.icon && (
+                  <div className="flex items-center justify-center p-2 rounded-2xl bg-slate-200/60 dark:bg-white/10">
+                    <FloatingTrendArrow trend={trend} />
+                  </div>
+                )}
+
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    mg/dL
+                  </span>
+                  <span className={cn('text-xs font-bold leading-tight', statusTone)}>
+                    {trend?.deltaText ? `${trend.deltaText} • ` : ''}
+                    {trend?.text || trend?.label || 'stabilnie'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 mt-1.5 text-[10px] font-bold text-slate-400 flex-wrap">
+                <span className={cn('w-1.5 h-1.5 rounded-full', statusDot)} />
+                <Clock size={10} />
+                <span>
+                  {lastAgeMin !== null
+                    ? lastAgeMin === 0
+                      ? 'Przed chwilą'
+                      : `${lastAgeMin} min temu`
+                    : 'Brak odczytu'}{' '}
+                  • {targetMin}–{targetMax}
+                </span>
+                <div onClick={(e) => e.stopPropagation()} className="scale-90 origin-left">
+                  <WeatherWidget pill={true} />
+                </div>
+              </div>
             </button>
-          </div>
-        </div>
 
-        {/* Pasek dzisiejszego zakresu (bezramkowy) */}
-        <div className="space-y-1.5 pt-1 relative z-10">
-          <div className="flex justify-between items-center text-[11px]">
-            <span className="font-bold uppercase tracking-wider text-slate-400">Dzisiaj w zakresie</span>
-            <span className="font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
-              {todayTir.hasData ? <AnimatedNumber value={todayTir.inRange} suffix="%" /> : '—'}{' '}
-              <span className="text-slate-400 font-semibold">
-                {todayAvgGlucose > 0 ? `• śr. ${todayAvgGlucose}` : ''}
-              </span>
-            </span>
-          </div>
-          <div className="h-2 rounded-full bg-slate-200/70 dark:bg-white/[0.07] overflow-hidden flex gap-0.5">
-            {todayTir.low > 0 && <div className="h-full rounded-full bg-rose-500 transition-all duration-500" style={{ width: `${todayTir.low}%` }} />}
-            {todayTir.hasData && <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${Math.max(2, todayTir.inRange)}%` }} />}
-            {todayTir.high > 0 && <div className="h-full rounded-full bg-amber-500 transition-all duration-500" style={{ width: `${todayTir.high}%` }} />}
-          </div>
-        </div>
-      </motion.div>
-
-      {/* 2. PASEK 4 SZYBKICH AKCJI + ROZSUWANE MENU Z EDYCJĄ I SLOTAMI (+) */}
-      {!settings.followerMode && (
-        <QuickActionsDock
-          isInsulinMode={isInsulinMode}
-          setTab={setTab}
-          onOpenGlucoseModal={onOpenGlucoseModal}
-        />
-      )}
-
-      {/* 3. PEŁNY WYKRES + PRZESUWANA OŚ CZASU DNIA (WTUPIONY BEZ RAMKI) */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.08 }}
-        className="px-1 py-1 space-y-3"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-accent-500 block">
-              Oś czasu dnia
-            </span>
-            <p className="text-[11px] font-bold dark:text-white truncate">
-              {scrubPct < 98 && scrubPoint
-                ? `${new Date(scrubPoint.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • ${Math.round(scrubPoint.val)} mg/dL${nearestScrubEvent ? ` • ${formatEventLabel(nearestScrubEvent)}` : ''}`
-                : `Pełny wykres i zdarzenia z ostatnich ${rangeHours}h`}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => {
-                Haptics.selection();
-                setShowMLPrediction((prev) => !prev);
-              }}
-              aria-pressed={showMLPrediction}
-              className={cn(
-                'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-tight transition-all cursor-pointer',
-                showMLPrediction
-                  ? 'bg-accent-500/15 text-accent-600 dark:text-accent-400 shadow-sm'
-                  : 'bg-slate-200/60 dark:bg-white/[0.06] text-slate-400 dark:text-slate-500'
+            {/* Prawa strona: 3 zwarte metryki (IOB / COB / TIR) */}
+            <div className="flex flex-col items-end gap-1 shrink-0">
+              {isInsulinMode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    Haptics.light();
+                    setTab('bolus');
+                  }}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-black bg-accent-500/15 text-accent-600 dark:text-accent-400 tabular-nums cursor-pointer active:scale-95 transition-transform"
+                >
+                  IOB <AnimatedNumber value={iob} decimals={1} suffix="j" />
+                </button>
               )}
-              title={showMLPrediction ? 'Wyłącz prognozę GlikoSense na wykresie' : 'Włącz prognozę GlikoSense na wykresie'}
-            >
-              <GlikoSenseIcon size={13} isAnalyzing={showMLPrediction} />
-              <span>GlikoSense</span>
-              <span className="opacity-80">{showMLPrediction ? 'ON' : 'OFF'}</span>
-            </motion.button>
-
-            <SegmentedButton
-              size="sm"
-              value={rangeHours}
-              onChange={(val) => {
-                Haptics.light();
-                setRangeHours(val as TimelineRangeHours);
-                setScrubPct(100);
-              }}
-              options={([3, 6, 12, 24] as TimelineRangeHours[]).map((h) => ({
-                value: h,
-                label: `${h}h`,
-              }))}
-              className="shrink-0"
-            />
-
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.9 }}
-              onClick={() => {
-                Haptics.light();
-                setTab('chart');
-              }}
-              aria-label="Otwórz pełny wykres"
-              title="Pełny wykres"
-              className="w-8 h-8 rounded-xl bg-slate-200/60 dark:bg-white/[0.06] hover:bg-slate-300/60 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-            >
-              <Maximize2 size={14} />
-            </motion.button>
-          </div>
-        </div>
-
-        {/* Pełny, czytelny GlucoseChart z aplikacji lub pusty stan dla nowych użytkowników */}
-        <div className="w-full">
-          {glucosePoints.length > 0 ? (
-            <GlucoseChart
-              hours={rangeHours}
-              targetMin={targetMin}
-              targetMax={targetMax}
-              theme={settings.theme || 'system'}
-              settings={settings}
-              showMLPrediction={showMLPrediction}
-              pumpStatus={pumpStatus}
-            />
-          ) : (
-            <div className="py-10 px-4 rounded-2xl border border-dashed border-slate-200/80 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] flex flex-col items-center justify-center text-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-accent-500/15 text-accent-500 flex items-center justify-center">
-                <Activity size={20} />
-              </div>
-              <div className="max-w-xs space-y-1">
-                <p className="text-sm font-black text-slate-800 dark:text-white">
-                  {i18n.t('dashboard_v2.no_glucose_title', { defaultValue: 'Brak odczytów w tym oknie' })}
-                </p>
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  {i18n.t('dashboard_v2.no_glucose_desc', { defaultValue: 'Połącz Nightscout, xDrip+ lub nasłuch powiadomień, aby zobaczyć wykres glikemii na żywo.' })}
-                </p>
-              </div>
               <button
                 type="button"
                 onClick={() => {
                   Haptics.light();
-                  setTab('profile');
+                  setTab('meal');
                 }}
-                className="px-4 py-2 rounded-full bg-accent-500 hover:bg-accent-600 text-white text-[11px] font-black uppercase tracking-wider shadow-sm active:scale-95 transition-all cursor-pointer"
+                className="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 tabular-nums cursor-pointer active:scale-95 transition-transform"
               >
-                {i18n.t('dashboard_v2.connect_btn', { defaultValue: 'Połącz Nightscout / xDrip+' })}
+                COB <AnimatedNumber value={cob} suffix="g" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  Haptics.light();
+                  setShowTirSheet(true);
+                }}
+                className="px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 tabular-nums cursor-pointer active:scale-95 transition-transform"
+              >
+                TIR {todayTir.hasData ? <AnimatedNumber value={todayTir.inRange} suffix="%" /> : '—'}
               </button>
             </div>
-          )}
-        </div>
+          </div>
+        </motion.div>
 
-        {/* Przesuwany suwak osi czasu */}
-        <div className="pt-1 space-y-1">
-          <div className="flex items-center gap-2">
+        {/* 2. WYKRES EDGE-TO-EDGE (MAKSYMALNA CZYTELNOŚĆ BEZ RAMKI) */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.04 }}
+          className="space-y-1.5"
+        >
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">
+                {scrubPct < 98 && scrubPoint
+                  ? `${new Date(scrubPoint.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • ${Math.round(scrubPoint.val)} mg/dL${nearestScrubEvent ? ` • ${formatEventLabel(nearestScrubEvent)}` : ''}`
+                  : `Ostatnie ${rangeHours}h + prognoza`}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.94 }}
+                onClick={() => {
+                  Haptics.selection();
+                  setShowMLPrediction((prev) => !prev);
+                }}
+                aria-pressed={showMLPrediction}
+                className={cn(
+                  'flex items-center gap-1 px-2 py-1 rounded-xl text-[10px] font-black uppercase tracking-tight transition-all cursor-pointer',
+                  showMLPrediction
+                    ? 'bg-accent-500/15 text-accent-600 dark:text-accent-400'
+                    : 'bg-slate-200/60 dark:bg-white/[0.06] text-slate-400 dark:text-slate-500'
+                )}
+                title={showMLPrediction ? 'Wyłącz prognozę GlikoSense na wykresie' : 'Włącz prognozę GlikoSense na wykresie'}
+              >
+                <GlikoSenseIcon size={12} isAnalyzing={showMLPrediction} />
+                <span>{showMLPrediction ? 'ON' : 'OFF'}</span>
+              </motion.button>
+
+              <SegmentedButton
+                size="sm"
+                value={rangeHours}
+                onChange={(val) => {
+                  Haptics.light();
+                  setRangeHours(val as TimelineRangeHours);
+                  setScrubPct(100);
+                }}
+                options={([3, 6, 12, 24] as TimelineRangeHours[]).map((h) => ({
+                  value: h,
+                  label: `${h}h`,
+                }))}
+                className="shrink-0"
+              />
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.9 }}
+                onClick={() => {
+                  Haptics.light();
+                  setTab('chart');
+                }}
+                aria-label="Otwórz pełny wykres"
+                className="w-7 h-7 rounded-xl bg-slate-200/60 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <Maximize2 size={13} />
+              </motion.button>
+            </div>
+          </div>
+
+          <div className="w-full px-2 sm:px-3">
+            {glucosePoints.length > 0 ? (
+              <GlucoseChart
+                hours={rangeHours}
+                targetMin={targetMin}
+                targetMax={targetMax}
+                theme={settings.theme || 'system'}
+                settings={settings}
+                showMLPrediction={showMLPrediction}
+                pumpStatus={pumpStatus}
+                compact={true}
+              />
+            ) : (
+              <div className="py-10 px-4 rounded-2xl bg-slate-100/70 dark:bg-white/[0.03] flex flex-col items-center justify-center text-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-accent-500/15 text-accent-500 flex items-center justify-center">
+                  <Activity size={20} />
+                </div>
+                <div className="max-w-xs space-y-1">
+                  <p className="text-sm font-black text-slate-800 dark:text-white">
+                    {i18n.t('dashboard_v2.no_glucose_title', { defaultValue: 'Brak odczytów w tym oknie' })}
+                  </p>
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    {i18n.t('dashboard_v2.no_glucose_desc', { defaultValue: 'Połącz Nightscout, xDrip+ lub nasłuch powiadomień, aby zobaczyć wykres glikemii na żywo.' })}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    Haptics.light();
+                    setTab('profile');
+                  }}
+                  className="px-4 py-2 rounded-full bg-accent-500 hover:bg-accent-600 text-white text-[11px] font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
+                >
+                  {i18n.t('dashboard_v2.connect_btn', { defaultValue: 'Połącz Nightscout / xDrip+' })}
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 px-1">
             <input
               type="range"
               min={0}
@@ -703,547 +779,720 @@ export default function DashboardV2({
               value={scrubPct}
               onChange={(e) => setScrubPct(Number(e.target.value))}
               aria-label="Przesuń po osi czasu"
-              className="flex-1 accent-accent-500 cursor-pointer"
+              className="flex-1 accent-accent-500 cursor-pointer h-1.5"
             />
             {scrubPct < 98 && (
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.92 }}
                 onClick={() => {
                   Haptics.light();
                   setScrubPct(100);
                 }}
-                className="px-2.5 py-1 rounded-xl text-[10px] font-black bg-accent-500 text-white flex items-center gap-1 shrink-0 cursor-pointer"
+                className="px-2 py-0.5 rounded-lg text-[10px] font-black bg-accent-500 text-white flex items-center gap-1 shrink-0 cursor-pointer"
               >
-                <RotateCcw size={11} />
+                <RotateCcw size={10} />
                 Teraz
-              </motion.button>
+              </button>
             )}
           </div>
-          <div className="flex justify-between text-[10px] font-bold text-slate-400">
-            <span>{new Date(windowStart).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-            <span>{new Date(windowStart + windowMs / 2).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-            <span>Teraz</span>
-          </div>
-        </div>
 
-        {/* Interaktywny pasek zdarzeń w tym oknie czasu */}
-        {timelineEvents.length > 0 && (
-          <div className="pt-2 border-t border-slate-200/60 dark:border-white/10 space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
-                Zdarzenia na osi ({timelineEvents.length})
-              </span>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    Haptics.light();
-                    eventsScrollRef.current?.scrollBy({ left: -180, behavior: 'smooth' });
-                  }}
-                  className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer active:scale-90 transition-transform"
-                  aria-label="Przewiń zdarzenia w lewo"
-                >
-                  <ChevronLeft size={13} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    Haptics.light();
-                    eventsScrollRef.current?.scrollBy({ left: 180, behavior: 'smooth' });
-                  }}
-                  className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer active:scale-90 transition-transform"
-                  aria-label="Przewiń zdarzenia w prawo"
-                >
-                  <ChevronRight size={13} />
-                </button>
-              </div>
-            </div>
-            <div
-              ref={eventsScrollRef}
-              onMouseDown={(e) => {
-                if (!eventsScrollRef.current) return;
-                isDraggingEventsRef.current = true;
-                hasDraggedEventsRef.current = false;
-                dragStartXRef.current = e.pageX - eventsScrollRef.current.offsetLeft;
-                dragScrollLeftRef.current = eventsScrollRef.current.scrollLeft;
-              }}
-              onMouseMove={(e) => {
-                if (!isDraggingEventsRef.current || !eventsScrollRef.current) return;
-                const x = e.pageX - eventsScrollRef.current.offsetLeft;
-                const walk = (x - dragStartXRef.current) * 1.4;
-                if (Math.abs(walk) > 4) hasDraggedEventsRef.current = true;
-                eventsScrollRef.current.scrollLeft = dragScrollLeftRef.current - walk;
-              }}
-              onMouseUp={() => { isDraggingEventsRef.current = false; }}
-              onMouseLeave={() => { isDraggingEventsRef.current = false; }}
-              className="flex gap-2 overflow-x-auto scrollbar-none pb-1 cursor-grab active:cursor-grabbing select-none"
-            >
-              {timelineEvents.map((ev) => {
-                const badgeStyle =
-                  ev.type === 'meal'
-                    ? 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-amber-400'
-                    : ev.type === 'bolus'
-                      ? 'bg-accent-500/10 border-accent-500/25 text-accent-600 dark:text-accent-400'
-                      : 'bg-teal-500/10 border-teal-500/25 text-teal-600 dark:text-teal-400';
-
-                return (
-                  <motion.button
-                    key={ev.id}
-                    type="button"
-                    whileTap={{ scale: 0.93 }}
-                    onClick={() => {
-                      if (hasDraggedEventsRef.current) return;
-                      Haptics.light();
-                      setSelectedEvent(ev);
-                    }}
-                    className={cn(
-                      'shrink-0 px-3 py-1.5 rounded-2xl border text-[10px] font-black flex items-center gap-1.5 cursor-pointer',
-                      badgeStyle
-                    )}
-                  >
-                    <span className="opacity-70 tabular-nums">
-                      {new Date(getTs(ev.timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </span>
-                    <span>{formatEventLabel(ev)}</span>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </motion.div>
-
-      {/* 4. STAN OSPRZĘTU — IDENTYCZNY UKŁAD I WYRÓWNANIE NA KAŻDYM EKRANIE */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.12 }}
-        className={cn('grid gap-2.5 items-stretch', isInsulinMode ? 'grid-cols-2' : 'grid-cols-1')}
-      >
-        {[
-          {
-            id: 'sensor',
-            title: 'Sensor',
-            info: sensorInfo,
-            progress: sensorProgress,
-            icon: <Radio size={17} />,
-            iconTone: 'bg-accent-500/15 text-accent-500',
-            barTone: 'bg-accent-500',
-          },
-          ...(isInsulinMode
-            ? [
-                {
-                  id: 'site',
-                  title: 'Wkłucie',
-                  info: siteInfo,
-                  progress: siteProgress,
-                  icon: <Droplet size={17} />,
-                  iconTone: 'bg-teal-500/15 text-teal-500',
-                  barTone: 'bg-teal-500',
-                },
-              ]
-            : []),
-        ].map((item) => (
-          <motion.div
-            key={item.id}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 460, damping: 26 }}
-            onClick={() => {
-              Haptics.light();
-              try { sessionStorage.setItem('gliko_devices_subtab', 'changes'); } catch {}
-              useAppStore.getState().setInitialAction('devices');
-              setTab('profile');
-            }}
-            className={cn(interactiveCardSurface, '!p-3.5 h-full flex flex-col justify-between gap-2.5 rounded-[1.75rem] cursor-pointer')}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className={cn(
-                  'w-9 h-9 rounded-2xl flex items-center justify-center shrink-0',
-                  item.info?.expired ? 'bg-rose-500/15 text-rose-500' : item.iconTone
-                )}
-              >
-                {item.icon}
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block whitespace-nowrap truncate leading-tight">
-                  {item.title} • do końca
-                </span>
-                <span
-                  className={cn(
-                    'text-xs font-black block whitespace-nowrap truncate tabular-nums leading-tight mt-0.5',
-                    item.info?.expired ? 'text-rose-500' : 'dark:text-white'
-                  )}
-                >
-                  {item.info ? item.info.label : 'Brak daty'}
-                </span>
-              </div>
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden mt-auto">
-              <div
-                className={cn(
-                  'h-full rounded-full transition-all duration-500',
-                  item.info?.expired ? 'bg-rose-500' : item.barTone
-                )}
-                style={{ width: `${item.info ? item.progress : 0}%` }}
-              />
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
-
-      {/* Karta kontekstowa CURE: najważniejsze dane na ten moment */}
-      {(settings.cureEnabled ?? (localStorage.getItem('cureEnabled') !== 'false')) && (
-        <CureNowCard
-          logs={logs}
-          settings={settings}
-          currentGlucose={lastG?.value ?? null}
-          trendText={trend?.text || '→'}
-          iob={iob}
-          cob={cob}
-          sensorRemainingMs={sensorRemainingMs}
-          infusionRemainingMs={siteRemainingMs}
-          onAction={(actionTab) => {
-            if (actionTab === 'bedside-clock') {
-              useAppStore.getState().setShowBedsideClock(true);
-              return;
-            }
-            if (actionTab === 'training') {
-              useAppStore.getState().setInitialAction('training');
-              setTab('profile');
-              return;
-            }
-            if (actionTab === 'statistics') {
-              useAppStore.getState().setInitialAction('stats');
-              setTab('profile');
-              return;
-            }
-            if (actionTab === 'meal-plate') {
-              setTab('meal');
-              return;
-            }
-            if (actionTab === 'detective') {
-              setTab('insulin_detective');
-              return;
-            }
-            if (actionTab === 'profile:devices') {
-              try {
-                sessionStorage.setItem('gliko_devices_subtab', 'changes');
-                localStorage.setItem('gliko_profile_active_tab', 'devices');
-              } catch {}
-              useAppStore.getState().setInitialAction('devices');
-              setTab('profile');
-              return;
-            }
-            setTab(actionTab);
-          }}
-        />
-      )}
-
-      {/* 5. POZIOMA KARUZELA DODATKOWYCH WIDŻETÓW 2.0 */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.14 }}
-        className="space-y-2"
-      >
-        <div className="flex items-center justify-between px-1">
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-            Podsumowanie i nawyki
-          </span>
-          <div className="hidden sm:flex items-center gap-1">
+          {/* ROZWIJANY STRUMIEŃ DNIA POD WYKRESEM */}
+          <div className="px-1 pt-0.5 space-y-2">
             <button
               type="button"
               onClick={() => {
-                Haptics.tick();
-                widgetsCarouselRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
-              }}
-              aria-label="Przewiń karty w lewo"
-              className="w-7 h-7 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                Haptics.tick();
-                widgetsCarouselRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
-              }}
-              aria-label="Przewiń karty w prawo"
-              className="w-7 h-7 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
-            >
-              <ChevronRight size={14} />
-            </button>
-          </div>
-        </div>
-
-        <div
-          ref={widgetsCarouselRef}
-          onWheel={(e) => {
-            if (widgetsCarouselRef.current && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
-              widgetsCarouselRef.current.scrollLeft += e.deltaY;
-            }
-          }}
-          onMouseDown={(e) => {
-            if (!widgetsCarouselRef.current) return;
-            isDraggingWidgetsRef.current = true;
-            hasDraggedWidgetsRef.current = false;
-            widgetsDragStartXRef.current = e.pageX - widgetsCarouselRef.current.offsetLeft;
-            widgetsDragScrollLeftRef.current = widgetsCarouselRef.current.scrollLeft;
-          }}
-          onMouseMove={(e) => {
-            if (!isDraggingWidgetsRef.current || !widgetsCarouselRef.current) return;
-            const x = e.pageX - widgetsCarouselRef.current.offsetLeft;
-            const walk = (x - widgetsDragStartXRef.current) * 1.4;
-            if (Math.abs(walk) > 5) hasDraggedWidgetsRef.current = true;
-            widgetsCarouselRef.current.scrollLeft = widgetsDragScrollLeftRef.current - walk;
-          }}
-          onMouseUp={() => {
-            isDraggingWidgetsRef.current = false;
-            setTimeout(() => { hasDraggedWidgetsRef.current = false; }, 40);
-          }}
-          onMouseLeave={() => { isDraggingWidgetsRef.current = false; }}
-          className="flex gap-2.5 overflow-x-auto scrollbar-none snap-x snap-mandatory pt-3 pb-6 px-3 -mt-2 -mb-5 -mx-3 cursor-grab active:cursor-grabbing select-none"
-        >
-          {/* Karta 1: Kroki */}
-          <motion.div
-            whileTap={{ scale: 0.97 }}
-            onClick={() => {
-              if (hasDraggedWidgetsRef.current) return;
-              Haptics.light();
-              useAppStore.getState().setInitialAction('training');
-              setTab('profile');
-            }}
-            className={cn(interactiveCardSurface, 'w-[215px] sm:w-[235px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2.5 cursor-pointer')}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
-                <Footprints size={17} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
-                  Kroki dzisiaj
-                </span>
-                <span className="text-sm font-black dark:text-white tabular-nums block truncate mt-0.5">
-                  {stepsCount !== null ? stepsCount.toLocaleString() : '—'}
-                  <span className="text-[10px] font-bold text-slate-400 ml-1">/ 8 000</span>
-                </span>
-              </div>
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                style={{ width: `${Math.min(100, Math.round(((stepsCount || 0) / 8000) * 100))}%` }}
-              />
-            </div>
-          </motion.div>
-
-          {/* Karta 2: Bilans Dnia */}
-          <motion.div
-            whileTap={{ scale: 0.97 }}
-            onClick={() => {
-              if (hasDraggedWidgetsRef.current) return;
-              Haptics.light();
-              useAppStore.getState().setInitialAction('stats');
-              setTab('profile');
-            }}
-            className={cn(interactiveCardSurface, 'w-[225px] sm:w-[245px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2 cursor-pointer')}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-2xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
-                <BarChart2 size={17} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
-                  Bilans dnia
-                </span>
-                <div className="flex items-center gap-2.5 mt-0.5">
-                  <span className="text-xs font-black dark:text-white tabular-nums">
-                    {todaySummary.carbs}g W
-                  </span>
-                  {isInsulinMode && (
-                    <span className="text-xs font-black text-accent-600 dark:text-accent-400 tabular-nums">
-                      • {todaySummary.insulin}j
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-            <span className="text-[10px] font-bold text-slate-400 truncate">
-              Stuknij, aby otworzyć statystyki →
-            </span>
-          </motion.div>
-
-          {/* Karta 3: Nawodnienie */}
-          <div
-            className={cn(cardSurface, 'w-[245px] sm:w-[260px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2.5')}
-          >
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-2xl bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
-                  <Droplet size={17} />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
-                    Nawodnienie
-                  </span>
-                  <span className="text-sm font-black dark:text-white tabular-nums block truncate mt-0.5">
-                    {waterMl} <span className="text-[10px] font-bold text-slate-400">/ 2000 ml</span>
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  disabled={waterGlasses <= 0}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleChangeWaterGlass(-1);
-                  }}
-                  aria-label="Odejmij szklankę wody"
-                  className={cn(
-                    'w-7 h-7 rounded-xl flex items-center justify-center transition-transform',
-                    waterGlasses > 0
-                      ? 'bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-300/80 dark:hover:bg-white/15 cursor-pointer active:scale-90'
-                      : 'bg-slate-100/60 dark:bg-white/[0.04] text-slate-300 dark:text-slate-600 cursor-not-allowed'
-                  )}
-                >
-                  <Minus size={12} />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleChangeWaterGlass(1);
-                  }}
-                  aria-label="Dodaj szklankę wody (250 ml)"
-                  className="px-2.5 h-7 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[10px] font-black flex items-center gap-1 cursor-pointer active:scale-90 transition-transform"
-                >
-                  <Plus size={12} />
-                  250
-                </button>
-              </div>
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-sky-500 transition-all duration-500"
-                style={{ width: `${Math.min(100, Math.round((waterMl / 2000) * 100))}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Karta 4: Rotacja miejsc wkłucia */}
-          {isInsulinMode && (
-            <motion.div
-              whileTap={{ scale: 0.97 }}
-              onClick={() => {
-                if (hasDraggedWidgetsRef.current) return;
                 Haptics.light();
-                try { sessionStorage.setItem('gliko_devices_subtab', 'changes'); } catch {}
+                setIsStreamExpanded((prev) => !prev);
+              }}
+              className="w-full px-3 py-2 rounded-2xl bg-slate-100/85 dark:bg-white/[0.05] hover:bg-slate-200/75 dark:hover:bg-white/[0.08] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer active:scale-[0.99]"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-accent-500 shrink-0" />
+                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300 shrink-0">
+                  Strumień dnia
+                </span>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                  {timelineEvents[0]
+                    ? `• ${new Date(getTs(timelineEvents[0].timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ${formatEventLabel(timelineEvents[0])}`
+                    : `• ${currentGlucose !== null ? `${currentGlucose} mg/dL` : 'Brak wpisów'}`}
+                </span>
+              </div>
+              <span className="text-slate-400 shrink-0">
+                {isStreamExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </span>
+            </button>
+
+            <AnimatePresence>
+              {isStreamExpanded && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  className="overflow-hidden"
+                >
+                  <div className="relative pl-7 space-y-2 py-1.5 max-h-[260px] overflow-y-auto pr-1">
+                    {/* Świecąca oś pionowa */}
+                    <div className="pointer-events-none absolute left-[11px] top-3 bottom-3 w-[2px] rounded-full bg-gradient-to-b from-sky-400/70 via-emerald-500/60 to-slate-400/15" />
+
+                    {/* Strefa: Za chwilę */}
+                    {(cob > 0 || (isInsulinMode && iob > 0.1) || hasEquipmentAlert) && (
+                      <div className="relative rounded-2xl bg-sky-500/10 px-3 py-2">
+                        <span className="absolute -left-[22px] top-3 w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.75)] ring-4 ring-white dark:ring-[#020617]" />
+                        <div className="flex items-center gap-1.5">
+                          <GlikoSenseIcon size={12} isAnalyzing={false} />
+                          <span className="text-[9px] font-black uppercase tracking-[0.16em] text-sky-500">
+                            Za chwilę
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-snug mt-0.5">
+                          {[
+                            cob > 0 ? `Aktywne węgle: ${Math.round(cob)}g` : null,
+                            isInsulinMode && iob > 0.1 ? `Aktywne IOB: ${iob.toFixed(1)}j` : null,
+                            sensorInfo?.expired ? 'Sensor po terminie' : null,
+                            siteInfo?.expired && isInsulinMode ? 'Wkłucie po terminie' : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' • ')}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Węzeł: TERAZ */}
+                    <div className="relative rounded-2xl bg-emerald-500/12 px-3 py-2 flex items-center justify-between gap-2">
+                      <span className="absolute -left-[22px] top-3 w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.85)] ring-4 ring-white dark:ring-[#020617] animate-pulse" />
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
+                          <Activity size={13} />
+                        </span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400">
+                          Teraz
+                        </span>
+                      </div>
+                      <span className="text-xs font-black dark:text-white tabular-nums">
+                        {currentGlucose !== null ? `${currentGlucose} mg/dL` : '--'} {trend?.text || ''}
+                      </span>
+                    </div>
+
+                    {/* Chronologiczne zdarzenia (wyłącznie informacyjne) */}
+                    {timelineEvents.length > 0 ? (
+                      timelineEvents.map((ev) => {
+                        const evTs = getTs(ev.timestamp);
+                        const evTime = new Date(evTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        const isMeal = ev.type === 'meal';
+                        const isBolus = ev.type === 'bolus';
+                        const isSensor = ev.type === 'sensor_change';
+
+                        const dotClass = isMeal
+                          ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]'
+                          : isBolus
+                            ? 'bg-accent-400 shadow-[0_0_8px_rgba(99,102,241,0.7)]'
+                            : 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.7)]';
+                        const iconClass = isMeal
+                          ? 'bg-amber-500/15 text-amber-500'
+                          : isBolus
+                            ? 'bg-accent-500/15 text-accent-500'
+                            : 'bg-teal-500/15 text-teal-500';
+                        const evIcon = isMeal ? (
+                          <Utensils size={12} />
+                        ) : isBolus ? (
+                          <Syringe size={12} />
+                        ) : isSensor ? (
+                          <Radio size={12} />
+                        ) : (
+                          <Droplet size={12} />
+                        );
+                        const evTitle = isMeal
+                          ? `Posiłek • ${Math.round(Number(ev.value || 0))}g W`
+                          : isBolus
+                            ? `Bolus • ${Number(ev.value || 0).toFixed(1)}j`
+                            : isSensor
+                              ? 'Wymiana sensora'
+                              : 'Wymiana wkłucia';
+
+                        const nearBg = glucosePoints.find((p) => Math.abs(p.ts - evTs) <= 10 * 60_000);
+
+                        return (
+                          <div
+                            key={ev.id}
+                            className="relative rounded-2xl bg-slate-100/80 dark:bg-white/[0.04] px-3 py-2 flex items-center justify-between gap-2"
+                          >
+                            <span className={cn('absolute -left-[21px] top-3 w-2.5 h-2.5 rounded-full ring-4 ring-white dark:ring-[#020617]', dotClass)} />
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className={cn('w-6 h-6 rounded-lg flex items-center justify-center shrink-0', iconClass)}>
+                                {evIcon}
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-xs font-bold dark:text-slate-100 block truncate leading-tight">
+                                  {evTitle}
+                                </span>
+                                {nearBg && (
+                                  <span className="text-[10px] font-semibold text-slate-400 tabular-nums">
+                                    glikemia ~{Math.round(nearBg.val)} mg/dL
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <span className="text-[10px] font-black text-slate-400 tabular-nums shrink-0">
+                              {evTime}
+                            </span>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="rounded-2xl bg-slate-100/60 dark:bg-white/[0.03] px-3 py-2 text-[11px] text-slate-400 font-medium">
+                        Brak wpisów w oknie {rangeHours}h.
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </motion.div>
+
+        {/* 3. KONTEKSTOWA KARTA CURE */}
+        {(settings.cureEnabled ?? (localStorage.getItem('cureEnabled') !== 'false')) && (
+          <CureNowCard
+            logs={logs}
+            settings={settings}
+            currentGlucose={lastG?.value ?? null}
+            trendText={trend?.text || '→'}
+            iob={iob}
+            cob={cob}
+            sensorRemainingMs={sensorRemainingMs}
+            infusionRemainingMs={siteRemainingMs}
+            onAction={(actionTab) => {
+              if (actionTab === 'bedside-clock') {
+                useAppStore.getState().setShowBedsideClock(true);
+                return;
+              }
+              if (actionTab === 'training') {
+                useAppStore.getState().setInitialAction('training');
+                setTab('profile');
+                return;
+              }
+              if (actionTab === 'statistics') {
+                useAppStore.getState().setInitialAction('stats');
+                setTab('profile');
+                return;
+              }
+              if (actionTab === 'meal-plate') {
+                setTab('meal');
+                return;
+              }
+              if (actionTab === 'detective') {
+                setTab('insulin_detective');
+                return;
+              }
+              if (actionTab === 'profile:devices') {
+                try {
+                  sessionStorage.setItem('gliko_devices_subtab', 'changes');
+                  localStorage.setItem('gliko_profile_active_tab', 'devices');
+                } catch {}
                 useAppStore.getState().setInitialAction('devices');
                 setTab('profile');
-              }}
-              className={cn(interactiveCardSurface, 'w-[215px] sm:w-[235px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2 cursor-pointer')}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-2xl bg-teal-500/15 text-teal-500 flex items-center justify-center shrink-0">
-                  <MapPin size={17} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
-                    Miejsce wkłucia
+                return;
+              }
+              setTab(actionTab);
+            }}
+          />
+        )}
+
+        {/* 4. STREFA KCIUKA: 4 SZYBKIE AKCJE (CUKIER, BOLUS, TALERZ, APARAT) + UCHWYT DANYCH */}
+        <div className="space-y-2.5 pt-0.5">
+          {!settings.followerMode && (
+            <div className="grid grid-cols-4 gap-2">
+              {quickActions.map((act) => (
+                <motion.button
+                  key={act.id}
+                  type="button"
+                  whileTap={{ scale: 0.94 }}
+                  onClick={act.onClick}
+                  className={cn(
+                    interactiveCardSurface,
+                    'py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer'
+                  )}
+                >
+                  <span className={cn('w-8 h-8 rounded-xl flex items-center justify-center', act.tone)}>
+                    {act.icon}
                   </span>
-                  <span className="text-xs font-black dark:text-white block truncate mt-0.5">
-                    {todaySummary.lastSiteName || 'Brak zapisu'}
+                  <span className="text-[10px] font-black uppercase tracking-wider dark:text-white leading-none">
+                    {act.label}
                   </span>
-                </div>
-              </div>
-              <span className="text-[10px] font-bold text-slate-400 truncate">
-                Zmień w Osprzęcie →
-              </span>
-            </motion.div>
+                </motion.button>
+              ))}
+            </div>
           )}
 
-          {/* Karta 5: Trening / Aktywność */}
-          <motion.div
-            whileTap={{ scale: 0.97 }}
+          <button
+            type="button"
             onClick={() => {
-              if (hasDraggedWidgetsRef.current) return;
               Haptics.light();
-              useAppStore.getState().setInitialAction('training');
-              setTab('profile');
+              const next = !isDrawerExpanded;
+              setIsDrawerExpanded(next);
+              if (next) {
+                setTimeout(() => {
+                  dataDrawerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 120);
+              }
             }}
-            className={cn(interactiveCardSurface, 'w-[215px] sm:w-[235px] shrink-0 snap-start !p-3.5 rounded-[1.75rem] flex flex-col justify-between gap-2 cursor-pointer')}
+            className="w-full py-2.5 px-4 rounded-full bg-slate-200/70 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] cursor-pointer active:scale-[0.99] transition-all"
           >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-2xl bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
-                <Dumbbell size={17} />
+            {hasEquipmentAlert && <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />}
+            <span>{isDrawerExpanded ? 'Ukryj karuzelę i dane' : 'Pompa · Osprzęt · Dane dnia'}</span>
+            {isDrawerExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+          </button>
+        </div>
+      </div>
+
+      {/* ZWIJANA SZUFLADA DANYCH I KARUZELA PONIŻEJ PIERWSZEGO EKRANU */}
+      <AnimatePresence>
+        {isDrawerExpanded && (
+          <motion.div
+            ref={dataDrawerRef}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+            className="space-y-2.5 pt-1"
+          >
+            {/* 1. POZIOMA KARUZELA: WSZYSTKIE KARTY TEJ SAMEJ WIELKOŚCI (164x84) */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+                  Pompa, Osprzęt i Dzień
+                </span>
+                <div className="hidden sm:flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      Haptics.tick();
+                      widgetsCarouselRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
+                    }}
+                    aria-label="Przewiń karty w lewo"
+                    className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      Haptics.tick();
+                      widgetsCarouselRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
+                    }}
+                    aria-label="Przewiń karty w prawo"
+                    className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
               </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block truncate">
-                  Aktywność dzisiaj
-                </span>
-                <span className="text-sm font-black dark:text-white tabular-nums block truncate mt-0.5">
-                  {todaySummary.activityMins > 0 ? `${todaySummary.activityMins} min` : 'Brak wpisów'}
-                </span>
+
+              <div
+                ref={widgetsCarouselRef}
+                onWheel={(e) => {
+                  if (widgetsCarouselRef.current && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+                    widgetsCarouselRef.current.scrollLeft += e.deltaY;
+                  }
+                }}
+                onMouseDown={(e) => {
+                  if (!widgetsCarouselRef.current) return;
+                  isDraggingWidgetsRef.current = true;
+                  hasDraggedWidgetsRef.current = false;
+                  widgetsDragStartXRef.current = e.pageX - widgetsCarouselRef.current.offsetLeft;
+                  widgetsDragScrollLeftRef.current = widgetsCarouselRef.current.scrollLeft;
+                }}
+                onMouseMove={(e) => {
+                  if (!isDraggingWidgetsRef.current || !widgetsCarouselRef.current) return;
+                  const x = e.pageX - widgetsCarouselRef.current.offsetLeft;
+                  const walk = (x - widgetsDragStartXRef.current) * 1.4;
+                  if (Math.abs(walk) > 5) hasDraggedWidgetsRef.current = true;
+                  widgetsCarouselRef.current.scrollLeft = widgetsDragScrollLeftRef.current - walk;
+                }}
+                onMouseUp={() => {
+                  isDraggingWidgetsRef.current = false;
+                  setTimeout(() => { hasDraggedWidgetsRef.current = false; }, 40);
+                }}
+                onMouseLeave={() => { isDraggingWidgetsRef.current = false; }}
+                className="flex items-start gap-2 overflow-x-auto scrollbar-none snap-x snap-mandatory pt-1 pb-1 px-3 -mx-3 cursor-grab active:cursor-grabbing select-none"
+              >
+                {/* KARTA POMPY */}
+                {(pumpStatus || isInsulinMode) && (
+                  <motion.div
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => navigateToProfileSection('devices', 'changes')}
+                    className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <div className="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+                          <Cylinder size={13} />
+                        </div>
+                        <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                          Pompa
+                        </span>
+                      </div>
+                      {pumpStatus?.battery !== undefined && (
+                        <span
+                          className={cn(
+                            'text-[9px] font-black px-1.5 py-0.5 rounded-full flex items-center gap-0.5 tabular-nums',
+                            pumpStatus.battery < 25
+                              ? 'bg-rose-500/15 text-rose-500'
+                              : pumpStatus.battery <= 50
+                                ? 'bg-amber-500/15 text-amber-500'
+                                : 'bg-emerald-500/15 text-emerald-500'
+                          )}
+                        >
+                          <Zap size={9} />
+                          {pumpStatus.battery}%
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-baseline justify-between gap-1">
+                      <span className="text-xs font-black dark:text-white tabular-nums">
+                        {pumpStatus?.reservoir !== undefined ? `${pumpStatus.reservoir} U` : 'Zbiornik —'}
+                      </span>
+                      {typeof pumpStatus?.basal === 'number' && (
+                        <span className="text-[9px] font-bold text-sky-500 tabular-nums">
+                          {pumpStatus.basal.toFixed(2)} j/h
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between text-[9px] font-bold text-slate-400 gap-1 truncate">
+                      <span>{reservoirStockItem ? `Zb: ${reservoirStockItem.quantity}` : 'Zb: —'}</span>
+                      {insulinStockItem && <span>Ins: {insulinStockItem.quantity}</span>}
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* KARTA SENSORA */}
+                <motion.div
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => navigateToProfileSection('devices', 'changes')}
+                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <div
+                        className={cn(
+                          'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
+                          sensorInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-accent-500/15 text-accent-500'
+                        )}
+                      >
+                        <Radio size={13} />
+                      </div>
+                      <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                        Sensor
+                      </span>
+                    </div>
+                    {sensorStockItem && (
+                      <span
+                        className={cn(
+                          'text-[9px] font-black px-1.5 py-0.5 rounded-full tabular-nums',
+                          isItemLowStock(sensorStockItem)
+                            ? 'bg-rose-500/15 text-rose-500'
+                            : 'bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                        )}
+                      >
+                        {sensorStockItem.quantity} szt.
+                      </span>
+                    )}
+                  </div>
+                  <span className={cn('text-xs font-black tabular-nums truncate', sensorInfo?.expired ? 'text-rose-500' : 'dark:text-white')}>
+                    {sensorInfo ? sensorInfo.label : 'Brak daty'}
+                  </span>
+                  <div className="h-1 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className={cn('h-full rounded-full transition-all duration-500', sensorInfo?.expired ? 'bg-rose-500' : 'bg-accent-500')}
+                      style={{ width: `${sensorInfo ? sensorProgress : 0}%` }}
+                    />
+                  </div>
+                </motion.div>
+
+                {/* KARTA WKŁUCIA */}
+                {isInsulinMode && (
+                  <motion.div
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => navigateToProfileSection('devices', 'changes')}
+                    className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <div
+                          className={cn(
+                            'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
+                            siteInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-teal-500/15 text-teal-500'
+                          )}
+                        >
+                          <Droplet size={13} />
+                        </div>
+                        <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                          Wkłucie
+                        </span>
+                      </div>
+                      {siteStockItem && (
+                        <span
+                          className={cn(
+                            'text-[9px] font-black px-1.5 py-0.5 rounded-full tabular-nums',
+                            isItemLowStock(siteStockItem)
+                              ? 'bg-rose-500/15 text-rose-500'
+                              : 'bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                          )}
+                        >
+                          {siteStockItem.quantity} szt.
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-baseline justify-between gap-1">
+                      <span className={cn('text-xs font-black tabular-nums truncate', siteInfo?.expired ? 'text-rose-500' : 'dark:text-white')}>
+                        {siteInfo ? siteInfo.label : 'Brak daty'}
+                      </span>
+                      {todaySummary.lastSiteName && (
+                        <span className="text-[9px] font-bold text-teal-500 truncate flex items-center gap-0.5">
+                          <MapPin size={9} />
+                          {todaySummary.lastSiteName}
+                        </span>
+                      )}
+                    </div>
+                    <div className="h-1 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className={cn('h-full rounded-full transition-all duration-500', siteInfo?.expired ? 'bg-rose-500' : 'bg-teal-500')}
+                        style={{ width: `${siteInfo ? siteProgress : 0}%` }}
+                      />
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* KARTA WSKAZÓWKI POGODOWEJ */}
+                <WeatherWidget tipsOnly={true} />
+
+                {/* KARTA WODY */}
+                <div className={cn(cardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between')}>
+                  <div className="flex items-center justify-between gap-1 min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+                        <Droplet size={13} />
+                      </div>
+                      <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                        Woda
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={waterGlasses <= 0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleChangeWaterGlass(-1);
+                        }}
+                        aria-label="Odejmij szklankę wody"
+                        className={cn(
+                          'w-5 h-5 rounded-md flex items-center justify-center transition-transform',
+                          waterGlasses > 0
+                            ? 'bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer active:scale-90'
+                            : 'bg-slate-100/60 dark:bg-white/[0.04] text-slate-300 dark:text-slate-600 cursor-not-allowed'
+                        )}
+                      >
+                        <Minus size={10} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleChangeWaterGlass(1);
+                        }}
+                        aria-label="Dodaj szklankę wody (250 ml)"
+                        className="px-1.5 h-5 rounded-md bg-sky-500 hover:bg-sky-600 text-white text-[9px] font-black flex items-center gap-0.5 cursor-pointer active:scale-90 transition-transform"
+                      >
+                        <Plus size={10} />
+                        250
+                      </button>
+                    </div>
+                  </div>
+                  <span className="text-xs font-black dark:text-white tabular-nums truncate">
+                    {waterMl} <span className="text-[9px] font-bold text-slate-400">/ 2000 ml</span>
+                  </span>
+                  <div className="h-1 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-sky-500 transition-all duration-500"
+                      style={{ width: `${Math.min(100, Math.round((waterMl / 2000) * 100))}%` }}
+                    />
+                  </div>
+                </div>
+
+                {/* KARTA KROKÓW */}
+                <motion.div
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => navigateToProfileSection('training')}
+                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                      <Footprints size={13} />
+                    </div>
+                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                      Kroki
+                    </span>
+                  </div>
+                  <span className="text-xs font-black dark:text-white tabular-nums truncate">
+                    {stepsCount !== null ? stepsCount.toLocaleString() : '—'}
+                    <span className="text-[9px] font-bold text-slate-400 ml-1">/ 8k</span>
+                  </span>
+                  <div className="h-1 w-full rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                      style={{ width: `${Math.min(100, Math.round(((stepsCount || 0) / 8000) * 100))}%` }}
+                    />
+                  </div>
+                </motion.div>
+
+                {/* KARTA BILANSU DNIA */}
+                <motion.div
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => navigateToProfileSection('stats')}
+                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+                      <BarChart2 size={13} />
+                    </div>
+                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                      Bilans
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 truncate">
+                    <span className="text-xs font-black dark:text-white tabular-nums">{todaySummary.carbs}g W</span>
+                    {isInsulinMode && (
+                      <span className="text-xs font-black text-accent-600 dark:text-accent-400 tabular-nums">
+                        • {todaySummary.insulin}j
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[9px] font-bold text-slate-400 truncate">Statystyki →</span>
+                </motion.div>
+
+                {/* KARTA AKTYWNOŚCI */}
+                <motion.div
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => navigateToProfileSection('training')}
+                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <div className="w-6 h-6 rounded-lg bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
+                      <Dumbbell size={13} />
+                    </div>
+                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                      Trening
+                    </span>
+                  </div>
+                  <span className="text-xs font-black dark:text-white tabular-nums truncate">
+                    {todaySummary.activityMins > 0 ? `${todaySummary.activityMins} min` : 'Brak wpisów'}
+                  </span>
+                  <span className="text-[9px] font-bold text-slate-400 truncate">Moduł treningu →</span>
+                </motion.div>
               </div>
             </div>
-            <span className="text-[10px] font-bold text-slate-400 truncate">
-              Otwórz moduł treningu →
-            </span>
+
+            {/* 4. WARUNKOWA KARTA LEKÓW */}
+            {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
+              <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer">
+                <MedicationsWidget
+                  medications={settings.medications}
+                  size="2x1"
+                  borderless
+                />
+              </div>
+            )}
+
+            {/* 5. ZWIERZAK (TRYB DZIECKA) */}
+            {settings.childMode && (
+              <VirtualPet
+                user={user}
+                glucose={lastG ? Math.round(lastG.value) : null}
+                setTab={setTab}
+                embedded={true}
+              />
+            )}
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* DRILL-DOWN TIR / BILANS DNIA W BOTTOMSHEET */}
+      <BottomSheet
+        isOpen={showTirSheet}
+        onClose={() => setShowTirSheet(false)}
+        zIndexClass="z-[120]"
+        maxWidthClass="max-w-md"
+        variant="solid"
+        noPadding
+        className="p-5 space-y-4"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500">
+              Podsumowanie dzisiejsze
+            </span>
+            <h4 className="text-lg font-black dark:text-white mt-0.5">
+              Czas w zakresie (TIR) i bilans
+            </h4>
+          </div>
+          <span className="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-black tabular-nums">
+            {todayTir.hasData ? `${todayTir.inRange}%` : '—'}
+          </span>
         </div>
-      </motion.div>
 
-      {/* 6. WARUNKOWA KARTA LEKÓW (tylko gdy użytkownik ma dodane leki) */}
-      {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.14 }}
-        >
-          <MedicationsWidget
-            medications={settings.medications}
-            size="2x1"
-            borderless
-          />
-        </motion.div>
-      )}
+        <div className="space-y-1.5">
+          <div className="h-2.5 rounded-full bg-slate-200/70 dark:bg-white/[0.07] overflow-hidden flex gap-0.5">
+            {todayTir.low > 0 && <div className="h-full rounded-full bg-rose-500" style={{ width: `${todayTir.low}%` }} />}
+            {todayTir.hasData && <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.max(2, todayTir.inRange)}%` }} />}
+            {todayTir.high > 0 && <div className="h-full rounded-full bg-amber-500" style={{ width: `${todayTir.high}%` }} />}
+          </div>
+          <div className="flex justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+            <span>Poniżej: {todayTir.low}%</span>
+            <span>Śr. glikemia: {todayAvgGlucose > 0 ? `${todayAvgGlucose} mg/dL` : '—'}</span>
+            <span>Powyżej: {todayTir.high}%</span>
+          </div>
+        </div>
 
-      {/* 6. SZYBKIE SKRÓTY POSIŁKÓW JEDNYM KLIKNIĘCIEM */}
-      {!settings.followerMode && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.16 }}
-        >
-          <ShortcutsWidget
-            shortcuts={shortcuts}
-            user={user}
-            setTab={setTab}
-            isEditingLayout={false}
-            size="2x1"
-            borderless
-          />
-        </motion.div>
-      )}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-center">
+            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">Węgle</span>
+            <span className="text-sm font-black dark:text-white tabular-nums">{todaySummary.carbs}g</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-center">
+            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">Insulina</span>
+            <span className="text-sm font-black text-accent-500 tabular-nums">{isInsulinMode ? `${todaySummary.insulin}j` : '—'}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-center">
+            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">Aktywność</span>
+            <span className="text-sm font-black dark:text-white tabular-nums">{todaySummary.activityMins}m</span>
+          </div>
+        </div>
 
-      {/* 7. ZWIERZAK (tylko w Trybie Dziecka) */}
-      {settings.childMode && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.18 }}
-        >
-          <VirtualPet
-            user={user}
-            glucose={lastG ? Math.round(lastG.value) : null}
-            setTab={setTab}
-            embedded={true}
-          />
-        </motion.div>
-      )}
+        <div className="flex gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setShowTirSheet(false);
+              useAppStore.getState().setInitialAction('stats');
+              setTab('profile');
+            }}
+            className="flex-1 py-3 rounded-2xl bg-accent-500 hover:bg-accent-600 text-white font-black text-xs uppercase tracking-wider cursor-pointer"
+          >
+            Pełne statystyki
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowTirSheet(false)}
+            className="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-xs uppercase tracking-wider cursor-pointer"
+          >
+            Zamknij
+          </button>
+        </div>
+      </BottomSheet>
 
       {/* Podgląd zdarzenia z osi czasu w BottomSheet */}
       <BottomSheet

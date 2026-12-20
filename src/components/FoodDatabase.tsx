@@ -396,7 +396,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   value={searchTerm}
   onChange={(e) => setSearchTerm(e.target.value)}
   onKeyDown={(e) => { if (e.key === 'Enter') handleOnlineSearch(); }}
-  className="w-full bg-white dark:bg-slate-900 p-5 pl-14 pr-12 rounded-[2rem] border border-slate-200 dark:border-slate-800 text-sm font-bold dark:text-white outline-none focus:ring-2 ring-accent-500/20 shadow-sm"
+  className="w-full bg-white dark:bg-slate-900 p-5 pl-14 pr-12 rounded-[2rem] text-sm font-bold dark:text-white outline-none focus:ring-2 ring-accent-500/20 shadow-sm"
   />
   {searchTerm && (
   <button
@@ -528,7 +528,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  onChange={(e) =>
  setNewProduct({ ...newProduct, name: e.target.value })
  }
- className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
+ className="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
  />
  </div>
  <div className="grid grid-cols-2 gap-3">
@@ -546,7 +546,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  carbs: parseFloat(e.target.value) || 0,
  })
  }
- className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
+ className="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
  />
  </div>
  <div>
@@ -563,7 +563,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  polyols: parseFloat(e.target.value) || 0,
  })
  }
- className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
+ className="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
  />
  </div>
  </div>
@@ -582,7 +582,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  gi: parseFloat(e.target.value) || 0,
  })
  }
- className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
+ className="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
  />
  </div>
  </div>
@@ -601,7 +601,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  protein: parseFloat(e.target.value) || 0,
  })
  }
- className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
+ className="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
  />
  </div>
  <div>
@@ -618,7 +618,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  fat: parseFloat(e.target.value) || 0,
  })
  }
- className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
+ className="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
  />
  </div>
  </div>
@@ -632,7 +632,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  onChange={(e) =>
  setNewProduct({ ...newProduct, category: e.target.value })
  }
- className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white appearance-none"
+ className="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white appearance-none"
  >
  {CATEGORIES.map((c) => (
  <option key={c} value={c}>
@@ -690,7 +690,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
    <button
      type="button"
      onClick={() => scrollCategorySide('left')}
-     className="hidden sm:flex absolute left-0 z-10 w-7 h-7 -ml-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+     className="hidden sm:flex absolute left-0 z-10 w-7 h-7 -ml-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
      title="Przewiń kategorie w lewo"
    >
      <ChevronLeft size={16} />
@@ -737,7 +737,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
    <button
      type="button"
      onClick={() => scrollCategorySide('right')}
-     className="hidden sm:flex absolute right-0 z-10 w-7 h-7 -mr-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+     className="hidden sm:flex absolute right-0 z-10 w-7 h-7 -mr-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
      title="Przewiń kategorie w prawo"
    >
      <ChevronRight size={16} />
@@ -749,7 +749,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
    <button
      type="button"
      onClick={() => scrollNutrientSide('left')}
-     className="hidden sm:flex absolute left-0 z-10 w-6 h-6 -ml-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+     className="hidden sm:flex absolute left-0 z-10 w-6 h-6 -ml-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
      title="Przewiń filtry w lewo"
    >
      <ChevronLeft size={14} />
@@ -803,7 +803,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
    <button
      type="button"
      onClick={() => scrollNutrientSide('right')}
-     className="hidden sm:flex absolute right-0 z-10 w-6 h-6 -mr-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+     className="hidden sm:flex absolute right-0 z-10 w-6 h-6 -mr-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
      title="Przewiń filtry w prawo"
    >
      <ChevronRight size={14} />

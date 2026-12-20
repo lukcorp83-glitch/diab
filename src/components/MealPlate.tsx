@@ -5,6 +5,8 @@ import { ProductSearch } from "./MealPlate/ProductSearch";
 import { MealComposer } from "./MealPlate/MealComposer";
 import { MealPlateModals } from "./MealPlate/MealPlateModals";
 import CameraModeModal from "./MealPlate/CameraModeModal";
+import RecentAiScansBanner from "./MealPlate/RecentAiScansBanner";
+import type { SavedAiMealScan } from "../stores/useMealPlateStore";
 import RestaurantMenuModal, { MenuItemAnalysis, RestaurantMenuResult } from "./MealPlate/RestaurantMenuModal";
 import AiMealVerificationModal, { AiMealResult } from "./MealPlate/AiMealVerificationModal";
 import { addRecentProduct } from "../lib/foodFavorites";
@@ -194,7 +196,8 @@ export default function MealPlate({
   const user = propUser || useAuthStore(state => state.user);
   const queryClient = useQueryClient();
 
- const logs = propLogs || useLogsStore(state => state.logs);
+ const storeLogs = useLogsStore(state => state.logs);
+ const logs = Array.isArray(propLogs) ? propLogs : (Array.isArray(storeLogs) ? storeLogs : []);
  const plate = Array.isArray(sharedPlate) ? sharedPlate : [];
  const setPlate = setSharedPlate || (() => {});
  const { t } = useTranslation();
@@ -202,7 +205,6 @@ export default function MealPlate({
  const setIsSearching = useMealPlateStore(state => state.setIsSearching);
  const setOnlineResults = useMealPlateStore(state => state.setOnlineResults);
  const lastAiMealScan = useMealPlateStore(state => state.lastAiMealScan);
- const clearLastAiMealScan = useMealPlateStore(state => state.clearLastAiMealScan);
  const setLastAiMealScan = useMealPlateStore(state => state.setLastAiMealScan);
  const addRecentAiScan = useMealPlateStore(state => state.addRecentAiScan);
 
@@ -276,10 +278,14 @@ export default function MealPlate({
  const { data: qCommunityProducts = [] } = useCommunityProducts();
  const { data: savedMeals = [], isLoading: isLoadingSavedMeals } = useSavedMeals(user);
 
+  const safeCustomProducts = Array.isArray(qCustomProducts) ? qCustomProducts : [];
+  const safeCommunityProducts = Array.isArray(qCommunityProducts) ? qCommunityProducts : [];
+  const safeSavedMeals = Array.isArray(savedMeals) ? savedMeals : [];
+
   const libBase = LIB_BASE;
 
   const allLocal = useMemo(() => {
-    const mappedMeals = (savedMeals || []).map((sm: any) => {
+    const mappedMeals = safeSavedMeals.map((sm: any) => {
       const totalCarbs = sm.totalCarbs || sm.items?.reduce((s: number, i: any) => s + (i.carbs || 0), 0) || 0;
       const totalProtein = sm.totalProtein || sm.items?.reduce((s: number, i: any) => s + (i.protein || 0), 0) || 0;
       const totalFat = sm.totalFat || sm.items?.reduce((s: number, i: any) => s + (i.fat || 0), 0) || 0;
@@ -306,12 +312,12 @@ export default function MealPlate({
 
     const allLocalRaw = [
       ...mappedMeals,
-      ...qCustomProducts.map((p: any) => ({ ...p, isCustom: true })), 
-      ...qCommunityProducts.map((p: any) => ({ ...p, isCommunity: true })), 
+      ...safeCustomProducts.map((p: any) => ({ ...p, isCustom: true })), 
+      ...safeCommunityProducts.map((p: any) => ({ ...p, isCommunity: true })), 
       ...libBase
     ];
     return allLocalRaw;
-  }, [savedMeals, qCustomProducts, qCommunityProducts, libBase]);
+  }, [safeSavedMeals, safeCustomProducts, safeCommunityProducts, libBase]);
 
 
  const openShortcutConfirmModal = (product: Product) => {
@@ -1055,21 +1061,14 @@ export default function MealPlate({
     };
   }, []);
 
-    const ensureMinScanDuration = async (startedAt: number, minMs: number = 2400) => {
-      const elapsed = Date.now() - startedAt;
-      if (elapsed < minMs) {
-        await new Promise((resolve) => setTimeout(resolve, minMs - elapsed));
-      }
-    };
-
     const startPlateCameraAnalysis = async () => {
     setIsAnalyzing(true);
     setSearchError("");
     try {
       const image = await CapCamera.getPhoto({
-        quality: 80,
-        width: 1600,
-        height: 1600,
+        quality: 75,
+        width: 1024,
+        height: 1024,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
         source: CameraSource.Prompt,
@@ -1080,7 +1079,6 @@ export default function MealPlate({
       });
 
       if (image.dataUrl) {
-        const scanStartedAt = Date.now();
         useAppStore.getState().startAiScan({
           mode: 'plate',
           imagePreview: image.dataUrl,
@@ -1093,9 +1091,7 @@ export default function MealPlate({
             settings,
           );
 
-          await ensureMinScanDuration(scanStartedAt, 2400);
           useAppStore.getState().stopAiScan();
-          await new Promise((resolve) => setTimeout(resolve, 120));
 
           setAiMealPhoto(image.dataUrl);
           setAiMealResult(result);
@@ -1192,9 +1188,9 @@ export default function MealPlate({
     setSearchError("");
     try {
       const image = await CapCamera.getPhoto({
-        quality: 85,
-        width: 1600,
-        height: 1600,
+        quality: 80,
+        width: 1280,
+        height: 1280,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
         source: CameraSource.Prompt,
@@ -1205,7 +1201,6 @@ export default function MealPlate({
       });
 
       if (image.dataUrl) {
-        const scanStartedAt = Date.now();
         useAppStore.getState().startAiScan({
           mode: 'menu',
           imagePreview: image.dataUrl,
@@ -1215,9 +1210,7 @@ export default function MealPlate({
         try {
           const result = await geminiService.analyzeRestaurantMenu(image.dataUrl, settings);
 
-          await ensureMinScanDuration(scanStartedAt, 2400);
           useAppStore.getState().stopAiScan();
-          await new Promise((resolve) => setTimeout(resolve, 120));
 
           if (result && Array.isArray(result.menuItems) && result.menuItems.length > 0) {
             setRestaurantMenuResult(result);
@@ -1255,7 +1248,6 @@ export default function MealPlate({
 
   const processLabelImageDataUrl = async (dataUrl: string) => {
     setIsAnalyzingLabel(true);
-    const scanStartedAt = Date.now();
     useAppStore.getState().startAiScan({
       mode: 'label',
       imagePreview: dataUrl,
@@ -1264,9 +1256,7 @@ export default function MealPlate({
     });
     try {
       const result = await geminiService.analyzeNutritionLabel(dataUrl);
-      await ensureMinScanDuration(scanStartedAt, 2400);
       useAppStore.getState().stopAiScan();
-      await new Promise((resolve) => setTimeout(resolve, 120));
       const product: Product = {
         id: `scan_${unrecognizedBarcode || Date.now()}`,
         name: result.name || 'Rozpoznany Produkt (AI)',
@@ -1305,9 +1295,9 @@ export default function MealPlate({
     setSearchError('');
     try {
       const image = await CapCamera.getPhoto({
-        quality: 85,
-        width: 1600,
-        height: 1600,
+        quality: 80,
+        width: 1280,
+        height: 1280,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
         source: CameraSource.Prompt,
@@ -1365,6 +1355,20 @@ export default function MealPlate({
     toast.success(`Dodano: ${dish.name} (+${dish.carbs}g W)`);
   };
 
+  const handleResumeAiScan = (scan: SavedAiMealScan) => {
+    const src = scan.source || 'plate';
+    if (src === 'menu') {
+      setRestaurantMenuResult(scan.result);
+      setShowRestaurantMenuModal(true);
+    } else if (src === 'label' || src === 'barcode') {
+      openWeightModal(scan.result);
+    } else {
+      setAiMealPhoto(scan.photo);
+      setAiMealResult(scan.result);
+      setShowAiMealModal(true);
+    }
+  };
+
  const startScanner = () => {
  setIsScannerOpen(true);
  };
@@ -1403,76 +1407,15 @@ export default function MealPlate({
             <button
               type="button"
               onClick={startCameraAnalysis}
-              className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm flex items-center justify-center text-slate-500 hover:text-accent-500 hover:border-accent-200 transition-all active:scale-95 shrink-0 cursor-pointer"
+              className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-900 shadow-xs flex items-center justify-center text-slate-500 hover:text-accent-500 transition-all active:scale-95 shrink-0 cursor-pointer"
             >
               <Camera size={24} />
             </button>
           </div>
         </div>
 
-        {/* Baner ostatnio przeanalizowanego posiłku z aparatu (Zapobieganie utracie po zamknięciu) */}
-        {lastAiMealScan && (
-          <div className="mx-2 mb-3 p-3.5 sm:p-4 rounded-3xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/5 border border-indigo-500/20 shadow-sm flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              {lastAiMealScan.photo ? (
-                <div className="relative w-12 h-12 rounded-2xl overflow-hidden shrink-0 border border-black/10 dark:border-white/10 shadow-sm bg-slate-900">
-                  <img src={lastAiMealScan.photo} alt="Posiłek" className="w-full h-full object-cover" />
-                </div>
-              ) : (
-                <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 flex items-center justify-center shrink-0 text-indigo-500">
-                  <Sparkles size={20} />
-                </div>
-              )}
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
-                    {t('camera.last_scan_badge', { defaultValue: 'Ostatni skan z aparatu' })}
-                  </span>
-                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">
-                    • {t('camera.approximate_badge', { defaultValue: 'Wartość poglądowa' })}
-                  </span>
-                </div>
-                <h4 className="text-sm font-black text-slate-900 dark:text-white truncate mt-0.5">
-                  {lastAiMealScan.result?.mealName || t('auto.posilek_ai', { defaultValue: 'Danie z aparatu' })}
-                </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                  {lastAiMealScan.result?.weight ? `${Math.round(lastAiMealScan.result.weight)}g` : ''} 
-                  {lastAiMealScan.result?.carbs !== undefined ? ` • ${lastAiMealScan.result.carbs}g W` : ''}
-                  {lastAiMealScan.result?.ingredients?.length ? ` • ${lastAiMealScan.result.ingredients.length} ${t('camera.ingredients_count', { defaultValue: 'składników' })}` : ''}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  Haptics.light();
-                  setAiMealPhoto(lastAiMealScan.photo);
-                  setAiMealResult(lastAiMealScan.result);
-                  setShowAiMealModal(true);
-                }}
-                className="px-3.5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[11px] uppercase tracking-wider flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer font-display"
-                title={t('camera.view_edit_tooltip', { defaultValue: 'Otwórz i edytuj ten posiłek' })}
-              >
-                <Sparkles size={13} />
-                <span>{t('camera.view_edit_btn', { defaultValue: 'Otwórz' })}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  Haptics.warning();
-                  clearLastAiMealScan();
-                }}
-                className="p-2 rounded-2xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer"
-                title={t('camera.dismiss_scan_tooltip', { defaultValue: 'Odrzuć ten skan' })}
-              >
-                <X size={16} />
-              </button>
-            </div>
-          </div>
-        )}
+        {/* Rozwijany baner ostatnio przeanalizowanych skanów (do 10 pozycji) */}
+        <RecentAiScansBanner onResumeScan={handleResumeAiScan} />
  </>
  )}
 
@@ -1508,19 +1451,7 @@ export default function MealPlate({
        setShowAiMealModal(true);
      }
    }}
-   onResumeScan={(scan) => {
-     const src = scan.source || 'plate';
-     if (src === 'menu') {
-       setRestaurantMenuResult(scan.result);
-       setShowRestaurantMenuModal(true);
-     } else if (src === 'label' || src === 'barcode') {
-       openWeightModal(scan.result);
-     } else {
-       setAiMealPhoto(scan.photo);
-       setAiMealResult(scan.result);
-       setShowAiMealModal(true);
-     }
-   }}
+   onResumeScan={handleResumeAiScan}
    activeDiet={settings?.activeDiet || null}
  />
 
@@ -1553,7 +1484,7 @@ export default function MealPlate({
  <motion.div
  initial={{ opacity: 0, scale: 0.9 }}
  animate={{ opacity: 1, scale: 1 }}
- className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-md rounded-[3.5rem] border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden relative"
+ className="flex flex-col items-center justify-center py-16 px-6 text-center bg-slate-100/75 dark:bg-slate-900/50 rounded-[3.5rem] overflow-hidden relative"
  >
  {/* Floating Food Icons Animation */}
  <div className="absolute inset-0 pointer-events-none opacity-20 dark:opacity-10 overflow-hidden">
@@ -1660,7 +1591,7 @@ export default function MealPlate({
 
   {(mode === "plate" || mode === "both") && activeMeal && (
   <div className="mt-6 mb-6 space-y-4">
-  <div className="bg-white/95 dark:bg-slate-900/75 backdrop-blur-md rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]">
+  <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
   <div className="flex justify-between items-center mb-6">
   <div className="flex items-center gap-3">
   <div className="relative w-12 h-12 flex items-center justify-center">
@@ -1726,7 +1657,7 @@ export default function MealPlate({
   </div>
  
   <div className="grid grid-cols-2 gap-3">
-  <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700/50 flex flex-col items-center justify-center text-center">
+  <div className="bg-slate-100/80 dark:bg-slate-800/75 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
   <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
   {t('meal.estimated_macros', { defaultValue: 'Szacowane Makro' })}
   </div>
@@ -1739,7 +1670,7 @@ export default function MealPlate({
   </span>
   </div>
   </div>
-  <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700/50 flex flex-col items-center justify-center text-center">
+  <div className="bg-slate-100/80 dark:bg-slate-800/75 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
   <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
   {t('meal.absorption_end', { defaultValue: i18n.t('auto.koniec_wchlaniania', { defaultValue: "Koniec wchłaniania" }) })}
   </div>

@@ -215,6 +215,26 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
       });
     }
 
+    // 3a. Niski poziom baterii pompy (<= 50%)
+    const batteryVal = typeof pumpStatus?.battery === 'number' ? pumpStatus.battery : undefined;
+    if (isInsulinMode && batteryVal !== undefined && batteryVal <= 50) {
+      const isCritBat = batteryVal < 25;
+      items.push({
+        id: 'pump_battery_low',
+        icon: <BatteryMedium size={16} className={isCritBat ? 'text-rose-500 shrink-0 animate-pulse' : 'text-amber-500 shrink-0'} />,
+        title: t('at_a_glance.battery_low_title', { defaultValue: 'Bateria pompy' }),
+        desc: t('at_a_glance.battery_low_desc', {
+          defaultValue: `Poziom baterii pompy wynosi ${Math.round(batteryVal)}%`,
+          percent: Math.round(batteryVal),
+        }),
+        action: () => setTab('profile'),
+        badge: `${Math.round(batteryVal)}%`,
+        badgeColor: isCritBat
+          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20'
+          : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20',
+      });
+    }
+
     // 3b. Przypomnienia o lekach (jeśli zbliża się lub minęła zaplanowana pora i lek nie był jeszcze odznaczony dzisiaj)
     if (Array.isArray(userSettings?.medications) && userSettings.medications.length > 0 && !userSettings?.followerMode) {
       const todayStr = currentDate.toISOString().split('T')[0];

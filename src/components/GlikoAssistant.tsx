@@ -290,7 +290,7 @@ export default function GlikoAssistant({
  {/* Remove the dark forced backgrounds */}
 
  {/* Header */}
-        <div className="p-3 lg:p-4 flex items-center justify-between relative z-10 border border-slate-200/60 dark:border-white/5 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md rounded-2xl mb-2 shadow-sm">
+        <div className="p-3 lg:p-4 flex items-center justify-between relative z-10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md rounded-2xl mb-2 shadow-sm">
           <div className="flex items-center gap-3">
             {renderAvatar('md') || (
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
@@ -365,7 +365,7 @@ export default function GlikoAssistant({
         </div>
 
         {/* Medical & Privacy Educational Disclaimer */}
-        <div className="px-3 py-1.5 mb-2 rounded-xl bg-slate-500/5 dark:bg-white/5 border border-slate-200/50 dark:border-white/5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+        <div className="px-3 py-1.5 mb-2 rounded-xl bg-slate-500/5 dark:bg-white/5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-1.5">
             <span className="text-amber-500 font-bold">ℹ️</span>
             <span>
@@ -510,7 +510,7 @@ export default function GlikoAssistant({
  onClick={() => handleSend(s)}
  className={cn(
  "whitespace-nowrap px-4 py-3 rounded-full text-[10px] uppercase tracking-wider flex items-center gap-2 shrink-0 transition-all",
- "bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-slate-700 dark:text-slate-200 font-black hover:bg-white dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800"
+ "bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-slate-700 dark:text-slate-200 font-black hover:bg-white dark:hover:bg-slate-800 "
  )}
  >
  {isChild ? <Lightbulb size={12} className="text-amber-500" /> : <Activity size={12} className="text-accent-400" />}

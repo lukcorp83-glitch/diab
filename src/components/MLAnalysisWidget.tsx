@@ -2,7 +2,7 @@ import { PredictionAccuracyTracker, AccuracyStats } from '../lib/predictionAccur
 ﻿import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useLogsStore } from "../stores/useLogsStore";
 import { motion, AnimatePresence } from 'motion/react';
-import { Brain, Activity, AlertTriangle, TrendingUp, TrendingDown, Target, Loader2, RefreshCw, Zap, Sparkles, CalendarDays, Syringe, Cloud, CloudUpload, CloudDownload, Info, ShieldAlert, CheckSquare, Square, Trash2, Bot, Settings, Wind, ChevronDown, ChevronUp, Dna, Fingerprint } from 'lucide-react';
+import { Brain, Activity, AlertTriangle, TrendingUp, TrendingDown, Target, Loader2, RefreshCw, Zap, Sparkles, CalendarDays, Syringe, Cloud, CloudUpload, CloudDownload, Info, ShieldAlert, CheckSquare, Square, Trash2, Bot, Wind, ChevronDown, ChevronUp, Dna, Fingerprint } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 import { LogEntry, UserSettings } from '../types';
 import { MLAnalyzer } from '../services/mlSugarAnalyzer';
@@ -39,8 +39,10 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
   const [engineMode, setEngineMode] = useState(() => typeof window !== 'undefined' ? localStorage.getItem('glikosense_engine_mode') || 'v3_lstm' : 'v3_lstm');
   const [autoTuningEnabled, setAutoTuningEnabled] = useState(() => typeof window !== 'undefined' ? localStorage.getItem('glikosense_autotuning') === 'true' : false);
   const [autoTunerResult, setAutoTunerResult] = useState<AutoTunerResult | null>(null);
-  const glikoName = engineMode === 'v4_tcn' ? 'GlikoSense 4.1' : 'GlikoSense 3.0';
-  const [showEngineSettings, setShowEngineSettings] = useState(false);
+  const glikoName = engineMode === 'v5_ultra'
+    ? 'GlikoSense Ultra'
+    : (engineMode === 'v4_tcn' ? 'GlikoSense 4.1' : 'GlikoSense 3.0');
+  const [showEngineMenu, setShowEngineMenu] = useState(false);
  const [isAnalyzing, setIsAnalyzing] = useState(false);
  const [error, setError] = useState<string | null>(null);
  const [mlResult, setMlResult] = useState<{
@@ -770,12 +772,6 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <div className="flex flex-col">
  <div className="flex items-center gap-2">
  <h3 className="text-base font-black tracking-tight text-slate-800 dark:text-white">{t('auto.glikosense', { defaultValue: 'GlikoSense' })}<span className="text-accent-500 text-lg leading-none">.</span></h3>
- <button 
- onClick={() => setShowEngineSettings(!showEngineSettings)} 
- className="p-1 text-slate-400 hover:text-indigo-500 transition-colors"
- >
- <Settings size={16} />
- </button>
  </div>
  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] flex items-center gap-1.5 mt-0.5">
  {isAnalyzing ? (
@@ -801,108 +797,220 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </button>
  </div>
 
- <AnimatePresence>
-        {showEngineSettings && (
-          <motion.div 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="mb-6 flex flex-col gap-2.5">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                    🧠 {t('auto.architektura_sieci_glikosense', { defaultValue: 'Wersja Silnika GlikoSense' })}
-                  </span>
-                </div>
-                
-                <div className="flex bg-slate-100 dark:bg-slate-800/60 p-1 rounded-xl w-full border-0 shadow-xs">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      localStorage.setItem('glikosense_engine_mode', 'v3_lstm');
-                      setEngineMode('v3_lstm');
-                      toast.success(t('auto.przelaczono_na_silnik_lstm', { defaultValue: "Przełączono na GlikoSense 3.0 LSTM Klasyczny" }));
-                      if (typeof window !== 'undefined') window.dispatchEvent(new Event('storage'));
-                      setTimeout(() => runML(true), 50);
-                    }}
-                    className={cn(
-                      "flex-1 flex items-center justify-center py-2.5 rounded-lg text-[10px] font-black uppercase transition-all duration-300",
-                      engineMode === 'v3_lstm'
-                        ? "bg-white dark:bg-slate-700 shadow-sm text-slate-800 dark:text-white"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
-                    )}
-                  >
-                    v3.0 Klasyczny (LSTM)
-                  </button>
-                  
-                  <button
-                    type="button"
-                    onClick={() => {
-                      localStorage.setItem('glikosense_engine_mode', 'v4_tcn');
-                      setEngineMode('v4_tcn');
-                      toast.success(t('auto.przelaczono_na_silnik_tcn', { defaultValue: "Przełączono na GlikoSense 4.1 Pro TCN + INT8" }));
-                      if (typeof window !== 'undefined') window.dispatchEvent(new Event('storage'));
-                      setTimeout(() => runML(true), 50);
-                    }}
-                    className={cn(
-                      "flex-1 flex items-center justify-center py-2.5 rounded-lg text-[10px] font-black uppercase transition-all duration-300 gap-1.5",
-                      (typeof window !== 'undefined' && (
-                        typeof OffscreenCanvas === 'undefined' || 
-                        typeof window.WebGLRenderingContext === 'undefined' || 
-                        localStorage.getItem('glikosense_active_backend') === 'cpu' || 
-                        ((navigator as any).deviceMemory && (navigator as any).deviceMemory < 3)
-                      )) ? "opacity-50 cursor-not-allowed" : "",
-                      engineMode === 'v4_tcn'
-                        ? "bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400"
-                        : "text-slate-500 dark:text-slate-400 hover:text-indigo-500"
-                    )}
-                  >
-                    🚀 v4.1 Pro (TCN)
-                  </button>
-                </div>
-                
-                <p className="text-[9px] text-slate-400 dark:text-slate-500 text-center px-4 font-medium leading-relaxed">
-                  {engineMode === 'v4_tcn' 
-                    ? t('auto.opis_silnika_tcn', { defaultValue: 'Sploty dylatowane (TCN) z kwantyzacją wag INT8 i fizjologicznym guardrailem. Najwyższa precyzja i bezpieczeństwo.' })
-                    : t('auto.opis_silnika_lstm', { defaultValue: 'Pamięć sekwencyjna (LSTM). Sprawdzony, klasyczny wariant asystenta o mniejszym zapotrzebowaniu na moc.' })}
-                </p>
+ {/* Wybór wersji silnika GlikoSense na wierzchu (rozwijane menu z opisami i wymaganiami) */}
+ <div className="relative z-20 mb-4">
+   <button
+     type="button"
+     onClick={() => { Haptics.light(); setShowEngineMenu(!showEngineMenu); }}
+     className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-100/90 dark:bg-slate-800/60 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all text-left border border-slate-200/60 dark:border-slate-700/50"
+   >
+     <div className="flex items-center gap-2.5 min-w-0">
+       <span className="text-base shrink-0">
+         {engineMode === 'v5_ultra' ? '⚡' : engineMode === 'v4_tcn' ? '🚀' : '🧠'}
+       </span>
+       <div className="flex flex-col min-w-0">
+         <div className="flex items-center gap-2 flex-wrap">
+           <span className="text-xs font-black text-slate-800 dark:text-white truncate">
+             {glikoName}
+           </span>
+           {(mlResult as any)?.engineStatus === 'ultra_calibrating' && (
+             <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+               {t('ml.calibrating_badge', { defaultValue: 'Kalibracja (<300 odcz.)' })}
+             </span>
+           )}
+         </div>
+         <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+           {engineMode === 'v5_ultra'
+             ? t('ml.ultra_short', { defaultValue: 'Okno 6h • Wytrenowany na dużej ilości danych i stale dopasowywany do Ciebie' })
+             : engineMode === 'v4_tcn'
+               ? t('ml.tcn_short', { defaultValue: 'Okno 3h • Dokładniejsza analiza trendów oraz tłuszczów i białek' })
+               : t('ml.lstm_short', { defaultValue: 'Okno 30m • Najlżejszy i najszybszy na starsze telefony' })}
+         </span>
+       </div>
+     </div>
+     <div className="flex items-center gap-1.5 shrink-0 text-slate-400">
+       <span className="text-[9px] font-black uppercase tracking-wider hidden sm:inline">
+         {t('ml.change_model', { defaultValue: 'Model' })}
+       </span>
+       {showEngineMenu ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+     </div>
+   </button>
 
-                <div className="mt-2 border-t border-slate-200/50 dark:border-slate-700/50 pt-4 flex flex-col gap-3">
-                  <div className="flex items-center justify-between px-1">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                        {t('auto.analiza_isf_tytul', { defaultValue: 'Statystyka Reakcji na Korekty (ISF)' })}
-                      </span>
-                      <span className="text-[8px] text-slate-500 dark:text-slate-400 mt-1 max-w-[200px]">
-                        {t('auto.analiza_isf_opis', { defaultValue: 'Analizuj historyczne spadki po dawkach korekcyjnych z dziennika' })}
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => {
-                        const newState = !autoTuningEnabled;
-                        setAutoTuningEnabled(newState);
-                        localStorage.setItem('glikosense_autotuning', newState.toString());
-                        toast.success(newState ? t('auto.analiza_isf_wlaczona', { defaultValue: 'Statystyka ISF włączona' }) : t('auto.analiza_isf_wylaczona', { defaultValue: 'Statystyka ISF wyłączona' }));
-                      }}
-                      className={cn(
-                        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                        autoTuningEnabled ? 'bg-indigo-500' : 'bg-slate-300 dark:bg-slate-700'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
-                          autoTuningEnabled ? 'translate-x-5' : 'translate-x-0'
-                        )}
-                      />
-                    </button>
-                  </div>
-                </div>
-              </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+   <AnimatePresence>
+     {showEngineMenu && (
+       <motion.div
+         initial={{ opacity: 0, height: 0 }}
+         animate={{ opacity: 1, height: 'auto' }}
+         exit={{ opacity: 0, height: 0 }}
+         className="overflow-hidden"
+       >
+         <div className="mt-2 p-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 space-y-2">
+           {[
+             {
+               id: 'v5_ultra',
+               icon: '⚡',
+               name: 'GlikoSense Ultra',
+               badge: t('ml.ultra_badge', { defaultValue: 'ULTRA • 6H' }),
+               desc: t('ml.ultra_desc', { defaultValue: 'Najbardziej zaawansowany model, który patrzy na pełne 6 godzin Twoich odczytów, posiłków, insuliny i aktywności. Startuje z wiedzą zdobytą na dużej ilości danych, a następnie na bieżąco uczy się Twojego organizmu na telefonie.' }),
+               reqs: t('ml.ultra_reqs', { defaultValue: 'Wymagania na telefonie: Średnie/Wyższe • Nowszy telefon (min. 3 GB RAM) • Odblokowanie po zebraniu 300 odczytów CGM.' }),
+             },
+             {
+               id: 'v4_tcn',
+               icon: '🚀',
+               name: 'GlikoSense 4.1 Pro',
+               badge: t('ml.tcn_badge', { defaultValue: 'PRO • 3H' }),
+               desc: t('ml.tcn_desc', { defaultValue: 'Rozszerzony model analizujący ostatnie 3 godziny wykresu. Lepiej wyłapuje zmiany tempa glikemii oraz późniejszy wpływ białek i tłuszczów po posiłku, z ochroną przed nierealnymi skokami.' }),
+               reqs: t('ml.tcn_reqs', { defaultValue: 'Wymagania na telefonie: Średnie • min. 3 GB RAM • Wymaga ok. 150 odczytów CGM.' }),
+             },
+             {
+               id: 'v3_lstm',
+               icon: '🧠',
+               name: 'GlikoSense 3.0 Klasyczny',
+               badge: t('ml.lstm_badge', { defaultValue: 'LEKKI • 30M' }),
+               desc: t('ml.lstm_desc', { defaultValue: 'Sprawdzony, lekki model do szybkiej oceny najbliższego kierunku zmian na podstawie ostatnich 30 minut. Zużywa najmniej baterii i pamięci.' }),
+               reqs: t('ml.lstm_reqs', { defaultValue: 'Wymagania na telefonie: Niskie • ~1–2 GB RAM • Działa od razu nawet na starszych telefonach (od ok. 20 odczytów).' }),
+             },
+           ].map((opt) => {
+             const isSelected = engineMode === opt.id;
+             const isLowSpecDevice = typeof window !== 'undefined' && (
+               typeof OffscreenCanvas === 'undefined' ||
+               typeof window.WebGLRenderingContext === 'undefined' ||
+               localStorage.getItem('glikosense_active_backend') === 'cpu' ||
+               ((navigator as any).deviceMemory && (navigator as any).deviceMemory < 3)
+             );
+             const showLowSpecWarn = opt.id !== 'v3_lstm' && isLowSpecDevice;
+
+             return (
+               <button
+                 key={opt.id}
+                 type="button"
+                 onClick={() => {
+                   Haptics.medium();
+                   localStorage.setItem('glikosense_engine_mode', opt.id);
+                   setEngineMode(opt.id);
+                   setShowEngineMenu(false);
+                   toast.success(
+                     opt.id === 'v5_ultra'
+                       ? t('ml.switched_ultra', { defaultValue: 'Przełączono na GlikoSense Ultra' })
+                       : opt.id === 'v4_tcn'
+                         ? t('auto.przelaczono_na_silnik_tcn', { defaultValue: 'Przełączono na GlikoSense 4.1 Pro' })
+                         : t('auto.przelaczono_na_silnik_lstm', { defaultValue: 'Przełączono na GlikoSense 3.0 Klasyczny' })
+                   );
+                   if (typeof window !== 'undefined') window.dispatchEvent(new Event('storage'));
+                   setTimeout(() => runML(true), 50);
+                 }}
+                 className={cn(
+                   "w-full text-left p-3 rounded-xl transition-all border",
+                   isSelected
+                     ? "bg-white dark:bg-slate-900 border-indigo-500/60 shadow-sm"
+                     : "bg-white/50 dark:bg-slate-900/40 border-transparent hover:border-slate-300 dark:hover:border-slate-700"
+                 )}
+               >
+                 <div className="flex items-center justify-between gap-2 mb-1">
+                   <div className="flex items-center gap-2">
+                     <span>{opt.icon}</span>
+                     <span className={cn("text-xs font-black", isSelected ? "text-indigo-600 dark:text-indigo-400" : "text-slate-800 dark:text-slate-100")}>
+                       {opt.name}
+                     </span>
+                   </div>
+                   <span className={cn(
+                     "text-[9px] font-black uppercase px-2 py-0.5 rounded-full",
+                     isSelected ? "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" : "bg-slate-200/70 dark:bg-slate-700/70 text-slate-500 dark:text-slate-300"
+                   )}>
+                     {opt.badge}
+                   </span>
+                 </div>
+                 <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed mb-1.5">
+                   {opt.desc}
+                 </p>
+                 <p className={cn(
+                   "text-[9px] font-bold leading-snug",
+                   showLowSpecWarn ? "text-amber-600 dark:text-amber-400" : "text-slate-400 dark:text-slate-500"
+                 )}>
+                   📱 {opt.reqs}
+                   {showLowSpecWarn && ` (${t('ml.device_may_be_slow', { defaultValue: 'Na tym telefonie może działać wolniej' })})`}
+                 </p>
+               </button>
+             );
+           })}
+
+           {/* Statystyka ISF */}
+           <div className="pt-2 mt-1 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between px-1.5">
+             <div className="flex flex-col">
+               <span className="text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                 {t('auto.analiza_isf_tytul', { defaultValue: 'Obserwacja siły działania insuliny (ISF)' })}
+               </span>
+               <span className="text-[9px] text-slate-500 dark:text-slate-400">
+                 {t('auto.analiza_isf_opis', { defaultValue: 'Sprawdza w historii, czy po wpisanych dawkach cukier spada słabiej lub mocniej niż zwykle' })}
+               </span>
+             </div>
+             <button
+               type="button"
+               onClick={() => {
+                 const newState = !autoTuningEnabled;
+                 setAutoTuningEnabled(newState);
+                 localStorage.setItem('glikosense_autotuning', newState.toString());
+                 toast.success(newState ? t('auto.analiza_isf_wlaczona', { defaultValue: 'Statystyka ISF włączona' }) : t('auto.analiza_isf_wylaczona', { defaultValue: 'Statystyka ISF wyłączona' }));
+               }}
+               className={cn(
+                 "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                 autoTuningEnabled ? 'bg-indigo-500' : 'bg-slate-300 dark:bg-slate-700'
+               )}
+             >
+               <span
+                 className={cn(
+                   "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                   autoTuningEnabled ? 'translate-x-5' : 'translate-x-0'
+                 )}
+               />
+             </button>
+           </div>
+         </div>
+       </motion.div>
+     )}
+   </AnimatePresence>
+
+   {engineMode === 'v5_ultra' && (() => {
+     const cgmCount = typeof (mlResult as any)?.glucoseCount === 'number'
+       ? (mlResult as any).glucoseCount
+       : logs.filter(l => l.type === 'glucose' || l.bg).length;
+     const isCalibrating = (mlResult as any)?.engineStatus === 'ultra_calibrating' || cgmCount < 300;
+     const calPct = Math.min(100, Math.round((cgmCount / 300) * 100));
+     const sessions = typeof window !== 'undefined'
+       ? (parseInt(localStorage.getItem('glikosense_ultra_sessions') || '0', 10) || 0)
+       : 0;
+     const learnPct = isCalibrating ? calPct : Math.min(100, 60 + sessions * 5);
+
+     return (
+       <div className="mt-2.5 px-3.5 py-2.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/40">
+         <div className="flex items-center justify-between gap-2 mb-1.5">
+           <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
+             {isCalibrating
+               ? t('ml.ultra_calibrating_label', { defaultValue: 'Poziom kalibracji Ultra' })
+               : t('ml.ultra_learned_label', { defaultValue: 'Poziom wyuczenia Ultra' })}
+           </span>
+           <span className={cn(
+             "text-[10px] font-black tabular-nums",
+             isCalibrating ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"
+           )}>
+             {isCalibrating
+               ? `${Math.min(cgmCount, 300)} / 300 (${calPct}%)`
+               : `${learnPct}% • ${sessions} ${t('ml.sessions_short', { defaultValue: 'sesji' })}`}
+           </span>
+         </div>
+         <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-700/70 overflow-hidden">
+           <div
+             className={cn(
+               "h-full rounded-full transition-all duration-500",
+               isCalibrating ? "bg-amber-500" : "bg-emerald-500"
+             )}
+             style={{ width: `${learnPct}%` }}
+           />
+         </div>
+       </div>
+     );
+   })()}
+ </div>
 
  {/* GlikoSense Neural Backup Control Trigger & Panel */}
  <div className="relative z-20 mb-6 bg-slate-100/80 dark:bg-slate-800/40 p-4 border-0 shadow-xs rounded-[2rem] transition-all">
@@ -1072,7 +1180,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  initial={{ opacity: 0 }}
  animate={{ opacity: 1 }}
  exit={{ opacity: 0 }}
- className="h-48 flex items-center justify-center relative z-10 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-100 dark:border-slate-700/50 glass-target"
+ className="h-48 flex items-center justify-center relative z-10 bg-slate-50 dark:bg-slate-800/50 rounded-3xl glass-target"
  >
  <span className="text-xs font-bold uppercase tracking-widest text-slate-400">{t('', { glikoName, defaultValue: i18n.t('auto.zbyt_malo_danych_do_anali', { glikoName, defaultValue: "Zbyt mało danych do analizy (min. 5 wpisów)" }) })}</span>
  </motion.div>
@@ -1122,7 +1230,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
   className="space-y-4 relative z-10 w-full overflow-hidden"
   >
  {/* Top Cards Grid: 1 column if day, 2 columns if night */}
- <div className={`grid ${(localStorage.getItem('glikosense_engine_mode') === 'v4_tcn' && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'} gap-3 md:gap-4 w-full`}>
+ <div className={`grid ${((engineMode === 'v4_tcn' || engineMode === 'v5_ultra') && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'} gap-3 md:gap-4 w-full`}>
  {/* 2h Direction Prediction Box */}
  <div className="bg-gradient-to-br from-slate-900 via-indigo-900 to-violet-900 dark:from-slate-950 dark:via-indigo-950 dark:to-violet-950 p-5 md:p-6 rounded-3xl text-white shadow-xl relative overflow-hidden group border-0 flex flex-col w-full">
  <div className="absolute -right-10 -bottom-10 opacity-10 group-hover:opacity-20 transition-all duration-700 group-hover:scale-110 transform-gpu">
@@ -1179,7 +1287,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </div>
 
  {/* 6h Prediction Box for v4 TCN (Night Protect) */}
- {(localStorage.getItem('glikosense_engine_mode') === 'v4_tcn' && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? (
+ {( (engineMode === 'v4_tcn' || engineMode === 'v5_ultra') && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? (
  <div className="bg-gradient-to-br from-slate-900 via-cyan-950 to-indigo-950 dark:from-slate-950 dark:via-cyan-950 dark:to-indigo-950 p-5 md:p-6 rounded-3xl text-white shadow-xl relative overflow-hidden group border-0 flex flex-col w-full">
  <div className="absolute inset-0 z-0 opacity-40">
  {mlResult.predictionCurve && (
@@ -1279,7 +1387,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </span>
  </div>
  <span className="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded-full border border-indigo-500/20">
- ⚡ GlikoSense 4.1
+ ⚡ {glikoName}
  </span>
  </div>
 
@@ -1458,7 +1566,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </div>
 
             {/* Sekcja Odkryte Wzorce i Reguły Metaboliczne */}
-            <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-md w-full transition-all">
+            <div className="bg-slate-50 dark:bg-slate-900/90 rounded-3xl p-4 shadow-md w-full transition-all">
               <button
                 type="button"
                 onClick={() => setIsPatternsExpanded(prev => !prev)}
@@ -1500,7 +1608,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                     <div className="pt-3 mt-3 border-t border-slate-200/60 dark:border-slate-800 space-y-2">
                       {activePatterns.length > 0 ? (
                         activePatterns.map((pat) => (
-                          <div key={pat.id} className="flex items-start gap-3 bg-white dark:bg-slate-950/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                          <div key={pat.id} className="flex items-start gap-3 bg-white dark:bg-slate-950/50 p-3 rounded-2xl shadow-sm">
                             <span className="text-xl shrink-0 mt-0.5">{pat.icon}</span>
                             <div className="flex-1">
                               <div className="flex items-center justify-between gap-2 mb-1">
@@ -1514,7 +1622,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                           </div>
                         ))
                       ) : (
-                        <div className="p-3.5 bg-white dark:bg-slate-950/50 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
+                        <div className="p-3.5 bg-white dark:bg-slate-950/50 rounded-2xl text-center">
                           <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
                             {t('auto.brak_odkrytych_wzorcow_info', { defaultValue: 'Silnik GlikoSense stale analizuje Twoje reakcje na posiłki, aktywność i pory dnia. Nowo wykryte reguły (np. Zjawisko Brzasku, Efekt Pizzy, Bezwładność Weekendowa) pojawią się tutaj automatycznie.' })}
                           </p>
@@ -1527,7 +1635,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
             </div>
 
  {sanitizedInsights && sanitizedInsights.length > 0 && (
- <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-md w-full transition-all">
+ <div className="bg-slate-50 dark:bg-slate-900/90 rounded-3xl p-4 shadow-md w-full transition-all">
  <button
  type="button"
  onClick={() => setIsInsightsExpanded(prev => !prev)}
@@ -1563,7 +1671,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  >
  <div className="pt-3 mt-3 border-t border-slate-200/60 dark:border-slate-800 space-y-2">
  {sanitizedInsights.map((insight, idx) => (
- <div key={idx} className="flex items-start gap-2.5 bg-white dark:bg-slate-950/50 p-2.5 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
+ <div key={idx} className="flex items-start gap-2.5 bg-white dark:bg-slate-950/50 p-2.5 rounded-2xl shadow-sm">
  <div className="mt-1 w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />
  <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400 leading-snug">{insight}</p>
  </div>

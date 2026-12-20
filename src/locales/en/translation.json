@@ -10,7 +10,7 @@
     "items": {
       "dash_bedside": "Bedside Clock (OLED)",
       "profile_settings": "Profile Settings",
-      "achievements": "Rewards & Gamification",
+      "achievements": "Achievements",
       "profile_simulator": "Bolus Simulator",
       "gliko_arcade": "Gliko Arcade",
       "meal_custom": "Quick Choices",
@@ -1582,7 +1582,10 @@
     "approximate_badge": "Approximate value",
     "view_edit_btn": "Open",
     "view_edit_tooltip": "Open and edit this meal",
-    "dismiss_scan_tooltip": "Dismiss this scan"
+    "dismiss_scan_tooltip": "Dismiss this scan",
+    "clear_all_scans": "Clear all",
+    "show_more_scans": "Expand ({{count}})",
+    "hide_more_scans": "Collapse"
   },
   "menu_advisor": {
     "title": "Restaurant Menu Advisor",
@@ -3253,5 +3256,26 @@
   "local_sync": {
     "export_training_btn": "Export AI training data (JSON)",
     "training_export_ok": "Exported AI training data"
+  },
+  "ml": {
+    "calibrating_badge": "Calibrating (<300 readings)",
+    "ultra_short": "6h window • Trained on a large dataset and continuously adapted to you",
+    "tcn_short": "3h window • Better trend analysis plus delayed protein & fat impact",
+    "lstm_short": "30m window • Lightest and fastest for older phones",
+    "change_model": "Model",
+    "ultra_badge": "ULTRA • 6H",
+    "tcn_badge": "PRO • 3H",
+    "lstm_badge": "LIGHT • 30M",
+    "ultra_desc": "Our most advanced model, looking at a full 6 hours of your readings, meals, insulin, and activity. It starts with knowledge learned from a large amount of data, then continuously adapts to your body on your phone.",
+    "tcn_desc": "Extended model analyzing the last 3 hours of your chart. Better captures glucose speed changes and delayed effects of fats and proteins after meals, with built-in safeguards against unrealistic jumps.",
+    "lstm_desc": "Proven, lightweight model for a quick look at the near-term direction based on the last 30 minutes. Uses the least battery and memory.",
+    "ultra_reqs": "Phone requirements: Medium/High • Newer phone (min. 3 GB RAM) • Unlocks after collecting 300 CGM readings.",
+    "tcn_reqs": "Phone requirements: Medium • min. 3 GB RAM • Requires approx. 150 CGM readings.",
+    "lstm_reqs": "Phone requirements: Low • ~1–2 GB RAM • Works immediately even on older phones (from ~20 readings).",
+    "switched_ultra": "Switched to GlikoSense Ultra",
+    "device_may_be_slow": "May run slower on this phone",
+    "ultra_calibrating_label": "Ultra Calibration Progress",
+    "ultra_learned_label": "Ultra Personalization Level",
+    "sessions_short": "sessions"
   }
 }

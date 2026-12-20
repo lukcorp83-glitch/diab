@@ -17,6 +17,12 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
 import { useMealPlateStore, SavedAiMealScan, AiScanSource } from '../../stores/useMealPlateStore';
+import {
+  AI_SCAN_SOURCE_META,
+  getAiScanSummary,
+  getAiScanTitle,
+  mergeRecentScans,
+} from './aiScanHelpers';
 
 interface CameraModeModalProps {
   isOpen: boolean;
@@ -26,46 +32,6 @@ interface CameraModeModalProps {
   onResumeScan?: (scan: SavedAiMealScan) => void;
   activeDiet?: string | null;
 }
-
-const SOURCE_META: Record<
-  AiScanSource,
-  {
-    labelPl: string;
-    labelEn: string;
-    pillClass: string;
-    iconBgClass: string;
-    icon: React.ReactNode;
-  }
-> = {
-  plate: {
-    labelPl: 'Posiłek',
-    labelEn: 'Meal',
-    pillClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-    iconBgClass: 'bg-emerald-500/15 text-emerald-500',
-    icon: <Utensils size={15} />,
-  },
-  menu: {
-    labelPl: 'Menu',
-    labelEn: 'Menu',
-    pillClass: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/25',
-    iconBgClass: 'bg-indigo-500/15 text-indigo-500',
-    icon: <BookOpen size={15} />,
-  },
-  label: {
-    labelPl: 'Etykieta',
-    labelEn: 'Label',
-    pillClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25',
-    iconBgClass: 'bg-amber-500/15 text-amber-500',
-    icon: <Tag size={15} />,
-  },
-  barcode: {
-    labelPl: 'Kod EAN',
-    labelEn: 'Barcode',
-    pillClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25',
-    iconBgClass: 'bg-sky-500/15 text-sky-500',
-    icon: <ScanBarcode size={15} />,
-  },
-};
 
 export default function CameraModeModal({
   isOpen,
@@ -83,12 +49,10 @@ export default function CameraModeModal({
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
   const [activeHistoryTab, setActiveHistoryTab] = useState<'all' | AiScanSource>('all');
 
-  const allScans = useMemo<SavedAiMealScan[]>(() => {
-    if (Array.isArray(recentAiScans) && recentAiScans.length > 0) {
-      return recentAiScans.slice(0, 10);
-    }
-    return lastAiMealScan ? [{ ...lastAiMealScan, source: lastAiMealScan.source || 'plate' }] : [];
-  }, [recentAiScans, lastAiMealScan]);
+  const allScans = useMemo<SavedAiMealScan[]>(
+    () => mergeRecentScans(recentAiScans, lastAiMealScan),
+    [recentAiScans, lastAiMealScan],
+  );
 
   const filteredScans = useMemo(() => {
     if (activeHistoryTab === 'all') return allScans;
@@ -96,42 +60,6 @@ export default function CameraModeModal({
   }, [allScans, activeHistoryTab]);
 
   const visibleScans = isHistoryExpanded ? filteredScans : allScans.slice(0, 1);
-
-  const getScanTitle = (scan: SavedAiMealScan): string => {
-    const src = scan.source || 'plate';
-    if (src === 'menu') {
-      return (
-        scan.result?.restaurantType ||
-        t('camera.mode_menu_title', { defaultValue: 'Menu restauracji' })
-      );
-    }
-    if (src === 'label' || src === 'barcode') {
-      return (
-        (isEn ? scan.result?.nameEn : scan.result?.namePl) ||
-        scan.result?.name ||
-        t('auto.produkt', { defaultValue: 'Produkt' })
-      );
-    }
-    return (
-      scan.result?.mealName ||
-      t('auto.posilek_ai', { defaultValue: 'Danie z aparatu' })
-    );
-  };
-
-  const getScanSummary = (scan: SavedAiMealScan): string => {
-    const src = scan.source || 'plate';
-    if (src === 'menu') {
-      const count = scan.result?.menuItems?.length || 0;
-      return isEn ? `${count} dishes detected` : `${count} rozpoznanych dań`;
-    }
-    if (src === 'label' || src === 'barcode') {
-      const carbs = Number(scan.result?.carbs || 0);
-      return `${carbs}g W / 100g`;
-    }
-    return scan.result?.ingredients?.length
-      ? `${scan.result.ingredients.length} ${t('camera.ingredients_count', { defaultValue: 'składników' })}`
-      : `${scan.result?.carbs || 0}g W`;
-  };
 
   const handleResume = (scan: SavedAiMealScan) => {
     Haptics.success();
@@ -259,7 +187,7 @@ export default function CameraModeModal({
 
       {/* Rozwijana pamięć ostatnich 10 skanów z ozdobnymi zakładkami */}
       {allScans.length > 0 && (
-        <div className="p-3.5 rounded-3xl bg-indigo-500/8 dark:bg-indigo-500/12 border-2 border-indigo-500/25 space-y-2.5">
+        <div className="p-3.5 rounded-3xl bg-indigo-500/8 dark:bg-indigo-500/12 space-y-2.5">
           <button
             type="button"
             onClick={() => {
@@ -321,21 +249,21 @@ export default function CameraModeModal({
             ) : (
               visibleScans.map((scan, idx) => {
                 const src = scan.source || 'plate';
-                const meta = SOURCE_META[src];
+                const meta = AI_SCAN_SOURCE_META[src];
                 const timeStr = scan.timestamp
                   ? new Date(scan.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                   : '';
                 return (
                   <div
                     key={scan.id || `${scan.timestamp}_${idx}`}
-                    className="flex items-center justify-between gap-2.5 p-2 rounded-2xl bg-white/75 dark:bg-slate-900/70 border border-slate-200/60 dark:border-white/5"
+                    className="flex items-center justify-between gap-2.5 p-2 rounded-2xl bg-white/80 dark:bg-slate-900/70"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {scan.photo ? (
                         <img
                           src={scan.photo}
                           alt="Skan"
-                          className="w-10 h-10 rounded-xl object-cover shrink-0 border border-indigo-500/20 shadow-sm"
+                          className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-xs"
                         />
                       ) : (
                         <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center shrink-0', meta.iconBgClass)}>
@@ -355,10 +283,10 @@ export default function CameraModeModal({
                           )}
                         </div>
                         <p className="text-xs font-black text-slate-900 dark:text-white truncate mt-0.5">
-                          {getScanTitle(scan)}
+                          {getAiScanTitle(scan, t, isEn)}
                         </p>
                         <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                          {getScanSummary(scan)}
+                          {getAiScanSummary(scan, t, isEn)}
                         </p>
                       </div>
                     </div>

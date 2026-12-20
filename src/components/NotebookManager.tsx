@@ -242,7 +242,7 @@ export default function NotebookManager() {
                 placeholder={t('auto.nowa_notatka_lub_wpis', { defaultValue: 'Wpisz treść notatki lub przypomnienia...' })}
                 value={newContent}
                 onChange={e => setNewContent(e.target.value)}
-                className="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-medium dark:text-white resize-none min-h-[85px] shadow-xs transition-all placeholder:text-slate-400 placeholder:text-xs"
+                className="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-800/90 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-medium dark:text-white resize-none min-h-[85px] shadow-xs transition-all placeholder:text-slate-400 placeholder:text-xs"
               />
               
               <div className="flex gap-2 items-center">
@@ -252,7 +252,7 @@ export default function NotebookManager() {
                     type="datetime-local"
                     value={newReminder}
                     onChange={e => setNewReminder(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 outline-none focus:border-blue-500 text-xs font-bold text-slate-700 dark:text-slate-300 shadow-xs transition-all"
+                    className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-800/90 outline-none focus:border-blue-500 text-xs font-bold text-slate-700 dark:text-slate-300 shadow-xs transition-all"
                   />
                 </div>
                 <button 

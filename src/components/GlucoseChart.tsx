@@ -54,6 +54,7 @@ interface GlucoseChartProps {
  showBasal?: boolean;
  onToggleBasal?: () => void;
  pumpStatus?: any;
+ compact?: boolean;
 }
 
 export default function GlucoseChart({ 
@@ -66,7 +67,8 @@ export default function GlucoseChart({
  showMLPrediction,
  showBasal: propShowBasal,
  onToggleBasal,
- pumpStatus
+ pumpStatus,
+ compact = false
 }: GlucoseChartProps) {
  const logs = useLogsStore((state) => state.logs);
  const { t } = useTranslation();
@@ -1723,7 +1725,7 @@ export default function GlucoseChart({
  return (
  <div 
  ref={containerRef} 
- className="relative w-full h-full min-h-[300px] flex-1 flex flex-col select-none touch-none" 
+ className={`relative w-full h-full ${compact ? 'min-h-[205px]' : 'min-h-[300px]'} flex-1 flex flex-col select-none touch-none`} 
  style={{ 
  WebkitTapHighlightColor: 'transparent',
  WebkitUserSelect: 'none',
@@ -1798,7 +1800,7 @@ export default function GlucoseChart({
  </div>
 
 
- <div className="w-full relative h-[280px] sm:h-[340px] landscape:h-[230px] md:landscape:h-[300px] lg:landscape:h-[340px] outline-none focus:outline-none focus-visible:outline-none">
+ <div className={`w-full relative ${compact ? 'h-[200px] sm:h-[240px]' : 'h-[280px] sm:h-[340px] landscape:h-[230px] md:landscape:h-[300px] lg:landscape:h-[340px]'} outline-none focus:outline-none focus-visible:outline-none`}>
  {!hasData && (
  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-6 bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-[2px] rounded-3xl border border-dashed border-slate-200 dark:border-slate-800 glass-target">
  <div className="w-12 h-12 rounded-full bg-accent-500/10 flex items-center justify-center mb-4 animate-pulse">

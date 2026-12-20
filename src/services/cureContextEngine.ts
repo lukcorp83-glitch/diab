@@ -1519,8 +1519,8 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
           { label: isEn ? 'Window' : 'Pora', value: pattern7d.hourLabel, tone: 'sky' },
           { label: isEn ? 'Avg change' : 'Śr. zmiana', value: `${sign}${pattern7d.avgDelta} mg/dL`, tone: pattern7d.direction === 'drop' ? 'rose' : 'amber' },
         ],
-        actionLabel: isEn ? 'Inspect Patterns' : 'Analiza Wzorców',
-        actionTab: 'detective',
+        actionLabel: isEn ? 'Open GlikoSense' : 'Otwórz GlikoSense',
+        actionTab: 'ai',
       },
     });
   }
@@ -1721,16 +1721,16 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
                 ? 'GlikoSense noticed overlapping recent entries'
                 : 'GlikoSense zauważył nakładające się ostatnie wpisy',
           subtitle: isEn
-            ? `Model confidence ${Math.round(fc.accuracy || 0)}%. Keep an eye on upcoming CGM readings.`
-            : `Pewność modelu ${Math.round(fc.accuracy || 0)}%. Warto obserwować najbliższe odczyty CGM.`,
+            ? `Source: GlikoSense (model confidence ${Math.round(fc.accuracy || 0)}%). Keep an eye on upcoming CGM readings.`
+            : `Źródło: GlikoSense (pewność modelu ${Math.round(fc.accuracy || 0)}%). Warto obserwować najbliższe odczyty CGM.`,
           chips: [
             { label: isEn ? 'Confidence' : 'Pewność', value: `${Math.round(fc.accuracy || 0)}%`, tone: 'sky' },
             ...(fc.predictedNextHour
               ? [{ label: '+1h', value: `${Math.round(fc.predictedNextHour)} mg/dL`, tone: (isDropWatch ? 'amber' : 'neutral') as CureMetricChip['tone'] }]
               : []),
           ],
-          actionLabel: isEn ? 'Open Chart' : 'Zobacz Wykres',
-          actionTab: 'chart',
+          actionLabel: isEn ? 'Open GlikoSense' : 'Otwórz GlikoSense',
+          actionTab: 'ai',
         },
       });
     }

@@ -7,7 +7,7 @@ import { Haptics } from '../lib/haptics';
 import { useTranslation } from "react-i18next";
 import { toast } from "react-hot-toast";
 
-export default function WeatherWidget({ compact = false, pill = false }: { compact?: boolean, pill?: boolean }) {
+export default function WeatherWidget({ compact = false, pill = false, tipsOnly = false }: { compact?: boolean, pill?: boolean, tipsOnly?: boolean }) {
  const { t } = useTranslation();
  const [weather, setWeather] = useState<any>(null);
  const [loadingLoc, setLoadingLoc] = useState(false);
@@ -164,7 +164,7 @@ export default function WeatherWidget({ compact = false, pill = false }: { compa
       isBad = true;
     }
 
-    return (
+ return (
       <div 
         onClick={() => {
           Haptics.light();
@@ -184,6 +184,49 @@ export default function WeatherWidget({ compact = false, pill = false }: { compa
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-current opacity-90 border-[1.5px] border-white dark:border-slate-900"></span>
           </div>
         )}
+      </div>
+    );
+  }
+
+  if (tipsOnly) {
+    if (!weather) {
+      return (
+        <div className="w-[164px] h-[84px] shrink-0 snap-start p-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/75 flex flex-col justify-between">
+          <div className="flex items-center gap-1.5">
+            <span className="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+              {alertIcon}
+            </span>
+            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+              {i18n.t('auto.wskazowka', { defaultValue: 'Wskazówka' })}
+            </span>
+          </div>
+          <p className="text-[10px] font-bold text-slate-400 leading-tight">
+            Pobieranie pogody...
+          </p>
+        </div>
+      );
+    }
+
+    const tipText =
+      weather.temp >= 30
+        ? i18n.t('auto.upal_insulina_szybciej_sie_wch', { defaultValue: "Upał: insulina szybciej działa. Pij wodę!" })
+        : weather.temp <= 0
+          ? i18n.t('auto.mroz_opoznienie_wchlaniania_in', { defaultValue: "Mróz: wolniejsze wchłanianie. Chroń sprzęt!" })
+          : "Stabilne warunki pogodowe dla insuliny.";
+
+    return (
+      <div className="w-[164px] h-[84px] shrink-0 snap-start p-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/75 flex flex-col justify-between">
+        <div className="flex items-center gap-1.5">
+          <span className="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+            {alertIcon}
+          </span>
+          <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+            {i18n.t('auto.wskazowka', { defaultValue: 'Wskazówka' })}
+          </span>
+        </div>
+        <p className="text-[10px] font-bold text-slate-700 dark:text-slate-200 leading-tight line-clamp-2">
+          {tipText}
+        </p>
       </div>
     );
   }

@@ -693,7 +693,7 @@ const saveInventoryItem = async () => {
             expiryDate: med.expiryDate || "",
           });
         }}
-        className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-teal-50 hover:text-teal-600 dark:hover:bg-teal-900/30 transition-all border border-slate-200 dark:border-slate-700 active:scale-95"
+        className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-teal-50 hover:text-teal-600 dark:hover:bg-teal-900/30 transition-all active:scale-95"
       >
         <Edit2 size={11} />
         <span>{t('auto.edytuj', { defaultValue: 'Edytuj' })}</span>
@@ -729,13 +729,13 @@ const saveInventoryItem = async () => {
      expiryDate: "",
      })
      }
-     className="flex-1 py-4 bg-teal-50 dark:bg-slate-800/50 text-teal-600 dark:text-teal-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] border-2 border-dashed border-teal-200 dark:border-teal-900/30 hover:bg-teal-100 dark:hover:bg-teal-900/20 transition-all flex items-center justify-center gap-2"
+     className="flex-1 py-4 bg-teal-50 dark:bg-slate-800/50 text-teal-600 dark:text-teal-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] hover:bg-teal-100 dark:hover:bg-teal-900/20 transition-all flex items-center justify-center gap-2"
      >
      <Plus size={16} /> {t('auto.dodaj_nowy_lek', { defaultValue: 'Dodaj nowy lek' })}
      </button>
      <button
      onClick={() => setShowBarcodeScanner(true)}
-     className="flex-1 py-4 bg-indigo-50 dark:bg-slate-800/50 text-indigo-600 dark:text-indigo-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] border-2 border-dashed border-indigo-200 dark:border-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/20 transition-all flex items-center justify-center gap-2"
+     className="flex-1 py-4 bg-indigo-50 dark:bg-slate-800/50 text-indigo-600 dark:text-indigo-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] hover:bg-indigo-100 dark:hover:bg-indigo-900/20 transition-all flex items-center justify-center gap-2"
      >
      <Camera size={16} /> {t('auto.skanuj_kod', { defaultValue: 'Skanuj Kod' })}
      </button>
@@ -786,7 +786,7 @@ const saveInventoryItem = async () => {
             aiData: existingAi || newMedication.aiData
           });
         }}
-        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
+        className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
       />
       <datalist id="medication-dict">
         {Object.keys(settings.customDrugDictionary || {}).map(k => <option key={k} value={k} />)}
@@ -807,7 +807,7 @@ const saveInventoryItem = async () => {
             dosage: e.target.value,
           })
         }
-        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
+        className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
       />
     </div>
   </div>
@@ -969,7 +969,7 @@ const saveInventoryItem = async () => {
  {(newMedication.reminders || []).map((rem, idx) => (
  <div
  key={`new-med-rem-${idx}`}
- className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 rounded-xl py-1.5 px-2.5 border border-slate-200 dark:border-slate-700 shadow-sm"
+ className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 rounded-xl py-1.5 px-2.5 shadow-sm"
  >
  <Clock size={12} className="text-teal-500 shrink-0" />
  <input
@@ -1047,7 +1047,7 @@ const saveInventoryItem = async () => {
             const val = e.target.value === "" ? undefined : parseInt(e.target.value, 10);
             setNewMedication({ ...newMedication, stockQuantity: isNaN(val as any) ? undefined : val });
           }}
-          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20"
+          className="w-full bg-white dark:bg-slate-900 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20"
         />
       </div>
 
@@ -1064,7 +1064,7 @@ const saveInventoryItem = async () => {
             const val = parseInt(e.target.value, 10);
             setNewMedication({ ...newMedication, pillsPerDose: isNaN(val) || val <= 0 ? 1 : val });
           }}
-          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20"
+          className="w-full bg-white dark:bg-slate-900 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20"
         />
       </div>
 
@@ -1081,7 +1081,7 @@ const saveInventoryItem = async () => {
             const val = parseInt(e.target.value, 10);
             setNewMedication({ ...newMedication, stockThreshold: isNaN(val) ? 7 : val });
           }}
-          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20"
+          className="w-full bg-white dark:bg-slate-900 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20"
         />
       </div>
     </div>
@@ -1126,7 +1126,7 @@ const saveInventoryItem = async () => {
  expiryDate: e.target.value,
  })
  }
- className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 py-3 pl-9 pr-3 rounded-2xl font-bold text-[10px] outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
+ className="w-full bg-white dark:bg-slate-900 py-3 pl-9 pr-3 rounded-2xl font-bold text-[10px] outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
  />
  </div>
  </div>

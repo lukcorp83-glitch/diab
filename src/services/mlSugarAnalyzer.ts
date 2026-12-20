@@ -242,8 +242,16 @@ export const MLAnalyzer = {
           
           if (payload.predictedNextHour) {
             try {
-              PredictionAccuracyTracker.recordPrediction(payload.predictedNextHour, Date.now() + 60 * 60 * 1000);
+              PredictionAccuracyTracker.recordPrediction(payload.predictedNextHour, Date.now() + 60 * 60 * 1000, payload.engineMode);
             } catch(e) {}
+          }
+          if (payload.engineMode === 'v5_ultra' && payload.engineStatus === 'ready_ultra') {
+            try {
+              const prevSessions = parseInt(localStorage.getItem('glikosense_ultra_sessions') || '0', 10) || 0;
+              if (payload.epochsTrained > 0) {
+                localStorage.setItem('glikosense_ultra_sessions', String(prevSessions + 1));
+              }
+            } catch {}
           }
           
           if (payload.riskOfHypo) {

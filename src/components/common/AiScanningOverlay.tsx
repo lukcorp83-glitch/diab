@@ -169,7 +169,7 @@ export default function AiScanningOverlay() {
 
             <button
               onClick={handleCancel}
-              className="p-1.5 rounded-full text-slate-400 hover:text-white bg-slate-800/80 border border-slate-700/50 hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
+              className="p-1.5 rounded-full text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
               title={t('camera.btn_cancel', { defaultValue: 'Anuluj' })}
             >
               <X size={15} />
@@ -215,7 +215,7 @@ export default function AiScanningOverlay() {
               </div>
 
               {/* Plakietka trybu na obwodzie */}
-              <div className="absolute bottom-0.5 right-0.5 p-1.5 rounded-full bg-slate-900 border border-slate-700 shadow-md">
+              <div className="absolute bottom-0.5 right-0.5 p-1.5 rounded-full bg-slate-900 shadow-md">
                 {getModeIcon()}
               </div>
             </motion.div>
@@ -271,7 +271,7 @@ export default function AiScanningOverlay() {
             <button
               onClick={handleCancel}
               type="button"
-              className="w-full py-2.5 px-4 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-bold text-slate-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer shadow-sm"
+              className="w-full py-2.5 px-4 rounded-2xl bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer shadow-sm"
             >
               {t('camera.btn_cancel', { defaultValue: 'Anuluj skanowanie' })}
             </button>

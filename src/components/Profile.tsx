@@ -1437,7 +1437,7 @@ export default function Profile({
         {isEditingTiles && (
           <>
             {/* Przełącznik widoku: Siatka / Lista do przeciągania */}
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-full border border-slate-200 dark:border-slate-700">
+            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-full">
               <button
                 type="button"
                 onClick={() => {
@@ -1693,7 +1693,7 @@ export default function Profile({
                 {isEditingTiles ? (
                   <div 
                     onClick={(e) => e.stopPropagation()} 
-                    className="flex items-center gap-0.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-1 rounded-xl shadow-md border border-slate-200 dark:border-slate-700 z-10"
+                    className="flex items-center gap-0.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-1 rounded-xl shadow-md z-10"
                   >
                     {/* W lewo (-1) */}
                     <button
@@ -1840,7 +1840,7 @@ export default function Profile({
      topMenuRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
    }}
    aria-label="Przewiń menu w lewo"
-   className="hidden sm:flex shrink-0 w-9 h-9 items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white shadow-sm active:scale-95 transition-colors"
+   className="hidden sm:flex shrink-0 w-9 h-9 items-center justify-center rounded-xl bg-white dark:bg-slate-900 text-slate-500 hover:text-slate-900 dark:hover:text-white shadow-sm active:scale-95 transition-colors"
  >
    <ChevronLeft size={16} />
  </button>
@@ -2009,7 +2009,7 @@ export default function Profile({
      topMenuRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
    }}
    aria-label="Przewiń menu w prawo"
-   className="hidden sm:flex shrink-0 w-9 h-9 items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white shadow-sm active:scale-95 transition-colors"
+   className="hidden sm:flex shrink-0 w-9 h-9 items-center justify-center rounded-xl bg-white dark:bg-slate-900 text-slate-500 hover:text-slate-900 dark:hover:text-white shadow-sm active:scale-95 transition-colors"
  >
    <ChevronRight size={16} />
  </button>
@@ -2558,7 +2558,7 @@ export default function Profile({
                       max={300}
                       value={settings.isf || ""}
                       onChange={(e) => setSettings({ ...settings, isf: parseFloat(e.target.value) || 0 })}
-                      className="w-16 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
+                      className="w-16 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
                     />
                     <span className="text-[9px] font-bold text-slate-400">mg/dL</span>
                   </div>
@@ -2583,7 +2583,7 @@ export default function Profile({
                       max={50}
                       value={settings.wwRatio || ""}
                       onChange={(e) => setSettings({ ...settings, wwRatio: parseFloat(e.target.value) || 0 })}
-                      className="w-16 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
+                      className="w-16 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
                     />
                     <span className="text-[9px] font-bold text-slate-400">j. / WW</span>
                   </div>
@@ -2608,7 +2608,7 @@ export default function Profile({
                       max={50}
                       value={settings.wbtRatio || ""}
                       onChange={(e) => setSettings({ ...settings, wbtRatio: parseFloat(e.target.value) || 0 })}
-                      className="w-16 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
+                      className="w-16 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
                     />
                     <span className="text-[9px] font-bold text-slate-400">j. / WBT</span>
                   </div>
@@ -2646,7 +2646,7 @@ export default function Profile({
                       max={200}
                       value={settings.targetMin || 70}
                       onChange={(e) => setSettings({ ...settings, targetMin: parseFloat(e.target.value) || 70 })}
-                      className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
+                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
                     />
                   </div>
                   <div className="text-slate-300 dark:text-slate-600 font-bold pt-4">➔</div>
@@ -2659,7 +2659,7 @@ export default function Profile({
                       max={300}
                       value={settings.targetMax || 140}
                       onChange={(e) => setSettings({ ...settings, targetMax: parseFloat(e.target.value) || 140 })}
-                      className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
+                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
                     />
                   </div>
                 </div>
@@ -2756,7 +2756,7 @@ export default function Profile({
                 value={tdiInputValue}
                 onChange={(e) => setTdiInputValue(e.target.value)}
                 placeholder={t('auto.np_45', { defaultValue: 'Wpisz dobową dawkę np. 45' })}
-                className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/50 p-3.5 pr-28 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 focus:ring-amber-500/20 shadow-inner text-slate-800"
+                className="w-full bg-slate-50 dark:bg-slate-800/80 p-3.5 pr-28 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 focus:ring-amber-500/20 shadow-inner text-slate-800"
               />
             </div>
 
@@ -2847,7 +2847,7 @@ export default function Profile({
  hourlyProfiles: newProfiles,
  });
  }}
- className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-2xl font-black text-xs outline-none dark:text-white"
+ className="bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl font-black text-xs outline-none dark:text-white"
  />
  </div>
  <div className="flex-1 grid grid-cols-2 gap-2">
@@ -2885,7 +2885,7 @@ export default function Profile({
  hourlyProfiles: newProfiles,
  });
  }}
- className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-2xl font-black text-xs text-center dark:text-white"
+ className="w-full bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl font-black text-xs text-center dark:text-white"
  />
  </div>
  <div className="relative flex flex-col gap-1.5">
@@ -2922,7 +2922,7 @@ export default function Profile({
  hourlyProfiles: newProfiles,
  });
  }}
- className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-2xl font-black text-xs text-center dark:text-white"
+ className="w-full bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl font-black text-xs text-center dark:text-white"
  />
  </div>
  </div>
@@ -2933,7 +2933,7 @@ export default function Profile({
  ).filter((_, i) => i !== idx);
  setSettings({ ...settings, hourlyProfiles: newProfiles });
  }}
- className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-rose-500 shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center active:scale-90 transition-all"
+ className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-rose-500 shadow-sm flex items-center justify-center active:scale-90 transition-all"
  >
  <Trash size={14} />
  </button>
@@ -3102,9 +3102,9 @@ export default function Profile({
  sensorDurationDays: val,
  });
  }}
- className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 ring-indigo-500/20 transition-all"
+ className="flex-1 bg-white dark:bg-slate-900 p-3 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 ring-indigo-500/20 transition-all"
  />
- <div className="p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 text-[10px] font-black text-slate-400">
+ <div className="p-3 bg-white dark:bg-slate-900 rounded-2xl text-[10px] font-black text-slate-400">
  
  {t('auto.dni', { defaultValue: 'DNI' })}
                   </div>
@@ -3144,7 +3144,7 @@ export default function Profile({
  if (!isNaN(d))
  setSettings({ ...settings, sensorChangeDate: d });
  }}
- className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 py-3 pl-10 pr-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-indigo-500/20 transition-all"
+ className="w-full bg-white dark:bg-slate-900 py-3 pl-10 pr-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-indigo-500/20 transition-all"
  />
  </div>
  </div>
@@ -3261,7 +3261,7 @@ export default function Profile({
       }
       toast.success(i18n.t('auto.zaktualizowano_date_dni_sensor', { defaultValue: "Zaktualizowano datę/dni sensora!" }));
     }}
-  className="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 p-3.5 rounded-2xl text-[9px] font-black uppercase tracking-wider active:scale-95 transition-all border border-slate-300/50 dark:border-slate-700/50 flex items-center justify-center gap-1.5"
+  className="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 p-3.5 rounded-2xl text-[9px] font-black uppercase tracking-wider active:scale-95 transition-all flex items-center justify-center gap-1.5"
  >
  <Save size={12} />
  
@@ -3338,9 +3338,9 @@ export default function Profile({
  infusionSetDurationDays: val,
  });
  }}
- className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
+ className="flex-1 bg-white dark:bg-slate-900 p-3 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
  />
- <div className="p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 text-[10px] font-black text-slate-400">
+ <div className="p-3 bg-white dark:bg-slate-900 rounded-2xl text-[10px] font-black text-slate-400">
  
  {t('auto.dni', { defaultValue: 'DNI' })}
  </div>
@@ -3383,7 +3383,7 @@ export default function Profile({
  infusionSetChangeDate: d,
  });
  }}
- className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 py-3 pl-10 pr-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
+ className="w-full bg-white dark:bg-slate-900 py-3 pl-10 pr-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
  />
  </div>
  </div>
@@ -3402,7 +3402,7 @@ export default function Profile({
  <select
  value={insertionSite}
  onChange={(e) => setSettings({...settings, infusionSetSite: e.target.value})}
- className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all cursor-pointer"
+ className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all cursor-pointer"
  >
  <option value="Lewy brzuch">{t('auto.lewy_brzuch', { defaultValue: 'Lewy brzuch' })}</option>
  <option value="Prawy brzuch">{t('auto.prawy_brzuch', { defaultValue: 'Prawy brzuch' })}</option>
@@ -3536,7 +3536,7 @@ export default function Profile({
       }
       toast.success(i18n.t("auto.zaktualizowano_date_dni_wkluci", { defaultValue: "Zaktualizowano datę/miejsce wkłucia!" }));
     }}
- className="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 p-3.5 rounded-2xl text-[9px] font-black uppercase tracking-wider active:scale-95 transition-all border border-slate-300/50 dark:border-slate-700/50 flex items-center justify-center gap-1.5"
+ className="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 p-3.5 rounded-2xl text-[9px] font-black uppercase tracking-wider active:scale-95 transition-all flex items-center justify-center gap-1.5"
  >
  <Save size={12} />
  
@@ -3608,9 +3608,9 @@ export default function Profile({
  reservoirDurationDays: val,
  });
  }}
- className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 ring-indigo-500/20 transition-all"
+ className="flex-1 bg-white dark:bg-slate-900 p-3 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 ring-indigo-500/20 transition-all"
  />
- <div className="p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 text-[10px] font-black text-slate-400">
+ <div className="p-3 bg-white dark:bg-slate-900 rounded-2xl text-[10px] font-black text-slate-400">
  {t('auto.dni', { defaultValue: 'DNI' })}
  </div>
  </div>
@@ -3651,7 +3651,7 @@ export default function Profile({
  reservoirChangeDate: d,
  });
  }}
- className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 py-3 pl-10 pr-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-indigo-500/20 transition-all"
+ className="w-full bg-white dark:bg-slate-900 py-3 pl-10 pr-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-indigo-500/20 transition-all"
  />
  </div>
  </div>
@@ -3747,7 +3747,7 @@ export default function Profile({
     }
     toast.success(i18n.t("auto.zaktualizowano_date_dni_zbiorniczka", { defaultValue: "Zaktualizowano datę/dni zbiorniczka!" }));
  }}
- className="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 p-3.5 rounded-2xl text-[9px] font-black uppercase tracking-wider active:scale-95 transition-all border border-slate-300/50 dark:border-slate-700/50 flex items-center justify-center gap-1.5"
+ className="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 p-3.5 rounded-2xl text-[9px] font-black uppercase tracking-wider active:scale-95 transition-all flex items-center justify-center gap-1.5"
  >
  <Save size={12} />
  {t('auto.aktualizuj_dane', { defaultValue: 'Aktualizuj dane' })}
@@ -3849,7 +3849,7 @@ export default function Profile({
  )}
  >
  <div className="flex items-center gap-3">
- <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-2xl shadow-sm border border-slate-100 dark:border-slate-800 transition-transform group-hover:scale-110 glass-target">
+ <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-2xl shadow-sm transition-transform group-hover:scale-110 glass-target">
  {s.icon}
  </div>
  <div className="text-left">
@@ -3902,7 +3902,7 @@ export default function Profile({
  carbs: 0,
  })
  }
- className="flex items-center justify-center gap-3 p-4 rounded-[1.8rem] border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-accent-500 hover:bg-accent-500/5 text-slate-400 hover:text-accent-500 transition-all font-black text-[10px] uppercase tracking-widest"
+ className="flex items-center justify-center gap-3 p-4 rounded-[1.8rem] hover:border-accent-500 hover:bg-accent-500/5 text-slate-400 hover:text-accent-500 transition-all font-black text-[10px] uppercase tracking-widest"
  >
  <Plus size={18} /> {t('auto.dodaj_nowy_skrót', { defaultValue: i18n.t('auto.dodaj_nowy_skrot', { defaultValue: "Dodaj nowy skrót" }) })}
  </button>
@@ -3939,7 +3939,7 @@ export default function Profile({
  </button>
  )}
  </div>
- <div className="flex flex-wrap gap-2 p-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800">
+ <div className="flex flex-wrap gap-2 p-2 bg-white dark:bg-slate-900 rounded-2xl">
  {icons.map((icon) => (
  <button
  key={icon}
@@ -3968,7 +3968,7 @@ export default function Profile({
  onChange={(e) =>
  setNewShortcut({ ...newShortcut, name: e.target.value })
  }
- className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/50 p-4 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-4 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
  />
  </div>
  <div className="space-y-1.5">
@@ -3987,7 +3987,7 @@ export default function Profile({
  carbs: Number(e.target.value),
  })
  }
- className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/50 p-4 pr-12 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-4 pr-12 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
  />
  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-400 uppercase">
  G
@@ -4029,7 +4029,7 @@ export default function Profile({
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 20 }}
-        className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-6 shadow-2xl space-y-5 text-center"
+        className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 shadow-2xl space-y-5 text-center"
       >
         <div className="w-16 h-16 mx-auto rounded-3xl bg-rose-500/10 text-rose-500 flex items-center justify-center text-3xl shadow-inner border border-rose-500/20">
           {shortcutToDelete.icon || <Trash2 size={28} />}
@@ -4226,7 +4226,7 @@ export default function Profile({
  value={nsUrl}
  onChange={(e) => setNsUrl(e.target.value)}
  onBlur={saveNsUrl}
- className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-4 pl-12 pr-4 rounded-2xl font-bold text-sm outline-none dark:text-white transition-all focus:ring-4 ring-accent-500/10"
+ className="w-full bg-slate-50 dark:bg-slate-800 py-4 pl-12 pr-4 rounded-2xl font-bold text-sm outline-none dark:text-white transition-all focus:ring-4 ring-accent-500/10"
  />
  </div>
  </div>
@@ -4246,7 +4246,7 @@ export default function Profile({
  value={nsSecret}
  onChange={(e) => setNsSecret(e.target.value)}
  onBlur={saveNsUrl}
- className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-4 pl-12 pr-4 rounded-2xl font-bold text-sm outline-none dark:text-white transition-all focus:ring-4 ring-accent-500/10"
+ className="w-full bg-slate-50 dark:bg-slate-800 py-4 pl-12 pr-4 rounded-2xl font-bold text-sm outline-none dark:text-white transition-all focus:ring-4 ring-accent-500/10"
  />
  </div>
  </div>
@@ -4644,7 +4644,7 @@ export default function Profile({
  }
  setTimeout(() => setGeminiSaveStatus(""), 2000);
  }}
- className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 py-4 pl-12 pr-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
+ className="w-full bg-white dark:bg-slate-900 py-4 pl-12 pr-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
  />
  {geminiSaveStatus && (
  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black text-emerald-500 uppercase">
@@ -4668,11 +4668,11 @@ export default function Profile({
  </button>
  </div>
  {geminiTestDiag && (
-   <div className="mt-2 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[10.5px] font-mono text-slate-700 dark:text-slate-300 break-words leading-relaxed">
+   <div className="mt-2 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-[10.5px] font-mono text-slate-700 dark:text-slate-300 break-words leading-relaxed">
      {geminiTestDiag}
    </div>
  )}
- <details className="mt-4 group bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden text-left shadow-sm">
+ <details className="mt-4 group bg-slate-50 dark:bg-slate-800/50 rounded-2xl overflow-hidden text-left shadow-sm">
  <summary className="p-4 cursor-pointer text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex justify-between items-center outline-none select-none list-none [&::-webkit-details-marker]:hidden">
  <span>{i18n.language.startsWith('pl') ? 'Jak uzyskać darmowy klucz API?' : 'How to get a free API key?'}</span>
  <ChevronRight size={16} className="transition-transform group-open:rotate-90 text-slate-400" />
@@ -5010,7 +5010,7 @@ function SettingInput({
           whileTap={{ scale: 0.88 }}
           disabled={disabled || (parseFloat(localValue) <= min)}
           onClick={() => handleStep('down')}
-          className="h-12 w-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 border border-slate-200/50 dark:border-slate-700/50 active:bg-slate-200 dark:active:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          className="h-12 w-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 active:bg-slate-200 dark:active:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
           <Minus size={18} strokeWidth={2.5} />
         </motion.button>
@@ -5046,7 +5046,7 @@ function SettingInput({
           whileTap={{ scale: 0.88 }}
           disabled={disabled || (parseFloat(localValue) >= max)}
           onClick={() => handleStep('up')}
-          className="h-12 w-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 border border-slate-200/50 dark:border-slate-700/50 active:bg-slate-200 dark:active:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+          className="h-12 w-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 active:bg-slate-200 dark:active:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none transition-colors"
         >
           <Plus size={18} strokeWidth={2.5} />
         </motion.button>

@@ -14,12 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.11';
+export const CURRENT_VERSION = '7.0.12';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.12",
+    date: "2026-12-20",
+    title: "GlikoSense Ultra 6h, Nowy Selektor Modeli i Nawigacja Karuzeli 2.1",
+    changes: [
+      "Dodano nowy silnik GlikoSense Ultra analizujący pełne 6 godzin historii (wytrenowany na dużej ilości danych, z bezpiecznym lokalnym douczaniem, ochroną wag i progiem kalibracji 300 odczytów CGM)",
+      "Dodano pasek postępu kalibracji oraz poziomu wyuczenia modelu GlikoSense Ultra i zapis wersji silnika w statystykach trafności prognoz",
+      "Usunięto koło zębate w GlikoSense i wyciągnięto na wierzch rozwijane menu wyboru modeli z czytelnymi opisami oraz wymaganiami na telefon",
+      "Naprawiono przekierowania wszystkich kart w karuzeli na Pulpicie 2.1 (Pompa, Sensor, Wkłucie, Kroki, Bilans, Trening, Leki) do właściwych zakładek"
+    ]
+  },
   {
     version: "7.0.11",
     date: "2026-12-19",
@@ -66,22 +77,21 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Dodano bezpieczne timeouty sieciowe (AbortController) dla zapytań Nightscout i OpenFoodFacts oraz poprawiono obsługę zamykania natywnego skanera",
       "Rozszerzono testy jednostkowe kluczowych obliczeń (IOB, COB, trendy CGM, czas pre-bolus) oraz ujednolicono komunikaty i prompty pod kątem zgodności MDR/SaMD"
     ]
-  },
-  {
-    version: "7.0.7",
-    date: "2026-12-18",
-    title: "Towarzysz 2.0 (Panda, Ewolucje, Wyprawy), Cichszy Minimalizm 2.0 i Szybszy Start",
-    changes: [
-      "Nowy towarzysz 2.0 (ruda panda) na wszystkich ekranach czatu, z 4 etapami ewolucji, ekranem awansu, żywymi reakcjami w Quizie i trybem pełnoekranowym na telefonie",
-      "Bezpośredni przycisk «Wyprawy» na karcie towarzysza, ekwipunek wspomagający wyprawy, blokady poziomów oraz synchronizacja albumu i wypraw z chmurą",
-      "Wyciszony minimalizm 2.0: spokojniejsze ikony w szybkich akcjach i menu «Więcej», odświeżony Nocny Stolik 2.0 OLED, lżejszy Osprzęt i pełnoekranowa Rotacja Wkłuć",
-      "Grupowanie osobnego bolusa i posiłku z tej samej minuty w Historii, pamięć podzakładki w Centrum Żywienia oraz pusty stan wykresu 2.0",
-      "Poprawki obliczeń GlikoSense, deduplikacji wchłaniania, timera pre-bolusa i wykresu w Talerzu, a także ~45% lżejszy start aplikacji dzięki React.lazy"
-    ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  {
+    version: "7.0.12",
+    date: "2026-12-20",
+    title: "GlikoSense Ultra 6h, Nowy Selektor Modeli i Nawigacja Karuzeli 2.1",
+    changes: [
+      "Dodano nowy silnik GlikoSense Ultra analizujący pełne 6 godzin historii (wytrenowany na dużej ilości danych, z bezpiecznym lokalnym douczaniem, ochroną wag i progiem kalibracji 300 odczytów CGM)",
+      "Dodano pasek postępu kalibracji oraz poziomu wyuczenia modelu GlikoSense Ultra i zapis wersji silnika w statystykach trafności prognoz",
+      "Usunięto koło zębate w GlikoSense i wyciągnięto na wierzch rozwijane menu wyboru modeli z czytelnymi opisami oraz wymaganiami na telefon",
+      "Naprawiono przekierowania wszystkich kart w karuzeli na Pulpicie 2.1 (Pompa, Sensor, Wkłucie, Kroki, Bilans, Trening, Leki) do właściwych zakładek"
+    ]
+  },
   {
     version: "7.0.11",
     date: "2026-12-19",
@@ -127,18 +137,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Uzupełniono i zsynchronizowano wszystkie brakujące tłumaczenia angielskie (3149 kluczy PL = 3149 kluczy EN) oraz usunięto ponad 1000 martwych wpisów",
       "Dodano bezpieczne timeouty sieciowe (AbortController) dla zapytań Nightscout i OpenFoodFacts oraz poprawiono bezpieczne zamykanie natywnego skanera ML Kit",
       "Rozszerzono testy jednostkowe kluczowych obliczeń (IOB, COB, trendy CGM, czas pre-bolus) oraz ujednolicono komunikaty i prompty pod kątem zgodności MDR/SaMD"
-    ]
-  },
-  {
-    version: "7.0.7",
-    date: "2026-12-18",
-    title: "Towarzysz 2.0 (Panda, Ewolucje, Wyprawy), Cichszy Minimalizm 2.0 i Poprawki Android 14+",
-    changes: [
-      "Nowy towarzysz 2.0 (ruda panda) na wszystkich ekranach czatu, z 4 etapami ewolucji, ekranem awansu, żywymi reakcjami w Quizie i trybem pełnoekranowym na telefonie",
-      "Bezpośredni przycisk «Wyprawy» na karcie towarzysza, ekwipunek wspomagający wyprawy, blokady poziomów oraz synchronizacja albumu i wypraw z chmurą",
-      "Wyciszony minimalizm 2.0: spokojniejsze ikony w szybkich akcjach i menu «Więcej», odświeżony Nocny Stolik 2.0 OLED, lżejszy Osprzęt i pełnoekranowa Rotacja Wkłuć",
-      "Grupowanie osobnego bolusa i posiłku z tej samej minuty w Historii oraz ~45% lżejszy start aplikacji dzięki React.lazy",
-      "Naprawiono zamykanie aplikacji po kliknięciu kafelka szybkich ustawień na Androidzie 14/15 (GlucoseTileService) oraz zgodność odbiornika w tle (GlikoForegroundService)"
     ]
   }
 ];

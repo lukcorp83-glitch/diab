@@ -10,7 +10,7 @@
     "items": {
       "dash_bedside": "Zegar Nocny (OLED)",
       "profile_settings": "Ustawienia Profilu",
-      "achievements": "Nagrody & Grywalizacja",
+      "achievements": "Osiągnięcia",
       "profile_simulator": "Symulator Bolusa",
       "gliko_arcade": "Salon Gier Gliko",
       "meal_custom": "Szybkie Wybory",
@@ -2842,7 +2842,10 @@
     "approximate_badge": "Wartość poglądowa",
     "view_edit_btn": "Otwórz",
     "view_edit_tooltip": "Otwórz i edytuj ten posiłek",
-    "dismiss_scan_tooltip": "Odrzuć ten skan"
+    "dismiss_scan_tooltip": "Odrzuć ten skan",
+    "clear_all_scans": "Wyczyść wszystkie",
+    "show_more_scans": "Rozwiń ({{count}})",
+    "hide_more_scans": "Zwiń"
   },
   "menu_advisor": {
     "title": "Doradca Menu Restauracji",
@@ -3253,5 +3256,26 @@
   "local_sync": {
     "export_training_btn": "Eksportuj dane treningowe AI (JSON)",
     "training_export_ok": "Wyeksportowano dane do treningu AI"
+  },
+  "ml": {
+    "calibrating_badge": "Kalibracja (<300 odcz.)",
+    "ultra_short": "Okno 6h • Wytrenowany na dużej ilości danych i stale dopasowywany do Ciebie",
+    "tcn_short": "Okno 3h • Dokładniejsza analiza trendów oraz tłuszczów i białek",
+    "lstm_short": "Okno 30m • Najlżejszy i najszybszy na starsze telefony",
+    "change_model": "Model",
+    "ultra_badge": "ULTRA • 6H",
+    "tcn_badge": "PRO • 3H",
+    "lstm_badge": "LEKKI • 30M",
+    "ultra_desc": "Najbardziej zaawansowany model, który patrzy na pełne 6 godzin Twoich odczytów, posiłków, insuliny i aktywności. Startuje z wiedzą zdobytą na dużej ilości danych, a następnie na bieżąco uczy się Twojego organizmu na telefonie.",
+    "tcn_desc": "Rozszerzony model analizujący ostatnie 3 godziny wykresu. Lepiej wyłapuje zmiany tempa glikemii oraz późniejszy wpływ białek i tłuszczów po posiłku, z ochroną przed nierealnymi skokami.",
+    "lstm_desc": "Sprawdzony, lekki model do szybkiej oceny najbliższego kierunku zmian na podstawie ostatnich 30 minut. Zużywa najmniej baterii i pamięci.",
+    "ultra_reqs": "Wymagania na telefonie: Średnie/Wyższe • Nowszy telefon (min. 3 GB RAM) • Odblokowanie po zebraniu 300 odczytów CGM.",
+    "tcn_reqs": "Wymagania na telefonie: Średnie • min. 3 GB RAM • Wymaga ok. 150 odczytów CGM.",
+    "lstm_reqs": "Wymagania na telefonie: Niskie • ~1–2 GB RAM • Działa od razu nawet na starszych telefonach (od ok. 20 odczytów).",
+    "switched_ultra": "Przełączono na GlikoSense Ultra",
+    "device_may_be_slow": "Na tym telefonie może działać wolniej",
+    "ultra_calibrating_label": "Poziom kalibracji Ultra",
+    "ultra_learned_label": "Poziom wyuczenia Ultra",
+    "sessions_short": "sesji"
   }
 }

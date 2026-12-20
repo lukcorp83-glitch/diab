@@ -1613,12 +1613,14 @@ export default function Dashboard({
                 className="absolute inset-0 rounded-lg bg-accent-500"
               />
             )}
-            <span className="relative z-10">Nowy 2.0</span>
+            <span className="relative z-10">Nowy 2.1</span>
           </button>
         </div>
       </div>
 
-      {/* Pasek Pigułek - Linia 1 (Hydratacja, Pogoda, Bateria, Zbiornik) */}
+      {/* Pasek Pigułek (wyłącznie dla klasycznego Pulpitu; w 2.1 przeniesione do zwijanej karuzeli na dole) */}
+      {!useV2Layout && (
+      <>
       <div className="px-2 flex gap-2 overflow-x-auto scrollbar-none pb-1 mt-2">
          {!(settings.atAGlanceEnabled ?? true) && (
             <button
@@ -1749,6 +1751,8 @@ export default function Dashboard({
              );
            })}
       </div>
+      </>
+      )}
 
       {useV2Layout ? (
         <React.Suspense fallback={<div className="h-64 rounded-[2.5rem] bg-slate-200/50 dark:bg-slate-800/40 animate-pulse" />}>
@@ -2423,11 +2427,13 @@ export default function Dashboard({
 
       {editingLog && (editingLog.type === "meal" ? <MealEditModal log={editingLog} user={user} onClose={() => setEditingLog(null)} /> : <DoseEditModal log={editingLog} user={user} onClose={() => setEditingLog(null)} />)}
       
-      <div className="pt-8 pb-6 text-center">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800/80 text-[11px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-300">
-          {t('auto.wersja', { defaultValue: 'Wersja' })} {APP_VERSION}
-        </span>
-      </div>
+      {!useV2Layout && (
+        <div className="pt-8 pb-6 text-center">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800/80 text-[11px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-300">
+            {t('auto.wersja', { defaultValue: 'Wersja' })} {APP_VERSION}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

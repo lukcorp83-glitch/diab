@@ -350,7 +350,7 @@ export default function MealEditModal({
  value={searchTerm}
  onChange={(e) => setSearchTerm(e.target.value)}
  onKeyDown={(e) => e.key === "Enter" && handleOnlineSearch()}
- className="w-full bg-slate-50 dark:bg-slate-800 p-4 pl-12 pr-12 rounded-2xl font-bold outline-none border border-slate-200 dark:border-slate-700 focus:border-accent-500 transition-all dark:text-white text-sm"
+ className="w-full bg-slate-50 dark:bg-slate-800 p-4 pl-12 pr-12 rounded-2xl font-bold outline-none focus:border-accent-500 transition-all dark:text-white text-sm"
  />
  <button
  onClick={handleOnlineSearch}
@@ -479,7 +479,7 @@ export default function MealEditModal({
  type="number"
  value={insulin}
  onChange={(e) => setInsulin(e.target.value)}
- className="w-full bg-slate-50 dark:bg-slate-800/80 p-3 rounded-[1.5rem] font-black text-center outline-none border border-slate-200 dark:border-slate-700/50 focus:ring-2 focus:ring-accent-500/20 shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all dark:text-white"
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-3 rounded-[1.5rem] font-black text-center outline-none focus:ring-2 focus:ring-accent-500/20 shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all dark:text-white"
  placeholder="0.0"
  step="0.1"
  />
@@ -495,13 +495,13 @@ export default function MealEditModal({
  type="text"
  value={mealName}
  onChange={(e) => setMealName(e.target.value)}
- className="w-full bg-slate-50 dark:bg-slate-800/80 p-3 rounded-[1.5rem] font-bold outline-none border border-slate-200 dark:border-slate-700/50 focus:ring-2 focus:ring-accent-500/20 shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all dark:text-white text-sm"
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-3 rounded-[1.5rem] font-bold outline-none focus:ring-2 focus:ring-accent-500/20 shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all dark:text-white text-sm"
  placeholder={t('auto.np_zestaw_śniadaniowy', { defaultValue: i18n.t('auto.np_zestaw_sniadaniowy', { defaultValue: "NP. Zestaw śniadaniowy" }) })}
  />
  {items && items.length > 0 && (
  <div className="mt-3 flex gap-2 flex-wrap pb-2 border-slate-100 dark:border-slate-800 border-b">
  {items.map((it, idx) => (
-  <span key={idx} className="bg-slate-100 dark:bg-slate-800 text-xs px-2.5 py-1 rounded-full font-bold dark:text-white flex items-center gap-1.5 border border-slate-200 dark:border-slate-700">
+  <span key={idx} className="bg-slate-100 dark:bg-slate-800 text-xs px-2.5 py-1 rounded-full font-bold dark:text-white flex items-center gap-1.5">
     <input
       type="text"
       value={it.name || ''}
@@ -598,7 +598,7 @@ export default function MealEditModal({
  type="number"
  value={polyols}
  onChange={(e) => setPolyols(e.target.value)}
- className="w-full bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl font-black text-center outline-none border border-slate-200 dark:border-slate-700 focus:border-emerald-500 transition-all dark:text-white"
+ className="w-full bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl font-black text-center outline-none focus:border-emerald-500 transition-all dark:text-white"
  placeholder="0.0"
  />
  </div>
@@ -614,7 +614,7 @@ export default function MealEditModal({
  type="number"
  value={carbs}
  onChange={(e) => setCarbs(e.target.value)}
- className="w-full bg-slate-50 dark:bg-slate-800/80 p-3 rounded-[1.5rem] font-black text-center outline-none border border-slate-200 dark:border-slate-700/50 focus:ring-2 focus:ring-amber-500/20 shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all dark:text-white"
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-3 rounded-[1.5rem] font-black text-center outline-none focus:ring-2 focus:ring-amber-500/20 shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all dark:text-white"
  />
  </div>
  <div className="space-y-1">
@@ -626,7 +626,7 @@ export default function MealEditModal({
  type="number"
  value={protein}
  onChange={(e) => setProtein(e.target.value)}
- className="w-full bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl font-black text-center outline-none border border-slate-200 dark:border-slate-700 focus:border-emerald-500 transition-all dark:text-white"
+ className="w-full bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl font-black text-center outline-none focus:border-emerald-500 transition-all dark:text-white"
  />
  </div>
  </div>
@@ -641,7 +641,7 @@ export default function MealEditModal({
  type="number"
  value={fat}
  onChange={(e) => setFat(e.target.value)}
- className="w-full bg-slate-50 dark:bg-slate-800/80 p-3 rounded-[1.5rem] font-black text-center outline-none border border-slate-200 dark:border-slate-700/50 focus:ring-2 focus:ring-rose-500/20 shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all dark:text-white"
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-3 rounded-[1.5rem] font-black text-center outline-none focus:ring-2 focus:ring-rose-500/20 shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all dark:text-white"
  />
  </div>
  <div className="space-y-1">
@@ -671,7 +671,7 @@ export default function MealEditModal({
  value={notes}
  onChange={(e) => setNotes(e.target.value)}
  rows={2}
- className="w-full bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl font-bold text-sm outline-none border border-slate-200 dark:border-slate-700 focus:border-accent-500 transition-all dark:text-white resize-none"
+ className="w-full bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl font-bold text-sm outline-none focus:border-accent-500 transition-all dark:text-white resize-none"
  placeholder={t('auto.opis_posiłku', { defaultValue: i18n.t('auto.opis_posilku', { defaultValue: "Opis posiłku..." }) })}
  />
  </div>
@@ -733,7 +733,7 @@ export default function MealEditModal({
  newItems[idx].weight = Number(e.target.value) || 0;
  setExpandedMeal({ ...expandedMeal, items: newItems });
  }}
- className="w-16 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-1.5 text-center font-bold text-sm dark:text-white outline-none focus:border-accent-500"
+ className="w-16 bg-slate-50 dark:bg-slate-900 rounded-xl px-2 py-1.5 text-center font-bold text-sm dark:text-white outline-none focus:border-accent-500"
  />
  <span className="text-xs font-bold text-slate-400">g</span>
  </div>

@@ -40,7 +40,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
     
     const toggleBackend = (e: React.MouseEvent) => {
       e.stopPropagation();
-      const next = engineMode === 'v4_tcn' ? 'v3_lstm' : 'v4_tcn';
+      const next = engineMode === 'v3_lstm' ? 'v4_tcn' : engineMode === 'v4_tcn' ? 'v5_ultra' : 'v3_lstm';
       setEngineMode(next);
       localStorage.setItem('glikosense_engine_mode', next);
       window.dispatchEvent(new CustomEvent('glikosense_backend_changed', { detail: next }));
@@ -255,7 +255,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
           {/* Footer status dot */}
           <div className="flex items-center justify-between border-t border-slate-200/50 dark:border-white/5 pt-1.5 text-[8px] font-black uppercase text-slate-400">
             <span onClick={toggleBackend} className="cursor-pointer hover:text-white transition-colors">
-              {isChildMode ? petName : (engineMode === 'v4_tcn' ? 'GlikoSense 4.1' : 'GlikoSense 3.0')}
+              {isChildMode ? petName : (engineMode === 'v5_ultra' ? 'GlikoSense Ultra' : engineMode === 'v4_tcn' ? 'GlikoSense 4.1' : 'GlikoSense 3.0')}
             </span>
             <motion.div
               animate={{ 
@@ -289,7 +289,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
                 className="text-xs md:text-sm font-black dark:text-white leading-tight cursor-pointer hover:text-sky-400 transition-colors truncate"
                 onClick={toggleBackend}
               >
-                {t('auto.glikosense', { defaultValue: engineMode === 'v4_tcn' ? 'GlikoSense 4.1' : 'GlikoSense 3.0' })}
+                {t('auto.glikosense', { defaultValue: engineMode === 'v5_ultra' ? 'GlikoSense Ultra' : engineMode === 'v4_tcn' ? 'GlikoSense 4.1' : 'GlikoSense 3.0' })}
               </h3>
             </div>
           </div>
@@ -390,8 +390,8 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
               <div className="flex items-center gap-2 md:gap-3">
                 <span onClick={toggleBackend} className="cursor-pointer hover:text-indigo-500 transition-colors flex items-center gap-1">
                   <Cpu size={11} className="text-indigo-500" />
-                  <span className="hidden sm:inline">{engineMode === 'v4_tcn' ? 'Silnik TCN 4.1' : 'Silnik LSTM 3.0'}</span>
-                  <span className="sm:hidden">{engineMode === 'v4_tcn' ? 'TCN 4.1' : 'LSTM 3.0'}</span>
+                  <span className="hidden sm:inline">{engineMode === 'v5_ultra' ? 'Silnik Ultra 6h' : engineMode === 'v4_tcn' ? 'Silnik TCN 4.1' : 'Silnik LSTM 3.0'}</span>
+                  <span className="sm:hidden">{engineMode === 'v5_ultra' ? 'Ultra' : engineMode === 'v4_tcn' ? 'TCN 4.1' : 'LSTM 3.0'}</span>
                 </span>
                 {datasetSize && (
                   <span className="opacity-70 hidden sm:inline">

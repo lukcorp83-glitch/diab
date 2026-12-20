@@ -27,6 +27,7 @@ interface MealPlateState {
 
   recentAiScans: SavedAiMealScan[];
   addRecentAiScan: (scan: SavedAiMealScan) => void;
+  removeRecentAiScan: (idOrTimestamp: string | number) => void;
   clearRecentAiScans: () => void;
   
   searchTerm: string;
@@ -83,6 +84,23 @@ export const useMealPlateStore = create<MealPlateState>()(
         return {
           recentAiScans: next,
           ...(entry.source === 'plate' ? { lastAiMealScan: entry } : {}),
+        };
+      }),
+      removeRecentAiScan: (idOrTimestamp) => set((state) => {
+        const safeCurrent = Array.isArray(state.recentAiScans) ? state.recentAiScans : [];
+        const next = safeCurrent.filter(
+          (item) => item.id !== idOrTimestamp && item.timestamp !== idOrTimestamp,
+        );
+        const removedMatchesLast =
+          state.lastAiMealScan &&
+          (state.lastAiMealScan.id === idOrTimestamp ||
+            state.lastAiMealScan.timestamp === idOrTimestamp);
+        const nextLastPlate = removedMatchesLast
+          ? next.find((item) => (item.source || 'plate') === 'plate') || null
+          : state.lastAiMealScan;
+        return {
+          recentAiScans: next,
+          lastAiMealScan: nextLastPlate,
         };
       }),
       clearRecentAiScans: () => set({ recentAiScans: [], lastAiMealScan: null }),

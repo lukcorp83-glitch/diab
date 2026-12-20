@@ -77,7 +77,7 @@ export interface GlikoWorkerInput {
     datasetSizeFromStorage: number;
     lastTrainTime: number;
     language?: string;
-    engineMode?: 'v3_lstm' | 'v4_tcn';
+    engineMode?: 'v3_lstm' | 'v4_tcn' | 'v5_ultra';
 }
 
 function calculateActiveAtTime(targetTime: number, pastLogs: any[], rules: any) {
@@ -287,11 +287,17 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const glucoseLogsOrig = sorted.filter(l => l.type === 'glucose' || l.bg);
     
     const glucoseCount = glucoseLogsOrig.length;
-    const isColdStartGuardrail = (engineMode === 'v4_tcn' && glucoseCount < 150);
-    const activeTopology = isColdStartGuardrail ? 'v3_lstm' : engineMode;
-    const engineStatus = engineMode === 'v4_tcn' 
-      ? (isColdStartGuardrail ? 'hybrid_guardrail' : 'ready_tcn') 
-      : 'classic_lstm';
+    const isColdStartGuardrail =
+      (engineMode === 'v4_tcn' && glucoseCount < 150) ||
+      (engineMode === 'v5_ultra' && glucoseCount < 300);
+    const activeTopology: 'v3_lstm' | 'v4_tcn' | 'v5_ultra' = isColdStartGuardrail
+      ? (engineMode === 'v5_ultra' && glucoseCount >= 150 ? 'v4_tcn' : 'v3_lstm')
+      : (engineMode as 'v3_lstm' | 'v4_tcn' | 'v5_ultra');
+    const engineStatus = engineMode === 'v5_ultra'
+      ? (isColdStartGuardrail ? 'ultra_calibrating' : 'ready_ultra')
+      : engineMode === 'v4_tcn'
+        ? (isColdStartGuardrail ? 'hybrid_guardrail' : 'ready_tcn')
+        : 'classic_lstm';
     
     // HEURISTIC INSIGHTS
     let insights: string[] = [];
@@ -716,8 +722,98 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         }
     }
     
+    const isUltra = activeTopology === 'v5_ultra';
+    const isTcnOrUltra = activeTopology === 'v4_tcn' || isUltra;
+    const featureDim = isUltra ? 12 : 20;
+
+    // GlikoSense Ultra: buduje dokładnie te same 12 cech i wygładzenie EMA co model z Colaba (okno 6h = 72 kroki)
+    let ultraSeries: { smoothedBg: Float32Array; features: number[][] } | null = null;
+    if (isUltra && resampledGlucose.length > 0) {
+      const nU = resampledGlucose.length;
+      const smoothedBg = new Float32Array(nU);
+      smoothedBg[0] = resampledGlucose[0].value;
+      for (let k = 1; k < nU; k++) {
+        smoothedBg[k] = 0.45 * resampledGlucose[k].value + 0.55 * smoothedBg[k - 1];
+      }
+      const fastCobArr = new Float32Array(nU);
+      const slowCobArr = new Float32Array(nU);
+      const iobArr = new Float32Array(nU);
+      const actArr = new Float32Array(nU);
+      const tStart = resampledGlucose[0].timestamp;
+      const stepMs = 5 * 60 * 1000;
+      const clipVal = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+      for (const tr of treatmentLogs) {
+        const ts = tr.timestamp || new Date(tr.createdAt || 0).getTime();
+        if (!ts || isNaN(ts)) continue;
+        const idx = Math.max(0, Math.round((ts - tStart) / stepMs));
+        if (idx >= nU) continue;
+        if (tr.type === 'meal') {
+          const carbs = Number(tr.carbs ?? tr.value ?? tr.linkedMeal?.carbs ?? 0) || 0;
+          const fat = Number(tr.fat ?? tr.linkedMeal?.fat ?? 0) || 0;
+          const protein = Number(tr.protein ?? tr.linkedMeal?.protein ?? 0) || 0;
+          const gi = Number(tr.gi ?? 55) || 55;
+          if (carbs <= 0 && fat <= 0) continue;
+          const wbtFactor = 1.0 + Math.min(1.0, (fat * 9 + protein * 4) / 350.0);
+          const fastShare = clipVal((gi - 30.0) / 50.0, 0.25, 0.85);
+          const fastG = carbs * fastShare;
+          const slowG = carbs * (1.0 - fastShare) + (fat * 0.35 + protein * 0.2);
+          for (let k = 0; k < 24 && idx + k < nU; k++) fastCobArr[idx + k] += fastG * Math.max(0, 1.0 - k / 24.0);
+          const slowSteps = Math.max(1, Math.floor(42 * wbtFactor));
+          for (let k = 0; k < slowSteps && idx + k < nU; k++) slowCobArr[idx + k] += slowG * Math.max(0, 1.0 - k / slowSteps);
+        } else if (tr.type === 'bolus' || tr.type === 'insulin') {
+          const units = Number(tr.value ?? tr.insulin ?? 0) || 0;
+          if (units <= 0) continue;
+          for (let k = 0; k < 48 && idx + k < nU; k++) {
+            const tm = k * 5.0;
+            const act = Math.max(0, (1.0 - tm / 240.0) * (1.0 + 0.35 * Math.exp(-Math.pow((tm - 50.0) / 35.0, 2))));
+            iobArr[idx + k] += units * Math.min(1.0, act);
+          }
+        } else if (tr.type === 'training' || tr.type === 'exercise' || tr.type === 'activity') {
+          const dur = Number(tr.duration ?? 30) || 30;
+          const mult = tr.intensity === 'high' ? 1.4 : tr.intensity === 'medium' ? 1.0 : 0.7;
+          for (let k = 0; k < 36 && idx + k < nU; k++) {
+            actArr[idx + k] += (dur / 30.0) * mult * Math.max(0, 1.0 - k / 36.0);
+          }
+        }
+      }
+
+      const features: number[][] = new Array(nU);
+      for (let k = 0; k < nU; k++) {
+        const curBg = smoothedBg[k];
+        const roc5 = k >= 1 ? curBg - smoothedBg[k - 1] : 0;
+        const roc15 = k >= 3 ? curBg - smoothedBg[k - 3] : 0;
+        const roc30 = k >= 6 ? curBg - smoothedBg[k - 6] : 0;
+        const winStart = Math.max(0, k - 5);
+        let mean = 0;
+        for (let w = winStart; w <= k; w++) mean += smoothedBg[w];
+        mean /= (k - winStart + 1);
+        let varSum = 0;
+        for (let w = winStart; w <= k; w++) varSum += Math.pow(smoothedBg[w] - mean, 2);
+        const sd30 = Math.sqrt(varSum / (k - winStart + 1));
+        const d = new Date(resampledGlucose[k].timestamp);
+        const hours = d.getHours() + d.getMinutes() / 60.0;
+        const isWknd = (d.getDay() === 0 || d.getDay() === 6) ? 1.0 : 0.0;
+        features[k] = [
+          curBg / 400.0,
+          clipVal(roc5 / 20.0, -1.5, 1.5),
+          clipVal(roc15 / 40.0, -1.5, 1.5),
+          clipVal(roc30 / 60.0, -1.5, 1.5),
+          clipVal(sd30 / 30.0, 0.0, 2.0),
+          clipVal(fastCobArr[k] / 80.0, 0.0, 2.0),
+          clipVal(slowCobArr[k] / 80.0, 0.0, 2.0),
+          clipVal(iobArr[k] / 15.0, 0.0, 2.0),
+          clipVal(actArr[k] / 2.0, 0.0, 2.0),
+          Math.sin((2 * Math.PI * hours) / 24.0),
+          Math.cos((2 * Math.PI * hours) / 24.0),
+          isWknd
+        ];
+      }
+      ultraSeries = { smoothedBg, features };
+    }
+
     let treatmentIdx = 0;
-    const sequenceLength = activeTopology === 'v4_tcn' ? 36 : 6;
+    const sequenceLength = isUltra ? 72 : (activeTopology === 'v4_tcn' ? 36 : 6);
 
     const temps = new Float32Array(resampledGlucose.length);
     let lastTemp = 20;
@@ -733,6 +829,24 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     }
 
     for(let i=sequenceLength-1; i < resampledGlucose.length - 36; i++) {
+      if (isUltra && ultraSeries) {
+        if (i < 72) continue;
+        const sequence = ultraSeries.features.slice(i - 72, i);
+        const curBg = ultraSeries.smoothedBg[i];
+        const sampleDate = new Date(resampledGlucose[i].timestamp);
+        const dayKey = `${sampleDate.getFullYear()}-${String(sampleDate.getMonth() + 1).padStart(2, '0')}-${String(sampleDate.getDate()).padStart(2, '0')}`;
+        const windowHasGap = resampledGlucose
+          .slice(Math.max(0, i - 72), Math.min(resampledGlucose.length, i + 37))
+          .some((pt) => pt.isRealCgm === false);
+        const horizons = [3, 6, 9, 12, 18, 24, 30, 36];
+        dataset.push({
+          dayKey,
+          hasGap: windowHasGap,
+          inputs: sequence,
+          output: horizons.map(h => (ultraSeries!.smoothedBg[i + h] - curBg) / 200.0)
+        });
+        continue;
+      }
       const sequence = [];
       for(let step = sequenceLength - 1; step >= 0; step--) {
           const current = resampledGlucose[i - step];
@@ -809,7 +923,10 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     }
 
     let model: tf.LayersModel;
-    const dbModelPath = activeTopology === 'v4_tcn' ? 'indexeddb://glikosense-tcn-v4-pro-1' : 'indexeddb://glikosense-lstm-v5-pro';
+    const dbModelPath = isUltra
+      ? 'indexeddb://glikosense-ultra-v1'
+      : (activeTopology === 'v4_tcn' ? 'indexeddb://glikosense-tcn-v4-pro-1' : 'indexeddb://glikosense-lstm-v5-pro');
+    const compileLr = isUltra ? 0.0003 : (activeTopology === 'v4_tcn' ? 0.001 : 0.005);
     try {
         if (_cachedModel && _cachedModelType === activeTopology) {
             model = _cachedModel;
@@ -823,39 +940,70 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             _cachedModelType = activeTopology;
             isModelLoaded = true;
         }
-        model.compile({ optimizer: tf.train.adam(activeTopology === 'v4_tcn' ? 0.001 : 0.001), loss: tf.losses.huberLoss });
+        model.compile({ optimizer: tf.train.adam(compileLr), loss: tf.losses.huberLoss });
     } catch(e) {
-        model = tf.sequential();
-        if (activeTopology === 'v4_tcn') {
-            (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu', inputShape: [36, 20] }));
-            (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
-            
-            (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu' }));
-            (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
-            
-            (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu' }));
-            
-            (model as tf.Sequential).add(tf.layers.flatten());
-            (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
-            (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
-            model.compile({ optimizer: tf.train.adam(0.001), loss: tf.losses.huberLoss });
-        } else {
-            (model as tf.Sequential).add(tf.layers.lstm({ units: 32, inputShape: [6, 20], returnSequences: false }));
-            (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
-            (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
-            model.compile({ optimizer: tf.train.adam(0.005), loss: tf.losses.huberLoss });
+        let loadedPretrainedUltra = false;
+        if (isUltra) {
+            try {
+                const origin = typeof self !== 'undefined' && self.location ? self.location.origin : '';
+                model = await Promise.race([
+                    tf.loadLayersModel(`${origin}/models/glikosense-ultra/model.json`),
+                    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Timeout loading pretrained ultra")), 8000))
+                ]) as tf.LayersModel;
+                model.compile({ optimizer: tf.train.adam(0.0003), loss: tf.losses.huberLoss });
+                _cachedModel = model;
+                _cachedModelType = activeTopology;
+                loadedPretrainedUltra = true;
+                // Wymusza pierwszą sesję delikatnego fine-tuningu na danych użytkownika
+                isModelLoaded = false;
+            } catch (ultraLoadErr) {
+                loadedPretrainedUltra = false;
+            }
         }
-        _cachedModel = model;
-        _cachedModelType = activeTopology;
+        if (!loadedPretrainedUltra) {
+            model = tf.sequential();
+            if (isUltra) {
+                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 32, kernelSize: 3, padding: 'causal', activation: 'relu', inputShape: [72, 12] }));
+                (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
+                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 32, kernelSize: 3, dilationRate: 2, padding: 'causal', activation: 'relu' }));
+                (model as tf.Sequential).add(tf.layers.gru({ units: 48, returnSequences: false }));
+                (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
+                (model as tf.Sequential).add(tf.layers.dense({ units: 32, activation: 'relu' }));
+                (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
+                model.compile({ optimizer: tf.train.adam(0.0005), loss: tf.losses.huberLoss });
+            } else if (activeTopology === 'v4_tcn') {
+                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu', inputShape: [36, 20] }));
+                (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
+                
+                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu' }));
+                (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
+                
+                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu' }));
+                
+                (model as tf.Sequential).add(tf.layers.flatten());
+                (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
+                (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
+                model.compile({ optimizer: tf.train.adam(0.001), loss: tf.losses.huberLoss });
+            } else {
+                (model as tf.Sequential).add(tf.layers.lstm({ units: 32, inputShape: [6, 20], returnSequences: false }));
+                (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
+                (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
+                model.compile({ optimizer: tf.train.adam(0.005), loss: tf.losses.huberLoss });
+            }
+            _cachedModel = model;
+            _cachedModelType = activeTopology;
 
-        try {
-            const syntheticData = generateSyntheticPhysiologyLSTM(activeTopology === 'v4_tcn' ? 36 : 6);
-            const synInputsTensor = tf.tensor3d(syntheticData.map(d => d.inputs), [syntheticData.length, activeTopology === 'v4_tcn' ? 36 : 6, 20]);
-            const synOutputsTensor = tf.tensor2d(syntheticData.map(d => d.output));
-            await model.fit(synInputsTensor, synOutputsTensor, { epochs: mode === 'quick' ? 1 : 2, shuffle: true, verbose: 0 });
-            synInputsTensor.dispose();
-            synOutputsTensor.dispose();
-        } catch (synErr) {}
+            if (!isUltra) {
+                try {
+                    const syntheticData = generateSyntheticPhysiologyLSTM(activeTopology === 'v4_tcn' ? 36 : 6);
+                    const synInputsTensor = tf.tensor3d(syntheticData.map(d => d.inputs), [syntheticData.length, activeTopology === 'v4_tcn' ? 36 : 6, 20]);
+                    const synOutputsTensor = tf.tensor2d(syntheticData.map(d => d.output));
+                    await model.fit(synInputsTensor, synOutputsTensor, { epochs: mode === 'quick' ? 1 : 2, shuffle: true, verbose: 0 });
+                    synInputsTensor.dispose();
+                    synOutputsTensor.dispose();
+                } catch (synErr) {}
+            }
+        }
     }
 
     // Selekcja jakości dni (Cure -> GlikoSense): preferuj dni z kompletnymi wpisami posiłków/bolusów
@@ -879,34 +1027,46 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     let shouldTrain = force || !isModelLoaded || (mode === 'full' && (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000));
 
     if (shouldTrain && trainingDataset.length > 0) {
-        const evalHoldout = mode === 'full' && isModelLoaded && trainingDataset.length >= 25
+        const outputScale = isUltra ? 200 : 400;
+        const evalHoldout = mode === 'full' && (isModelLoaded || isUltra) && trainingDataset.length >= 25
           ? trainingDataset.slice(-Math.max(5, Math.floor(trainingDataset.length * 0.2)))
           : null;
         const measureHoldoutMae = (): number | null => {
           if (!evalHoldout) return null;
           let mae: number | null = null;
           tf.tidy(() => {
-            const holdInputs = tf.tensor3d(evalHoldout.map((d: any) => d.inputs), [evalHoldout.length, activeTopology === 'v4_tcn' ? 36 : 6, 20]);
+            const holdInputs = tf.tensor3d(evalHoldout.map((d: any) => d.inputs), [evalHoldout.length, sequenceLength, featureDim]);
             const preds = model.predict(holdInputs, { batchSize: 32 }) as tf.Tensor;
             const arr = preds.dataSync();
             let errSum = 0;
             for (let j = 0; j < evalHoldout.length; j++) {
               errSum += Math.abs(arr[j * 8 + 3] - evalHoldout[j].output[3]);
             }
-            mae = (errSum / evalHoldout.length) * 400;
+            mae = (errSum / evalHoldout.length) * outputScale;
           });
           return mae;
         };
 
         const prevHoldoutMae = measureHoldoutMae();
-        const inputsTensor = tf.tensor3d(trainingDataset.map(d => d.inputs), [trainingDataset.length, activeTopology === 'v4_tcn' ? 36 : 6, 20]);
+        const inputsTensor = tf.tensor3d(trainingDataset.map(d => d.inputs), [trainingDataset.length, sequenceLength, featureDim]);
         const outputTensor = tf.tensor2d(trainingDataset.map(d => d.output));
         try {
-            await model.fit(inputsTensor, outputTensor, { epochs: mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8), shuffle: true, verbose: 0 });
+            const ultraEpochs = mode === 'quick' ? 1 : 3;
+            const trainEpochs = isUltra ? ultraEpochs : (mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8));
+            await model.fit(inputsTensor, outputTensor, { epochs: trainEpochs, shuffle: true, verbose: 0 });
         } catch (fitErr) {
             try {
                 model = tf.sequential();
-                if (activeTopology === 'v4_tcn') {
+                if (isUltra) {
+                    (model as tf.Sequential).add(tf.layers.conv1d({ filters: 32, kernelSize: 3, padding: 'causal', activation: 'relu', inputShape: [72, 12] }));
+                    (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
+                    (model as tf.Sequential).add(tf.layers.conv1d({ filters: 32, kernelSize: 3, dilationRate: 2, padding: 'causal', activation: 'relu' }));
+                    (model as tf.Sequential).add(tf.layers.gru({ units: 48, returnSequences: false }));
+                    (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
+                    (model as tf.Sequential).add(tf.layers.dense({ units: 32, activation: 'relu' }));
+                    (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
+                    model.compile({ optimizer: tf.train.adam(0.0005), loss: tf.losses.huberLoss });
+                } else if (activeTopology === 'v4_tcn') {
                     (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu', inputShape: [36, 20] }));
                     (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
                     (model as tf.Sequential).add(tf.layers.flatten());
@@ -941,10 +1101,10 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
 
 
     let avgErrorInMgDl = 50;
+    const evalOutputScale = isUltra ? 200 : 400;
     tf.tidy(() => {
       if (trainingDataset.length === 0) return;
-      const evalSeqLen = activeTopology === 'v4_tcn' ? 36 : 6;
-      const evalInputs = tf.tensor3d(trainingDataset.map(d => d.inputs), [trainingDataset.length, evalSeqLen, 20]);
+      const evalInputs = tf.tensor3d(trainingDataset.map(d => d.inputs), [trainingDataset.length, sequenceLength, featureDim]);
       let predsArray: Float32Array | Int32Array | Uint8Array;
       try {
           const preds = model.predict(evalInputs, { batchSize: 32 }) as tf.Tensor;
@@ -955,12 +1115,12 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       }
       let errorSum = 0;
       for(let j = 0; j < trainingDataset.length; j++) errorSum += Math.abs(predsArray[j * 8 + 3] - trainingDataset[j].output[3]); 
-      avgErrorInMgDl = (errorSum / (trainingDataset.length || 1)) * 400;
+      avgErrorInMgDl = (errorSum / (trainingDataset.length || 1)) * evalOutputScale;
     });
 
     const predictValue = (mdl: tf.LayersModel, sequence: number[][]) => {
         return tf.tidy(() => {
-            const pred = mdl.predict(tf.tensor3d([sequence], [1, sequence.length, 20])) as tf.Tensor;
+            const pred = mdl.predict(tf.tensor3d([sequence], [1, sequence.length, featureDim])) as tf.Tensor;
             return (pred.arraySync() as number[][])[0];
         });
     };
@@ -995,12 +1155,26 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     }
 
     let weatherBgModifier = 0;
-    if (activeTopology !== 'v4_tcn' && weatherTemp !== null && currentIob > 0) {
+    if (!isTcnOrUltra && weatherTemp !== null && currentIob > 0) {
        if (weatherTemp > 25) weatherBgModifier = -((weatherTemp - 25) * 0.1 * currentIob); 
        else if (weatherTemp < 5) weatherBgModifier = ((5 - weatherTemp) * 0.05 * currentIob);
     }
 
-    const sequenceForPrediction = [];
+    const sequenceForPrediction: number[][] = [];
+    const currentSmoothedBg = (isUltra && ultraSeries && ultraSeries.smoothedBg.length > 0)
+      ? ultraSeries.smoothedBg[ultraSeries.smoothedBg.length - 1]
+      : latestBg;
+    if (isUltra && ultraSeries) {
+      const fLen = ultraSeries.features.length;
+      for (let step = 72; step >= 1; step--) {
+        const idx = fLen - step;
+        if (idx >= 0) {
+          sequenceForPrediction.push(ultraSeries.features[idx]);
+        } else {
+          sequenceForPrediction.push([latestBg / 400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        }
+      }
+    } else {
     const predSeqLen = activeTopology === 'v4_tcn' ? 36 : 6;
     for(let step = predSeqLen - 1; step >= 0; step--) {
       const idx = resampledGlucose.length - 1 - step;
@@ -1050,6 +1224,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         sequenceForPrediction.push(physiologicalNormalize([latestBg, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20]));
       }
     }
+    }
 
     const nextPredNormal = predictValue(model, sequenceForPrediction);
     const stepsArr = [3,6,9,12,18,24,30,36];
@@ -1061,13 +1236,16 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         const sd = Math.sqrt(vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / vals.length);
         cv = (sd / mean) * 100;
     }
-    const maxDeltaPerStep = activeTopology === 'v4_tcn' ? Math.max(8, Math.min(18, 8 + (cv - 15) * 0.4)) : 12;
+    const maxDeltaPerStep = isTcnOrUltra ? Math.max(8, Math.min(18, 8 + (cv - 15) * 0.4)) : 12;
 
     let ensembleRawPreds: number[][] = [];
-    if (activeTopology === 'v4_tcn') {
+    if (isTcnOrUltra) {
         tf.tidy(() => {
             for (let n = 0; n < 5; n++) {
-                const noisySeq = sequenceForPrediction.map(row => row.map((val, cIdx) => (cIdx === 0 || cIdx === 3 || cIdx === 6) ? val * (1 + (Math.random() * 0.08 - 0.04)) : val));
+                const noisySeq = sequenceForPrediction.map(row => row.map((val, cIdx) => {
+                  const isPerturbed = isUltra ? (cIdx === 0 || cIdx === 5 || cIdx === 7) : (cIdx === 0 || cIdx === 3 || cIdx === 6);
+                  return isPerturbed ? val * (1 + (Math.random() * 0.08 - 0.04)) : val;
+                }));
                 ensembleRawPreds.push(predictValue(model, noisySeq));
             }
         });
@@ -1084,7 +1262,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const estimatedCs = estimatedIsf / Math.max(5, rules.targetCarbsRatio || 10);
 
     const predValues = nextPredNormal.map((val, idx) => {
-      let actualVal = val * 400;
+      let actualVal = isUltra ? (currentSmoothedBg + val * 200.0) : (val * 400);
       const currentStep = stepsArr[idx];
       
       if (isNaN(actualVal) || !isFinite(actualVal)) actualVal = latestBg + lastTrendNum * currentStep;
@@ -1107,8 +1285,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       if (actualVal > previousVal + maxJump) actualVal = previousVal + maxJump;
       if (actualVal < previousVal - maxJump) actualVal = previousVal - maxJump;
 
-      // GlikoSense 4.1 Physics-Bounded Guardrail: Model nie może przewidzieć niemożliwej hipoglikemii bez aktywnej insuliny
-      if (activeTopology === 'v4_tcn') {
+      // GlikoSense 4.1 / Ultra Physics-Bounded Guardrail: Model nie może przewidzieć niemożliwej hipoglikemii bez aktywnej insuliny
+      if (isTcnOrUltra) {
           const stepFraction = Math.min(1, currentStep / 24); // horyzont 2h
           const activeDropPotential = currentIob * estimatedIsf * stepFraction;
           const activeRisePotential = (currentCob + currentFastCob) * estimatedCs * stepFraction;
@@ -1121,8 +1299,11 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       
       // Compute confidence bounds (Chmura Pewności) for ALL models
       let stdDev = 0;
-      if (activeTopology === 'v4_tcn' && ensembleRawPreds.length > 0) {
-          const variance = ensembleRawPreds.reduce((sum, p) => sum + Math.pow(p[idx]*400 - actualVal, 2), 0) / 5;
+      if (isTcnOrUltra && ensembleRawPreds.length > 0) {
+          const variance = ensembleRawPreds.reduce((sum, p) => {
+            const pVal = isUltra ? (currentSmoothedBg + p[idx] * 200.0) : (p[idx] * 400);
+            return sum + Math.pow(pVal - actualVal, 2);
+          }, 0) / 5;
           stdDev = Math.sqrt(variance);
       }
       if (isNaN(stdDev) || !isFinite(stdDev) || stdDev === 0) {
@@ -1177,7 +1358,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       const v2 = (p2 as any)[key];
       const v3 = (p3 as any)[key];
       
-      if (activeTopology !== 'v4_tcn') {
+      if (!isTcnOrUltra) {
           // Linear for v3_lstm
           return v1 + t * (v2 - v1);
       }
@@ -1196,8 +1377,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const isNightApproaching = currentHour >= 20 || currentHour < 4;
 
     let maxSteps = 24; // Domyślnie 2 godziny (v3_lstm)
-    if (activeTopology === 'v4_tcn') {
-        maxSteps = isNightApproaching ? 72 : 36; // 6h w nocy, 3h w dzień dla silnika 4.1
+    if (isTcnOrUltra) {
+        maxSteps = isNightApproaching ? 72 : 36; // 6h w nocy, 3h w dzień dla silników Pro / Ultra
     }
 
     for(let step = 1; step <= maxSteps; step++) {
@@ -1219,7 +1400,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         predictionCurve.push(pObj);
     }
 
-    if (activeTopology === 'v4_tcn') {
+    if (isTcnOrUltra) {
         const smoothedCurve = [...predictionCurve];
         for(let iter = 0; iter < 3; iter++) {
             for (let i = 1; i < predictionCurve.length - 1; i++) {
@@ -1257,40 +1438,59 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     }
 
     let avgBias = 0;
-    // GlikoSense 4.1: Śledzenie kierunkowego błędu predykcji (Positive Bias Drift)
+    // GlikoSense 4.1 / Ultra: Śledzenie kierunkowego błędu predykcji (Positive Bias Drift)
     if (trainingDataset.length >= 10) {
         let signedBiasSum = 0;
-        const evalSeqLen = activeTopology === 'v4_tcn' ? 36 : 6;
+        const biasScale = isUltra ? 200 : 400;
         const recentEval = trainingDataset.slice(-15);
         tf.tidy(() => {
-            const evalIn = tf.tensor3d(recentEval.map(d => d.inputs), [recentEval.length, evalSeqLen, 20]);
+            const evalIn = tf.tensor3d(recentEval.map(d => d.inputs), [recentEval.length, sequenceLength, featureDim]);
             const predRes = model.predict(evalIn) as tf.Tensor;
             const predArr = predRes.dataSync();
             for (let j = 0; j < recentEval.length; j++) {
-                signedBiasSum += ((recentEval[j].output[3] * 400) - (predArr[j * 8 + 3] * 400));
+                signedBiasSum += ((recentEval[j].output[3] * biasScale) - (predArr[j * 8 + 3] * biasScale));
             }
         });
         avgBias = signedBiasSum / recentEval.length;
     }
 
     // SENSITIVITY CALCULATION
-    const sequenceMoreCarbs = [...sequenceForPrediction];
-    sequenceMoreCarbs[sequenceMoreCarbs.length - 1] = physiologicalNormalize([latestBg, lastTrendNum, lastAccelerationNum, currentCob + 50, currentFastCob, currentSlowCob + 50, currentIob, 0, 0, currentPob, currentFob, 0, 120, 120, 0]);
-    const nextPredCarbs = predictValue(model, sequenceMoreCarbs);
-    let carbSensitivity = (nextPredCarbs[3] * 400) - (nextPredNormal[3] * 400);
+    let carbSensitivity = 0;
+    let insulinSensitivity = 0;
+    if (isUltra) {
+      const sequenceMoreCarbs = sequenceForPrediction.map(r => [...r]);
+      const lastC = sequenceMoreCarbs[sequenceMoreCarbs.length - 1];
+      lastC[5] = Math.min(2.0, lastC[5] + 25 / 80);
+      lastC[6] = Math.min(2.0, lastC[6] + 25 / 80);
+      const nextPredCarbs = predictValue(model, sequenceMoreCarbs);
+      carbSensitivity = (nextPredCarbs[3] - nextPredNormal[3]) * 200;
 
-    const sequenceMoreInsulin = [...sequenceForPrediction];
-    sequenceMoreInsulin[sequenceMoreInsulin.length - 1] = physiologicalNormalize([latestBg, lastTrendNum, lastAccelerationNum, currentCob, currentFastCob, currentSlowCob, currentIob + 5, 0, 0, currentPob, currentFob, 0, 120, 120, 0]);
-    const nextPredInsulin = predictValue(model, sequenceMoreInsulin);
-    let insulinSensitivity = (nextPredInsulin[5] * 400) - (nextPredNormal[5] * 400);
+      const sequenceMoreInsulin = sequenceForPrediction.map(r => [...r]);
+      const lastI = sequenceMoreInsulin[sequenceMoreInsulin.length - 1];
+      lastI[7] = Math.min(2.0, lastI[7] + 5 / 15);
+      const nextPredInsulin = predictValue(model, sequenceMoreInsulin);
+      insulinSensitivity = (nextPredInsulin[5] - nextPredNormal[5]) * 200;
+    } else {
+      const sequenceMoreCarbs = [...sequenceForPrediction];
+      sequenceMoreCarbs[sequenceMoreCarbs.length - 1] = physiologicalNormalize([latestBg, lastTrendNum, lastAccelerationNum, currentCob + 50, currentFastCob, currentSlowCob + 50, currentIob, 0, 0, currentPob, currentFob, 0, 120, 120, 0]);
+      const nextPredCarbs = predictValue(model, sequenceMoreCarbs);
+      carbSensitivity = (nextPredCarbs[3] * 400) - (nextPredNormal[3] * 400);
+
+      const sequenceMoreInsulin = [...sequenceForPrediction];
+      sequenceMoreInsulin[sequenceMoreInsulin.length - 1] = physiologicalNormalize([latestBg, lastTrendNum, lastAccelerationNum, currentCob, currentFastCob, currentSlowCob, currentIob + 5, 0, 0, currentPob, currentFob, 0, 120, 120, 0]);
+      const nextPredInsulin = predictValue(model, sequenceMoreInsulin);
+      insulinSensitivity = (nextPredInsulin[5] * 400) - (nextPredNormal[5] * 400);
+    }
 
     // RESTORING 400 LINES OF INSIGHTS
     const accuracyPhrases = [
         i18n.t('auto.oparlem_sie_o_moje_doswia', { defaultValue: "🧠 Oparłem się o moje doświadczenie z Twoich ostatnich dni. Mój margines błędu to około {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl))),
         i18n.t('auto.wciaz_zbieram_dane_moje_o', { defaultValue: "🧠 Wciąż zbieram dane. Moje odchylenie na tę chwilę to ok. {{0}} mg/dL. Im więcej danych, tym mniejszy błąd.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl))),
-        (activeTopology === 'v4_tcn' || engineMode === 'v4_tcn')
-          ? i18n.t('auto.przeanalizowalem_twoje_wy_tcn', { defaultValue: "🧠 Przeanalizowałem Twoje wykresy używając silnika TCN Pro (GlikoSense 4.1). Błąd w przewidywaniach to {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl)))
-          : i18n.t('auto.przeanalizowalem_twoje_wy', { defaultValue: "🧠 Przeanalizowałem Twoje wykresy używając silnika LSTM (GlikoSense 3.0). Błąd w przewidywaniach to {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl)))
+        (activeTopology === 'v5_ultra' || engineMode === 'v5_ultra')
+          ? i18n.t('auto.przeanalizowalem_twoje_wy_ultra', { defaultValue: "🧠 Przeanalizowałem Twoje wykresy używając silnika GlikoSense Ultra. Błąd w przewidywaniach to {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl)))
+          : (activeTopology === 'v4_tcn' || engineMode === 'v4_tcn')
+            ? i18n.t('auto.przeanalizowalem_twoje_wy_tcn', { defaultValue: "🧠 Przeanalizowałem Twoje wykresy używając silnika TCN Pro (GlikoSense 4.1). Błąd w przewidywaniach to {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl)))
+            : i18n.t('auto.przeanalizowalem_twoje_wy', { defaultValue: "🧠 Przeanalizowałem Twoje wykresy używając silnika LSTM (GlikoSense 3.0). Błąd w przewidywaniach to {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl)))
     ];
     insights.push(accuracyPhrases[Math.floor(Math.random() * accuracyPhrases.length)]);
 
@@ -1400,8 +1600,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         if (highCounts > 0 && highCounts / (totalCounts || 1) > 0.8) {
             insights.push(i18n.t('raw.utknal', { bolus: totalRecentBolus, defaultValue: `🚨 UWAGA! Cukier utknął wysoko i nie idzie w dół nawet przy podanych ${totalRecentBolus}j insuliny od 4 godzin. Istnieje powód by zerknąć na miejsce wkłucia, mogła wygiąć się kaniula!` }));
         }
-    } else if (activeTopology === 'v4_tcn' && avgBias > 28 && totalRecentBolus > 1.0 && latestBg > 160) {
-        // GlikoSense 4.1 Positive Bias Drift insight
+    } else if (isTcnOrUltra && avgBias > 28 && totalRecentBolus > 1.0 && latestBg > 160) {
+        // GlikoSense 4.1 / Ultra Positive Bias Drift insight
         const isEn = i18n.language && i18n.language.startsWith('en');
         insights.push(isEn 
             ? `🚨 GlikoSense 4.1 detected persistent insulin resistance (+${Math.round(avgBias)} mg/dL above forecast). Check infusion set or cannula for potential site fatigue.`
@@ -1599,6 +1799,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         nutriProfile,
         engineMode,
         engineStatus,
+        glucoseCount,
         modelParams: model ? model.countParams() : 0,
         epochsTrained: mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8),
         avgError: Math.round(avgErrorInMgDl)
@@ -1611,6 +1812,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       // Delete the corrupted model from IndexedDB.
       try { tf.io.removeModel('indexeddb://glikosense-lstm-v5'); } catch(e) {}
       try { tf.io.removeModel('indexeddb://glikosense-tcn-v4-pad-fix'); } catch(e) {}
+      try { tf.io.removeModel('indexeddb://glikosense-ultra-v1'); } catch(e) {}
     }
     self.postMessage({ type: 'error', error: error.message });
   }

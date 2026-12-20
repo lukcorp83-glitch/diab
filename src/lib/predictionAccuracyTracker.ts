@@ -6,6 +6,7 @@ export interface PredictionAuditRecord {
   actualBg?: number;       // actual matched CGM value
   errorMgDl?: number;      // absolute error in mg/dL
   isHit?: boolean;         // true if error <= 15 mg/dL or <= 15%
+  engineMode?: string;     // engine version used for prediction
 }
 
 export interface AccuracyStats {
@@ -27,7 +28,7 @@ export const PredictionAccuracyTracker = {
     }
   },
 
-  recordPrediction(predictedBg: number, targetTimeMs: number) {
+  recordPrediction(predictedBg: number, targetTimeMs: number, engineMode?: string) {
     if (!predictedBg || predictedBg <= 0) return;
     const history = this.getHistory();
     const now = Date.now();
@@ -43,6 +44,7 @@ export const PredictionAccuracyTracker = {
       predictedAt: now,
       targetTime: targetTimeMs,
       predictedBg: Math.round(predictedBg),
+      ...(engineMode ? { engineMode } : {}),
     };
 
     history.push(newRecord);

@@ -391,7 +391,7 @@ const saveInventoryItem = async () => {
                  name: e.target.value,
                })
              }
-             className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+             className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
            />
          </div>
 
@@ -409,7 +409,7 @@ const saveInventoryItem = async () => {
                    quantity: Number(e.target.value),
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
              />
            </div>
            <div className="space-y-1">
@@ -426,7 +426,7 @@ const saveInventoryItem = async () => {
                    unit: e.target.value,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
              />
            </div>
          </div>
@@ -445,7 +445,7 @@ const saveInventoryItem = async () => {
                      category: e.target.value as any,
                    })
                  }
-                 className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 py-3 pl-3 pr-10 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all appearance-none cursor-pointer"
+                 className="w-full bg-white dark:bg-slate-900 py-3 pl-3 pr-10 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all appearance-none cursor-pointer"
                >
                  <option value="sensors">{t('auto.sensory', { defaultValue: 'Sensory' })}</option>
                  <option value="insulin">{t('auto.insulina', { defaultValue: 'Insulina' })}</option>
@@ -475,7 +475,7 @@ const saveInventoryItem = async () => {
                    lowStockThreshold: Number(e.target.value),
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
              />
            </div>
          </div>
@@ -495,7 +495,7 @@ const saveInventoryItem = async () => {
                    barcode: e.target.value,
                  })
                }
-               className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="flex-1 bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
              />
              <button
                type="button"
@@ -522,7 +522,7 @@ const saveInventoryItem = async () => {
                    dailyDose: e.target.value ? Number(e.target.value) : null,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
              />
            </div>
          )}
@@ -566,7 +566,7 @@ const saveInventoryItem = async () => {
                    reservoirCapacity: e.target.value ? Number(e.target.value) : null,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-purple-500/20 transition-all"
+               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-purple-500/20 transition-all"
              />
            </div>
          )}
@@ -586,7 +586,7 @@ const saveInventoryItem = async () => {
                    penCapacity: e.target.value ? Number(e.target.value) : null,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
              />
            </div>
          )}
@@ -609,7 +609,7 @@ const saveInventoryItem = async () => {
                    expiryDate: e.target.value,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 py-3 pl-9 pr-3 rounded-2xl font-bold text-[10px] outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full bg-white dark:bg-slate-900 py-3 pl-9 pr-3 rounded-2xl font-bold text-[10px] outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
              />
            </div>
          </div>
@@ -1387,7 +1387,7 @@ const saveInventoryItem = async () => {
  </button>
  <button
  onClick={() => deleteInventoryItem(item.id)}
- className="p-2 text-slate-500 dark:text-slate-400 hover:text-rose-500 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 cursor-pointer"
+ className="p-2 text-slate-500 dark:text-slate-400 hover:text-rose-500 bg-white dark:bg-slate-900 rounded-2xl shadow-sm cursor-pointer"
  >
  <Trash size={14} />
  </button>
@@ -1433,7 +1433,7 @@ const saveInventoryItem = async () => {
  </button>
  <button
  onClick={() => setShowBarcodeScanner(true)}
- className="flex-1 py-4 bg-indigo-50 dark:bg-slate-800/50 text-indigo-600 dark:text-indigo-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] border-2 border-dashed border-indigo-200 dark:border-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 py-4 bg-indigo-50 dark:bg-slate-800/50 text-indigo-600 dark:text-indigo-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] hover:bg-indigo-100 dark:hover:bg-indigo-900/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
  >
  <Camera size={16} /> {t('auto.skanuj_kod', { defaultValue: 'Skanuj Kod' })}
  </button>

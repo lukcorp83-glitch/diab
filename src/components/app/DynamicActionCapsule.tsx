@@ -342,6 +342,7 @@ export function DynamicActionCapsule({
                 borderRadius: targetRadius,
               }
             : {
+                x: 0,
                 y: targetY,
                 width: targetWidth,
                 height: targetHeight,
