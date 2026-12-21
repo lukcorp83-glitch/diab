@@ -78,6 +78,7 @@ const MODE_ICON_MAP: Record<CureFocusMode, React.ReactNode> = {
   site_wear_comparison: <Wrench size={15} className="text-teal-500" />,
   today_vs_baseline: <TrendingUp size={15} className="text-emerald-500" />,
   meal_time_comparison: <Utensils size={15} className="text-amber-500" />,
+  glikosense_pattern: <Sparkles size={15} className="text-amber-500" />,
   calm: <Sparkles size={14} className="text-emerald-500" />,
 };
 

@@ -25,6 +25,7 @@ export type CureFocusMode =
   | 'site_wear_comparison'
   | 'today_vs_baseline'
   | 'meal_time_comparison'
+  | 'glikosense_pattern'
   | 'calm';
 
 export interface CureMetricChip {
@@ -1271,6 +1272,49 @@ export function loadCachedNutriProfile(): CureNutriProfileInput | null {
   }
 }
 
+export interface CureActivePatterns {
+  dawn: boolean;
+  somogyi: boolean;
+  pizza: boolean;
+  exercise: boolean;
+  weekend: boolean;
+  stress: boolean;
+}
+
+export function loadCachedGlikoSenseRules(now: number = Date.now()): CureActivePatterns {
+  const empty: CureActivePatterns = {
+    dawn: false,
+    somogyi: false,
+    pizza: false,
+    exercise: false,
+    weekend: false,
+    stress: false,
+  };
+  try {
+    if (typeof localStorage === 'undefined') return empty;
+    const raw = localStorage.getItem('glikosense_medical_rules');
+    if (!raw) return empty;
+    const rules = JSON.parse(raw) || {};
+    const meta = rules.patternMeta || {};
+    const ttlMs = 14 * 24 * 60 * 60 * 1000;
+    const isFresh = (key: string) => {
+      const lastSeenAt = meta[key]?.lastSeenAt;
+      if (!lastSeenAt) return true;
+      return now - lastSeenAt <= ttlMs;
+    };
+    return {
+      dawn: Boolean(rules.dawnPhenomenonEnabled) && isFresh('dawn'),
+      somogyi: Boolean(rules.somogyiEnabled) && isFresh('somogyi'),
+      pizza: Number(rules.pizzaEffectMultiplier) > 1.0 && isFresh('pizza'),
+      exercise: Boolean(rules.delayedExerciseEnabled) && isFresh('exercise'),
+      weekend: Boolean(rules.weekendInertiaEnabled) && isFresh('weekend'),
+      stress: Boolean(rules.stressSensitivityEnabled) && isFresh('stress'),
+    };
+  } catch {
+    return empty;
+  }
+}
+
 export function findMatchingNutriMeal(
   mealName: string | undefined,
   nutriProfile?: CureNutriProfileInput | null
@@ -2103,6 +2147,151 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
         ],
         actionLabel: isEn ? 'Open Meal Plate' : 'Otwórz Talerz',
         actionTab: 'meal-plate',
+      },
+    });
+  }
+
+  // 24. Świeże wzorce GlikoSense dopasowane do bieżącej chwili (max 1 aktywny kontekst)
+  const gsPatterns = loadCachedGlikoSenseRules(now);
+  const dayOfWeek = new Date(now).getDay();
+  const isWeekendNow = dayOfWeek === 0 || dayOfWeek === 6;
+  const elapsedSinceTrainingMs = latestTraining ? now - getTs(latestTraining.timestamp) : -1;
+  const inDelayedExerciseWindow =
+    gsPatterns.exercise &&
+    elapsedSinceTrainingMs > threeHoursMs &&
+    elapsedSinceTrainingMs <= 12 * 60 * 60 * 1000;
+
+  if (inDelayedExerciseWindow) {
+    const hoursAgo = Math.max(3, Math.round(elapsedSinceTrainingMs / 3600000));
+    candidates.push({
+      score: 79 * weightOf('glikosense_pattern'),
+      result: {
+        mode: 'glikosense_pattern',
+        priority: 'normal',
+        badge: isEn ? 'CURE • GLIKOSENSE PATTERN' : 'CURE • WZORZEC GLIKOSENSE',
+        title: pickVariant(
+          isEn
+            ? [
+                `Activity logged ${hoursAgo}h ago — watch evening/night trends`,
+                `Delayed activity pattern active (${hoursAgo}h since workout log)`,
+                `${hoursAgo}h post-activity: recent logs often showed lower readings later`,
+              ]
+            : [
+                `Aktywność sprzed ${hoursAgo}h — zwróć uwagę na późniejsze odczyty`,
+                `Wzorzec po wysiłku (${hoursAgo}h od wpisu w dzienniku)`,
+                `${hoursAgo}h po treningu: ostatnie 14 dni pokazywały niższe odczyty wieczorem/nocą`,
+              ],
+          now,
+          24
+        ),
+        subtitle: isEn
+          ? 'Based on a GlikoSense pattern confirmed in the last 14 days (informational log note).'
+          : 'Na podstawie wzorca GlikoSense potwierdzonego w ostatnich 14 dniach (notatka informacyjna).',
+        chips: [
+          { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'emerald' },
+          { label: isEn ? 'Since log' : 'Od wpisu', value: `${hoursAgo}h`, tone: 'sky' },
+        ],
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
+        actionTab: 'statistics',
+      },
+    });
+  } else if (gsPatterns.dawn && hour >= 5 && hour < 10) {
+    candidates.push({
+      score: 76 * weightOf('glikosense_pattern'),
+      result: {
+        mode: 'glikosense_pattern',
+        priority: 'normal',
+        badge: isEn ? 'CURE • MORNING PATTERN' : 'CURE • WZORZEC PORANNY',
+        title: pickVariant(
+          isEn
+            ? [
+                'Morning rise pattern observed in recent 14-day logs',
+                'Recent mornings often showed an upward trend before breakfast',
+                'GlikoSense noted a recurring early-morning rise in your history',
+              ]
+            : [
+                'W ostatnich 14 dniach często występował poranny wzrost przed posiłkiem',
+                'Poranny wzorzec w dzienniku: trend wzrostowy we wczesnych godzinach',
+                'GlikoSense odnotowało powtarzający się wzrost odczytów rano',
+              ],
+          now,
+          24
+        ),
+        subtitle: isEn
+          ? 'Compare today’s morning curve with your recent 14-day history.'
+          : 'Porównaj dzisiejszą krzywą poranną z historią ostatnich 14 dni.',
+        chips: [
+          { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'amber' },
+          { label: isEn ? 'Window' : 'Okno', value: '05–09', tone: 'neutral' },
+        ],
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
+        actionTab: 'statistics',
+      },
+    });
+  } else if (gsPatterns.weekend && isWeekendNow && !weekendRhythm.available) {
+    candidates.push({
+      score: 70 * weightOf('glikosense_pattern'),
+      result: {
+        mode: 'glikosense_pattern',
+        priority: 'normal',
+        badge: isEn ? 'CURE • WEEKEND PATTERN' : 'CURE • WZORZEC WEEKENDU',
+        title: pickVariant(
+          isEn
+            ? [
+                'Weekend rhythm differs from weekdays in your recent logs',
+                'Active weekend pattern: readings followed a different curve on days off',
+                'GlikoSense noted a distinct weekend profile over the last 14 days',
+              ]
+            : [
+                'W ostatnich 14 dniach profil w weekendy różnił się od dni roboczych',
+                'Wzorzec weekendowy: inne tempo odczytów w dni wolne',
+                'GlikoSense zauważyło odmienny rytm danych w weekendy',
+              ],
+          now,
+          24
+        ),
+        subtitle: isEn
+          ? 'Informational pattern from your recent telemetry history.'
+          : 'Obserwacja statystyczna z ostatnich zapisów w dzienniku.',
+        chips: [
+          { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'sky' },
+          { label: isEn ? 'Scope' : 'Zakres', value: isEn ? 'Weekend' : 'Weekend', tone: 'neutral' },
+        ],
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
+        actionTab: 'statistics',
+      },
+    });
+  } else if (gsPatterns.stress && !isWeekendNow && hour >= 6 && hour < 11) {
+    candidates.push({
+      score: 71 * weightOf('glikosense_pattern'),
+      result: {
+        mode: 'glikosense_pattern',
+        priority: 'normal',
+        badge: isEn ? 'CURE • WEEKDAY RHYTHM' : 'CURE • RYTM ROBOCZY',
+        title: pickVariant(
+          isEn
+            ? [
+                'Higher weekday morning variability seen in recent logs',
+                'Morning readings varied more on weekdays over the last 14 days',
+                'Active weekday pattern: wider morning range in recent history',
+              ]
+            : [
+                'Większa zmienność porannych odczytów w dni robocze (ostatnie 14 dni)',
+                'Wzorzec dni roboczych: szerszy rozrzut odczytów rano',
+                'GlikoSense odnotowało większe wahania poranne w dni tygodnia',
+              ],
+          now,
+          24
+        ),
+        subtitle: isEn
+          ? 'Useful context when reviewing your morning chart and schedule.'
+          : 'Dodatkowy kontekst przy przeglądzie porannego wykresu i planu dnia.',
+        chips: [
+          { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'amber' },
+          { label: isEn ? 'Window' : 'Okno', value: '06–11', tone: 'neutral' },
+        ],
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
+        actionTab: 'statistics',
       },
     });
   }
