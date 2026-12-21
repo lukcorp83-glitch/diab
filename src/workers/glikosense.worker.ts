@@ -889,20 +889,22 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         if (!ts || isNaN(ts)) continue;
         const idx = Math.max(0, Math.round((ts - tStart) / stepMs));
         if (idx >= nU) continue;
-        if (tr.type === 'meal') {
-          const carbs = Number(tr.carbs ?? tr.value ?? tr.linkedMeal?.carbs ?? 0) || 0;
+        if (tr.type === 'meal' || (tr.type === 'bolus' && tr.linkedMeal)) {
+          const carbs = Number(tr.type === 'meal' ? (tr.carbs ?? tr.value ?? tr.linkedMeal?.carbs ?? 0) : (tr.linkedMeal?.carbs ?? 0)) || 0;
           const fat = Number(tr.fat ?? tr.linkedMeal?.fat ?? 0) || 0;
           const protein = Number(tr.protein ?? tr.linkedMeal?.protein ?? 0) || 0;
-          const gi = Number(tr.gi ?? 55) || 55;
-          if (carbs <= 0 && fat <= 0) continue;
-          const wbtFactor = 1.0 + Math.min(1.0, (fat * 9 + protein * 4) / 350.0);
-          const fastShare = clipVal((gi - 30.0) / 50.0, 0.25, 0.85);
-          const fastG = carbs * fastShare;
-          const slowG = carbs * (1.0 - fastShare) + (fat * 0.35 + protein * 0.2);
-          for (let k = 0; k < 24 && idx + k < nU; k++) fastCobArr[idx + k] += fastG * Math.max(0, 1.0 - k / 24.0);
-          const slowSteps = Math.max(1, Math.floor(42 * wbtFactor));
-          for (let k = 0; k < slowSteps && idx + k < nU; k++) slowCobArr[idx + k] += slowG * Math.max(0, 1.0 - k / slowSteps);
-        } else if (tr.type === 'bolus' || tr.type === 'insulin') {
+          const gi = Number(tr.gi ?? tr.linkedMeal?.gi ?? 55) || 55;
+          if (carbs > 0 || fat > 0) {
+            const wbtFactor = 1.0 + Math.min(1.0, (fat * 9 + protein * 4) / 350.0);
+            const fastShare = clipVal((gi - 30.0) / 50.0, 0.25, 0.85);
+            const fastG = carbs * fastShare;
+            const slowG = carbs * (1.0 - fastShare) + (fat * 0.35 + protein * 0.2);
+            for (let k = 0; k < 24 && idx + k < nU; k++) fastCobArr[idx + k] += fastG * Math.max(0, 1.0 - k / 24.0);
+            const slowSteps = Math.max(1, Math.floor(42 * wbtFactor));
+            for (let k = 0; k < slowSteps && idx + k < nU; k++) slowCobArr[idx + k] += slowG * Math.max(0, 1.0 - k / slowSteps);
+          }
+        }
+        if (tr.type === 'bolus' || tr.type === 'insulin') {
           const units = Number(tr.value ?? tr.insulin ?? 0) || 0;
           if (units <= 0) continue;
           for (let k = 0; k < 48 && idx + k < nU; k++) {
@@ -911,7 +913,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             iobArr[idx + k] += units * Math.min(1.0, act);
           }
         } else if (tr.type === 'training' || tr.type === 'exercise' || tr.type === 'activity') {
-          const dur = Number(tr.duration ?? 30) || 30;
+          const dur = Number(tr.duration ?? tr.value ?? 30) || 30;
           const mult = tr.intensity === 'high' ? 1.4 : tr.intensity === 'medium' ? 1.0 : 0.7;
           for (let k = 0; k < 36 && idx + k < nU; k++) {
             actArr[idx + k] += (dur / 30.0) * mult * Math.max(0, 1.0 - k / 36.0);
