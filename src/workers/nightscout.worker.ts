@@ -235,13 +235,19 @@ function processTreatments(data: any[]): any[] {
       });
     }
     if (lowerEventType === 'site change' || lowerEventType === 'cartridge change' || lowerEventType === 'pump battery change') {
+      const enrichedNotes =
+        lowerEventType === 'cartridge change' && !cleanNotes.toLowerCase().includes('zbiorniczk') && !cleanNotes.toLowerCase().includes('cartridge') && !cleanNotes.toLowerCase().includes('reservoir')
+          ? (cleanNotes ? `Wymiana zbiorniczka: ${cleanNotes}` : 'Wymiana zbiorniczka')
+          : lowerEventType === 'pump battery change' && !cleanNotes.toLowerCase().includes('bater') && !cleanNotes.toLowerCase().includes('battery')
+            ? (cleanNotes ? `Wymiana baterii pompy: ${cleanNotes}` : 'Wymiana baterii pompy')
+            : cleanNotes;
       logs.push({
         id: `ns-site-${t._id || timestamp}`,
         nsId: t._id,
         type: 'site_change',
         value: 1,
         timestamp,
-        notes: cleanNotes,
+        notes: enrichedNotes,
         source: nsSource
       });
     }

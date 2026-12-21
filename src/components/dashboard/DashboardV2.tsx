@@ -405,6 +405,15 @@ export default function DashboardV2({
     return Math.round(total);
   }, [logs, now]);
 
+  const getSiteChangeKind = (ev: LogEntry): 'site_and_reservoir' | 'reservoir' | 'battery' | 'site' => {
+    if (ev?.type === 'insulin_change') return 'reservoir';
+    const n = String(ev?.notes || '').toLowerCase();
+    if (n.includes('wkłuci') && n.includes('zbiorniczk')) return 'site_and_reservoir';
+    if (n.includes('zbiorniczk') || n.includes('cartridge') || n.includes('reservoir')) return 'reservoir';
+    if (n.includes('bater') || n.includes('battery')) return 'battery';
+    return 'site';
+  };
+
   // Zdarzenia na osi czasu (posiłki, dawki, treningi, notatki, wymiany osprzętu) — łączymy posiłek i bolus z tej samej minuty
   const timelineEvents = useMemo(() => {
     const raw = (logs || [])
@@ -417,18 +426,29 @@ export default function DashboardV2({
           l.type === 'activity' ||
           l.type === 'note' ||
           l.type === 'site_change' ||
+          l.type === 'insulin_change' ||
           l.type === 'sensor_change'
         );
       })
       .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp));
 
     const usedIds = new Set<string>();
+    const seenDeviceKeys = new Set<string>();
     const grouped: Array<LogEntry & { pairedCarbs?: number; pairedBolus?: number; mealLabel?: string }> = [];
 
     for (let i = 0; i < raw.length; i++) {
       const ev = raw[i];
       if (usedIds.has(ev.id)) continue;
       const evMin = Math.floor(getTs(ev.timestamp) / 60_000);
+
+      if (ev.type === 'site_change' || ev.type === 'insulin_change' || ev.type === 'sensor_change') {
+        const devKey = `${ev.type === 'sensor_change' ? 'sensor' : getSiteChangeKind(ev)}_${evMin}`;
+        if (seenDeviceKeys.has(devKey)) {
+          usedIds.add(ev.id);
+          continue;
+        }
+        seenDeviceKeys.add(devKey);
+      }
 
       if (ev.type === 'bolus') {
         const linkedCarbs = Number(ev.linkedMeal?.carbs || 0);
@@ -658,7 +678,13 @@ export default function DashboardV2({
     }
     if (ev.type === 'meal') return `🍽️ ${Math.round(Number(ev.value || 0))}g`;
     if (ev.type === 'bolus') return `💉 ${Number(ev.value || 0).toFixed(1)}j`;
+    if (ev.type === 'activity') return `🏃 ${ev.notes || 'Trening'}`;
+    if (ev.type === 'note') return `📝 ${ev.notes || 'Notatka'}`;
     if (ev.type === 'sensor_change') return '📡 Sensor';
+    const siteKind = getSiteChangeKind(ev);
+    if (siteKind === 'site_and_reservoir') return '💧 Wkłucie + Zbiorniczek';
+    if (siteKind === 'reservoir') return '🧪 Zbiorniczek';
+    if (siteKind === 'battery') return '🔋 Bateria pompy';
     return '💧 Wkłucie';
   };
 
@@ -1152,6 +1178,7 @@ export default function DashboardV2({
                         const isExercise = ev.type === 'activity';
                         const isNote = ev.type === 'note';
                         const isSensor = ev.type === 'sensor_change';
+                        const siteKind = (ev.type === 'site_change' || ev.type === 'insulin_change') ? getSiteChangeKind(ev) : null;
 
                         const dotClass = isExercise
                           ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]'
@@ -1163,7 +1190,11 @@ export default function DashboardV2({
                                 ? 'bg-accent-400 shadow-[0_0_8px_rgba(99,102,241,0.7)]'
                                 : isNote
                                   ? 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.7)]'
-                                  : 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.7)]';
+                                  : siteKind === 'reservoir'
+                                    ? 'bg-purple-400 shadow-[0_0_8px_rgba(192,132,252,0.7)]'
+                                    : siteKind === 'battery'
+                                      ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]'
+                                      : 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.7)]';
                         const iconClass = isExercise
                           ? 'bg-emerald-500/15 text-emerald-500'
                           : isCombo
@@ -1174,7 +1205,11 @@ export default function DashboardV2({
                                 ? 'bg-accent-500/15 text-accent-500'
                                 : isNote
                                   ? 'bg-violet-500/15 text-violet-500'
-                                  : 'bg-teal-500/15 text-teal-500';
+                                  : siteKind === 'reservoir'
+                                    ? 'bg-purple-500/15 text-purple-500'
+                                    : siteKind === 'battery'
+                                      ? 'bg-amber-500/15 text-amber-500'
+                                      : 'bg-teal-500/15 text-teal-500';
                         const evIcon = isExercise ? (
                           <Dumbbell size={12} />
                         ) : isCombo || isMeal ? (
@@ -1185,6 +1220,8 @@ export default function DashboardV2({
                           <StickyNote size={12} />
                         ) : isSensor ? (
                           <Radio size={12} />
+                        ) : siteKind === 'battery' ? (
+                          <Zap size={12} />
                         ) : (
                           <Droplet size={12} />
                         );
@@ -1203,7 +1240,13 @@ export default function DashboardV2({
                                   ? `Bolus • ${Number(ev.value || 0).toFixed(1)}j`
                                   : isSensor
                                     ? 'Wymiana sensora'
-                                    : 'Wymiana wkłucia';
+                                    : siteKind === 'site_and_reservoir'
+                                      ? 'Wymiana wkłucia i zbiorniczka'
+                                      : siteKind === 'reservoir'
+                                        ? 'Wymiana zbiorniczka'
+                                        : siteKind === 'battery'
+                                          ? 'Wymiana baterii pompy'
+                                          : 'Wymiana wkłucia';
 
                         const nearBg = glucosePoints.find((p) => Math.abs(p.ts - evTs) <= 10 * 60_000);
                         const sparkPoints = isExercise

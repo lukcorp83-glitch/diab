@@ -31,6 +31,7 @@ export interface LogEntry {
     | "bolus"
     | "basal"
     | "site_change"
+    | "insulin_change"
     | "sensor_change"
     | "activity"
     | "note"
