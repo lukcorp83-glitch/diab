@@ -330,18 +330,30 @@ export const MLAnalyzer = {
       const rules = GlikoSenseLearner.getRules();
       const engineModeStr = localStorage.getItem('glikosense_engine_mode');
       const activeEngine = (!engineModeStr || engineModeStr === 'v4_tcn') ? 'v5_ultra' : engineModeStr;
-      const lastTrainTimeStr = localStorage.getItem(`glikosense_last_train_time_${activeEngine}`) || localStorage.getItem('glikosense_last_train_time');
+      const needsUltraReset = activeEngine === 'v5_ultra' && !localStorage.getItem('glikosense_ultra_features_v2');
+      if (needsUltraReset) {
+        try {
+          localStorage.setItem('glikosense_ultra_sessions', '0');
+          localStorage.removeItem('glikosense_last_train_time_v5_ultra');
+          localStorage.removeItem('glikosense_last_train_time');
+          localStorage.setItem('glikosense_ultra_features_v2', '1');
+        } catch {}
+      }
+      const lastTrainTimeStr = needsUltraReset
+        ? '0'
+        : (localStorage.getItem(`glikosense_last_train_time_${activeEngine}`) || localStorage.getItem('glikosense_last_train_time'));
       const datasetSizeStr = localStorage.getItem('glikosense_dataset_size');
 
       worker.postMessage({
         logs,
         force,
         language: i18n.language || 'pl',
-          engineMode: engineModeStr || 'v3_lstm',
+        engineMode: activeEngine,
         mode,
         rules,
         lastTrainTime: lastTrainTimeStr ? parseInt(lastTrainTimeStr, 10) : 0,
-        datasetSizeFromStorage: datasetSizeStr ? parseInt(datasetSizeStr, 10) : 0
+        datasetSizeFromStorage: datasetSizeStr ? parseInt(datasetSizeStr, 10) : 0,
+        resetUltraModel: needsUltraReset,
       });
     }).then((res: any) => {
       _cachedResult = res;

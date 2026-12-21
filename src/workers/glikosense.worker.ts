@@ -221,6 +221,7 @@ export interface GlikoWorkerInput {
     lastTrainTime: number;
     language?: string;
     engineMode?: 'v3_lstm' | 'v5_ultra' | 'v4_tcn';
+    resetUltraModel?: boolean;
 }
 
 function calculateActiveAtTime(targetTime: number, pastLogs: any[], rules: any) {
@@ -393,8 +394,19 @@ let _cachedModelType: string | null = null;
 let isModelLoaded = false;
 
 self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
-  const { logs, force, mode, rules, datasetSizeFromStorage, lastTrainTime, language, engineMode = 'v3_lstm' } = e.data;
+  const { logs, force, mode, rules, datasetSizeFromStorage, lastTrainTime, language, engineMode = 'v3_lstm', resetUltraModel } = e.data;
     if (language) i18n.language = language;
+
+    if (resetUltraModel) {
+      try {
+        await tf.io.removeModel('indexeddb://glikosense-ultra-v2');
+      } catch {}
+      if (_cachedModelType === 'v5_ultra') {
+        _cachedModel = null;
+        _cachedModelType = null;
+        isModelLoaded = false;
+      }
+    }
 
   try {
     if (!logs || logs.length < 3) {
