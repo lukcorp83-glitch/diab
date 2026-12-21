@@ -1690,6 +1690,7 @@ export default function DashboardV2({
                         Woda
                       </span>
                     </div>
+                    {!settings.followerMode && (
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
@@ -1721,6 +1722,7 @@ export default function DashboardV2({
                         250
                       </button>
                     </div>
+                    )}
                   </div>
                   <span className="text-xs font-black dark:text-white tabular-nums truncate">
                     {waterMl} <span className="text-[9px] font-bold text-slate-400">/ 2000 ml</span>
