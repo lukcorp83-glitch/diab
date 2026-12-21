@@ -453,23 +453,39 @@ export default function DashboardV2({
 
       if (ev.type === 'bolus') {
         const linkedCarbs = Number(ev.linkedMeal?.carbs || 0);
-        const matchMeal = linkedCarbs > 0
-          ? null
-          : raw.find((m, j) => j !== i && !usedIds.has(m.id) && m.type === 'meal' && Math.floor(getTs(m.timestamp) / 60_000) === evMin);
+        const matchMeal = raw.find((m, j) => {
+          if (j === i || usedIds.has(m.id) || m.type !== 'meal') return false;
+          const mMin = Math.floor(getTs(m.timestamp) / 60_000);
+          if (linkedCarbs > 0) {
+            const mCarbs = Number(m.value || 0);
+            return Math.abs(mMin - evMin) <= 1 && Math.abs(mCarbs - linkedCarbs) <= Math.max(3, linkedCarbs * 0.15);
+          }
+          return mMin === evMin;
+        });
         if (matchMeal) usedIds.add(matchMeal.id);
         const totalCarbs = linkedCarbs > 0 ? linkedCarbs : (matchMeal ? Number(matchMeal.value || 0) : 0);
         const mealLabel = ev.linkedMeal?.name || matchMeal?.notes || ev.notes;
         grouped.push(totalCarbs > 0 ? { ...ev, pairedCarbs: totalCarbs, pairedBolus: Number(ev.value || 0), mealLabel } : ev);
         usedIds.add(ev.id);
       } else if (ev.type === 'meal') {
-        const matchBolus = raw.find((b, j) => j !== i && !usedIds.has(b.id) && b.type === 'bolus' && Math.floor(getTs(b.timestamp) / 60_000) === evMin && !b.linkedMeal?.carbs);
+        const evCarbs = Number(ev.value || 0);
+        const matchBolus = raw.find((b, j) => {
+          if (j === i || usedIds.has(b.id) || b.type !== 'bolus') return false;
+          const bMin = Math.floor(getTs(b.timestamp) / 60_000);
+          const bLinkedCarbs = Number(b.linkedMeal?.carbs || 0);
+          if (bLinkedCarbs > 0) {
+            return Math.abs(bMin - evMin) <= 1 && Math.abs(bLinkedCarbs - evCarbs) <= Math.max(3, bLinkedCarbs * 0.15);
+          }
+          return bMin === evMin;
+        });
         if (matchBolus) {
           usedIds.add(matchBolus.id);
+          const finalCarbs = Number(matchBolus.linkedMeal?.carbs || 0) > 0 ? Number(matchBolus.linkedMeal?.carbs) : evCarbs;
           grouped.push({
             ...matchBolus,
-            pairedCarbs: Number(ev.value || 0),
+            pairedCarbs: finalCarbs,
             pairedBolus: Number(matchBolus.value || 0),
-            mealLabel: ev.notes || matchBolus.notes,
+            mealLabel: matchBolus.linkedMeal?.name || ev.notes || matchBolus.notes,
           });
         } else {
           grouped.push({ ...ev, mealLabel: ev.notes });
