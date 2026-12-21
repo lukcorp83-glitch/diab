@@ -8,8 +8,9 @@ import { PredictionAccuracyTracker } from '../lib/predictionAccuracyTracker';
 import { getTs, cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { getBasalRateAtTime } from '../lib/nightscoutUtils';
+import GlikoSenseIcon from './GlikoSenseIcon';
 
-import { Plus, Minus, Maximize2, Move, Droplets, Signal, Apple, Syringe, Activity, Zap, Waves } from 'lucide-react';
+import { Plus, Minus, Maximize2, Move, Droplets, Signal, Apple, Syringe, Activity, Zap, Waves, X } from 'lucide-react';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -1923,7 +1924,20 @@ export default function GlucoseChart({
  left: `clamp(105px, ${20 + ((crosshair.data.timestamp - start) / (end - start)) * (containerRef.current?.clientWidth ? containerRef.current.clientWidth - 30 : 300)}px, calc(100% - 95px))`
  }}
  >
- <div className="bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur-xl text-white p-3.5 rounded-[1.75rem] shadow-2xl border-0 min-w-[150px] -translate-x-1/2 text-center space-y-1.5">
+ <div className="pointer-events-auto relative bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur-xl text-white p-3.5 rounded-[1.75rem] shadow-2xl border-0 min-w-[155px] -translate-x-1/2 text-center space-y-1.5">
+ <button
+   type="button"
+   onPointerDown={(e) => e.stopPropagation()}
+   onClick={(e) => {
+     e.stopPropagation();
+     Haptics.light();
+     setCrosshair(null);
+   }}
+   aria-label="Zamknij dymek"
+   className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer"
+ >
+   <X size={12} />
+ </button>
  <div className="text-[10px] font-extrabold text-slate-400 bg-white/5 px-2.5 py-0.5 rounded-full inline-block">
  {new Date(crosshair.data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
  </div>
@@ -1960,8 +1974,7 @@ export default function GlucoseChart({
    if (!matchedRec) return null;
    return (
      <div className="flex items-center justify-center gap-1.5 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/20 text-amber-300">
-       <Zap size={12} className="text-amber-400" />
-       <span className="text-[10px] font-bold">AI:</span>
+       <GlikoSenseIcon size={12} isAnalyzing={false} />
        <span className="text-xs font-black">{matchedRec.predictedBg} mg/dL</span>
        {matchedRec.errorMgDl !== undefined && (
          <span className="text-[9px] font-bold opacity-80">(±{matchedRec.errorMgDl})</span>

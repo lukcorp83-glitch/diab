@@ -14,13 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.15';
+export const CURRENT_VERSION = '7.0.16';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.16",
+    date: "2026-12-21",
+    title: "Czyste GlikoSense Ultra + 3.0, Notatki w Historii i Dymek Wykresu",
+    changes: [
+      "Całkowicie usunięto kod przestarzałego silnika GlikoSense 4.1 (v4_tcn), zostawiając wyłącznie GlikoSense Ultra oraz lekki GlikoSense 3.0",
+      "Naprawiono zapis czasu ostatniego treningu per silnik (storage_update), dzięki czemu sesje Ultra działają niezależnie",
+      "Dodano obsługę notatek (note) i typu insulin_change w Historii, rozróżniono wymiany wkłucia i zbiorniczka w Strumieniu Dnia oraz dodano usuwanie notatek i treningów z poziomu Strumienia Dnia",
+      "Dodano przycisk zamykania (X) w dymku crosshair na wykresie glikemii"
+    ]
+  },
+  {
     version: "7.0.15",
     date: "2026-12-21",
     title: "Pełne Uruchomienie GlikoSense Ultra oraz Szybkie Uzupełnianie Apteczki",
@@ -61,24 +72,23 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Dodano pasek postępu kalibracji oraz poziomu wyuczenia modelu GlikoSense Ultra i zapis wersji silnika w statystykach trafności prognoz",
       "Usunięto koło zębate w GlikoSense i wyciągnięto na wierzch rozwijane menu wyboru modeli z czytelnymi opisami oraz wymaganiami na telefon",
       "Naprawiono przekierowania wszystkich kart w karuzeli na Pulpicie 2.1 (Pompa, Sensor, Wkłucie, Kroki, Bilans, Trening, Leki) do właściwych zakładek"
-    ]
-  },
-  {
-    version: "7.0.11",
-    date: "2026-12-19",
-    title: "Naprawa Nawigacji i Kart Cure, Powrót Strzałka+Domek, Licencje i Gemini 4",
-    changes: [
-      "Naprawiono wszystkie odnośniki z karty Cure (Talerz, Statystyki, Detektyw), usunięto duplikowanie obserwacji tej samej pory posiłku oraz ucinanie tekstu na telefonie",
-      "Zastąpiono szeroki napis «Pulpit» w nagłówku na małych ekranach kompaktową ikoną strzałki i domku, aby nie przesuwać ikony profilu",
-      "Zwiększono widoczność numeru wersji na dole Pulpitu (zarówno w widoku klasycznym, jak i 2.0)",
-      "Przyspieszono test połączenia Gemini 4 (usunięto Timeout_AI na Ping) i podniesiono limit czasu dla czatu oraz asystenta",
-      "Dodano pełny plik THIRD_PARTY_LICENSES.txt (MIT + Apache-2.0) widoczny w repozytorium dzięki wyjątkowi w .gitignore"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.16",
+    date: "2026-12-21",
+    title: "Czyste GlikoSense Ultra + 3.0, Notatki w Historii i Dymek Wykresu",
+    changes: [
+      "Całkowicie usunięto kod przestarzałego silnika GlikoSense 4.1 (v4_tcn), zostawiając wyłącznie GlikoSense Ultra oraz lekki GlikoSense 3.0",
+      "Naprawiono zapis czasu ostatniego treningu per silnik (storage_update), dzięki czemu sesje Ultra działają niezależnie",
+      "Dodano obsługę notatek (note) i typu insulin_change w Historii, rozróżniono wymiany wkłucia i zbiorniczka w Strumieniu Dnia oraz dodano usuwanie notatek i treningów z poziomu Strumienia Dnia",
+      "Dodano przycisk zamykania (X) w dymku crosshair na wykresie glikemii"
+    ]
+  },
+  {
     version: "7.0.15",
     date: "2026-12-21",
     title: "Pełne Uruchomienie GlikoSense Ultra oraz Szybkie Uzupełnianie Apteczki",
@@ -119,18 +129,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Dodano pasek postępu kalibracji oraz poziomu wyuczenia modelu GlikoSense Ultra i zapis wersji silnika w statystykach trafności prognoz",
       "Usunięto koło zębate w GlikoSense i wyciągnięto na wierzch rozwijane menu wyboru modeli z czytelnymi opisami oraz wymaganiami na telefon",
       "Naprawiono przekierowania wszystkich kart w karuzeli na Pulpicie 2.1 (Pompa, Sensor, Wkłucie, Kroki, Bilans, Trening, Leki) do właściwych zakładek"
-    ]
-  },
-  {
-    version: "7.0.11",
-    date: "2026-12-19",
-    title: "Naprawa Nawigacji i Kart Cure, Powrót Strzałka+Domek, Licencje i Gemini 4",
-    changes: [
-      "Naprawiono wszystkie odnośniki z karty Cure (Talerz, Statystyki, Detektyw), usunięto duplikowanie obserwacji tej samej pory posiłku oraz ucinanie tekstu na telefonie",
-      "Zastąpiono szeroki napis «Pulpit» w nagłówku na małych ekranach kompaktową ikoną strzałki i domku, aby nie przesuwać ikony profilu",
-      "Zwiększono widoczność numeru wersji na dole Pulpitu (zarówno w widoku klasycznym, jak i 2.0)",
-      "Przyspieszono test połączenia Gemini 4 (usunięto Timeout_AI na Ping) i podniesiono limit czasu dla czatu oraz asystenta",
-      "Dodano pełny plik THIRD_PARTY_LICENSES.txt (MIT + Apache-2.0) widoczny w repozytorium dzięki wyjątkowi w .gitignore"
     ]
   }
 ];

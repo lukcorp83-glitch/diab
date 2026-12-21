@@ -26,6 +26,7 @@ import {
   Moon,
   StickyNote,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { LogEntry, UserSettings } from '../../types';
 import { cn, getTs, extractInfusionSite, safeJsonParse, getCumulativeAbsorption } from '../../lib/utils';
@@ -1022,9 +1023,9 @@ export default function DashboardV2({
           {/* CZYNNIKI WPŁYWU GLIKOSENSE POD WYKRESEM */}
           {showMLPrediction && glucosePoints.length > 0 && (
             <div className="px-1 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-300 text-[10px] font-black">
-                <Sparkles size={10} />
-                {glikoNextHour ? `AI +1h: ~${glikoNextHour} mg/dL` : 'GlikoSense aktywne'}
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-300 text-[10px] font-black">
+                <GlikoSenseIcon size={11} isAnalyzing={false} />
+                {glikoNextHour ? `+1h: ~${glikoNextHour} mg/dL` : 'GlikoSense'}
               </span>
               {isInsulinMode && iob > 0.05 && (
                 <span className="px-2 py-0.5 rounded-full bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold tabular-nums">
@@ -1936,6 +1937,21 @@ export default function DashboardV2({
                 >
                   <Edit3 size={14} />
                   Edytuj wpis
+                </button>
+              )}
+              {(selectedEvent.type === 'note' || selectedEvent.type === 'activity') && !settings.followerMode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ev = selectedEvent;
+                    Haptics.warning();
+                    window.dispatchEvent(new CustomEvent('localLogDelete', { detail: { id: ev.id, nsId: ev.nsId } }));
+                    setSelectedEvent(null);
+                  }}
+                  className="flex-1 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Trash2 size={14} />
+                  Usuń wpis
                 </button>
               )}
               <button

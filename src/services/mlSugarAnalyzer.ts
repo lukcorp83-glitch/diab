@@ -184,7 +184,13 @@ export const MLAnalyzer = {
     },
 
   analyzeData(logs: any[], force: boolean = false, mode: 'quick' | 'full' = 'full'): Promise<any> {
-    const currentEngine = typeof window !== 'undefined' ? localStorage.getItem('glikosense_engine_mode') || 'v3_lstm' : 'v3_lstm';
+    let currentEngine = typeof window !== 'undefined' ? localStorage.getItem('glikosense_engine_mode') || 'v5_ultra' : 'v5_ultra';
+    if (currentEngine === 'v4_tcn') {
+      currentEngine = 'v5_ultra';
+      if (typeof window !== 'undefined') {
+        try { localStorage.setItem('glikosense_engine_mode', 'v5_ultra'); } catch {}
+      }
+    }
     const logsFingerprint = logs && logs.length > 0 
       ? `gliko-${currentEngine}-${mode}-${i18n.language}-${logs.length}-${logs[0].timestamp || logs[0].createdAt}` 
       : `empty-${currentEngine}-${i18n.language}`;
@@ -322,9 +328,10 @@ export const MLAnalyzer = {
       };
 
       const rules = GlikoSenseLearner.getRules();
-      const lastTrainTimeStr = localStorage.getItem('glikosense_last_train_time');
+      const engineModeStr = localStorage.getItem('glikosense_engine_mode');
+      const activeEngine = (!engineModeStr || engineModeStr === 'v4_tcn') ? 'v5_ultra' : engineModeStr;
+      const lastTrainTimeStr = localStorage.getItem(`glikosense_last_train_time_${activeEngine}`) || localStorage.getItem('glikosense_last_train_time');
       const datasetSizeStr = localStorage.getItem('glikosense_dataset_size');
-        const engineModeStr = localStorage.getItem('glikosense_engine_mode');
 
       worker.postMessage({
         logs,

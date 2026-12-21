@@ -36,12 +36,18 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  const logs = useLogsStore((state) => state.logs);
  const { t } = useTranslation();
  const glassmorphismEnabled = settings?.glassmorphismEnabled || false;
-  const [engineMode, setEngineMode] = useState(() => typeof window !== 'undefined' ? localStorage.getItem('glikosense_engine_mode') || 'v3_lstm' : 'v3_lstm');
+  const [engineMode, setEngineMode] = useState(() => {
+    if (typeof window === 'undefined') return 'v5_ultra';
+    const saved = localStorage.getItem('glikosense_engine_mode');
+    if (!saved || saved === 'v4_tcn') {
+      try { localStorage.setItem('glikosense_engine_mode', 'v5_ultra'); } catch {}
+      return 'v5_ultra';
+    }
+    return saved;
+  });
   const [autoTuningEnabled, setAutoTuningEnabled] = useState(() => typeof window !== 'undefined' ? localStorage.getItem('glikosense_autotuning') === 'true' : false);
   const [autoTunerResult, setAutoTunerResult] = useState<AutoTunerResult | null>(null);
-  const glikoName = engineMode === 'v5_ultra'
-    ? 'GlikoSense Ultra'
-    : (engineMode === 'v4_tcn' ? 'GlikoSense 4.1' : 'GlikoSense 3.0');
+  const glikoName = engineMode === 'v5_ultra' ? 'GlikoSense Ultra' : 'GlikoSense 3.0';
   const [showEngineMenu, setShowEngineMenu] = useState(false);
  const [isAnalyzing, setIsAnalyzing] = useState(false);
  const [error, setError] = useState<string | null>(null);
@@ -810,7 +816,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
    >
      <div className="flex items-center gap-2.5 min-w-0">
        <span className="text-base shrink-0">
-         {engineMode === 'v5_ultra' ? '⚡' : engineMode === 'v4_tcn' ? '🚀' : '🧠'}
+         {engineMode === 'v5_ultra' ? '⚡' : '🧠'}
        </span>
        <div className="flex flex-col min-w-0">
          <div className="flex items-center gap-2 flex-wrap">
@@ -826,9 +832,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
          <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">
            {engineMode === 'v5_ultra'
              ? t('ml.ultra_short', { defaultValue: 'Okno 6h • Wytrenowany na dużej ilości danych i stale dopasowywany do Ciebie' })
-             : engineMode === 'v4_tcn'
-               ? t('ml.tcn_short', { defaultValue: 'Okno 3h • Dokładniejsza analiza trendów oraz tłuszczów i białek' })
-               : t('ml.lstm_short', { defaultValue: 'Okno 30m • Najlżejszy i najszybszy na starsze telefony' })}
+             : t('ml.lstm_short', { defaultValue: 'Okno 30m • Najlżejszy i najszybszy na starsze telefony' })}
          </span>
        </div>
      </div>
@@ -859,14 +863,6 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                reqs: t('ml.ultra_reqs', { defaultValue: 'Wymagania na telefonie: Średnie/Wyższe • Nowszy telefon (min. 3 GB RAM) • Odblokowanie po zebraniu 300 odczytów CGM.' }),
              },
              {
-               id: 'v4_tcn',
-               icon: '🚀',
-               name: 'GlikoSense 4.1 Pro',
-               badge: t('ml.tcn_badge', { defaultValue: 'PRO • 3H' }),
-               desc: t('ml.tcn_desc', { defaultValue: 'Rozszerzony model analizujący ostatnie 3 godziny wykresu. Lepiej wyłapuje zmiany tempa glikemii oraz późniejszy wpływ białek i tłuszczów po posiłku, z ochroną przed nierealnymi skokami.' }),
-               reqs: t('ml.tcn_reqs', { defaultValue: 'Wymagania na telefonie: Średnie • min. 3 GB RAM • Wymaga ok. 150 odczytów CGM.' }),
-             },
-             {
                id: 'v3_lstm',
                icon: '🧠',
                name: 'GlikoSense 3.0 Klasyczny',
@@ -894,9 +890,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                    toast.success(
                      opt.id === 'v5_ultra'
                        ? t('ml.switched_ultra', { defaultValue: 'Przełączono na GlikoSense Ultra' })
-                       : opt.id === 'v4_tcn'
-                         ? t('auto.przelaczono_na_silnik_tcn', { defaultValue: 'Przełączono na GlikoSense 4.1 Pro' })
-                         : t('auto.przelaczono_na_silnik_lstm', { defaultValue: 'Przełączono na GlikoSense 3.0 Klasyczny' })
+                       : t('auto.przelaczono_na_silnik_lstm', { defaultValue: 'Przełączono na GlikoSense 3.0 Klasyczny' })
                    );
                    if (typeof window !== 'undefined') window.dispatchEvent(new Event('storage'));
                    setTimeout(() => runML(true), 50);

@@ -24,6 +24,7 @@ import {
  AlertTriangle,
  Search,
  X,
+ StickyNote,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import SwipeableItem from "./SwipeableItem";
@@ -87,13 +88,14 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
 
     const baseFiltered = (logs || []).filter((log) => {
       if (listFilter === "glucose" && log.type !== "glucose") return false;
-      if (listFilter === "equipment" && log.type !== "site_change" && log.type !== "sensor_change") return false;
+      if (listFilter === "equipment" && log.type !== "site_change" && log.type !== "insulin_change" && log.type !== "sensor_change") return false;
       if (listFilter === "treatment") {
         const isTreatment =
           log.type === "bolus" ||
           (log.type as any) === "insulin" ||
           log.type === "meal" ||
           log.type === "site_change" ||
+          log.type === "insulin_change" ||
           log.type === "sensor_change";
         if (!isTreatment) return false;
       }
@@ -510,7 +512,10 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   ? "bg-indigo-500/12 text-indigo-500"
   : log.type === "meal"
   ? "bg-amber-500/12 text-amber-500"
+  : log.type === "note"
+  ? "bg-violet-500/12 text-violet-500"
   : log.type === "site_change" ||
+  log.type === "insulin_change" ||
   log.type === "sensor_change"
   ? "bg-teal-500/12 text-teal-500"
   : "bg-accent-500/12 text-accent-500",
@@ -522,7 +527,10 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   {log.type === "meal" && (
   <Utensils size={18} strokeWidth={2.5} />
   )}
-  {log.type === "site_change" && (
+  {log.type === "note" && (
+  <StickyNote size={18} strokeWidth={2.5} />
+  )}
+  {(log.type === "site_change" || log.type === "insulin_change") && (
   <Droplets size={18} strokeWidth={2.5} />
   )}
   {log.type === "sensor_change" && (
@@ -558,6 +566,8 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
       : log.type === "activity"
       ? log.value
       : log.type === "site_change" ||
+      log.type === "insulin_change" ||
+      log.type === "note" ||
       log.type === "sensor_change"
       ? ""
       : Number(log.value.toFixed(2))
@@ -567,8 +577,12 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
       : log.value}
       {log.type === "sensor_change"
       ? "Wymiana sensora"
+      : log.type === "insulin_change"
+      ? log.notes || "Wymiana zbiorniczka"
       : log.type === "site_change"
       ? log.notes || "Wymiana wkłucia"
+      : log.type === "note"
+      ? log.notes || "Notatka"
       : log.type === "glucose"
       ? " mg/dL"
       : log.type === "meal"

@@ -220,7 +220,7 @@ export interface GlikoWorkerInput {
     datasetSizeFromStorage: number;
     lastTrainTime: number;
     language?: string;
-    engineMode?: 'v3_lstm' | 'v4_tcn' | 'v5_ultra';
+    engineMode?: 'v3_lstm' | 'v5_ultra' | 'v4_tcn';
 }
 
 function calculateActiveAtTime(targetTime: number, pastLogs: any[], rules: any) {
@@ -431,17 +431,14 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     
     const glucoseCount = glucoseLogsOrig.length;
     const totalGlucoseCount = logs.filter(l => l.type === 'glucose' || l.bg).length;
-    const isColdStartGuardrail =
-      (engineMode === 'v4_tcn' && totalGlucoseCount < 150) ||
-      (engineMode === 'v5_ultra' && totalGlucoseCount < 300);
-    const activeTopology: 'v3_lstm' | 'v4_tcn' | 'v5_ultra' = isColdStartGuardrail
-      ? (engineMode === 'v5_ultra' && totalGlucoseCount >= 150 ? 'v4_tcn' : 'v3_lstm')
-      : (engineMode as 'v3_lstm' | 'v4_tcn' | 'v5_ultra');
-    const engineStatus = engineMode === 'v5_ultra'
+    const requestedEngine = engineMode === 'v4_tcn' ? 'v5_ultra' : engineMode;
+    const isColdStartGuardrail = requestedEngine === 'v5_ultra' && totalGlucoseCount < 300;
+    const activeTopology: 'v3_lstm' | 'v5_ultra' = isColdStartGuardrail
+      ? 'v3_lstm'
+      : (requestedEngine as 'v3_lstm' | 'v5_ultra');
+    const engineStatus = requestedEngine === 'v5_ultra'
       ? (isColdStartGuardrail ? 'ultra_calibrating' : 'ready_ultra')
-      : engineMode === 'v4_tcn'
-        ? (isColdStartGuardrail ? 'hybrid_guardrail' : 'ready_tcn')
-        : 'classic_lstm';
+      : 'classic_lstm';
     
     // HEURISTIC INSIGHTS
     let insights: string[] = [];
@@ -543,7 +540,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         mealPatterns[mealName].totalMaxBg = (mealPatterns[mealName].totalMaxBg || 0) + maxBg;
         if (maxBg > 180) mealPatterns[mealName].spikes++;
         
-        if (activeTopology === 'v4_tcn') {
+        if (activeTopology === 'v5_ultra') {
             const mealEnd = mealTime + 4 * 60 * 60 * 1000;
             const postBoluses = allBoluses.filter(b => {
                 const bt = b.timestamp || new Date(b.createdAt).getTime();
@@ -579,15 +576,15 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             ? `🧠 From my 14-day observations: meals like: ${mealNames} repeated with higher sugar levels afterwards. You might consider an earlier bolus here.`
             : `🧠 Z moich obserwacji z 14 dni: pozycje takie jak: ${mealNames} powtarzały się z wyższymi poziomami cukru potem. Możesz tu rozważyć wcześniejszy bolus.`;
         
-        if (activeTopology === 'v4_tcn') {
+        if (activeTopology === 'v5_ultra') {
             const [wName, wStats] = problematicMeals[0];
             const avgCorrections = Math.round((wStats.totalCorrections! / wStats.count) * 10) / 10;
             const avgReturnTime = Math.round(wStats.totalReturnTime! / wStats.count);
             if (avgCorrections > 0 || avgReturnTime > 0) {
                 if (isEn) {
-                    insightMsg += ` TCN Pro detected that after "${wName}" you add an average of ${avgCorrections} correction(s), and sugar returns to normal (140) after approx. ${avgReturnTime > 0 ? avgReturnTime + ' min' : 'a long time'}.`;
+                    insightMsg += ` GlikoSense Ultra detected that after "${wName}" you add an average of ${avgCorrections} correction(s), and sugar returns to normal (140) after approx. ${avgReturnTime > 0 ? avgReturnTime + ' min' : 'a long time'}.`;
                 } else {
-                    insightMsg += ` TCN Pro wykryło, że po "${wName}" dokładasz średnio ${avgCorrections} korekt(y), a cukier wraca do normy (140) po ok. ${avgReturnTime > 0 ? avgReturnTime + ' min' : 'długim czasie'}.`;
+                    insightMsg += ` GlikoSense Ultra wykryło, że po "${wName}" dokładasz średnio ${avgCorrections} korekt(y), a cukier wraca do normy (140) po ok. ${avgReturnTime > 0 ? avgReturnTime + ' min' : 'długim czasie'}.`;
                 }
             }
         }
@@ -748,7 +745,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const treatmentLogs = sorted.filter(l => l.type === 'meal' || l.type === 'bolus' || l.type === 'insulin');
 
     // BASAL-TEST (Nocny asystent bazy)
-    if (activeTopology === 'v4_tcn' && resampledGlucose.length > 50) {
+    if (activeTopology === 'v5_ultra' && resampledGlucose.length > 50) {
       const isEn = i18n.language && i18n.language.startsWith('en');
       let nightDriftCount = 0;
       let totalNightDrift = 0;
@@ -867,7 +864,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     }
     
     const isUltra = activeTopology === 'v5_ultra';
-    const isTcnOrUltra = activeTopology === 'v4_tcn' || isUltra;
+    const isTcnOrUltra = isUltra;
     const featureDim = isUltra ? 12 : 20;
 
     // GlikoSense Ultra: buduje dokładnie te same 12 cech i wygładzenie EMA co model z Colaba (okno 6h = 72 kroki)
@@ -957,7 +954,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     }
 
     let treatmentIdx = 0;
-    const sequenceLength = isUltra ? 72 : (activeTopology === 'v4_tcn' ? 36 : 6);
+    const sequenceLength = isUltra ? 72 : 6;
 
     const temps = new Float32Array(resampledGlucose.length);
     let lastTemp = 20;
@@ -1069,8 +1066,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     let model: tf.LayersModel;
     const dbModelPath = isUltra
       ? 'indexeddb://glikosense-ultra-v2'
-      : (activeTopology === 'v4_tcn' ? 'indexeddb://glikosense-tcn-v4-pro-1' : 'indexeddb://glikosense-lstm-v5-pro');
-    const compileLr = isUltra ? 0.0003 : (activeTopology === 'v4_tcn' ? 0.001 : 0.005);
+      : 'indexeddb://glikosense-lstm-v5-pro';
+    const compileLr = isUltra ? 0.0003 : 0.005;
     try {
         if (_cachedModel && _cachedModelType === activeTopology) {
             model = _cachedModel;
@@ -1121,33 +1118,18 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
                 model.compile({ optimizer: tf.train.adam(0.0005), loss: tf.losses.huberLoss });
             } else {
                 model = tf.sequential();
-                if (activeTopology === 'v4_tcn') {
-                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu', inputShape: [36, 20] }));
-                (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
-                
-                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu' }));
-                (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
-                
-                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu' }));
-                
-                (model as tf.Sequential).add(tf.layers.flatten());
-                (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
-                (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
-                model.compile({ optimizer: tf.train.adam(0.001), loss: tf.losses.huberLoss });
-            } else {
                 (model as tf.Sequential).add(tf.layers.lstm({ units: 32, inputShape: [6, 20], returnSequences: false }));
                 (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
                 (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
                 model.compile({ optimizer: tf.train.adam(0.005), loss: tf.losses.huberLoss });
-            }
             }
             _cachedModel = model;
             _cachedModelType = activeTopology;
 
             if (!isUltra) {
                 try {
-                    const syntheticData = generateSyntheticPhysiologyLSTM(activeTopology === 'v4_tcn' ? 36 : 6);
-                    const synInputsTensor = tf.tensor3d(syntheticData.map(d => d.inputs), [syntheticData.length, activeTopology === 'v4_tcn' ? 36 : 6, 20]);
+                    const syntheticData = generateSyntheticPhysiologyLSTM(6);
+                    const synInputsTensor = tf.tensor3d(syntheticData.map(d => d.inputs), [syntheticData.length, 6, 20]);
                     const synOutputsTensor = tf.tensor2d(syntheticData.map(d => d.output));
                     await model.fit(synInputsTensor, synOutputsTensor, { epochs: mode === 'quick' ? 1 : 2, shuffle: true, verbose: 0 });
                     synInputsTensor.dispose();
@@ -1216,19 +1198,10 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
                     model.compile({ optimizer: tf.train.adam(0.0005), loss: tf.losses.huberLoss });
                 } else {
                     model = tf.sequential();
-                    if (activeTopology === 'v4_tcn') {
-                    (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu', inputShape: [36, 20] }));
-                    (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
-                    (model as tf.Sequential).add(tf.layers.flatten());
-                    (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' }));
-                    (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
-                    model.compile({ optimizer: tf.train.adam(0.001), loss: tf.losses.huberLoss });
-                } else {
                     (model as tf.Sequential).add(tf.layers.lstm({ units: 32, inputShape: [6, 20], returnSequences: false }));
                     (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
                     (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
                     model.compile({ optimizer: tf.train.adam(0.005), loss: tf.losses.huberLoss });
-                }
                 }
                 await model.fit(inputsTensor, outputTensor, { epochs: mode === 'quick' ? 1 : 3, shuffle: true, verbose: 0 });
                 _cachedModel = model;
@@ -1241,7 +1214,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         inputsTensor.dispose(); outputTensor.dispose();
         didTrain = true;
         
-        self.postMessage({ type: 'storage_update', payload: { key: 'glikosense_last_train_time', value: Date.now().toString() } });
+        self.postMessage({ type: 'storage_update', key: `glikosense_last_train_time_${engineMode}`, value: Date.now().toString() });
+        self.postMessage({ type: 'storage_update', key: 'glikosense_last_train_time', value: Date.now().toString() });
         if (mode === 'full') {
           const nextHoldoutMae = measureHoldoutMae();
           const shouldSaveWeights = prevHoldoutMae === null || nextHoldoutMae === null || nextHoldoutMae <= prevHoldoutMae * 1.05;
@@ -1327,7 +1301,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         }
       }
     } else {
-    const predSeqLen = activeTopology === 'v4_tcn' ? 36 : 6;
+    const predSeqLen = 6;
     for(let step = predSeqLen - 1; step >= 0; step--) {
       const idx = resampledGlucose.length - 1 - step;
       if (idx >= 0) {
@@ -1639,11 +1613,9 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const accuracyPhrases = [
         i18n.t('auto.oparlem_sie_o_moje_doswia', { defaultValue: "🧠 Oparłem się o moje doświadczenie z Twoich ostatnich dni. Mój margines błędu to około {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl))),
         i18n.t('auto.wciaz_zbieram_dane_moje_o', { defaultValue: "🧠 Wciąż zbieram dane. Moje odchylenie na tę chwilę to ok. {{0}} mg/dL. Im więcej danych, tym mniejszy błąd.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl))),
-        (activeTopology === 'v5_ultra' || engineMode === 'v5_ultra')
+        (activeTopology === 'v5_ultra' || requestedEngine === 'v5_ultra')
           ? i18n.t('auto.przeanalizowalem_twoje_wy_ultra', { defaultValue: "🧠 Przeanalizowałem Twoje wykresy używając silnika GlikoSense Ultra. Błąd w przewidywaniach to {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl)))
-          : (activeTopology === 'v4_tcn' || engineMode === 'v4_tcn')
-            ? i18n.t('auto.przeanalizowalem_twoje_wy_tcn', { defaultValue: "🧠 Przeanalizowałem Twoje wykresy używając silnika TCN Pro (GlikoSense 4.1). Błąd w przewidywaniach to {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl)))
-            : i18n.t('auto.przeanalizowalem_twoje_wy', { defaultValue: "🧠 Przeanalizowałem Twoje wykresy używając silnika LSTM (GlikoSense 3.0). Błąd w przewidywaniach to {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl)))
+          : i18n.t('auto.przeanalizowalem_twoje_wy', { defaultValue: "🧠 Przeanalizowałem Twoje wykresy używając silnika LSTM (GlikoSense 3.0). Błąd w przewidywaniach to {{0}} mg/dL.", var0: Math.round(avgErrorInMgDl) }).replace('{{0}}', String(Math.round(avgErrorInMgDl)))
     ];
     insights.push(accuracyPhrases[Math.floor(Math.random() * accuracyPhrases.length)]);
 
