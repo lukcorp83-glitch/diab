@@ -75,6 +75,9 @@ const MODE_ICON_MAP: Record<CureFocusMode, React.ReactNode> = {
   weekly_trend: <TrendingUp size={15} className="text-emerald-500" />,
   review_14d: <BarChart2 size={15} className="text-indigo-500" />,
   forecast_watch: <TrendingUp size={15} className="text-sky-500" />,
+  site_wear_comparison: <Wrench size={15} className="text-teal-500" />,
+  today_vs_baseline: <TrendingUp size={15} className="text-emerald-500" />,
+  meal_time_comparison: <Utensils size={15} className="text-amber-500" />,
   calm: <Sparkles size={14} className="text-emerald-500" />,
 };
 
@@ -136,7 +139,7 @@ export default function CureNowCard({
           nutriProfile,
           forecast,
         },
-        4
+        3
       ),
     [logs, settings, currentGlucose, trendText, iob, cob, lang, sensorRemainingMs, infusionRemainingMs, weights, snoozedModes, nutriProfile, forecast]
   );

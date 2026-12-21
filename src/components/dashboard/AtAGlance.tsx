@@ -27,6 +27,7 @@ import { voiceReadoutService } from '../../services/voiceReadoutService';
 import { recordMedicationTaken } from '../../lib/medicationManager';
 import { LogEntry, UserSettings } from '../../types';
 import { cn } from '../../lib/utils';
+import { useAppStore } from '../../stores/useAppStore';
 
 interface AtAGlanceProps {
   userSettings?: UserSettings;
@@ -38,7 +39,17 @@ interface AtAGlanceProps {
 }
 
 export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMode = true, pumpStatus, onOpenBedsideClock }: AtAGlanceProps) {
-  const { t, i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
+  const openProfileSection = (category: string, devicesSubtab?: 'changes' | 'inventory') => {
+    Haptics.light();
+    if (devicesSubtab) {
+      try { sessionStorage.setItem('gliko_devices_subtab', devicesSubtab); } catch {}
+    }
+    useAppStore.getState().setProfileCategory(category);
+    useAppStore.getState().setInitialAction(category);
+    window.dispatchEvent(new CustomEvent('openProfileCategory', { detail: category }));
+    setTab('profile');
+  };
   const [preBolusState, setPreBolusState] = useState<PreBolusTimerState>(() => getPreBolusTimerState());
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [activeIndex, setActiveIndex] = useState(0);
@@ -280,7 +291,7 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
         icon: <Signal size={16} className="text-amber-500 shrink-0" />,
         title: t('at_a_glance.sensor_expiry_title', { defaultValue: 'Harmonogram: sensor za {{hours}} godz.', hours: equipmentStatus.sensorHoursLeft }),
         desc: t('at_a_glance.sensor_expiry_desc', { defaultValue: 'Zbliża się zaplanowany w profilu czas wymiany sensora' }),
-        action: () => setTab('profile'),
+        action: () => openProfileSection('devices', 'changes'),
         badge: `${equipmentStatus.sensorHoursLeft}h`,
         badgeColor: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20'
       });
@@ -292,10 +303,27 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
         icon: <Droplets size={16} className="text-teal-500 shrink-0" />,
         title: t('at_a_glance.cannula_expiry_title', { defaultValue: 'Harmonogram: wkłucie za {{hours}} godz.', hours: equipmentStatus.cannulaHoursLeft }),
         desc: t('at_a_glance.cannula_expiry_desc', { defaultValue: 'Zbliża się zaplanowany w profilu czas rotacji wkłucia' }),
-        action: () => setTab('profile'),
+        action: () => openProfileSection('devices', 'changes'),
         badge: `${equipmentStatus.cannulaHoursLeft}h`,
         badgeColor: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/20'
       });
+    }
+
+    // 4b. Brak świeżego odczytu CGM (>= 25 min)
+    if (latestGlucose) {
+      const latestTs = latestGlucose.timestamp || new Date(latestGlucose.createdAt).getTime();
+      const ageMin = Math.floor((Date.now() - latestTs) / 60000);
+      if (Number.isFinite(ageMin) && ageMin >= 25 && ageMin < 24 * 60) {
+        items.push({
+          id: 'stale_cgm',
+          icon: <Signal size={16} className="text-amber-500 shrink-0 animate-pulse" />,
+          title: t('at_a_glance.stale_cgm_title', { defaultValue: 'Brak nowych odczytów od {{min}} min', min: ageMin }),
+          desc: t('at_a_glance.stale_cgm_desc', { defaultValue: 'Sprawdź połączenie sensora lub synchronizację Nightscout / xDrip+' }),
+          action: () => openProfileSection('integrations'),
+          badge: `${ageMin}m`,
+          badgeColor: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+        });
+      }
     }
 
     // 5. Standardowe zbliżające się zakończenie zlecenia (od 8 do 30 dni)
@@ -312,16 +340,34 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
           desc: userSettings.reimbursementNotes
             ? `${userSettings.reimbursementNotes} • ${t('at_a_glance.reimbursement_check_desc', { defaultValue: 'Warto zaplanować odnowienie zlecenia' })}`
             : t('at_a_glance.reimbursement_check_desc', { defaultValue: 'Zbliża się koniec okresu zlecenia na zaopatrzenie' }),
-          action: () => setTab('profile'),
+          action: () => openProfileSection('inventory'),
           badge: `${diffDays}d`,
           badgeColor: 'bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 border-indigo-500/30'
         });
       }
     }
 
-    // Dodatkowo: sprawdzenie poszczególnych pozycji sprzętu w apteczce ze zleceniem
+    // Dodatkowo: sprawdzenie poszczególnych pozycji sprzętu w apteczce ze zleceniem oraz datą ważności
     if (userSettings?.inventory && userSettings.inventory.length > 0) {
       for (const invItem of userSettings.inventory) {
+        if (invItem.expiryDate && Number(invItem.quantity || 0) > 0) {
+          const expDays = Math.ceil((new Date(invItem.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+          if (Number.isFinite(expDays) && expDays <= 30) {
+            items.push({
+              id: `inv_expiry_${invItem.id}`,
+              icon: <Calendar size={16} className={expDays <= 7 ? 'text-rose-500 shrink-0' : 'text-amber-500 shrink-0'} />,
+              title: expDays > 0
+                ? `${invItem.name}: termin za ${expDays}d`
+                : `${invItem.name}: upłynął termin ważności`,
+              desc: t('at_a_glance.inv_expiry_desc', { defaultValue: 'Sprawdź datę ważności pozycji w swojej apteczce' }),
+              action: () => openProfileSection('inventory'),
+              badge: expDays > 0 ? `${expDays}d` : '!',
+              badgeColor: expDays <= 7
+                ? 'bg-rose-500/15 text-rose-500 dark:text-rose-400 border-rose-500/30'
+                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+            });
+          }
+        }
         if (invItem.isReimbursed && invItem.reimbursementEndDate) {
           const itemDiffDays = Math.ceil((new Date(invItem.reimbursementEndDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
           if (itemDiffDays <= 30) {
@@ -332,7 +378,7 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
                 ? `${invItem.name}: ${t('at_a_glance.reimbursement_item_days', { defaultValue: 'zlecenie za {{days}}d', days: itemDiffDays })}`
                 : `${invItem.name}: ${t('at_a_glance.reimbursement_expired', { defaultValue: 'zlecenie wygasło' })}`,
               desc: t('at_a_glance.reimbursement_item_desc', { defaultValue: 'Zaplanuj wizytę lub kontakt w sprawie nowego zlecenia' }),
-              action: () => setTab('profile'),
+              action: () => openProfileSection('inventory'),
               badge: itemDiffDays > 0 ? `${itemDiffDays}d` : '!',
               badgeColor: itemDiffDays <= 7
                 ? 'bg-rose-500/15 text-rose-500 dark:text-rose-400 border-rose-500/30'

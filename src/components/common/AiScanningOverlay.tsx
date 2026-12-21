@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, Camera, Utensils, BookOpen, Tag, X } from 'lucide-react';
+import { Sparkles, Camera, Utensils, BookOpen, Tag, X, ChevronDown, ChevronUp, CheckCircle2 } from 'lucide-react';
 import CureIcon from '../CureIcon';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../stores/useAppStore';
@@ -63,18 +63,24 @@ export default function AiScanningOverlay() {
   const { t } = useTranslation();
   const aiScanState = useAppStore((state) => state.aiScanState);
   const stopAiScan = useAppStore((state) => state.stopAiScan);
+  const setAiScanMinimized = useAppStore((state) => state.setAiScanMinimized);
 
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const {
     isScanning,
+    isMinimized = false,
+    isCompleted = false,
     title,
     subtitle,
+    completionTitle,
+    completionSubtitle,
     mode = 'general',
     imagePreview,
     statusMessages,
-    onCancel
+    onCancel,
+    onOpenResult
   } = aiScanState;
 
   // Pobierz listę kroków dla bieżącego trybu
@@ -116,6 +122,29 @@ export default function AiScanningOverlay() {
     stopAiScan();
   };
 
+  const handleOpenCompleted = () => {
+    Haptics.medium();
+    const openFn = onOpenResult;
+    stopAiScan();
+    if (openFn) {
+      openFn();
+    }
+  };
+
+  const handleMinimize = () => {
+    Haptics.light();
+    setAiScanMinimized(true);
+  };
+
+  const handleExpandOrOpen = () => {
+    if (isCompleted) {
+      handleOpenCompleted();
+    } else {
+      Haptics.light();
+      setAiScanMinimized(false);
+    }
+  };
+
   const getModeIcon = () => {
     switch (mode) {
       case 'plate':
@@ -144,22 +173,130 @@ export default function AiScanningOverlay() {
     ? t('camera.scanning_food_title', { defaultValue: 'Identyfikacja produktu' })
     : t('camera.scanning_title', { defaultValue: 'Skanowanie wizyjne AI' });
 
+  if (isMinimized) {
+    return createPortal(
+      <div className="fixed inset-x-0 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom,0px)+5.2rem))] z-[9999] flex justify-center px-3 pointer-events-none select-none">
+        <motion.div
+          drag="y"
+          dragConstraints={{ top: -80, bottom: 0 }}
+          dragElastic={0.25}
+          onDragEnd={(_e, info) => {
+            if (info.offset.y < -28 || info.velocity.y < -220) {
+              handleExpandOrOpen();
+            }
+          }}
+          initial={{ y: 40, opacity: 0, scale: 0.96 }}
+          animate={
+            isCompleted
+              ? {
+                  y: [0, -6, 2, -4, 0],
+                  opacity: 1,
+                  scale: 1,
+                  transition: {
+                    y: { repeat: Infinity, repeatDelay: 1.7, duration: 0.55, ease: 'easeInOut' },
+                    opacity: { duration: 0.2 },
+                    scale: { duration: 0.2 }
+                  }
+                }
+              : { y: 0, opacity: 1, scale: 1 }
+          }
+          onClick={handleExpandOrOpen}
+          className={`pointer-events-auto w-full max-w-md rounded-2xl px-3.5 py-2.5 backdrop-blur-xl shadow-2xl border flex items-center gap-3 cursor-grab active:cursor-grabbing touch-none ${
+            isCompleted
+              ? 'bg-slate-900/95 border-emerald-400/55 shadow-[0_10px_30px_rgba(16,185,129,0.32)]'
+              : 'bg-slate-900/95 border-cyan-500/30 shadow-[0_10px_28px_rgba(6,182,212,0.2)]'
+          }`}
+        >
+          {/* Mini podgląd lub ikona */}
+          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-slate-950 border border-white/10 shrink-0 flex items-center justify-center">
+            {imagePreview ? (
+              <img src={imagePreview} alt="Scan" className="w-full h-full object-cover" />
+            ) : (
+              <CureIcon size={18} isActive />
+            )}
+            {isCompleted && (
+              <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow">
+                <CheckCircle2 size={11} />
+              </span>
+            )}
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5">
+              <CureIcon size={12} isActive />
+              <span className={`text-[10px] font-black uppercase tracking-wider ${isCompleted ? 'text-emerald-400' : 'text-cyan-400'}`}>
+                {isCompleted
+                  ? (completionTitle || t('camera.results_ready', { defaultValue: 'Wyniki Cure AI gotowe' }))
+                  : (title || defaultTitle)}
+              </span>
+            </div>
+            <p className="text-xs font-semibold text-slate-200 truncate mt-0.5">
+              {isCompleted
+                ? (completionSubtitle || t('camera.pull_up_results', { defaultValue: 'Pociągnij w górę, aby otworzyć wyniki' }))
+                : stepText}
+            </p>
+            {!isCompleted && (
+              <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-1.5">
+                <motion.div
+                  className="h-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-indigo-500 rounded-full"
+                  animate={{ x: ['-100%', '100%'] }}
+                  transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <span className={`p-1.5 rounded-xl ${isCompleted ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-cyan-300'}`}>
+              <ChevronUp size={16} />
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCancel();
+              }}
+              className="p-1.5 rounded-xl text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 transition-colors cursor-pointer"
+              aria-label={t('camera.btn_cancel', { defaultValue: 'Anuluj' })}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </motion.div>
+      </div>,
+      document.body
+    );
+  }
+
   return createPortal(
     <AnimatePresence>
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-xl select-none">
+      <div className="fixed inset-0 z-[9999] flex items-end justify-center p-3 pb-[max(1rem,env(safe-area-inset-bottom,0px))] bg-slate-950/75 backdrop-blur-md select-none">
         {/* Tło z ambient glow */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-1/4 left-1/2 -translate-x-1/2 translate-y-1/2 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute bottom-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl animate-pulse" />
         </div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 12 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
-          className="relative w-full max-w-md bg-slate-900/95 border border-cyan-500/25 rounded-[2rem] p-5 shadow-[0_0_40px_rgba(6,182,212,0.18)] flex flex-col overflow-hidden"
+          drag="y"
+          dragConstraints={{ top: 0, bottom: 240 }}
+          dragElastic={{ top: 0.05, bottom: 0.45 }}
+          onDragEnd={(_e, info) => {
+            if (info.offset.y > 70 || info.velocity.y > 350) {
+              handleMinimize();
+            }
+          }}
+          initial={{ opacity: 0, y: 80, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 80, scale: 0.96 }}
+          transition={{ type: 'spring', damping: 30, stiffness: 360 }}
+          className="relative w-full max-w-md bg-slate-900/95 border border-cyan-500/25 rounded-[2rem] p-5 pt-3 shadow-[0_0_40px_rgba(6,182,212,0.22)] flex flex-col overflow-hidden touch-pan-x"
         >
+          {/* Uchwyt do ściągnięcia w dół */}
+          <div className="w-full flex justify-center pb-3 cursor-grab active:cursor-grabbing" onClick={handleMinimize}>
+            <div className="w-12 h-1.5 rounded-full bg-slate-700/90" />
+          </div>
+
           {/* Górna belka / Odznaka Cure AI */}
           <div className="flex items-center justify-between w-full mb-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-bold tracking-wide">
@@ -167,13 +304,24 @@ export default function AiScanningOverlay() {
               <span>CURE VISION AI</span>
             </div>
 
-            <button
-              onClick={handleCancel}
-              className="p-1.5 rounded-full text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
-              title={t('camera.btn_cancel', { defaultValue: 'Anuluj' })}
-            >
-              <X size={15} />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleMinimize}
+                className="p-1.5 rounded-full text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
+                title={t('camera.btn_minimize', { defaultValue: 'Zjedź w dół (szukaj w tle)' })}
+              >
+                <ChevronDown size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="p-1.5 rounded-full text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
+                title={t('camera.btn_cancel', { defaultValue: 'Anuluj' })}
+              >
+                <X size={15} />
+              </button>
+            </div>
           </div>
 
           {/* Układ animowany: najpierw kółko na środku, potem przesunięcie do boku i wejście informacji */}

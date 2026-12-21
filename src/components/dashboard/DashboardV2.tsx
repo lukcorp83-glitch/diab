@@ -1118,7 +1118,6 @@ export default function DashboardV2({
                       const nextLines = [
                         glikoNextHour ? `GlikoSense: ${trendWord} ~${glikoNextHour} mg/dL (+1h)` : null,
                         activeAbsorptionEnd ? `Koniec wchłaniania: ${activeAbsorptionEnd}` : null,
-                        isInsulinMode && siteInfo ? `Wkłucie: ${siteInfo.label}` : sensorInfo ? `Sensor: ${sensorInfo.label}` : null,
                       ].filter(Boolean) as string[];
                       if (nextLines.length === 0) return null;
                       return (

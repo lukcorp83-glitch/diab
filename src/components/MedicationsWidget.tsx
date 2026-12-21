@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Pill, CheckCircle2, Check, Clock, Package, Syringe, Droplets, Wind, X } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Pill, CheckCircle2, Check, Clock, Package, Syringe, Droplets, Wind, X, ChevronDown, ChevronUp } from 'lucide-react';
 import BottomSheet from './common/BottomSheet';
 import { Medication } from '../types';
 import { cn, getEffectiveUid } from '../lib/utils';
@@ -82,6 +82,8 @@ export default function MedicationsWidget({ medications, size, borderless = fals
   const [currentTime, setCurrentTime] = useState(new Date());
   const [takenMeds, setTakenMeds] = useState<Record<string, string>>({}); // id -> iso date
   const [confirmingMed, setConfirmingMed] = useState<Medication | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const touchStartYRef = useRef<number | null>(null);
 
   // Obsługa systemowego przycisku Wstecz
   useBackButton(!!confirmingMed, () => setConfirmingMed(null));
@@ -137,6 +139,61 @@ export default function MedicationsWidget({ medications, size, borderless = fals
 
   const todayStr = new Date().toISOString().split('T')[0];
 
+  const { pendingEntries, takenEntries, hourCounts } = useMemo(() => {
+    const nowMins = currentTime.getHours() * 60 + currentTime.getMinutes();
+
+    const toMins = (timeStr?: string) => {
+      if (!timeStr || !timeStr.includes(':')) return 9999;
+      const [h, m] = timeStr.split(':').map(Number);
+      return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : 9999;
+    };
+
+    const enriched = activeMeds.map((med, origIndex) => {
+      const isTakenToday = takenMeds[med.id] === todayStr || med.lastTakenDate === todayStr;
+      let isTimeNow = false;
+      let primaryTime = '';
+      let primaryMins = 9999;
+
+      if (Array.isArray(med.reminders) && med.reminders.length > 0) {
+        const sortedReminders = [...med.reminders].sort((a, b) => toMins(a) - toMins(b));
+        primaryTime = sortedReminders[0] || '';
+        primaryMins = toMins(primaryTime);
+        isTimeNow = sortedReminders.some((r) => {
+          const diff = nowMins - toMins(r);
+          return diff >= -30 && diff <= 60;
+        });
+      }
+
+      return { med, origIndex, isTakenToday, isTimeNow, primaryTime, primaryMins };
+    });
+
+    const pending = enriched
+      .filter((e) => !e.isTakenToday)
+      .sort((a, b) => {
+        if (a.isTimeNow !== b.isTimeNow) return a.isTimeNow ? -1 : 1;
+        if (a.primaryMins !== b.primaryMins) return a.primaryMins - b.primaryMins;
+        return a.origIndex - b.origIndex;
+      });
+
+    const taken = enriched
+      .filter((e) => e.isTakenToday)
+      .sort((a, b) => a.primaryMins - b.primaryMins || a.origIndex - b.origIndex);
+
+    const counts: Record<string, number> = {};
+    pending.forEach((e) => {
+      if (e.primaryTime) {
+        counts[e.primaryTime] = (counts[e.primaryTime] || 0) + 1;
+      }
+    });
+
+    return { pendingEntries: pending, takenEntries: taken, hourCounts: counts };
+  }, [activeMeds, takenMeds, todayStr, currentTime]);
+
+  const orderedEntries = useMemo(() => [...pendingEntries, ...takenEntries], [pendingEntries, takenEntries]);
+  const COLLAPSE_LIMIT = 2;
+  const canCollapse = orderedEntries.length > COLLAPSE_LIMIT;
+  const visibleEntries = canCollapse && !isExpanded ? orderedEntries.slice(0, COLLAPSE_LIMIT) : orderedEntries;
+
   return (
     <div className={cn(
       "w-full h-full flex flex-col overflow-hidden relative",
@@ -163,23 +220,41 @@ export default function MedicationsWidget({ medications, size, borderless = fals
         </div>
       </div>
 
-      {/* Lista leków */}
-      <div className="flex-1 overflow-y-auto scrollbar-none space-y-2 pr-0.5">
-        {activeMeds.map((med, index) => {
-          const isTakenToday = takenMeds[med.id] === todayStr || med.lastTakenDate === todayStr;
-          const theme = PILL_THEMES[index % PILL_THEMES.length];
-          const IconComponent = getMedicationIcon(med.name, med.dosage);
-          
-          let isTimeNow = false;
-          if (med.reminders && med.reminders.length > 0) {
-            const nowMins = currentTime.getHours() * 60 + currentTime.getMinutes();
-            isTimeNow = med.reminders.some(r => {
-              const [rh, rm] = r.split(':').map(Number);
-              const rMins = rh * 60 + rm;
-              const diff = nowMins - rMins;
-              return diff >= -30 && diff <= 60; // Aktywne okno przyjęcia
-            });
+      {/* Lista leków (posortowana: niezażyte i aktywne na górze, zażyte na końcu, z grupowaniem po godzinie) */}
+      <div
+        onTouchStart={(e) => {
+          touchStartYRef.current = e.touches[0]?.clientY ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (!canCollapse || touchStartYRef.current === null) return;
+          const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
+          const deltaY = endY - touchStartYRef.current;
+          touchStartYRef.current = null;
+          if (deltaY > 36 && !isExpanded) {
+            e.stopPropagation();
+            Haptics.tick();
+            setIsExpanded(true);
+          } else if (deltaY < -36 && isExpanded) {
+            e.stopPropagation();
+            Haptics.tick();
+            setIsExpanded(false);
           }
+        }}
+        className="flex-1 overflow-y-auto scrollbar-none space-y-2 pr-0.5"
+      >
+        {visibleEntries.map((entry, idx) => {
+          const { med, origIndex, isTakenToday, isTimeNow, primaryTime } = entry;
+          const prevEntry = idx > 0 ? visibleEntries[idx - 1] : null;
+          const showGroupHeader =
+            !isTakenToday &&
+            Boolean(primaryTime) &&
+            (hourCounts[primaryTime] || 0) > 1 &&
+            (!prevEntry || prevEntry.isTakenToday || prevEntry.primaryTime !== primaryTime);
+
+          const showTakenDivider = isTakenToday && (!prevEntry || !prevEntry.isTakenToday) && pendingEntries.length > 0;
+
+          const theme = PILL_THEMES[origIndex % PILL_THEMES.length];
+          const IconComponent = getMedicationIcon(med.name, med.dosage);
 
           // Kalkulacja zapasu
           let runoutText = "";
@@ -194,93 +269,136 @@ export default function MedicationsWidget({ medications, size, borderless = fals
           }
 
           return (
-            <div 
-              key={med.id} 
-              className={cn(
-                "p-3 rounded-2xl transition-colors flex items-center justify-between gap-2.5",
-                borderless ? "" : "border",
-                isTimeNow && !isTakenToday
-                  ? cn(theme.borderActive, !borderless && "shadow-sm")
-                  : isTakenToday
-                  ? "bg-slate-50/60 dark:bg-slate-900/40 border-slate-200/50 dark:border-slate-800/40 opacity-75"
-                  : borderless
-                  ? "bg-white/70 dark:bg-white/[0.05]"
-                  : "bg-slate-50 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/60"
-              )}
-            >
-              {/* Kolorowa pigułka / ikona leku */}
-              <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-inner", theme.iconBg)}>
-                <IconComponent size={16} />
-              </div>
-
-              <div className="flex flex-col min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className={cn(
-                    "font-black truncate text-xs text-slate-800 dark:text-slate-100",
-                    isTakenToday && "line-through opacity-60 text-slate-500"
-                  )}>
-                    {med.name}
+            <React.Fragment key={med.id}>
+              {showGroupHeader && (
+                <div className="flex items-center gap-1.5 pt-1 px-1">
+                  <Clock size={11} className="text-teal-500 shrink-0" />
+                  <span className="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 tabular-nums">
+                    {primaryTime} • {hourCounts[primaryTime]} {t('auto.leki_w_grupie', { defaultValue: 'leki na tę godzinę' })}
                   </span>
-                  {med.dosage && (
-                    <span className={cn("text-[9px] font-black px-1.5 py-0.5 rounded-md border", theme.doseBg)}>
-                      {med.dosage}
+                </div>
+              )}
+
+              {showTakenDivider && (
+                <div className="flex items-center gap-2 pt-1.5 px-1">
+                  <div className="h-px flex-1 bg-slate-200/80 dark:bg-slate-800" />
+                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
+                    {t('auto.zazyte_dzisiaj', { defaultValue: 'Zażyte dzisiaj' })}
+                  </span>
+                  <div className="h-px flex-1 bg-slate-200/80 dark:bg-slate-800" />
+                </div>
+              )}
+
+              <div
+                className={cn(
+                  "p-3 rounded-2xl transition-colors flex items-center justify-between gap-2.5",
+                  borderless ? "" : "border",
+                  isTimeNow && !isTakenToday
+                    ? cn(theme.borderActive, !borderless && "shadow-sm")
+                    : isTakenToday
+                    ? "bg-slate-50/60 dark:bg-slate-900/40 border-slate-200/50 dark:border-slate-800/40 opacity-70"
+                    : borderless
+                    ? "bg-white/70 dark:bg-white/[0.05]"
+                    : "bg-slate-50 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/60"
+                )}
+              >
+                {/* Kolorowa pigułka / ikona leku */}
+                <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-inner", theme.iconBg)}>
+                  <IconComponent size={16} />
+                </div>
+
+                <div className="flex flex-col min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className={cn(
+                      "font-black truncate text-xs text-slate-800 dark:text-slate-100",
+                      isTakenToday && "line-through opacity-60 text-slate-500"
+                    )}>
+                      {med.name}
                     </span>
+                    {med.dosage && (
+                      <span className={cn("text-[9px] font-black px-1.5 py-0.5 rounded-md border", theme.doseBg)}>
+                        {med.dosage}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Harmonogram & Zapas */}
+                  {!isCompact && (
+                    <div className="flex items-center gap-2 mt-1 text-[9px] font-bold text-slate-400 dark:text-slate-400">
+                      {med.reminders && med.reminders.length > 0 && (
+                        <span className={cn("flex items-center gap-1 px-1.5 py-0.5 rounded-md", theme.timeBg)}>
+                          <Clock size={10} />
+                          <span className="tabular-nums font-bold">{med.reminders.join(', ')}</span>
+                        </span>
+                      )}
+                      {runoutText && (
+                        <span className={cn(
+                          "flex items-center gap-1",
+                          isLow ? "text-rose-500 font-black" : "text-slate-500 dark:text-slate-400"
+                        )}>
+                          <Package size={10} className={isLow ? "text-rose-500" : "text-slate-400"} />
+                          <span className="tabular-nums">{runoutText}</span>
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
 
-                {/* Harmonogram & Zapas */}
-                {!isCompact && (
-                  <div className="flex items-center gap-2 mt-1 text-[9px] font-bold text-slate-400 dark:text-slate-400">
-                    {med.reminders && med.reminders.length > 0 && (
-                      <span className={cn("flex items-center gap-1 px-1.5 py-0.5 rounded-md", theme.timeBg)}>
-                        <Clock size={10} />
-                        <span className="tabular-nums font-bold">{med.reminders.join(', ')}</span>
-                      </span>
-                    )}
-                    {runoutText && (
-                      <span className={cn(
-                        "flex items-center gap-1",
-                        isLow ? "text-rose-500 font-black" : "text-slate-500 dark:text-slate-400"
-                      )}>
-                        <Package size={10} className={isLow ? "text-rose-500" : "text-slate-400"} />
-                        <span className="tabular-nums">{runoutText}</span>
-                      </span>
-                    )}
-                  </div>
-                )}
+                {/* Akcja Zażycia / Status */}
+                <div className="shrink-0 flex items-center">
+                  {isTakenToday ? (
+                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-black uppercase tracking-wider">
+                      <CheckCircle2 size={13} />
+                      {!isCompact && <span>{t('auto.zazyto_dzisiaj', { defaultValue: 'Zażyto' })}</span>}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        Haptics.light();
+                        setConfirmingMed(med);
+                      }}
+                      className={cn(
+                        "flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-xl transition-all active:scale-95 shadow-sm",
+                        isTimeNow
+                          ? "bg-teal-600 hover:bg-teal-700 text-white animate-pulse"
+                          : "bg-slate-200/80 dark:bg-slate-700 hover:bg-teal-600 hover:text-white text-slate-700 dark:text-slate-200"
+                      )}
+                    >
+                      <Check size={12} />
+                      <span>{t('auto.zazyj_dawke', { defaultValue: 'Zażyj' })}</span>
+                    </button>
+                  )}
+                </div>
               </div>
-
-              {/* Akcja Zażycia / Status */}
-              <div className="shrink-0 flex items-center">
-                {isTakenToday ? (
-                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-black uppercase tracking-wider">
-                    <CheckCircle2 size={13} />
-                    {!isCompact && <span>{t('auto.zazyto_dzisiaj', { defaultValue: 'Zażyto' })}</span>}
-                  </div>
-                ) : (
-                  <button 
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      Haptics.light();
-                      setConfirmingMed(med);
-                    }}
-                    className={cn(
-                      "flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-xl transition-all active:scale-95 shadow-sm",
-                      isTimeNow
-                        ? "bg-teal-600 hover:bg-teal-700 text-white animate-pulse"
-                        : "bg-slate-200/80 dark:bg-slate-700 hover:bg-teal-600 hover:text-white text-slate-700 dark:text-slate-200"
-                    )}
-                  >
-                    <Check size={12} />
-                    <span>{t('auto.zazyj_dawke', { defaultValue: 'Zażyj' })}</span>
-                  </button>
-                )}
-              </div>
-            </div>
+            </React.Fragment>
           );
         })}
       </div>
+
+      {/* Dolny pasek zwijania/rozwijania dla większej liczby leków */}
+      {canCollapse && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            Haptics.tick();
+            setIsExpanded((v) => !v);
+          }}
+          className="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-white/[0.06] w-full flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
+        >
+          <span>
+            {isExpanded
+              ? t('common.collapse', { defaultValue: 'Zwiń' })
+              : t('auto.pokaz_wszystkie_leki', {
+                  count: orderedEntries.length - COLLAPSE_LIMIT,
+                  defaultValue: `Rozwiń wszystkie (+${orderedEntries.length - COLLAPSE_LIMIT})`,
+                })}
+          </span>
+          {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+        </button>
+      )}
 
       {/* Okno Potwierdzenia Zażycia Leku montowane bezpośrednio do document.body */}
       <BottomSheet

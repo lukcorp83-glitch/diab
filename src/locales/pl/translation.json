@@ -663,6 +663,9 @@
     "ai_communication_error": "Wystąpił błąd podczas komunikacji z AI. Sprawdź swoje połączenie lub klucz API."
   },
   "auto": {
+    "leki_w_grupie": "leki na tę godzinę",
+    "pokaz_wszystkie_leki": "Rozwiń wszystkie (+{{count}})",
+    "zazyte_dzisiaj": "Zażyte dzisiaj",
     "j_h": "j/h",
     "glosowy_asystent_sluchawkowy": "Głosowy asystent słuchawkowy (TTS)",
     "glosowy_asystent_sluchawkowy_opis": "Odczytuje bieżący poziom cukru do podłączonych słuchawek",
@@ -2793,6 +2796,18 @@
   "camera": {
     "modal_title": "Wybierz tryb aparatu AI",
     "modal_subtitle": "Wybierz co chcesz zeskanować",
+    "choose_source_subtitle": "Wybierz sposób dodania zdjęcia",
+    "source_camera": "Aparat",
+    "source_camera_desc": "Zrób zdjęcie na żywo",
+    "source_gallery": "Galeria / Plik",
+    "source_gallery_desc": "Wybierz z pamięci telefonu",
+    "btn_minimize": "Zjedź w dół (szukaj w tle)",
+    "results_ready": "Wyniki Cure AI gotowe",
+    "pull_up_results": "Pociągnij w górę, aby otworzyć kartę wyników",
+    "plate_ready_title": "Analiza posiłku gotowa",
+    "menu_ready_title": "Karta dań gotowa",
+    "label_ready_title": "Etykieta odczytana",
+    "show_more_scans_bottom": "Przesuń w dół lub kliknij ({{count}} więcej)",
     "mode_plate_title": "Danie na talerzu",
     "mode_plate_desc": "Zrób zdjęcie gotowej potrawy – AI rozpozna składniki, oszacuje wagę i wyliczy makroskładniki.",
     "mode_plate_badge": "Gotowy posiłek",

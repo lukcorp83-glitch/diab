@@ -9,12 +9,17 @@ interface SyncStatus {
 
 export interface AiScanState {
   isScanning: boolean;
+  isMinimized?: boolean;
+  isCompleted?: boolean;
   title?: string;
   subtitle?: string;
+  completionTitle?: string;
+  completionSubtitle?: string;
   mode?: 'plate' | 'menu' | 'label' | 'product' | 'bolus' | 'general';
   imagePreview?: string | null;
   statusMessages?: string[];
   onCancel?: () => void;
+  onOpenResult?: () => void;
 }
 
 interface AppState {
@@ -90,6 +95,8 @@ interface AppState {
   aiScanState: AiScanState;
   startAiScan: (options?: Partial<Omit<AiScanState, 'isScanning'>>) => void;
   updateAiScanMessage: (subtitle: string) => void;
+  setAiScanMinimized: (minimized: boolean) => void;
+  completeAiScan: (payload: { title?: string; subtitle?: string; onOpenResult: () => void }) => void;
   stopAiScan: () => void;
 }
 
@@ -196,18 +203,43 @@ export const useAppStore = create<AppState>((set) => ({
   startAiScan: (options) => set({
     aiScanState: {
       isScanning: true,
+      isMinimized: false,
+      isCompleted: false,
       title: options?.title,
       subtitle: options?.subtitle,
+      completionTitle: undefined,
+      completionSubtitle: undefined,
       mode: options?.mode || 'general',
       imagePreview: options?.imagePreview || null,
       statusMessages: options?.statusMessages,
       onCancel: options?.onCancel,
+      onOpenResult: undefined,
     }
   }),
   updateAiScanMessage: (subtitle) => set((state) => ({
     aiScanState: { ...state.aiScanState, subtitle }
   })),
+  setAiScanMinimized: (minimized) => set((state) => ({
+    aiScanState: { ...state.aiScanState, isMinimized: minimized }
+  })),
+  completeAiScan: (payload) => set((state) => ({
+    aiScanState: {
+      ...state.aiScanState,
+      isCompleted: true,
+      completionTitle: payload.title,
+      completionSubtitle: payload.subtitle,
+      onOpenResult: payload.onOpenResult,
+    }
+  })),
   stopAiScan: () => set({
-    aiScanState: { isScanning: false, imagePreview: null }
+    aiScanState: {
+      isScanning: false,
+      isMinimized: false,
+      isCompleted: false,
+      imagePreview: null,
+      completionTitle: undefined,
+      completionSubtitle: undefined,
+      onOpenResult: undefined,
+    }
   }),
 }));

@@ -44,6 +44,7 @@ export default function RecentAiScansBanner({
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFilter, setActiveFilter] = useState<'all' | AiScanSource>('all');
+  const touchStartYRef = React.useRef<number | null>(null);
 
   const allScans = useMemo(
     () => mergeRecentScans(recentAiScans, lastAiMealScan),
@@ -117,8 +118,26 @@ export default function RecentAiScansBanner({
 
   return (
     <div className="mx-2 mb-3 rounded-3xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/5 shadow-xs overflow-hidden">
-      {/* Główny wiersz: najnowszy skan */}
-      <div className="p-3.5 sm:p-4 flex items-center justify-between gap-3">
+      {/* Główny wiersz: najnowszy skan (obsługuje gest przesunięcia w dół/w górę) */}
+      <div
+        onTouchStart={(e) => {
+          touchStartYRef.current = e.touches[0]?.clientY ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (allScans.length <= 1 || touchStartYRef.current === null) return;
+          const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
+          const deltaY = endY - touchStartYRef.current;
+          touchStartYRef.current = null;
+          if (deltaY > 36 && !isExpanded) {
+            Haptics.tick();
+            setIsExpanded(true);
+          } else if (deltaY < -36 && isExpanded) {
+            Haptics.tick();
+            setIsExpanded(false);
+          }
+        }}
+        className="p-3.5 sm:p-4 flex items-center justify-between gap-3"
+      >
         <div className="flex items-center gap-3 min-w-0">
           {renderThumbnail(latestScan)}
           <div className="min-w-0">
@@ -161,33 +180,6 @@ export default function RecentAiScansBanner({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {allScans.length > 1 && (
-            <button
-              type="button"
-              onClick={() => {
-                Haptics.tick();
-                setIsExpanded((v) => !v);
-              }}
-              className="px-2.5 py-2 rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 text-indigo-600 dark:text-indigo-300 font-black text-[11px] flex items-center gap-1 shadow-xs active:scale-95 transition-all cursor-pointer"
-              aria-expanded={isExpanded}
-              title={
-                isExpanded
-                  ? t('camera.hide_more_scans', { defaultValue: 'Zwiń' })
-                  : t('camera.show_more_scans', {
-                      count: allScans.length,
-                      defaultValue: `Rozwiń (${allScans.length})`,
-                    })
-              }
-            >
-              <span>
-                {isExpanded
-                  ? t('camera.hide_more_scans', { defaultValue: 'Zwiń' })
-                  : `${allScans.length}`}
-              </span>
-              {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => {
@@ -217,6 +209,29 @@ export default function RecentAiScansBanner({
           </button>
         </div>
       </div>
+
+      {/* Dedykowany dolny uchwyt rozsuwania w dół (zamiast przycisku wciśniętego między akcje) */}
+      {allScans.length > 1 && (
+        <button
+          type="button"
+          onClick={() => {
+            Haptics.tick();
+            setIsExpanded((v) => !v);
+          }}
+          aria-expanded={isExpanded}
+          className="w-full py-1.5 px-3 border-t border-indigo-500/10 bg-white/40 dark:bg-slate-900/35 hover:bg-white/70 dark:hover:bg-slate-900/60 flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-300 transition-colors cursor-pointer"
+        >
+          <span>
+            {isExpanded
+              ? t('camera.hide_more_scans', { defaultValue: 'Zwiń listę zdjęć' })
+              : t('camera.show_more_scans_bottom', {
+                  count: allScans.length - 1,
+                  defaultValue: `Przesuń w dół lub kliknij (${allScans.length - 1} więcej)`,
+                })}
+          </span>
+          {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+        </button>
+      )}
 
       {/* Rozwijana lista pozostałych skanów */}
       <AnimatePresence initial={false}>

@@ -6,6 +6,7 @@ import { MealComposer } from "./MealPlate/MealComposer";
 import { MealPlateModals } from "./MealPlate/MealPlateModals";
 import CameraModeModal from "./MealPlate/CameraModeModal";
 import RecentAiScansBanner from "./MealPlate/RecentAiScansBanner";
+import PhotoSourceSheet from "./MealPlate/PhotoSourceSheet";
 import type { SavedAiMealScan } from "../stores/useMealPlateStore";
 import RestaurantMenuModal, { MenuItemAnalysis, RestaurantMenuResult } from "./MealPlate/RestaurantMenuModal";
 import AiMealVerificationModal, { AiMealResult } from "./MealPlate/AiMealVerificationModal";
@@ -213,6 +214,8 @@ export default function MealPlate({
  const [unrecognizedBarcode, setUnrecognizedBarcode] = useState<string | null>(null);
  const [isAnalyzingLabel, setIsAnalyzingLabel] = useState(false);
   const [showCameraModeModal, setShowCameraModeModal] = useState(false);
+  const [pendingPhotoMode, setPendingPhotoMode] = useState<'plate' | 'menu' | 'label' | null>(null);
+  const hiddenPhotoInputRef = useRef<HTMLInputElement>(null);
   const [restaurantMenuResult, setRestaurantMenuResult] = useState<RestaurantMenuResult | null>(null);
   const [showRestaurantMenuModal, setShowRestaurantMenuModal] = useState(false);
   const [showAiMealModal, setShowAiMealModal] = useState(false);
@@ -1159,64 +1162,56 @@ export default function MealPlate({
     };
   }, []);
 
-    const startPlateCameraAnalysis = async () => {
+  const runPlateVisionAnalysis = async (dataUrl: string) => {
     setIsAnalyzing(true);
     setSearchError("");
+    useAppStore.getState().startAiScan({
+      mode: 'plate',
+      imagePreview: dataUrl,
+      title: i18n.t('camera.scanning_plate_title', { defaultValue: 'Analizuję Twój talerz' }),
+      subtitle: i18n.t('camera.scanning_plate_subtitle', { defaultValue: 'Rozpoznawanie potrawy i szacowanie makroskładników...' })
+    });
     try {
-      const image = await CapCamera.getPhoto({
-        quality: 75,
-        width: 1024,
-        height: 1024,
-        allowEditing: false,
-        resultType: CameraResultType.DataUrl,
-        source: CameraSource.Prompt,
-        promptLabelHeader: i18n.t('camera.mode_plate_title', { defaultValue: 'Danie na talerzu' }),
-        promptLabelPicture: i18n.t('camera.take_photo', { defaultValue: 'Zrób zdjęcie aparatem' }),
-        promptLabelPhoto: i18n.t('camera.choose_from_files', { defaultValue: 'Wybierz z galerii / pliku' }),
-        promptLabelCancel: i18n.t('common.cancel', { defaultValue: 'Anuluj' }),
+      const result = await geminiService.analyzeMeal(dataUrl, settings);
+      addRecentAiScan({
+        id: `plate_${Date.now()}`,
+        source: 'plate',
+        photo: dataUrl,
+        result,
+        timestamp: Date.now()
       });
+      Haptics.success();
 
-      if (image.dataUrl) {
-        useAppStore.getState().startAiScan({
-          mode: 'plate',
-          imagePreview: image.dataUrl,
-          title: i18n.t('camera.scanning_plate_title', { defaultValue: 'Analizuję Twój talerz' }),
-          subtitle: i18n.t('camera.scanning_plate_subtitle', { defaultValue: 'Rozpoznawanie potrawy i szacowanie makroskładników...' })
+      const openPlateResult = () => {
+        setAiMealPhoto(dataUrl);
+        setAiMealResult(result);
+        setShowAiMealModal(true);
+      };
+
+      if (useAppStore.getState().aiScanState.isMinimized) {
+        useAppStore.getState().completeAiScan({
+          title: i18n.t('camera.plate_ready_title', { defaultValue: 'Analiza posiłku gotowa' }),
+          subtitle: i18n.t('camera.pull_up_results', { defaultValue: 'Pociągnij w górę, aby otworzyć kartę wyników' }),
+          onOpenResult: openPlateResult
         });
-        try {
-          const result = await geminiService.analyzeMeal(
-            image.dataUrl,
-            settings,
-          );
-
-          useAppStore.getState().stopAiScan();
-
-          setAiMealPhoto(image.dataUrl);
-          setAiMealResult(result);
-          setShowAiMealModal(true);
-          addRecentAiScan({
-            id: `plate_${Date.now()}`,
-            source: 'plate',
-            photo: image.dataUrl,
-            result,
-            timestamp: Date.now()
-          });
-          Haptics.success();
-        } catch (err) {
-          console.error("Camera vision analysis:", err);
-          setSearchError(i18n.t('auto.blad_analizy_zdjecia_sprobuj_p', { defaultValue: "Błąd analizy zdjęcia posiłku." }));
-        } finally {
-          useAppStore.getState().stopAiScan();
-          setIsAnalyzing(false);
-        }
       } else {
-        setIsAnalyzing(false);
+        useAppStore.getState().stopAiScan();
+        openPlateResult();
       }
-    } catch (e) {
+    } catch (err) {
+      console.error("Camera vision analysis:", err);
       useAppStore.getState().stopAiScan();
+      setSearchError(i18n.t('auto.blad_analizy_zdjecia_sprobuj_p', { defaultValue: "Błąd analizy zdjęcia posiłku." }));
+    } finally {
+      if (!useAppStore.getState().aiScanState.isCompleted) {
+        useAppStore.getState().stopAiScan();
+      }
       setIsAnalyzing(false);
-      console.error("Camera cancelled or failed", e);
     }
+  };
+
+  const startPlateCameraAnalysis = () => {
+    setPendingPhotoMode('plate');
   };
 
   const handleConfirmAiMeal = (finalResult: AiMealResult) => {
@@ -1281,67 +1276,65 @@ export default function MealPlate({
     setShowAiMealModal(false);
   };
 
-  const startRestaurantMenuCameraAnalysis = async () => {
+  const runMenuVisionAnalysis = async (dataUrl: string) => {
     setIsAnalyzing(true);
     setSearchError("");
+    useAppStore.getState().startAiScan({
+      mode: 'menu',
+      imagePreview: dataUrl,
+      title: i18n.t('camera.scanning_menu_title', { defaultValue: 'Analizuję kartę dań' }),
+      subtitle: i18n.t('camera.scanning_menu_subtitle', { defaultValue: 'Odczytywanie pozycji menu i dopasowanie do diety...' })
+    });
     try {
-      const image = await CapCamera.getPhoto({
-        quality: 80,
-        width: 1280,
-        height: 1280,
-        allowEditing: false,
-        resultType: CameraResultType.DataUrl,
-        source: CameraSource.Prompt,
-        promptLabelHeader: i18n.t('camera.mode_menu_title', { defaultValue: 'Karta dań i Menu restauracji' }),
-        promptLabelPicture: i18n.t('camera.take_photo', { defaultValue: 'Zrób zdjęcie aparatem' }),
-        promptLabelPhoto: i18n.t('camera.choose_from_files', { defaultValue: 'Wybierz z galerii / pliku' }),
-        promptLabelCancel: i18n.t('common.cancel', { defaultValue: 'Anuluj' }),
-      });
+      const result = await geminiService.analyzeRestaurantMenu(dataUrl, settings);
 
-      if (image.dataUrl) {
-        useAppStore.getState().startAiScan({
-          mode: 'menu',
-          imagePreview: image.dataUrl,
-          title: i18n.t('camera.scanning_menu_title', { defaultValue: 'Analizuję kartę dań' }),
-          subtitle: i18n.t('camera.scanning_menu_subtitle', { defaultValue: 'Odczytywanie pozycji menu i dopasowanie do diety...' })
+      if (result && Array.isArray(result.menuItems) && result.menuItems.length > 0) {
+        addRecentAiScan({
+          id: `menu_${Date.now()}`,
+          source: 'menu',
+          photo: dataUrl,
+          result,
+          timestamp: Date.now()
         });
-        try {
-          const result = await geminiService.analyzeRestaurantMenu(image.dataUrl, settings);
+        Haptics.success();
 
-          useAppStore.getState().stopAiScan();
+        const openMenuResult = () => {
+          setRestaurantMenuResult(result);
+          setShowRestaurantMenuModal(true);
+          toast.success(i18n.t('menu_advisor.detected_success', {
+            count: result.menuItems.length,
+            defaultValue: `Rozpoznano ${result.menuItems.length} dań z karty menu!`
+          }));
+        };
 
-          if (result && Array.isArray(result.menuItems) && result.menuItems.length > 0) {
-            setRestaurantMenuResult(result);
-            setShowRestaurantMenuModal(true);
-            addRecentAiScan({
-              id: `menu_${Date.now()}`,
-              source: 'menu',
-              photo: image.dataUrl,
-              result,
-              timestamp: Date.now()
-            });
-            toast.success(i18n.t('menu_advisor.detected_success', { 
-              count: result.menuItems.length,
-              defaultValue: `Rozpoznano ${result.menuItems.length} dań z karty menu!`
-            }));
-          } else {
-            toast.error(i18n.t('menu_advisor.no_dishes_found', { defaultValue: 'Nie udało się rozpoznać dań z tego zdjęcia menu. Spróbuj zrobić wyraźniejsze ujęcie.' }));
-          }
-        } catch (err) {
-          console.error("Menu vision analysis error:", err);
-          toast.error(i18n.t('menu_advisor.err_analysis', { defaultValue: 'Błąd analizy karty menu. Spróbuj ponownie.' }));
-        } finally {
+        if (useAppStore.getState().aiScanState.isMinimized) {
+          useAppStore.getState().completeAiScan({
+            title: i18n.t('camera.menu_ready_title', { defaultValue: 'Karta dań gotowa' }),
+            subtitle: i18n.t('camera.pull_up_results', { defaultValue: 'Pociągnij w górę, aby otworzyć kartę wyników' }),
+            onOpenResult: openMenuResult
+          });
+        } else {
           useAppStore.getState().stopAiScan();
-          setIsAnalyzing(false);
+          openMenuResult();
         }
       } else {
-        setIsAnalyzing(false);
+        useAppStore.getState().stopAiScan();
+        toast.error(i18n.t('menu_advisor.no_dishes_found', { defaultValue: 'Nie udało się rozpoznać dań z tego zdjęcia menu. Spróbuj zrobić wyraźniejsze ujęcie.' }));
       }
-    } catch (e) {
+    } catch (err) {
+      console.error("Menu vision analysis error:", err);
       useAppStore.getState().stopAiScan();
+      toast.error(i18n.t('menu_advisor.err_analysis', { defaultValue: 'Błąd analizy karty menu. Spróbuj ponownie.' }));
+    } finally {
+      if (!useAppStore.getState().aiScanState.isCompleted) {
+        useAppStore.getState().stopAiScan();
+      }
       setIsAnalyzing(false);
-      console.error("Menu camera cancelled or failed", e);
     }
+  };
+
+  const startRestaurantMenuCameraAnalysis = () => {
+    setPendingPhotoMode('menu');
   };
 
   const processLabelImageDataUrl = async (dataUrl: string) => {
@@ -1354,7 +1347,6 @@ export default function MealPlate({
     });
     try {
       const result = await geminiService.analyzeNutritionLabel(dataUrl);
-      useAppStore.getState().stopAiScan();
       const product: Product = {
         id: `scan_${unrecognizedBarcode || Date.now()}`,
         name: result.name || 'Rozpoznany Produkt (AI)',
@@ -1378,44 +1370,91 @@ export default function MealPlate({
         result: product,
         timestamp: Date.now()
       });
-      setUnrecognizedBarcode(null);
-      openWeightModal(product);
+      Haptics.success();
+
+      const openLabelResult = () => {
+        setUnrecognizedBarcode(null);
+        openWeightModal(product);
+      };
+
+      if (useAppStore.getState().aiScanState.isMinimized) {
+        useAppStore.getState().completeAiScan({
+          title: t('camera.label_ready_title', { defaultValue: 'Etykieta odczytana' }),
+          subtitle: t('camera.pull_up_results', { defaultValue: 'Pociągnij w górę, aby otworzyć kartę wyników' }),
+          onOpenResult: openLabelResult
+        });
+      } else {
+        useAppStore.getState().stopAiScan();
+        openLabelResult();
+      }
     } catch (err) {
       console.error('Label vision analysis error:', err);
+      useAppStore.getState().stopAiScan();
       toast.error(t('auto.blad_ai_podczas_odczytu_etyk', { defaultValue: 'Błąd AI podczas odczytu etykiety' }));
     } finally {
-      useAppStore.getState().stopAiScan();
+      if (!useAppStore.getState().aiScanState.isCompleted) {
+        useAppStore.getState().stopAiScan();
+      }
       setIsAnalyzingLabel(false);
     }
   };
 
-  const startLabelCameraAnalysis = async () => {
+  const startLabelCameraAnalysis = () => {
     setSearchError('');
+    setPendingPhotoMode('label');
+  };
+
+  const runAnalysisForMode = (mode: 'plate' | 'menu' | 'label', dataUrl: string) => {
+    if (mode === 'plate') return runPlateVisionAnalysis(dataUrl);
+    if (mode === 'menu') return runMenuVisionAnalysis(dataUrl);
+    return processLabelImageDataUrl(dataUrl);
+  };
+
+  const handlePhotoSourceChoice = async (chosenSource: 'camera' | 'gallery') => {
+    const mode = pendingPhotoMode;
+    setPendingPhotoMode(null);
+    if (!mode) return;
+
+    const quality = mode === 'plate' ? 75 : 80;
+    const size = mode === 'plate' ? 1024 : 1280;
+
     try {
       const image = await CapCamera.getPhoto({
-        quality: 80,
-        width: 1280,
-        height: 1280,
+        quality,
+        width: size,
+        height: size,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
-        source: CameraSource.Prompt,
-        promptLabelHeader: t('camera.mode_label_title', { defaultValue: 'Etykieta wartości odżywczych' }),
-        promptLabelPicture: t('camera.take_photo', { defaultValue: 'Zrób zdjęcie aparatem' }),
-        promptLabelPhoto: t('camera.choose_from_files', { defaultValue: 'Wybierz z galerii / pliku' }),
-        promptLabelCancel: t('common.cancel', { defaultValue: 'Anuluj' }),
+        source: chosenSource === 'camera' ? CameraSource.Camera : CameraSource.Photos,
       });
 
       if (image.dataUrl) {
-        await processLabelImageDataUrl(image.dataUrl);
+        await runAnalysisForMode(mode, image.dataUrl);
       }
     } catch (e: any) {
       const msg = String(e?.message || e || '').toLowerCase();
-      if (msg.includes('cancel')) {
+      if (msg.includes('cancel')) return;
+      if (chosenSource === 'gallery' && hiddenPhotoInputRef.current) {
+        hiddenPhotoInputRef.current.dataset.mode = mode;
+        hiddenPhotoInputRef.current.click();
         return;
       }
-      console.warn('Label camera fallback to file picker:', e);
-      labelFileInputRef.current?.click();
+      console.error('Camera/Gallery capture failed:', e);
     }
+  };
+
+  const handleHiddenFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const mode = (e.target.dataset.mode as 'plate' | 'menu' | 'label') || 'plate';
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        runAnalysisForMode(mode, reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSelectCameraMode = (selectedMode: 'plate' | 'menu' | 'label' | 'barcode') => {
@@ -1551,6 +1590,27 @@ export default function MealPlate({
    }}
    onResumeScan={handleResumeAiScan}
    activeDiet={settings?.activeDiet || null}
+ />
+
+ <PhotoSourceSheet
+   isOpen={pendingPhotoMode !== null}
+   title={
+     pendingPhotoMode === 'menu'
+       ? i18n.t('camera.mode_menu_title', { defaultValue: 'Karta dań i Menu' })
+       : pendingPhotoMode === 'label'
+         ? i18n.t('camera.mode_label_title', { defaultValue: 'Etykieta odżywcza' })
+         : i18n.t('camera.mode_plate_title', { defaultValue: 'Danie na talerzu' })
+   }
+   onClose={() => setPendingPhotoMode(null)}
+   onSelectSource={handlePhotoSourceChoice}
+ />
+
+ <input
+   ref={hiddenPhotoInputRef}
+   type="file"
+   accept="image/*"
+   className="hidden"
+   onChange={handleHiddenFileInputChange}
  />
 
  <RestaurantMenuModal

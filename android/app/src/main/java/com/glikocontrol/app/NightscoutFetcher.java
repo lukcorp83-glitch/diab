@@ -12,9 +12,12 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.media.AudioAttributes;
 import android.net.Uri;
@@ -94,119 +97,263 @@ public class NightscoutFetcher {
     }
 
     private static Bitmap drawChart(JSONArray entries, int targetMin, int targetMax) {
-        int width = 800;
-        int height = 200;
+        int width = 1000;
+        int height = 420;
         try {
             Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
-            
-            int minSgv = 40;
-            int maxSgv = 250;
-            
-            try {
-                for (int i=0; i<entries.length(); i++) {
-                    int sgv = entries.getJSONObject(i).getInt("sgv");
-                    if (sgv < minSgv) minSgv = Math.max(20, sgv - 10);
-                    if (sgv > maxSgv) maxSgv = sgv + 20;
+
+            // Tło karty wykresu z zaokrąglonymi rogami
+            RectF cardRect = new RectF(1f, 1f, width - 1f, height - 1f);
+            Paint cardBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            cardBgPaint.setStyle(Paint.Style.FILL);
+            cardBgPaint.setColor(Color.parseColor("#0F172A"));
+            canvas.drawRoundRect(cardRect, 26f, 26f, cardBgPaint);
+
+            Paint cardBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            cardBorderPaint.setStyle(Paint.Style.STROKE);
+            cardBorderPaint.setStrokeWidth(2f);
+            cardBorderPaint.setColor(Color.parseColor("#2A475569"));
+            canvas.drawRoundRect(cardRect, 26f, 26f, cardBorderPaint);
+
+            Path clipPath = new Path();
+            clipPath.addRoundRect(cardRect, 26f, 26f, Path.Direction.CW);
+            canvas.save();
+            canvas.clipPath(clipPath);
+
+            float padLeft = 68f;
+            float padRight = 32f;
+            float padTop = 34f;
+            float padBottom = 42f;
+            float plotW = width - padLeft - padRight;
+            float plotH = height - padTop - padBottom;
+
+            int n = entries.length();
+            int[] rawSgv = new int[n];
+            long[] rawTs = new long[n];
+            int count = 0;
+
+            int minSgv = Math.max(40, targetMin - 15);
+            int maxSgv = Math.max(200, targetMax + 35);
+            int peakVal = Integer.MIN_VALUE;
+            int peakIdx = -1;
+
+            // Nightscout zwraca wpisy od najnowszego (0) do najstarszego (n-1)
+            for (int i = n - 1; i >= 0; i--) {
+                try {
+                    JSONObject obj = entries.getJSONObject(i);
+                    int sgv = obj.getInt("sgv");
+                    long ts = obj.has("date") ? obj.optLong("date", 0L) : obj.optLong("mills", 0L);
+                    rawSgv[count] = sgv;
+                    rawTs[count] = ts;
+                    if (sgv < minSgv) minSgv = Math.max(30, sgv - 12);
+                    if (sgv > maxSgv) maxSgv = sgv + 18;
+                    if (sgv > peakVal) {
+                        peakVal = sgv;
+                        peakIdx = count;
+                    }
+                    count++;
+                } catch (Exception ignored) {}
+            }
+
+            if (count == 0) {
+                canvas.restore();
+                return bitmap;
+            }
+
+            float rangeY = Math.max(40f, (float) (maxSgv - minSgv));
+
+            // Funkcja mapująca glikemię na Y wewnątrz obszaru wykresu
+            float topTargetY = padTop + plotH - (((targetMax - minSgv) / rangeY) * plotH);
+            float bottomTargetY = padTop + plotH - (((targetMin - minSgv) / rangeY) * plotH);
+            topTargetY = Math.max(padTop, Math.min(padTop + plotH, topTargetY));
+            bottomTargetY = Math.max(padTop, Math.min(padTop + plotH, bottomTargetY));
+
+            // Strefa docelowa TIR
+            Paint rangePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            rangePaint.setColor(Color.parseColor("#1822C55E"));
+            canvas.drawRect(padLeft, topTargetY, width - padRight, bottomTargetY, rangePaint);
+
+            // Przerywane linie granic TIR
+            Paint highLimitPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            highLimitPaint.setStyle(Paint.Style.STROKE);
+            highLimitPaint.setStrokeWidth(2f);
+            highLimitPaint.setColor(Color.parseColor("#55F59E0B"));
+            highLimitPaint.setPathEffect(new DashPathEffect(new float[]{10f, 8f}, 0f));
+            canvas.drawLine(padLeft, topTargetY, width - padRight, topTargetY, highLimitPaint);
+
+            Paint lowLimitPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            lowLimitPaint.setStyle(Paint.Style.STROKE);
+            lowLimitPaint.setStrokeWidth(2f);
+            lowLimitPaint.setColor(Color.parseColor("#55EF4444"));
+            lowLimitPaint.setPathEffect(new DashPathEffect(new float[]{10f, 8f}, 0f));
+            canvas.drawLine(padLeft, bottomTargetY, width - padRight, bottomTargetY, lowLimitPaint);
+
+            // Etykiety osi Y (targetMax, targetMin)
+            Paint axisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            axisPaint.setTextSize(20f);
+            axisPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            axisPaint.setTextAlign(Paint.Align.RIGHT);
+
+            axisPaint.setColor(Color.parseColor("#B0FBBF24"));
+            canvas.drawText(String.valueOf(targetMax), padLeft - 10f, topTargetY + 7f, axisPaint);
+
+            axisPaint.setColor(Color.parseColor("#B0F87171"));
+            canvas.drawText(String.valueOf(targetMin), padLeft - 10f, bottomTargetY + 7f, axisPaint);
+
+            // Pozycje X (czasowe jeśli dostępne, inaczej równomierny krok)
+            boolean hasValidTime = rawTs[0] > 1_000_000_000_000L && rawTs[count - 1] > rawTs[0];
+            float[] ptsX = new float[count];
+            float[] ptsY = new float[count];
+
+            long firstTs = rawTs[0];
+            long spanTs = hasValidTime ? Math.max(60_000L, rawTs[count - 1] - firstTs) : 1L;
+            float stepX = plotW / Math.max(1, count - 1);
+
+            for (int i = 0; i < count; i++) {
+                if (hasValidTime) {
+                    ptsX[i] = padLeft + ((float) (rawTs[i] - firstTs) / (float) spanTs) * plotW;
+                } else {
+                    ptsX[i] = padLeft + i * stepX;
                 }
-            } catch(Exception e){}
-            
-            float rangeY = maxSgv - minSgv;
-            float stepX = (float) width / Math.max(1, entries.length() - 1);
-            
-            Paint rangePaint = new Paint();
-            rangePaint.setColor(Color.parseColor("#2222C55E"));
-            float topY = height - ((targetMax - minSgv) / rangeY * height);
-            float bottomY = height - ((targetMin - minSgv) / rangeY * height);
-            canvas.drawRect(0, topY, width, bottomY, rangePaint);
+                ptsY[i] = padTop + plotH - (((rawSgv[i] - minSgv) / rangeY) * plotH);
+            }
 
-            android.graphics.LinearGradient gradient = new android.graphics.LinearGradient(
-                0, 0, 0, height,
-                Color.parseColor("#8838BDF8"), Color.parseColor("#0038BDF8"),
-                android.graphics.Shader.TileMode.CLAMP
-            );
-            Paint fillPaint = new Paint();
-            fillPaint.setAntiAlias(true);
-            fillPaint.setStyle(Paint.Style.FILL);
-            fillPaint.setShader(gradient);
+            // Pionowe linie pomocnicze i etykiety godzinowe na dole
+            if (hasValidTime) {
+                Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                gridPaint.setStyle(Paint.Style.STROKE);
+                gridPaint.setStrokeWidth(1.5f);
+                gridPaint.setColor(Color.parseColor("#1A94A3B8"));
 
-            Paint linePaint = new Paint();
-            linePaint.setAntiAlias(true);
-            linePaint.setStrokeWidth(5f);
-            linePaint.setStyle(Paint.Style.STROKE);
-            linePaint.setColor(Color.parseColor("#38BDF8"));
+                Paint timePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                timePaint.setTextSize(19f);
+                timePaint.setColor(Color.parseColor("#94A3B8"));
+                timePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
 
-            Paint dotPaint = new Paint();
-            dotPaint.setAntiAlias(true);
-            dotPaint.setStyle(Paint.Style.FILL);
-            dotPaint.setColor(Color.parseColor("#FFFFFF"));
-            
+                SimpleDateFormat timeFmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
+                float[] fractions = new float[]{0f, 0.5f, 1f};
+                for (int f = 0; f < fractions.length; f++) {
+                    float frac = fractions[f];
+                    float gx = padLeft + frac * plotW;
+                    if (f == 1) {
+                        canvas.drawLine(gx, padTop, gx, padTop + plotH, gridPaint);
+                    }
+                    long labelTs = firstTs + (long) (spanTs * frac);
+                    String label = (f == 2) ? "Teraz" : timeFmt.format(new Date(labelTs));
+                    if (f == 0) timePaint.setTextAlign(Paint.Align.LEFT);
+                    else if (f == 1) timePaint.setTextAlign(Paint.Align.CENTER);
+                    else timePaint.setTextAlign(Paint.Align.RIGHT);
+                    canvas.drawText(label, gx, height - 13f, timePaint);
+                }
+            }
+
+            // Budowanie gładkiej krzywej Beziera
             Path path = new Path();
             Path fillPath = new Path();
-            
-            float[] ptsX = new float[entries.length()];
-            float[] ptsY = new float[entries.length()];
-            
-            int c = 0;
-            for (int i = entries.length() - 1; i >= 0; i--) {
-                try {
-                    int sgv = entries.getJSONObject(i).getInt("sgv");
-                    ptsX[c] = (entries.length() - 1 - i) * stepX;
-                    ptsY[c] = height - ((sgv - minSgv) / rangeY * height);
-                    c++;
-                } catch(Exception e){}
+            path.moveTo(ptsX[0], ptsY[0]);
+            fillPath.moveTo(ptsX[0], padTop + plotH);
+            fillPath.lineTo(ptsX[0], ptsY[0]);
+
+            for (int i = 0; i < count - 1; i++) {
+                float x1 = ptsX[i];
+                float y1 = ptsY[i];
+                float x2 = ptsX[i + 1];
+                float y2 = ptsY[i + 1];
+                float cx = (x1 + x2) / 2f;
+                path.cubicTo(cx, y1, cx, y2, x2, y2);
+                fillPath.cubicTo(cx, y1, cx, y2, x2, y2);
             }
-            
-            if (c > 0) {
-                path.moveTo(ptsX[0], ptsY[0]);
-                fillPath.moveTo(ptsX[0], height);
-                fillPath.lineTo(ptsX[0], ptsY[0]);
-                
-                for (int i = 0; i < c - 1; i++) {
-                    float x1 = ptsX[i];
-                    float y1 = ptsY[i];
-                    float x2 = ptsX[i+1];
-                    float y2 = ptsY[i+1];
-                    float cx = (x1 + x2) / 2f;
-                    path.cubicTo(cx, y1, cx, y2, x2, y2);
-                    fillPath.cubicTo(cx, y1, cx, y2, x2, y2);
-                }
-                
-                fillPath.lineTo(ptsX[c-1], height);
-                fillPath.close();
-                
-                canvas.drawPath(fillPath, fillPaint);
-                canvas.drawPath(path, linePaint);
-                
-                for (int i = 0; i < c; i++) {
-                    canvas.drawCircle(ptsX[i], ptsY[i], 4f, dotPaint);
-                    canvas.drawCircle(ptsX[i], ptsY[i], 4f, linePaint);
-                }
-                
-                if (c > 0) {
-                    float lastX = ptsX[c-1];
-                    float lastY = ptsY[c-1];
-                    int lastSgv = 100;
-                    try { lastSgv = entries.getJSONObject(0).getInt("sgv"); } catch(Exception ignored){}
-                    int lastColor = Color.parseColor("#22C55E");
-                    if (lastSgv < targetMin || lastSgv > targetMax + 40) lastColor = Color.parseColor("#EF4444");
-                    else if (lastSgv > targetMax) lastColor = Color.parseColor("#F59E0B");
-                    
-                    Paint lastDotPaint = new Paint();
-                    lastDotPaint.setAntiAlias(true);
-                    lastDotPaint.setStyle(Paint.Style.FILL);
-                    lastDotPaint.setColor(lastColor);
-                    canvas.drawCircle(lastX, lastY, 10f, lastDotPaint);
-                    
-                    Paint strokePaint = new Paint();
-                    strokePaint.setAntiAlias(true);
-                    strokePaint.setStyle(Paint.Style.STROKE);
-                    strokePaint.setStrokeWidth(3f);
-                    strokePaint.setColor(Color.WHITE);
-                    canvas.drawCircle(lastX, lastY, 10f, strokePaint);
-                }
+
+            fillPath.lineTo(ptsX[count - 1], padTop + plotH);
+            fillPath.close();
+
+            // Gradient wypełnienia pod krzywą
+            LinearGradient fillGrad = new LinearGradient(
+                0f, padTop, 0f, padTop + plotH,
+                new int[]{
+                    Color.parseColor("#4438BDF8"),
+                    Color.parseColor("#2222C55E"),
+                    Color.parseColor("#000F172A")
+                },
+                new float[]{0f, 0.55f, 1f},
+                Shader.TileMode.CLAMP
+            );
+            Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fillPaint.setStyle(Paint.Style.FILL);
+            fillPaint.setShader(fillGrad);
+            canvas.drawPath(fillPath, fillPaint);
+
+            // Gradient linii wg stref (bursztyn/czerwony powyżej targetMax, zielony/cyjan w TIR, czerwony poniżej targetMin)
+            float pHigh = Math.max(0.01f, Math.min(0.98f, (topTargetY - padTop) / plotH));
+            float pLow = Math.max(pHigh + 0.01f, Math.min(0.99f, (bottomTargetY - padTop) / plotH));
+            LinearGradient lineGrad = new LinearGradient(
+                0f, padTop, 0f, padTop + plotH,
+                new int[]{
+                    Color.parseColor("#F59E0B"),
+                    Color.parseColor("#F59E0B"),
+                    Color.parseColor("#34D399"),
+                    Color.parseColor("#22C55E"),
+                    Color.parseColor("#EF4444"),
+                    Color.parseColor("#EF4444")
+                },
+                new float[]{
+                    0f,
+                    Math.max(0f, pHigh - 0.02f),
+                    Math.min(1f, pHigh + 0.02f),
+                    Math.max(0f, pLow - 0.02f),
+                    Math.min(1f, pLow + 0.02f),
+                    1f
+                },
+                Shader.TileMode.CLAMP
+            );
+
+            Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            linePaint.setStrokeWidth(6.5f);
+            linePaint.setStrokeCap(Paint.Cap.ROUND);
+            linePaint.setStrokeJoin(Paint.Join.ROUND);
+            linePaint.setStyle(Paint.Style.STROKE);
+            linePaint.setShader(lineGrad);
+            canvas.drawPath(path, linePaint);
+
+            // Etykieta szczytu jeśli różni się od ostatniego punktu i jest wyraźna
+            if (peakIdx >= 0 && peakIdx < count - 2 && peakVal > targetMax) {
+                Paint peakPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                peakPaint.setColor(Color.parseColor("#FBBF24"));
+                peakPaint.setTextSize(19f);
+                peakPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                peakPaint.setTextAlign(Paint.Align.CENTER);
+                float px = Math.max(padLeft + 24f, Math.min(width - padRight - 24f, ptsX[peakIdx]));
+                float py = Math.max(padTop + 2f, ptsY[peakIdx] - 12f);
+                canvas.drawText(String.valueOf(peakVal), px, py, peakPaint);
             }
-            
+
+            // Bieżący punkt końcowy z poświatą
+            float lastX = ptsX[count - 1];
+            float lastY = ptsY[count - 1];
+            int lastSgv = rawSgv[count - 1];
+            int lastColor = Color.parseColor("#22C55E");
+            if (lastSgv < targetMin || lastSgv > targetMax + 40) lastColor = Color.parseColor("#EF4444");
+            else if (lastSgv > targetMax) lastColor = Color.parseColor("#F59E0B");
+
+            Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            haloPaint.setStyle(Paint.Style.FILL);
+            haloPaint.setColor(lastColor);
+            haloPaint.setAlpha(65);
+            canvas.drawCircle(lastX, lastY, 20f, haloPaint);
+
+            Paint lastDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            lastDotPaint.setStyle(Paint.Style.FILL);
+            lastDotPaint.setColor(lastColor);
+            canvas.drawCircle(lastX, lastY, 10f, lastDotPaint);
+
+            Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            strokePaint.setStyle(Paint.Style.STROKE);
+            strokePaint.setStrokeWidth(3.5f);
+            strokePaint.setColor(Color.WHITE);
+            canvas.drawCircle(lastX, lastY, 10f, strokePaint);
+
+            canvas.restore();
             return bitmap;
         } catch (Exception e) {
             android.util.Log.e("GlikoControlWidget", "Błąd rysowania wykresu: " + e.getMessage(), e);

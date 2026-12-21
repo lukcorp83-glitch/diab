@@ -663,6 +663,9 @@
     "ai_communication_error": "AI communication error. Check connection or API key."
   },
   "auto": {
+    "leki_w_grupie": "meds at this time",
+    "pokaz_wszystkie_leki": "Expand all (+{{count}})",
+    "zazyte_dzisiaj": "Taken today",
     "j_h": "U/h",
     "glosowy_asystent_sluchawkowy": "Headphone Voice Assistant (TTS)",
     "glosowy_asystent_sluchawkowy_opis": "Reads current glucose level to connected headphones",
@@ -1533,6 +1536,18 @@
   "camera": {
     "modal_title": "Select AI Camera Mode",
     "modal_subtitle": "Choose what you want to scan",
+    "choose_source_subtitle": "Choose how to add a photo",
+    "source_camera": "Camera",
+    "source_camera_desc": "Take a live photo",
+    "source_gallery": "Gallery / File",
+    "source_gallery_desc": "Pick from device storage",
+    "btn_minimize": "Minimize down (keep scanning)",
+    "results_ready": "Cure AI results ready",
+    "pull_up_results": "Pull up to open the results card",
+    "plate_ready_title": "Meal analysis ready",
+    "menu_ready_title": "Menu analysis ready",
+    "label_ready_title": "Label scanned",
+    "show_more_scans_bottom": "Swipe down or tap ({{count}} more)",
     "mode_plate_title": "Plate Meal",
     "mode_plate_desc": "Take a photo of your meal – AI will detect ingredients, estimate weight and calculate macros.",
     "mode_plate_badge": "Prepared Meal",

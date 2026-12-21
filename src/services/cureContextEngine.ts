@@ -22,6 +22,9 @@ export type CureFocusMode =
   | 'weekly_trend'
   | 'review_14d'
   | 'forecast_watch'
+  | 'site_wear_comparison'
+  | 'today_vs_baseline'
+  | 'meal_time_comparison'
   | 'calm';
 
 export interface CureMetricChip {
@@ -108,6 +111,218 @@ export function getCureTimeBucket(now: number = Date.now()): CureTimeBucket {
 function getDateKey(now: number): string {
   const d = new Date(now);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function pickVariant(variants: string[], now: number, salt: number): string {
+  if (variants.length === 0) return '';
+  const twoHourSlot = Math.floor(now / (2 * 60 * 60 * 1000));
+  const idx = Math.abs(twoHourSlot + salt) % variants.length;
+  return variants[idx];
+}
+
+function computeSiteWearComparison(
+  logs: LogEntry[],
+  now: number,
+  targetMin: number,
+  targetMax: number
+): { available: boolean; day1Tir: number; day3Tir: number; day1Avg: number; day3Avg: number; cycles: number } {
+  const cutoff = now - 30 * 24 * 60 * 60 * 1000;
+  const siteChanges = (logs || [])
+    .filter((l) => {
+      if (l.type !== 'site_change') return false;
+      const n = String(l.notes || '').toLowerCase();
+      if (n.includes('zbiorniczk') || n.includes('cartridge') || n.includes('reservoir') || n.includes('bater') || n.includes('battery')) {
+        return false;
+      }
+      const ts = getTs(l.timestamp);
+      return ts >= cutoff && ts <= now;
+    })
+    .map((l) => getTs(l.timestamp))
+    .sort((a, b) => a - b);
+
+  if (siteChanges.length < 2) {
+    return { available: false, day1Tir: 0, day3Tir: 0, day1Avg: 0, day3Avg: 0, cycles: 0 };
+  }
+
+  const glucose = (logs || [])
+    .filter((l) => (l.type === 'glucose' || (l.type as any) === 'sgv') && Number(l.value || 0) > 20 && getTs(l.timestamp) >= cutoff)
+    .map((l) => ({ ts: getTs(l.timestamp), val: Number(l.value || 0) }));
+
+  const day1Vals: number[] = [];
+  const day3Vals: number[] = [];
+  for (let i = 0; i < siteChanges.length; i++) {
+    const start = siteChanges[i];
+    const nextStart = i + 1 < siteChanges.length ? siteChanges[i + 1] : now;
+    for (const g of glucose) {
+      if (g.ts < start || g.ts >= nextStart) continue;
+      const ageH = (g.ts - start) / 3_600_000;
+      if (ageH <= 24) day1Vals.push(g.val);
+      else if (ageH >= 48 && ageH <= 96) day3Vals.push(g.val);
+    }
+  }
+
+  if (day1Vals.length < 15 || day3Vals.length < 15) {
+    return { available: false, day1Tir: 0, day3Tir: 0, day1Avg: 0, day3Avg: 0, cycles: 0 };
+  }
+
+  const calc = (arr: number[]) => ({
+    tir: Math.round((arr.filter((v) => v >= targetMin && v <= targetMax).length / arr.length) * 100),
+    avg: Math.round(arr.reduce((s, v) => s + v, 0) / arr.length),
+  });
+  const d1 = calc(day1Vals);
+  const d3 = calc(day3Vals);
+  if (Math.abs(d1.tir - d3.tir) < 5 && Math.abs(d1.avg - d3.avg) < 10) {
+    return { available: false, day1Tir: d1.tir, day3Tir: d3.tir, day1Avg: d1.avg, day3Avg: d3.avg, cycles: siteChanges.length };
+  }
+  return { available: true, day1Tir: d1.tir, day3Tir: d3.tir, day1Avg: d1.avg, day3Avg: d3.avg, cycles: siteChanges.length };
+}
+
+function computeTodayVsBaseline(
+  logs: LogEntry[],
+  now: number,
+  targetMin: number,
+  targetMax: number
+): { available: boolean; todayTir: number; baseTir: number; diffPct: number; todayCount: number; hourLabel: string } {
+  const startToday = new Date(now);
+  startToday.setHours(0, 0, 0, 0);
+  const todayStartMs = startToday.getTime();
+  const elapsedMs = now - todayStartMs;
+  if (elapsedMs < 3 * 3_600_000) {
+    return { available: false, todayTir: 0, baseTir: 0, diffPct: 0, todayCount: 0, hourLabel: '' };
+  }
+
+  const weekStartMs = todayStartMs - 7 * 24 * 3_600_000;
+  const todayVals: number[] = [];
+  const baseVals: number[] = [];
+
+  for (const l of logs || []) {
+    if (l.type !== 'glucose' && (l.type as any) !== 'sgv') continue;
+    const val = Number(l.value || 0);
+    if (!Number.isFinite(val) || val <= 20) continue;
+    const ts = getTs(l.timestamp);
+    if (ts >= todayStartMs && ts <= now) {
+      todayVals.push(val);
+    } else if (ts >= weekStartMs && ts < todayStartMs) {
+      const d = new Date(ts);
+      const dayMidnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      if (ts - dayMidnight <= elapsedMs) {
+        baseVals.push(val);
+      }
+    }
+  }
+
+  if (todayVals.length < 10 || baseVals.length < 30) {
+    return { available: false, todayTir: 0, baseTir: 0, diffPct: 0, todayCount: todayVals.length, hourLabel: '' };
+  }
+
+  const todayTir = Math.round((todayVals.filter((v) => v >= targetMin && v <= targetMax).length / todayVals.length) * 100);
+  const baseTir = Math.round((baseVals.filter((v) => v >= targetMin && v <= targetMax).length / baseVals.length) * 100);
+  const diffPct = todayTir - baseTir;
+  if (Math.abs(diffPct) < 6) {
+    return { available: false, todayTir, baseTir, diffPct, todayCount: todayVals.length, hourLabel: '' };
+  }
+  const hourLabel = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return { available: true, todayTir, baseTir, diffPct, todayCount: todayVals.length, hourLabel };
+}
+
+function computeMealTimeComparison(
+  logs: LogEntry[],
+  now: number
+): {
+  available: boolean;
+  mealName: string;
+  slotA: string;
+  slotB: string;
+  peakA: number;
+  peakB: number;
+  countA: number;
+  countB: number;
+} {
+  const cutoff = now - 30 * 24 * 3_600_000;
+  const glucose = (logs || [])
+    .filter((l) => (l.type === 'glucose' || (l.type as any) === 'sgv') && Number(l.value || 0) > 20 && getTs(l.timestamp) >= cutoff)
+    .map((l) => ({ ts: getTs(l.timestamp), val: Number(l.value || 0) }))
+    .sort((a, b) => a.ts - b.ts);
+
+  if (glucose.length < 40) {
+    return { available: false, mealName: '', slotA: '', slotB: '', peakA: 0, peakB: 0, countA: 0, countB: 0 };
+  }
+
+  const mapBucket = (h: number): 'morning' | 'afternoon' | 'evening' | null => {
+    if (h >= 5 && h < 11) return 'morning';
+    if (h >= 11 && h < 17) return 'afternoon';
+    if (h >= 17 && h < 23) return 'evening';
+    return null;
+  };
+
+  type BucketMap = Record<'morning' | 'afternoon' | 'evening', number[]>;
+  const mealMap = new Map<string, { displayName: string; buckets: BucketMap }>();
+
+  for (const l of logs || []) {
+    if (l.type !== 'meal' && !(l.type === 'bolus' && l.linkedMeal?.name)) continue;
+    const ts = getTs(l.timestamp);
+    if (ts < cutoff || ts > now) continue;
+    const rawName = (l.type === 'meal' ? l.notes : l.linkedMeal?.name) || '';
+    const clean = rawName.trim();
+    if (clean.length < 3 || clean.toLowerCase() === 'posiłek' || clean.toLowerCase() === 'meal') continue;
+    const bucket = mapBucket(new Date(ts).getHours());
+    if (!bucket) continue;
+
+    const post = glucose.filter((g) => g.ts >= ts + 20 * 60_000 && g.ts <= ts + 150 * 60_000);
+    if (post.length < 3) continue;
+    const peak = Math.max(...post.map((g) => g.val));
+
+    const key = clean.toLowerCase().slice(0, 26);
+    if (!mealMap.has(key)) {
+      mealMap.set(key, {
+        displayName: clean.slice(0, 32),
+        buckets: { morning: [], afternoon: [], evening: [] },
+      });
+    }
+    mealMap.get(key)!.buckets[bucket].push(peak);
+  }
+
+  let best: {
+    mealName: string;
+    slotA: string;
+    slotB: string;
+    peakA: number;
+    peakB: number;
+    countA: number;
+    countB: number;
+    diff: number;
+  } | null = null;
+
+  for (const entry of mealMap.values()) {
+    const validSlots = (['morning', 'afternoon', 'evening'] as const).filter((b) => entry.buckets[b].length >= 2);
+    if (validSlots.length < 2) continue;
+    for (let i = 0; i < validSlots.length; i++) {
+      for (let j = i + 1; j < validSlots.length; j++) {
+        const bA = validSlots[i];
+        const bB = validSlots[j];
+        const pA = Math.round(entry.buckets[bA].reduce((s, v) => s + v, 0) / entry.buckets[bA].length);
+        const pB = Math.round(entry.buckets[bB].reduce((s, v) => s + v, 0) / entry.buckets[bB].length);
+        const diff = Math.abs(pA - pB);
+        if (diff >= 18 && (!best || diff > best.diff)) {
+          best = {
+            mealName: entry.displayName,
+            slotA: bA,
+            slotB: bB,
+            peakA: pA,
+            peakB: pB,
+            countA: entry.buckets[bA].length,
+            countB: entry.buckets[bB].length,
+            diff,
+          };
+        }
+      }
+    }
+  }
+
+  if (!best) {
+    return { available: false, mealName: '', slotA: '', slotB: '', peakA: 0, peakB: 0, countA: 0, countB: 0 };
+  }
+  return { available: true, ...best };
 }
 
 export function loadSnoozedCureModes(now: number = Date.now()): CureFocusMode[] {
@@ -1386,9 +1601,21 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
         mode: 'meal_history_effect',
         priority: isTrickyMeal ? 'attention' : 'normal',
         badge: isEn ? 'CURE • MEAL MEMORY' : 'CURE • PAMIĘĆ POSIŁKU',
-        title: isEn
-          ? `After "${mealEffect.mealName}": avg peak ~${mealEffect.avgPeakMinutes} min (${sign}${mealEffect.avgPeakDelta} mg/dL)`
-          : `Po „${mealEffect.mealName}”: szczyt średnio po ~${mealEffect.avgPeakMinutes} min (${sign}${mealEffect.avgPeakDelta} mg/dL)`,
+        title: pickVariant(
+          isEn
+            ? [
+                `After "${mealEffect.mealName}": avg peak ~${mealEffect.avgPeakMinutes} min (${sign}${mealEffect.avgPeakDelta} mg/dL)`,
+                `30-day pattern for "${mealEffect.mealName}": ${sign}${mealEffect.avgPeakDelta} mg/dL`,
+                `Meal telemetry "${mealEffect.mealName}": peak around ~${mealEffect.avgPeakMinutes} min`,
+              ]
+            : [
+                `Po „${mealEffect.mealName}”: szczyt średnio po ~${mealEffect.avgPeakMinutes} min (${sign}${mealEffect.avgPeakDelta} mg/dL)`,
+                `Zapis z 30 dni dla „${mealEffect.mealName}”: średnio ${sign}${mealEffect.avgPeakDelta} mg/dL`,
+                `Profil posiłku „${mealEffect.mealName}”: maksimum po ok. ${mealEffect.avgPeakMinutes} min`,
+              ],
+          now,
+          8
+        ),
         subtitle: effectNutri
           ? isEn
             ? `From ${mealEffect.samples} logs in 30 days • GlikoSense stability: ${Math.round(effectNutri.toleranceScore)}/100.`
@@ -1411,9 +1638,21 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
         mode: 'missing_meal_window',
         priority: 'normal',
         badge: isEn ? 'CURE • MEAL WINDOW' : 'CURE • OKNO POSIŁKU',
-        title: isEn
-          ? `Usually around ${missingMeal.typicalHourLabel} you log a meal`
-          : `Zwykle ok. ${missingMeal.typicalHourLabel} zapisujesz posiłek`,
+        title: pickVariant(
+          isEn
+            ? [
+                `Usually around ${missingMeal.typicalHourLabel} you log a meal`,
+                `Typical meal window around ${missingMeal.typicalHourLabel}`,
+                `Recent days show a meal entry near ${missingMeal.typicalHourLabel}`,
+              ]
+            : [
+                `Zwykle ok. ${missingMeal.typicalHourLabel} zapisujesz posiłek`,
+                `Typowe okno posiłku w okolicach ${missingMeal.typicalHourLabel}`,
+                `W ostatnich dniach o ${missingMeal.typicalHourLabel} pojawiał się wpis posiłku`,
+              ],
+          now,
+          9
+        ),
         subtitle: isEn
           ? `No meal entry recorded today yet (pattern seen on ${missingMeal.sampleDays} recent days).`
           : `Dzisiaj nie ma jeszcze wpisu w tej porze (wzorzec z ${missingMeal.sampleDays} ostatnich dni).`,
@@ -1736,10 +1975,179 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
     }
   }
 
+  // 21. Stabilność po wymianie wkłucia (Dzień 1 vs Dzień 3+)
+  const siteWear = computeSiteWearComparison(logs, now, targetMin, targetMax);
+  if (siteWear.available) {
+    const isLowerLater = siteWear.day3Tir <= siteWear.day1Tir - 5;
+    candidates.push({
+      score: (isLowerLater ? 75 : 65) * weightOf('site_wear_comparison'),
+      result: {
+        mode: 'site_wear_comparison',
+        priority: 'normal',
+        badge: isEn ? 'CURE • SITE CYCLE' : 'CURE • CYKL WKŁUCIA',
+        title: pickVariant(
+          isEn
+            ? [
+                `After site entry: Day 1 (${siteWear.day1Tir}% in range) vs Day 3+ (${siteWear.day3Tir}%)`,
+                `Site wear stats: ${siteWear.day1Tir}% in first 24h vs ${siteWear.day3Tir}% after 48h`,
+                `30-day cycle readings: first 24h avg ${siteWear.day1Avg} mg/dL, after 48h ${siteWear.day3Avg} mg/dL`,
+              ]
+            : [
+                `Zapisy po wymianie wkłucia: Dzień 1 (${siteWear.day1Tir}%) vs Dzień 3+ (${siteWear.day3Tir}%)`,
+                `Statystyka cyklu wkłucia: ${siteWear.day1Tir}% w 1. dobie wobec ${siteWear.day3Tir}% po 48h`,
+                `Średnia po wymianie: pierwsze 24h ${siteWear.day1Avg} mg/dL, po 48h ${siteWear.day3Avg} mg/dL`,
+              ],
+          now,
+          21
+        ),
+        subtitle: isEn
+          ? `30-day comparison across ${siteWear.cycles} site entries (${siteWear.day1Avg} vs ${siteWear.day3Avg} mg/dL avg).`
+          : `Zestawienie z ${siteWear.cycles} wpisów wymiany z 30 dni (średnia ${siteWear.day1Avg} vs ${siteWear.day3Avg} mg/dL).`,
+        chips: [
+          { label: isEn ? 'Day 1' : 'Dzień 1', value: `${siteWear.day1Tir}%`, tone: 'emerald' },
+          { label: isEn ? 'Day 3+' : 'Dzień 3+', value: `${siteWear.day3Tir}%`, tone: isLowerLater ? 'amber' : 'sky' },
+        ],
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
+        actionTab: 'statistics',
+      },
+    });
+  }
+
+  // 22. Porównanie: Dziś do tej godziny vs średnia z 7 dni
+  const todayBase = computeTodayVsBaseline(logs, now, targetMin, targetMax);
+  if (todayBase.available) {
+    const isHigher = todayBase.diffPct > 0;
+    const absDiff = Math.abs(todayBase.diffPct);
+    candidates.push({
+      score: 77 * weightOf('today_vs_baseline'),
+      result: {
+        mode: 'today_vs_baseline',
+        priority: 'normal',
+        badge: isEn ? 'CURE • TODAY VS 7D' : 'CURE • DZIŚ VS TYDZIEŃ',
+        title: pickVariant(
+          isEn
+            ? isHigher
+              ? [
+                  `Today until ${todayBase.hourLabel}: ${todayBase.todayTir}% in range (7d avg: ${todayBase.baseTir}%)`,
+                  `Higher in-range share today (+${absDiff}% vs your 7-day average at this hour)`,
+                  `Day summary up to ${todayBase.hourLabel}: ${todayBase.todayTir}% vs ${todayBase.baseTir}% typical`,
+                ]
+              : [
+                  `Today until ${todayBase.hourLabel}: ${todayBase.todayTir}% in range (7d avg: ${todayBase.baseTir}%)`,
+                  `More variability today up to ${todayBase.hourLabel}: ${todayBase.todayTir}% vs ${todayBase.baseTir}%`,
+                  `Today vs last 7 days at ${todayBase.hourLabel}: -${absDiff}% in-range difference`,
+                ]
+            : isHigher
+              ? [
+                  `Dziś do ${todayBase.hourLabel}: ${todayBase.todayTir}% w zakresie (średnia 7 dni: ${todayBase.baseTir}%)`,
+                  `Dzisiaj o +${absDiff}% więcej odczytów w zakresie niż zwykle o tej porze`,
+                  `Rytm dnia do ${todayBase.hourLabel}: ${todayBase.todayTir}% wobec ${todayBase.baseTir}% z tygodnia`,
+                ]
+              : [
+                  `Dziś do ${todayBase.hourLabel}: ${todayBase.todayTir}% w zakresie (tydzień o tej porze: ${todayBase.baseTir}%)`,
+                  `Większa zmienność dzisiaj do ${todayBase.hourLabel}: ${todayBase.todayTir}% vs ${todayBase.baseTir}%`,
+                  `Zestawienie dnia do ${todayBase.hourLabel}: różnica -${absDiff}% względem 7 dni`,
+                ],
+          now,
+          22
+        ),
+        subtitle: isEn
+          ? `Based on ${todayBase.todayCount} readings logged today compared to the same hours over the last 7 days.`
+          : `Porównanie ${todayBase.todayCount} dzisiejszych odczytów z tymi samymi godzinami z ostatnich 7 dni.`,
+        chips: [
+          { label: isEn ? 'Today' : 'Dziś', value: `${todayBase.todayTir}%`, tone: isHigher ? 'emerald' : 'amber' },
+          { label: isEn ? '7d avg' : 'Śr. 7d', value: `${todayBase.baseTir}%`, tone: 'neutral' },
+        ],
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki i AGP',
+        actionTab: 'statistics',
+      },
+    });
+  }
+
+  // 23. Ten sam posiłek o różnych porach dnia (30 dni)
+  const mealTimeComp = computeMealTimeComparison(logs, now);
+  if (mealTimeComp.available) {
+    const slotNamesPl: Record<string, string> = { morning: 'rano', afternoon: 'popołudnie', evening: 'wieczór' };
+    const slotNamesEn: Record<string, string> = { morning: 'morning', afternoon: 'afternoon', evening: 'evening' };
+    const labelA = isEn ? slotNamesEn[mealTimeComp.slotA] : slotNamesPl[mealTimeComp.slotA];
+    const labelB = isEn ? slotNamesEn[mealTimeComp.slotB] : slotNamesPl[mealTimeComp.slotB];
+    const calmSlot = mealTimeComp.peakA <= mealTimeComp.peakB ? labelA : labelB;
+    const calmPeak = Math.min(mealTimeComp.peakA, mealTimeComp.peakB);
+    candidates.push({
+      score: 74 * weightOf('meal_time_comparison'),
+      result: {
+        mode: 'meal_time_comparison',
+        priority: 'normal',
+        badge: isEn ? 'CURE • MEAL BY TIME' : 'CURE • PORA POSIŁKU',
+        title: pickVariant(
+          isEn
+            ? [
+                `"${mealTimeComp.mealName}" by time: ${labelA} avg ${mealTimeComp.peakA} vs ${labelB} ${mealTimeComp.peakB} mg/dL`,
+                `Time-of-day data for "${mealTimeComp.mealName}": calmer peak in the ${calmSlot} (${calmPeak} mg/dL)`,
+                `Same meal ("${mealTimeComp.mealName}") showed different 30d peaks: ${mealTimeComp.peakA} vs ${mealTimeComp.peakB} mg/dL`,
+              ]
+            : [
+                `„${mealTimeComp.mealName}” o różnych porach: ${labelA} śr. ${mealTimeComp.peakA} vs ${labelB} ${mealTimeComp.peakB} mg/dL`,
+                `Porównanie pór dla „${mealTimeComp.mealName}”: spokojniejszy szczyt (${calmPeak} mg/dL) — ${calmSlot}`,
+                `Ten sam posiłek („${mealTimeComp.mealName}”) dawał inne szczyty: ${mealTimeComp.peakA} vs ${mealTimeComp.peakB} mg/dL`,
+              ],
+          now,
+          23
+        ),
+        subtitle: isEn
+          ? `30-day average post-meal peak (${mealTimeComp.countA}x ${labelA}, ${mealTimeComp.countB}x ${labelB}).`
+          : `Średni szczyt poposiłkowy z 30 dni (${mealTimeComp.countA}× ${labelA}, ${mealTimeComp.countB}× ${labelB}).`,
+        chips: [
+          { label: labelA, value: `${mealTimeComp.peakA}`, tone: mealTimeComp.peakA <= mealTimeComp.peakB ? 'emerald' : 'amber' },
+          { label: labelB, value: `${mealTimeComp.peakB}`, tone: mealTimeComp.peakB <= mealTimeComp.peakA ? 'emerald' : 'amber' },
+        ],
+        actionLabel: isEn ? 'Open Meal Plate' : 'Otwórz Talerz',
+        actionTab: 'meal-plate',
+      },
+    });
+  }
+
   const activeCandidates = candidates.filter((c) => !snoozedSet.has(c.result.mode));
   if (activeCandidates.length > 0) {
+    // Rotacja co 2h dla kart o zwykłym priorytecie, żeby Cure nie pokazywało ciągle tej samej jednej obserwacji
+    const rotationModes: CureFocusMode[] = [
+      'today_vs_baseline',
+      'meal_time_comparison',
+      'site_wear_comparison',
+      'time_of_day_stability',
+      'meal_history_effect',
+      'weekly_trend',
+      'pattern_7d',
+    ];
+    const rotSlot = Math.floor(now / (2 * 60 * 60 * 1000));
+    const spotlightMode = rotationModes[rotSlot % rotationModes.length];
+
+    for (const c of activeCandidates) {
+      if (c.result.priority === 'normal' && c.result.mode === spotlightMode) {
+        c.score += 12;
+      }
+    }
+
     activeCandidates.sort((a, b) => b.score - a.score);
-    return activeCandidates.slice(0, Math.max(1, limit)).map((c) => c.result);
+
+    // Unikaj dublowania tej samej dziedziny w jednym rzucie (np. dwa różne tryby o posiłkach lub dwa o całym tygodniu)
+    const selected: CureFocusResult[] = [];
+    const usedTopics = new Set<string>();
+    const topicOf = (m: CureFocusMode): string => {
+      if (m === 'meal_time_comparison' || m === 'meal_history_effect') return 'meal_stats';
+      if (m === 'today_vs_baseline' || m === 'weekly_trend') return 'day_week_tir';
+      return m;
+    };
+
+    for (const c of activeCandidates) {
+      const topic = topicOf(c.result.mode);
+      if (usedTopics.has(topic)) continue;
+      usedTopics.add(topic);
+      selected.push(c.result);
+      if (selected.length >= Math.max(1, Math.min(limit, 3))) break;
+    }
+
+    if (selected.length > 0) return selected;
   }
 
   // Spokojny stan domyślny

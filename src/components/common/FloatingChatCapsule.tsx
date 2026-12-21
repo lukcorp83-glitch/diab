@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useDragControls } from 'motion/react';
 import { MessageSquare } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
@@ -32,6 +32,7 @@ export default function FloatingChatCapsule({
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const isDraggingRef = useRef(false);
+  const sheetDragControls = useDragControls();
 
   // Ukryj pigułkę, jeśli wyłączono w ustawieniach lub aktywna jest pełna zakładka asystenta/czatu
   if (settings?.floatingChatEnabled === false) return null;
@@ -120,6 +121,17 @@ export default function FloatingChatCapsule({
 
             {/* Kontener czatu z animacją sprężynową (Slide up na mobile / Scale + fade na desktopie) */}
             <motion.div
+              drag="y"
+              dragControls={sheetDragControls}
+              dragListener={false}
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0.04, bottom: 0.5 }}
+              onDragEnd={(_e, info) => {
+                if (info.offset.y > 90 || info.velocity.y > 420) {
+                  Haptics.light();
+                  setIsOpen(false);
+                }
+              }}
               initial={{ y: "100%", opacity: 0.85, scale: 0.98 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: "100%", opacity: 0.85, scale: 0.96 }}
@@ -131,13 +143,11 @@ export default function FloatingChatCapsule({
                 "border border-slate-200 dark:border-slate-800/80 flex flex-col"
               )}
             >
-              {/* Uchwyt do przesuwania / zamknięcia na telefonach */}
-              <div 
-                className="md:hidden w-full flex items-center justify-center pt-2.5 pb-1 cursor-pointer"
-                onClick={() => {
-                  Haptics.light();
-                  setIsOpen(false);
-                }}
+              {/* Uchwyt do ściągania w dół gestem na telefonach (jak w BottomSheet) */}
+              <div
+                onPointerDown={(e) => sheetDragControls.start(e)}
+                className="md:hidden w-full flex items-center justify-center pt-3 pb-2 touch-none cursor-grab active:cursor-grabbing shrink-0"
+                aria-hidden="true"
               >
                 <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
               </div>
