@@ -1015,7 +1015,8 @@ export default function GlucoseChart({
  ctx.lineTo(px, py + 4);
  ctx.lineTo(px - 4, py);
  ctx.closePath();
- ctx.fillStyle = rec.isHit ? '#10b981' : '#fbbf24';
+ const isEvaluated = rec.actualBg !== undefined && rec.actualBg > 0;
+ ctx.fillStyle = isEvaluated ? (rec.isHit ? '#10b981' : '#fbbf24') : '#94a3b8';
  ctx.fill();
  ctx.lineWidth = 1.25;
  ctx.strokeStyle = isDark ? '#0f172a' : '#ffffff';
@@ -1968,12 +1969,23 @@ export default function GlucoseChart({
  )}
  {(() => {
    if (!showMLPrediction) return null;
-   const matchedRec = PredictionAccuracyTracker.getHistory().find(
-     (r) => Math.abs(r.targetTime - crosshair.data.timestamp) <= 20 * 60000 && r.predictedBg > 0
+   const candidates = PredictionAccuracyTracker.getHistory().filter(
+     (r) => Math.abs(r.targetTime - crosshair.data.timestamp) <= 15 * 60000 && r.predictedBg > 0
    );
-   if (!matchedRec) return null;
+   if (candidates.length === 0) return null;
+   const matchedRec = candidates.reduce((best, cur) =>
+     Math.abs(cur.targetTime - crosshair.data.timestamp) < Math.abs(best.targetTime - crosshair.data.timestamp)
+       ? cur
+       : best
+   );
+   const isEvaluated = matchedRec.actualBg !== undefined && matchedRec.actualBg > 0;
+   const badgeClass = isEvaluated
+     ? matchedRec.isHit
+       ? "bg-emerald-500/15 border-emerald-500/25 text-emerald-300"
+       : "bg-amber-500/15 border-amber-500/20 text-amber-300"
+     : "bg-slate-500/20 border-slate-400/25 text-slate-300";
    return (
-     <div className="flex items-center justify-center gap-1.5 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/20 text-amber-300">
+     <div className={cn("flex items-center justify-center gap-1.5 px-2 py-1 rounded-xl border", badgeClass)}>
        <GlikoSenseIcon size={12} isAnalyzing={false} />
        <span className="text-xs font-black">{matchedRec.predictedBg} mg/dL</span>
        {matchedRec.errorMgDl !== undefined && (
