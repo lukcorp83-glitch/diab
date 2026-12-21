@@ -23,12 +23,13 @@ export const PWA_VERSIONS: VersionEntry[] = [
   {
     version: "7.0.16",
     date: "2026-12-21",
-    title: "Czyste GlikoSense Ultra + 3.0, Notatki w Historii i Dymek Wykresu",
+    title: "Powiadomienie z IOB/COB, Minimalizowany Cure AI, Grupy Leków i Pełne Dane Ultra",
     changes: [
-      "Całkowicie usunięto kod przestarzałego silnika GlikoSense 4.1 (v4_tcn), zostawiając wyłącznie GlikoSense Ultra oraz lekki GlikoSense 3.0",
-      "Naprawiono zapis czasu ostatniego treningu per silnik (storage_update), dzięki czemu sesje Ultra działają niezależnie",
-      "Dodano obsługę notatek (note) i typu insulin_change w Historii, rozróżniono wymiany wkłucia i zbiorniczka w Strumieniu Dnia oraz dodano usuwanie notatek i treningów z poziomu Strumienia Dnia",
-      "Dodano przycisk zamykania (X) w dymku crosshair na wykresie glikemii"
+      "Odświeżono wykres w powiadomieniu Androida (wyższa rozdzielczość, gradient strefowy, oś czasu, linie TIR) oraz dodano wskaźniki IOB i COB w nagłówku",
+      "Przebudowano Cure Vision AI na arkusz od dołu z możliwością zjazdu w dół podczas analizy i drgającym paskiem gotowych wyników, dodano własny wybór Aparat/Galeria oraz gest rozsuwania historii skanów",
+      "Dodano w widżecie leków sortowanie (niezażyte na górze, zażyte na dole), grupowanie po godzinie z akcją «Zażyj grupę» oraz zwijanie listy, a także gest ściągania w dół w oknie czatu",
+      "Naprawiono przekazywanie węglowodanów z bolusa (linkedMeal), carbs i aktywności fizycznej do GlikoSense Ultra wraz z jednorazowym odświeżeniem lokalnych wag oraz poprawiono scalanie posiłku i bolusa w Strumieniu Dnia",
+      "Dodano dynamiczne skalowanie osi Y w raporcie AGP, weryfikację pliku APK w GitHub Releases przed powiadomieniem o aktualizacji oraz usprawniono obsługę klawiatury na Androidzie"
     ]
   },
   {
@@ -80,12 +81,13 @@ export const APK_VERSIONS: VersionEntry[] = [
   {
     version: "7.0.16",
     date: "2026-12-21",
-    title: "Czyste GlikoSense Ultra + 3.0, Notatki w Historii i Dymek Wykresu",
+    title: "Powiadomienie z IOB/COB, Minimalizowany Cure AI, Grupy Leków i Pełne Dane Ultra",
     changes: [
-      "Całkowicie usunięto kod przestarzałego silnika GlikoSense 4.1 (v4_tcn), zostawiając wyłącznie GlikoSense Ultra oraz lekki GlikoSense 3.0",
-      "Naprawiono zapis czasu ostatniego treningu per silnik (storage_update), dzięki czemu sesje Ultra działają niezależnie",
-      "Dodano obsługę notatek (note) i typu insulin_change w Historii, rozróżniono wymiany wkłucia i zbiorniczka w Strumieniu Dnia oraz dodano usuwanie notatek i treningów z poziomu Strumienia Dnia",
-      "Dodano przycisk zamykania (X) w dymku crosshair na wykresie glikemii"
+      "Odświeżono wykres w powiadomieniu Androida (wyższa rozdzielczość, gradient strefowy, oś czasu, linie TIR) oraz dodano wskaźniki IOB i COB w nagłówku",
+      "Przebudowano Cure Vision AI na arkusz od dołu z możliwością zjazdu w dół podczas analizy i drgającym paskiem gotowych wyników, dodano własny wybór Aparat/Galeria oraz gest rozsuwania historii skanów",
+      "Dodano w widżecie leków sortowanie (niezażyte na górze, zażyte na dole), grupowanie po godzinie z akcją «Zażyj grupę» oraz zwijanie listy, a także gest ściągania w dół w oknie czatu",
+      "Naprawiono przekazywanie węglowodanów z bolusa (linkedMeal), carbs i aktywności fizycznej do GlikoSense Ultra wraz z jednorazowym odświeżeniem lokalnych wag oraz poprawiono scalanie posiłku i bolusa w Strumieniu Dnia",
+      "Dodano dynamiczne skalowanie osi Y w raporcie AGP, weryfikację pliku APK w GitHub Releases przed powiadomieniem o aktualizacji oraz usprawniono obsługę klawiatury na Androidzie"
     ]
   },
   {
