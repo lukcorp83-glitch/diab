@@ -165,17 +165,12 @@ export const MLAnalyzer = {
         // Ciche wywołanie w trybie 'quick' na danych sprzed 1h
         const result = await this.analyzeData(pastLogs, true, 'quick');
         if (result && result.predictedNextHour) {
-          const historyStr = localStorage.getItem('glikosense_prediction_history_v1') || '[]';
-          const history = JSON.parse(historyStr);
-          history.push({
-            id: `hindsight_${now}`,
-            predictedAt: cutoffTime,
-            targetTime: now,
-            predictedBg: Math.round(result.predictedNextHour),
-          });
-          if (history.length > 50) history.shift();
-          localStorage.setItem('glikosense_prediction_history_v1', JSON.stringify(history));
-          
+          PredictionAccuracyTracker.recordPrediction(
+            result.predictedNextHour,
+            now,
+            result.engineMode,
+            { predictedAtMs: cutoffTime, idPrefix: 'hindsight' }
+          );
           PredictionAccuracyTracker.evaluateHistoryWithLogs(logs);
         }
       } catch (e) {

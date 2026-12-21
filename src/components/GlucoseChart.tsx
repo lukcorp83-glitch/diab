@@ -974,9 +974,18 @@ export default function GlucoseChart({
  
  // ML Prediction - Ślad historycznych prognoz (Co przewidywał model vs rzeczywisty odczyt)
  if (showMLPrediction) {
- const pastPreds = PredictionAccuracyTracker.getHistory()
+ const rawPastPreds = PredictionAccuracyTracker.getHistory()
  .filter((r) => r.targetTime >= start && r.targetTime <= now && r.predictedBg > 0)
  .sort((a, b) => a.targetTime - b.targetTime);
+ const pastPreds: typeof rawPastPreds = [];
+ for (const rec of rawPastPreds) {
+ const prev = pastPreds[pastPreds.length - 1];
+ if (!prev || rec.targetTime - prev.targetTime >= 20 * 60000) {
+ pastPreds.push(rec);
+ } else if ((prev.actualBg === undefined || prev.actualBg <= 0) && rec.actualBg && rec.actualBg > 0) {
+ pastPreds[pastPreds.length - 1] = rec;
+ }
+ }
 
  if (pastPreds.length > 0) {
  ctx.save();

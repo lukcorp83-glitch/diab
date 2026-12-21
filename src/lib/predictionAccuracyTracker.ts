@@ -28,29 +28,38 @@ export const PredictionAccuracyTracker = {
     }
   },
 
-  recordPrediction(predictedBg: number, targetTimeMs: number, engineMode?: string) {
-    if (!predictedBg || predictedBg <= 0) return;
+  recordPrediction(
+    predictedBg: number,
+    targetTimeMs: number,
+    engineMode?: string,
+    options?: { predictedAtMs?: number; idPrefix?: string }
+  ) {
+    if (!predictedBg || predictedBg <= 0 || !targetTimeMs) return;
     const history = this.getHistory();
     const now = Date.now();
+    const predictedAt = options?.predictedAtMs ?? now;
+    const idPrefix = options?.idPrefix ?? 'pred';
+    const MIN_GAP_MS = 20 * 60000;
 
-    // Avoid recording predictions made too close to each other (min 20 min gap)
-    const lastRecord = history[history.length - 1];
-    if (lastRecord && Math.abs(now - lastRecord.predictedAt) < 20 * 60000) {
+    // Avoid recording predictions with targetTime too close to any existing point (min 20 min gap)
+    const tooClose = history.some(rec => Math.abs((rec.targetTime || 0) - targetTimeMs) < MIN_GAP_MS);
+    if (tooClose) {
       return;
     }
 
     const newRecord: PredictionAuditRecord = {
-      id: `pred_${now}_${Math.random().toString(36).substring(2, 6)}`,
-      predictedAt: now,
+      id: `${idPrefix}_${now}_${Math.random().toString(36).substring(2, 6)}`,
+      predictedAt,
       targetTime: targetTimeMs,
       predictedBg: Math.round(predictedBg),
       ...(engineMode ? { engineMode } : {}),
     };
 
     history.push(newRecord);
-    // Keep maximum 50 recent prediction audit records
-    if (history.length > 50) history.shift();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    history.sort((a, b) => a.targetTime - b.targetTime);
+    // Keep maximum 50 most recent prediction audit records
+    const trimmed = history.length > 50 ? history.slice(-50) : history;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
   },
 
   evaluateHistoryWithLogs(logs: any[]): AccuracyStats {
