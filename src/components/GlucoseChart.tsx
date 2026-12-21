@@ -535,7 +535,7 @@ export default function GlucoseChart({
  ].filter(v => typeof v === 'number' && !isNaN(v));
 
  let chartMinY = 0;
- let chartMaxY = Math.max(200, (targetMax || 140) + 20);
+ let chartMaxY = Math.max(200, (targetMax || 180) + 20);
 
  if (allVals.length > 0) {
  const minData = Math.min(...allVals);
@@ -546,7 +546,7 @@ export default function GlucoseChart({
  chartMinY = Math.min(dynamicMin, (targetMin || 70) - 10);
  if (chartMinY < 0) chartMinY = 0;
  
- chartMaxY = Math.max(dynamicMax, (targetMax || 140) + 10);
+ chartMaxY = Math.max(dynamicMax, (targetMax || 180) + 10);
  }
 
  let timeMap = new Map<number, any>();
@@ -770,7 +770,7 @@ export default function GlucoseChart({
  const getY = (v) => pT + ch - ((v - chartMinY) / (chartMaxY - chartMinY)) * ch;
   // 5. Glass Target Band (Szklista Strefa Docelowa 70-140 mg/dL)
   const yMin = getY(targetMin || 70);
-  const yMax = getY(targetMax || 140);
+  const yMax = getY(targetMax || 180);
   const tHeight = Math.max(0, yMin - yMax);
 
   const targetGrad = ctx.createLinearGradient(0, yMax, 0, yMin);
@@ -1114,7 +1114,7 @@ export default function GlucoseChart({
  const lineGrad = ctx.createLinearGradient(0, pT, 0, pT + ch);
  const clamp = (val: number) => Math.max(0, Math.min(1, val));
  const p230 = clamp((getY(230) - pT) / ch);
- const pMax = clamp((getY(targetMax || 140) - pT) / ch);
+ const pMax = clamp((getY(targetMax || 180) - pT) / ch);
  const pMin = clamp((getY(targetMin || 70) - pT) / ch);
 
  const colorHighV = isDark ? '#fdba74' : '#fb923c'; // pastel peach
@@ -1206,7 +1206,7 @@ export default function GlucoseChart({
  fill = colorLow;
  } else if (d.glucose > 230) {
  fill = colorHighV;
- } else if (d.glucose > (targetMax || 140)) {
+ } else if (d.glucose > (targetMax || 180)) {
  fill = colorHigh;
  }
  
@@ -1256,7 +1256,7 @@ export default function GlucoseChart({
   for (let i = 0; i < gPtsData.length; i++) {
     const d = gPtsData[i];
     const val = d.glucose!;
-    const isPeak = val >= (targetMax || 140);
+    const isPeak = val >= (targetMax || 180);
     const isValley = val <= (targetMin || 70);
     
     if (isPeak || isValley) {

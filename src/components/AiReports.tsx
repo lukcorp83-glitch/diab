@@ -105,21 +105,34 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  const targetMin = settings?.targetMin || 70;
  const targetMax = settings?.targetMax || 180;
 
+ const getTs = (l: any): number => {
+ const raw = l?.timestamp ?? l?.createdAt;
+ if (typeof raw === 'number') return raw;
+ if (typeof raw === 'string') {
+ const num = Number(raw);
+ if (Number.isFinite(num) && num > 0) return num;
+ const parsed = Date.parse(raw);
+ return Number.isFinite(parsed) ? parsed : 0;
+ }
+ return 0;
+ };
+ const isGlucoseLog = (l: any) => l?.type === 'glucose' || l?.type === 'sgv' || (typeof l?.bg === 'number' && l.bg > 0);
+
  const glucoseLogs = logs.filter(l => {
- if (l.type !== 'glucose' && !l.bg) return false;
- const ts = l.timestamp || new Date(l.createdAt).getTime();
- return typeof ts === 'number' && ts > thirtyDaysAgo;
+ if (!isGlucoseLog(l)) return false;
+ const ts = getTs(l);
+ return ts > thirtyDaysAgo;
  });
  
  if (glucoseLogs.length === 0) return { chartData: [], stats30d: null };
 
  const grouped = glucoseLogs.reduce((acc, log) => {
- const ts = log.timestamp || new Date(log.createdAt).getTime();
+ const ts = getTs(log);
  const dateObj = new Date(ts);
  if (isNaN(dateObj.getTime())) return acc;
  const date = dateObj.toISOString().split('T')[0];
  if (!acc[date]) acc[date] = [];
- const val = typeof log.value === 'number' ? log.value : log.bg;
+ const val = typeof log.value === 'number' ? log.value : Number(log.bg || 0);
  if (val) acc[date].push(val);
  return acc;
  }, {} as Record<string, number[]>);
