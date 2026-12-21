@@ -742,7 +742,15 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     });
     
     const dataset = [];
-    const treatmentLogs = sorted.filter(l => l.type === 'meal' || l.type === 'bolus' || l.type === 'insulin');
+    const treatmentLogs = sorted.filter(l =>
+      l.type === 'meal' ||
+      l.type === 'carbs' ||
+      l.type === 'bolus' ||
+      l.type === 'insulin' ||
+      l.type === 'activity' ||
+      l.type === 'exercise' ||
+      l.type === 'training'
+    );
 
     // BASAL-TEST (Nocny asystent bazy)
     if (activeTopology === 'v5_ultra' && resampledGlucose.length > 50) {
@@ -889,8 +897,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         if (!ts || isNaN(ts)) continue;
         const idx = Math.max(0, Math.round((ts - tStart) / stepMs));
         if (idx >= nU) continue;
-        if (tr.type === 'meal' || (tr.type === 'bolus' && tr.linkedMeal)) {
-          const carbs = Number(tr.type === 'meal' ? (tr.carbs ?? tr.value ?? tr.linkedMeal?.carbs ?? 0) : (tr.linkedMeal?.carbs ?? 0)) || 0;
+        if (tr.type === 'meal' || tr.type === 'carbs' || (tr.type === 'bolus' && tr.linkedMeal)) {
+          const carbs = Number((tr.type === 'meal' || tr.type === 'carbs') ? (tr.carbs ?? tr.value ?? tr.linkedMeal?.carbs ?? 0) : (tr.linkedMeal?.carbs ?? 0)) || 0;
           const fat = Number(tr.fat ?? tr.linkedMeal?.fat ?? 0) || 0;
           const protein = Number(tr.protein ?? tr.linkedMeal?.protein ?? 0) || 0;
           const gi = Number(tr.gi ?? tr.linkedMeal?.gi ?? 55) || 55;
