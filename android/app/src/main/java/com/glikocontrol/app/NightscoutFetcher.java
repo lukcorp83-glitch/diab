@@ -1028,9 +1028,34 @@ public class NightscoutFetcher {
                     in.close();
 
                     JSONArray arr = new JSONArray(response.toString());
+                    Double devicestatusCob = null;
                     for (int i = 0; i < arr.length(); i++) {
                         JSONObject ds = arr.getJSONObject(i);
                         Double candidate = null;
+
+                        if (devicestatusCob == null) {
+                            if (ds.has("openaps") && !ds.isNull("openaps")) {
+                                JSONObject openaps = ds.optJSONObject("openaps");
+                                if (openaps != null && openaps.has("cob") && !openaps.isNull("cob")) {
+                                    double numCob = openaps.optDouble("cob", Double.NaN);
+                                    if (!Double.isNaN(numCob)) devicestatusCob = Math.max(0.0, numCob);
+                                }
+                            }
+                            if (devicestatusCob == null && ds.has("loop") && !ds.isNull("loop")) {
+                                JSONObject loop = ds.optJSONObject("loop");
+                                if (loop != null && loop.has("cob") && !loop.isNull("cob")) {
+                                    JSONObject cobObj = loop.optJSONObject("cob");
+                                    if (cobObj != null && cobObj.has("cob")) {
+                                        double numCob = cobObj.optDouble("cob", Double.NaN);
+                                        if (!Double.isNaN(numCob)) devicestatusCob = Math.max(0.0, numCob);
+                                    }
+                                }
+                            }
+                            if (devicestatusCob == null && ds.has("cob") && !ds.isNull("cob")) {
+                                double numCob = ds.optDouble("cob", Double.NaN);
+                                if (!Double.isNaN(numCob)) devicestatusCob = Math.max(0.0, numCob);
+                            }
+                        }
 
                         if (ds.has("pump") && !ds.isNull("pump")) {
                             JSONObject pump = ds.optJSONObject("pump");
@@ -1083,6 +1108,12 @@ public class NightscoutFetcher {
                             devicestatusIob = Math.max(0.0, candidate);
                             break;
                         }
+                    }
+                    if (devicestatusCob != null) {
+                        context.getSharedPreferences("GlikoWidgetPrefs", Context.MODE_PRIVATE)
+                                .edit()
+                                .putString("widget_cob", String.valueOf(Math.round(devicestatusCob)))
+                                .apply();
                     }
                 }
             }
@@ -1477,6 +1508,15 @@ public class NightscoutFetcher {
                 expandedViews.setTextColor(R.id.notif_glucose_arrow, color);
                 expandedViews.setTextViewText(R.id.notif_glucose_delta, deltaStr);
                 expandedViews.setTextViewText(R.id.notif_glucose_time, time);
+
+                String formattedIob = "0.0";
+                try {
+                    formattedIob = String.format(Locale.US, "%.1f", Double.parseDouble(iobStr.replace(",", ".")));
+                } catch (Exception ignored) {}
+                String cobStr = prefs.getString("widget_cob", "0");
+                if (cobStr == null || cobStr.trim().isEmpty()) cobStr = "0";
+                expandedViews.setTextViewText(R.id.notif_iob_pill, "IOB: " + formattedIob + "j");
+                expandedViews.setTextViewText(R.id.notif_cob_pill, "COB: " + cobStr + "g");
 
                 if (chartBitmap != null) {
                     expandedViews.setImageViewBitmap(R.id.notif_chart, chartBitmap);

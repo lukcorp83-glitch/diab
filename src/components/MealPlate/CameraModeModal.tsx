@@ -185,7 +185,48 @@ export default function CameraModeModal({
         </button>
       </div>
 
-      {/* Rozwijana pamięć ostatnich 10 skanów z ozdobnymi zakładkami */}
+      {/* Lista 4 trybów skanera */}
+      <div className="space-y-3">
+        {modes.map((mode) => (
+          <button
+            key={mode.id}
+            type="button"
+            onClick={() => {
+              Haptics.selection();
+              onSelectMode(mode.id);
+            }}
+            className={cn(
+              'w-full text-left p-4 rounded-3xl border-2 transition-all flex items-center justify-between group active:scale-[0.98] cursor-pointer',
+              mode.color,
+              mode.highlight && 'ring-2 ring-indigo-500/20'
+            )}
+          >
+            <div className="flex items-start gap-3.5 pr-2">
+              <div className="p-3 rounded-2xl bg-white dark:bg-slate-800 shadow-sm shrink-0 mt-0.5">
+                {mode.icon}
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-black text-slate-900 dark:text-white leading-tight">
+                    {mode.title}
+                  </span>
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                    {mode.badge}
+                  </span>
+                </div>
+                <p className="text-xs font-normal text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {mode.subtitle}
+                </p>
+              </div>
+            </div>
+            <div className="shrink-0 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-1 transition-all">
+              <ChevronRight size={20} />
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* Rozwijana pamięć ostatnich 10 skanów z ozdobnymi zakładkami (poniżej trybów aparatu) */}
       {allScans.length > 0 && (
         <div className="p-3.5 rounded-3xl bg-indigo-500/8 dark:bg-indigo-500/12 space-y-2.5">
           <button
@@ -306,47 +347,6 @@ export default function CameraModeModal({
           </div>
         </div>
       )}
-
-      {/* Lista 4 trybów skanera */}
-      <div className="space-y-3">
-        {modes.map((mode) => (
-          <button
-            key={mode.id}
-            type="button"
-            onClick={() => {
-              Haptics.selection();
-              onSelectMode(mode.id);
-            }}
-            className={cn(
-              'w-full text-left p-4 rounded-3xl border-2 transition-all flex items-center justify-between group active:scale-[0.98] cursor-pointer',
-              mode.color,
-              mode.highlight && 'ring-2 ring-indigo-500/20'
-            )}
-          >
-            <div className="flex items-start gap-3.5 pr-2">
-              <div className="p-3 rounded-2xl bg-white dark:bg-slate-800 shadow-sm shrink-0 mt-0.5">
-                {mode.icon}
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-black text-slate-900 dark:text-white leading-tight">
-                    {mode.title}
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
-                    {mode.badge}
-                  </span>
-                </div>
-                <p className="text-xs font-normal text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {mode.subtitle}
-                </p>
-              </div>
-            </div>
-            <div className="shrink-0 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-1 transition-all">
-              <ChevronRight size={20} />
-            </div>
-          </button>
-        ))}
-      </div>
 
       {/* Stopka z poradą oraz informacją o wartościach poglądowych */}
       <div className="text-center pt-1 space-y-1">

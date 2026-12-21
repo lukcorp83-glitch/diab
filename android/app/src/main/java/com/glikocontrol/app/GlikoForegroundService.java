@@ -376,6 +376,15 @@ public class GlikoForegroundService extends Service implements SensorEventListen
             expandedViews.setTextColor(R.id.notif_glucose_arrow, color);
             expandedViews.setTextViewText(R.id.notif_glucose_delta, deltaStr);
             expandedViews.setTextViewText(R.id.notif_glucose_time, time);
+            String rawIob = prefs.getString("widget_iob", "0");
+            String fmtIob = "0.0";
+            try {
+                fmtIob = String.format(java.util.Locale.US, "%.1f", Double.parseDouble(rawIob.replace(",", ".")));
+            } catch (Exception ignored) {}
+            String rawCob = prefs.getString("widget_cob", "0");
+            if (rawCob == null || rawCob.trim().isEmpty()) rawCob = "0";
+            expandedViews.setTextViewText(R.id.notif_iob_pill, "IOB: " + fmtIob + "j");
+            expandedViews.setTextViewText(R.id.notif_cob_pill, "COB: " + rawCob + "g");
             
             notification = new NotificationCompat.Builder(this, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_stat_name)

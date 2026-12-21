@@ -782,7 +782,10 @@ export default function App() {
     
     const time = new Date(current.timestamp || current.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const effectiveIob = getEffectiveIOBUtils(logs, pumpStatus, userSettings?.dia || 4);
-    
+    const effectiveCob = typeof pumpStatus?.cob === 'number'
+      ? pumpStatus.cob
+      : calculateCOB(logs, userSettings?.carbAbsorptionMinutes || 180);
+
     const pushToWidget = async () => {
       try {
         const { registerPlugin } = await import('@capacitor/core');
@@ -792,14 +795,15 @@ export default function App() {
           arrow: arrow,
           delta: deltaStr,
           time: time,
-          iob: Number.isFinite(effectiveIob) ? effectiveIob.toFixed(2) : (current.iob ? current.iob.toString() : "")
+          iob: Number.isFinite(effectiveIob) ? effectiveIob.toFixed(2) : (current.iob ? current.iob.toString() : ""),
+          cob: Number.isFinite(effectiveCob) ? Math.max(0, Math.round(effectiveCob)).toString() : "0"
         });
       } catch (e) {
         console.warn("Widget pushData error:", e);
       }
     };
     pushToWidget();
-  }, [logs, pumpStatus, userSettings?.dia]);
+  }, [logs, pumpStatus, userSettings?.dia, userSettings?.carbAbsorptionMinutes]);
   
   // Provide missing methods
   const changeTab = (tab: any) => React.startTransition(() => setActiveTab(tab));

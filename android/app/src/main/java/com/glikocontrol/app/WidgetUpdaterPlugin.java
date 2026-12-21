@@ -76,6 +76,7 @@ public class WidgetUpdaterPlugin extends Plugin {
             String deltaStr = call.getString("delta", "---");
             String time = call.getString("time", "Brak danych");
             String iob = call.getString("iob", "");
+            String cob = call.getString("cob", "");
 
             SharedPreferences prefs = getContext().getSharedPreferences("GlikoWidgetPrefs", Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = prefs.edit();
@@ -86,6 +87,9 @@ public class WidgetUpdaterPlugin extends Plugin {
             editor.putString("widget_time", time);
             if (iob != null && !iob.isEmpty()) {
                 editor.putString("widget_iob", iob);
+            }
+            if (cob != null && !cob.isEmpty()) {
+                editor.putString("widget_cob", cob);
             }
             editor.apply();
 

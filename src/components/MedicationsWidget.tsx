@@ -82,11 +82,15 @@ export default function MedicationsWidget({ medications, size, borderless = fals
   const [currentTime, setCurrentTime] = useState(new Date());
   const [takenMeds, setTakenMeds] = useState<Record<string, string>>({}); // id -> iso date
   const [confirmingMed, setConfirmingMed] = useState<Medication | null>(null);
+  const [confirmingGroup, setConfirmingGroup] = useState<{ time: string; meds: Medication[] } | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const touchStartYRef = useRef<number | null>(null);
 
   // Obsługa systemowego przycisku Wstecz
-  useBackButton(!!confirmingMed, () => setConfirmingMed(null));
+  useBackButton(!!confirmingMed || !!confirmingGroup, () => {
+    setConfirmingMed(null);
+    setConfirmingGroup(null);
+  });
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 60000);
@@ -118,6 +122,13 @@ export default function MedicationsWidget({ medications, size, borderless = fals
 
   const markTaken = async (med: Medication) => {
     await recordMedicationTaken(med.id, med.pillsPerDose || 1);
+    queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+  };
+
+  const markGroupTaken = async (meds: Medication[]) => {
+    for (const med of meds) {
+      await recordMedicationTaken(med.id, med.pillsPerDose || 1);
+    }
     queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
   };
 
@@ -271,11 +282,29 @@ export default function MedicationsWidget({ medications, size, borderless = fals
           return (
             <React.Fragment key={med.id}>
               {showGroupHeader && (
-                <div className="flex items-center gap-1.5 pt-1 px-1">
-                  <Clock size={11} className="text-teal-500 shrink-0" />
-                  <span className="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 tabular-nums">
-                    {primaryTime} • {hourCounts[primaryTime]} {t('auto.leki_w_grupie', { defaultValue: 'leki na tę godzinę' })}
-                  </span>
+                <div className="flex items-center justify-between gap-2 pt-1 px-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Clock size={11} className="text-teal-500 shrink-0" />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 tabular-nums truncate">
+                      {primaryTime} • {hourCounts[primaryTime]} {t('auto.leki_w_grupie', { defaultValue: 'leki na tę godzinę' })}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      Haptics.light();
+                      const groupMeds = pendingEntries
+                        .filter((pe) => pe.primaryTime === primaryTime)
+                        .map((pe) => pe.med);
+                      if (groupMeds.length > 0) {
+                        setConfirmingGroup({ time: primaryTime, meds: groupMeds });
+                      }
+                    }}
+                    className="px-2 py-0.5 rounded-lg bg-teal-500/12 hover:bg-teal-600 text-teal-700 dark:text-teal-300 hover:text-white text-[9px] font-black uppercase tracking-wider transition-colors shrink-0 cursor-pointer"
+                  >
+                    {t('auto.zazyj_grupe', { defaultValue: 'Zażyj grupę' })}
+                  </button>
                 </div>
               )}
 
@@ -462,6 +491,69 @@ export default function MedicationsWidget({ medications, size, borderless = fals
               >
                 <Check size={14} />
                 {t('auto.potwierdz', { defaultValue: 'Potwierdź' })}
+              </button>
+            </div>
+          </>
+        )}
+      </BottomSheet>
+      {/* Okno Potwierdzenia Zażycia Grupy Leków */}
+      <BottomSheet
+        isOpen={!!confirmingGroup}
+        onClose={() => setConfirmingGroup(null)}
+        zIndexClass="z-[99999]"
+        maxWidthClass="max-w-sm"
+        variant="solid"
+        noPadding
+        className="p-5 space-y-4"
+      >
+        {confirmingGroup && (
+          <>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shadow-inner shrink-0">
+                <Clock size={22} />
+              </div>
+              <div className="text-left">
+                <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">
+                  {t('auto.potwierdz_grupe_lekow', { defaultValue: 'Potwierdź grupę leków' })}
+                </h3>
+                <p className="text-[10px] font-bold text-teal-600 dark:text-teal-400">
+                  {confirmingGroup.time} • {confirmingGroup.meds.length} {t('auto.leki_w_grupie', { defaultValue: 'leki na tę godzinę' })}
+                </p>
+              </div>
+            </div>
+
+            <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 space-y-1.5 text-[11px] text-left">
+              {confirmingGroup.meds.map((gm) => (
+                <div key={gm.id} className="flex items-center justify-between gap-2 text-slate-700 dark:text-slate-200 font-bold">
+                  <span className="truncate">• {gm.name}</span>
+                  {gm.dosage && <span className="text-[10px] text-teal-600 dark:text-teal-400 shrink-0">{gm.dosage}</span>}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  Haptics.light();
+                  setConfirmingGroup(null);
+                }}
+                className="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs uppercase tracking-wider hover:bg-slate-200 transition-all active:scale-95 flex items-center justify-center gap-1.5"
+              >
+                <X size={14} />
+                {t('auto.anuluj', { defaultValue: 'Anuluj' })}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  Haptics.success();
+                  markGroupTaken(confirmingGroup.meds);
+                  setConfirmingGroup(null);
+                }}
+                className="flex-1 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-600/30 transition-all active:scale-95 flex items-center justify-center gap-1.5"
+              >
+                <Check size={14} />
+                {t('auto.potwierdz_wszystkie', { defaultValue: 'Potwierdź wszystkie' })}
               </button>
             </div>
           </>

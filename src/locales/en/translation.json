@@ -663,6 +663,9 @@
     "ai_communication_error": "AI communication error. Check connection or API key."
   },
   "auto": {
+    "zazyj_grupe": "Take group",
+    "potwierdz_grupe_lekow": "Confirm medication group",
+    "potwierdz_wszystkie": "Confirm all",
     "leki_w_grupie": "meds at this time",
     "pokaz_wszystkie_leki": "Expand all (+{{count}})",
     "zazyte_dzisiaj": "Taken today",

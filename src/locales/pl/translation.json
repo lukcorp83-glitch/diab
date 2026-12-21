@@ -663,6 +663,9 @@
     "ai_communication_error": "Wystąpił błąd podczas komunikacji z AI. Sprawdź swoje połączenie lub klucz API."
   },
   "auto": {
+    "zazyj_grupe": "Zażyj grupę",
+    "potwierdz_grupe_lekow": "Potwierdź grupę leków",
+    "potwierdz_wszystkie": "Potwierdź wszystkie",
     "leki_w_grupie": "leki na tę godzinę",
     "pokaz_wszystkie_leki": "Rozwiń wszystkie (+{{count}})",
     "zazyte_dzisiaj": "Zażyte dzisiaj",

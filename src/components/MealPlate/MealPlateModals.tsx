@@ -95,23 +95,6 @@ export const MealPlateModals = (props: any) => {
  </div>
  </BottomSheet>
 
- <AnimatePresence>
- {isAnalyzingLabel && (
- <motion.div
- key="modal-analyzing-label"
- initial={{ opacity: 0 }}
- animate={{ opacity: 1 }}
- exit={{ opacity: 0 }}
- className="fixed inset-0 pt-safe pb-safe z-[150] flex items-center justify-center p-4 bg-black/80"
- >
- <div className="flex flex-col items-center">
- <Loader2 size={48} className="text-accent-500 animate-spin mb-4" />
- <p className="text-white font-black">{t('analyzing_label')}</p>
- </div>
- </motion.div>
- )}
- </AnimatePresence>
-
  <BottomSheet
  isOpen={Boolean(isScannerOpen)}
  onClose={handleCloseScanner}
