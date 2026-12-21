@@ -1,10 +1,10 @@
 {
-    "version": "7.0.14",
+    "version": "7.0.15",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.14-beta_OTA.apk",
-    "buildNumber": 199,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.15-beta_OTA.apk",
+    "buildNumber": 200,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.14 (Beta): Rozbudowano Strumień Dnia na Pulpicie 2.1 o sekcję Za chwilę, mini-wykresy glikemii przy posiłkach i aktywnościach, podsumowanie nocy oraz szybkie dodawanie notatek i treningów. Dodano wizualny ślad historycznych prognoz na wykresie, czynniki wpływu GlikoSense oraz poprawiono szybkość i niezawodność obliczeń GlikoSense Ultra na telefonie (brak -- mg/dL na kartach 2h i nocnej).",
-    "whatsNewEn": "Release 7.0.14 (Beta): Expanded Day Stream on Dashboard 2.1 with an Upcoming section, glucose sparklines under meals and activities, overnight summary, and quick note/activity logging. Added a visual historical forecast trail on the glucose chart, GlikoSense influence chips, and improved GlikoSense Ultra speed and reliability on mobile (fixing -- mg/dL on 2h and night outlook cards).",
-    "otaRevision": 359
+    "whatsNew": "Wydanie 7.0.15 (Beta): Naprawiono uruchamianie i douczanie silnika GlikoSense Ultra w TensorFlow.js dzięki własnym warstwom CausalConv1D oraz GruResetAfter ładującym oryginalne wagi modelu. Dodano także szybkie uzupełnianie zapasów w apteczce (+10 lub dowolna liczba sztuk dla wkłuć, sensorów i zbiorniczków) automatycznie łączące się z aktualnym stanem.",
+    "whatsNewEn": "Release 7.0.15 (Beta): Fixed GlikoSense Ultra startup and local fine-tuning in TensorFlow.js by adding custom CausalConv1D and GruResetAfter layers that load the original model weights. Also added quick inventory restocking (+10 or any custom count for infusion sets, sensors, and reservoirs) that automatically merges with current stock.",
+    "otaRevision": 360
 }

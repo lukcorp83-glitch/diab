@@ -1,6 +1,149 @@
 import * as tf from '@tensorflow/tfjs';
 import '@tensorflow/tfjs-backend-wasm';
 import { setWasmPaths } from '@tensorflow/tfjs-backend-wasm';
+
+class CausalConv1D extends tf.layers.Layer {
+  static className = 'CausalConv1D';
+  private filters: number;
+  private kernelSize: number;
+  private dilationRate: number;
+  private kernel: any;
+  private bias: any;
+
+  constructor(config: any) {
+    super(config);
+    this.filters = config.filters || 32;
+    this.kernelSize = config.kernelSize || 3;
+    this.dilationRate = config.dilationRate || 1;
+  }
+
+  build(inputShape: tf.Shape | tf.Shape[]) {
+    const shape = Array.isArray(inputShape[0]) ? (inputShape[0] as tf.Shape) : (inputShape as tf.Shape);
+    const inDim = Number(shape[shape.length - 1]);
+    this.kernel = this.addWeight('kernel', [this.kernelSize, inDim, this.filters], 'float32', tf.initializers.glorotUniform({}));
+    this.bias = this.addWeight('bias', [this.filters], 'float32', tf.initializers.zeros());
+  }
+
+  computeOutputShape(inputShape: tf.Shape | tf.Shape[]): tf.Shape {
+    const shape = Array.isArray(inputShape[0]) ? (inputShape[0] as tf.Shape) : (inputShape as tf.Shape);
+    return [shape[0], shape[1], this.filters];
+  }
+
+  call(inputs: tf.Tensor | tf.Tensor[]) {
+    return tf.tidy(() => {
+      const x = Array.isArray(inputs) ? inputs[0] : inputs;
+      const batch = x.shape[0] || 1;
+      const steps = x.shape[1] || 72;
+      const inDim = x.shape[2] || 12;
+      const padLeft = this.dilationRate * (this.kernelSize - 1);
+      const padded = tf.pad(x, [[0, 0], [padLeft, 0], [0, 0]]);
+      const k = this.kernel.read();
+      let conv: tf.Tensor;
+      if (this.dilationRate === 1) {
+        conv = tf.conv1d(padded as tf.Tensor3D, k, 1, 'valid', 'NWC', 1);
+      } else {
+        let acc: tf.Tensor | null = null;
+        for (let j = 0; j < this.kernelSize; j++) {
+          const offset = j * this.dilationRate;
+          const xSlice = padded.slice([0, offset, 0], [batch, steps, inDim]).reshape([batch * steps, inDim]);
+          const kSlice = k.slice([j, 0, 0], [1, inDim, this.filters]).squeeze([0]);
+          const term = tf.matMul(xSlice, kSlice).reshape([batch, steps, this.filters]);
+          acc = acc ? acc.add(term) : term;
+        }
+        conv = acc!;
+      }
+      return tf.relu(conv.add(this.bias.read()));
+    });
+  }
+
+  getConfig() {
+    return { ...super.getConfig(), filters: this.filters, kernelSize: this.kernelSize, dilationRate: this.dilationRate };
+  }
+}
+
+class GruResetAfter extends tf.layers.Layer {
+  static className = 'GruResetAfter';
+  private units: number;
+  private kernel: any;
+  private recurrentKernel: any;
+  private bias: any;
+
+  constructor(config: any) {
+    super(config);
+    this.units = config.units || 48;
+  }
+
+  build(inputShape: tf.Shape | tf.Shape[]) {
+    const shape = Array.isArray(inputShape[0]) ? (inputShape[0] as tf.Shape) : (inputShape as tf.Shape);
+    const inDim = Number(shape[shape.length - 1]);
+    this.kernel = this.addWeight('kernel', [inDim, 3 * this.units], 'float32', tf.initializers.glorotUniform({}));
+    this.recurrentKernel = this.addWeight('recurrent_kernel', [this.units, 3 * this.units], 'float32', tf.initializers.glorotUniform({}));
+    this.bias = this.addWeight('bias', [2, 3 * this.units], 'float32', tf.initializers.zeros());
+  }
+
+  computeOutputShape(inputShape: tf.Shape | tf.Shape[]): tf.Shape {
+    const shape = Array.isArray(inputShape[0]) ? (inputShape[0] as tf.Shape) : (inputShape as tf.Shape);
+    return [shape[0], this.units];
+  }
+
+  call(inputs: tf.Tensor | tf.Tensor[]) {
+    return tf.tidy(() => {
+      const x = Array.isArray(inputs) ? inputs[0] : inputs;
+      const batch = x.shape[0] || 1;
+      const steps = x.shape[1] || 72;
+      const inDim = x.shape[2] || 32;
+      const k = this.kernel.read();
+      const rk = this.recurrentKernel.read();
+      const b = this.bias.read();
+      const bIn = b.slice([0, 0], [1, 3 * this.units]).squeeze([0]);
+      const bRec = b.slice([1, 0], [1, 3 * this.units]).squeeze([0]);
+      const xProj = tf.matMul(x.reshape([batch * steps, inDim]), k).add(bIn).reshape([batch, steps, 3 * this.units]);
+      const stepSlices = tf.unstack(xProj, 1);
+      let h = tf.zeros([batch, this.units]);
+      for (let t = 0; t < steps; t++) {
+        const xt = stepSlices[t];
+        const ht = tf.matMul(h, rk).add(bRec);
+        const xZ = xt.slice([0, 0], [batch, this.units]);
+        const xR = xt.slice([0, this.units], [batch, this.units]);
+        const xH = xt.slice([0, 2 * this.units], [batch, this.units]);
+        const rZ = ht.slice([0, 0], [batch, this.units]);
+        const rR = ht.slice([0, this.units], [batch, this.units]);
+        const rH = ht.slice([0, 2 * this.units], [batch, this.units]);
+        const z = tf.sigmoid(xZ.add(rZ));
+        const r = tf.sigmoid(xR.add(rR));
+        const hh = tf.tanh(xH.add(r.mul(rH)));
+        h = z.mul(h).add(tf.scalar(1).sub(z).mul(hh));
+      }
+      return h;
+    });
+  }
+
+  getConfig() {
+    return { ...super.getConfig(), units: this.units };
+  }
+}
+
+tf.serialization.registerClass(CausalConv1D as any);
+tf.serialization.registerClass(GruResetAfter as any);
+
+function buildUltraModel(weightsMap?: Record<string, tf.Tensor>): tf.LayersModel {
+  const m = tf.sequential();
+  m.add(new CausalConv1D({ filters: 32, kernelSize: 3, dilationRate: 1, inputShape: [72, 12], name: 'conv1d' }));
+  m.add(tf.layers.dropout({ rate: 0.15, name: 'dropout' }));
+  m.add(new CausalConv1D({ filters: 32, kernelSize: 3, dilationRate: 2, name: 'conv1d_1' }));
+  m.add(new GruResetAfter({ units: 48, name: 'gru' }));
+  m.add(tf.layers.dropout({ rate: 0.15, name: 'dropout_1' }));
+  m.add(tf.layers.dense({ units: 32, activation: 'relu', name: 'dense' }));
+  m.add(tf.layers.dense({ units: 8, activation: 'linear', name: 'dense_1' }));
+  if (weightsMap) {
+    m.getLayer('conv1d').setWeights([weightsMap['conv1d/kernel'], weightsMap['conv1d/bias']]);
+    m.getLayer('conv1d_1').setWeights([weightsMap['conv1d_1/kernel'], weightsMap['conv1d_1/bias']]);
+    m.getLayer('gru').setWeights([weightsMap['gru/gru_cell/kernel'], weightsMap['gru/gru_cell/recurrent_kernel'], weightsMap['gru/gru_cell/bias']]);
+    m.getLayer('dense').setWeights([weightsMap['dense/kernel'], weightsMap['dense/bias']]);
+    m.getLayer('dense_1').setWeights([weightsMap['dense_1/kernel'], weightsMap['dense_1/bias']]);
+  }
+  return m;
+}
 const workerDictEN: Record<string, string> = {
   "auto.metabolizm_label_bardzo_szybki": "Very fast",
   "auto.metabolizm_label_szybki": "Fast",
@@ -925,7 +1068,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
 
     let model: tf.LayersModel;
     const dbModelPath = isUltra
-      ? 'indexeddb://glikosense-ultra-v1'
+      ? 'indexeddb://glikosense-ultra-v2'
       : (activeTopology === 'v4_tcn' ? 'indexeddb://glikosense-tcn-v4-pro-1' : 'indexeddb://glikosense-lstm-v5-pro');
     const compileLr = isUltra ? 0.0003 : (activeTopology === 'v4_tcn' ? 0.001 : 0.005);
     try {
@@ -948,10 +1091,19 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             try {
                 const rawOrigin = typeof self !== 'undefined' && self.location ? self.location.origin : '';
                 const baseOrigin = rawOrigin && rawOrigin !== 'null' ? rawOrigin : '';
-                model = await Promise.race([
-                    tf.loadLayersModel(`${baseOrigin}/models/glikosense-ultra/model.json`),
+                const [jsonResp, binResp] = await Promise.race([
+                    Promise.all([
+                        fetch(`${baseOrigin}/models/glikosense-ultra/model.json`),
+                        fetch(`${baseOrigin}/models/glikosense-ultra/group1-shard1of1.bin`),
+                    ]),
                     new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Timeout loading pretrained ultra")), 8000))
-                ]) as tf.LayersModel;
+                ]);
+                if (!jsonResp.ok || !binResp.ok) throw new Error(`HTTP error loading ultra model: ${jsonResp.status}/${binResp.status}`);
+                const modelJson = await jsonResp.json();
+                const binBuffer = await binResp.arrayBuffer();
+                const weightsMap = tf.io.decodeWeights(binBuffer, modelJson.weightsManifest[0].weights);
+                model = buildUltraModel(weightsMap);
+                Object.values(weightsMap).forEach((t) => { try { t.dispose(); } catch {} });
                 model.compile({ optimizer: tf.train.adam(0.0003), loss: tf.losses.huberLoss });
                 _cachedModel = model;
                 _cachedModelType = activeTopology;
@@ -964,17 +1116,12 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             }
         }
         if (!loadedPretrainedUltra) {
-            model = tf.sequential();
             if (isUltra) {
-                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 32, kernelSize: 3, padding: 'causal', activation: 'relu', inputShape: [72, 12] }));
-                (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
-                (model as tf.Sequential).add(tf.layers.conv1d({ filters: 32, kernelSize: 3, dilationRate: 2, padding: 'causal', activation: 'relu' }));
-                (model as tf.Sequential).add(tf.layers.gru({ units: 48, returnSequences: false }));
-                (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
-                (model as tf.Sequential).add(tf.layers.dense({ units: 32, activation: 'relu' }));
-                (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
+                model = buildUltraModel();
                 model.compile({ optimizer: tf.train.adam(0.0005), loss: tf.losses.huberLoss });
-            } else if (activeTopology === 'v4_tcn') {
+            } else {
+                model = tf.sequential();
+                if (activeTopology === 'v4_tcn') {
                 (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu', inputShape: [36, 20] }));
                 (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
                 
@@ -992,6 +1139,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
                 (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
                 (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
                 model.compile({ optimizer: tf.train.adam(0.005), loss: tf.losses.huberLoss });
+            }
             }
             _cachedModel = model;
             _cachedModelType = activeTopology;
@@ -1063,17 +1211,12 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             await model.fit(inputsTensor, outputTensor, { epochs: trainEpochs, batchSize: 32, shuffle: true, verbose: 0 });
         } catch (fitErr) {
             try {
-                model = tf.sequential();
                 if (isUltra) {
-                    (model as tf.Sequential).add(tf.layers.conv1d({ filters: 32, kernelSize: 3, padding: 'causal', activation: 'relu', inputShape: [72, 12] }));
-                    (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
-                    (model as tf.Sequential).add(tf.layers.conv1d({ filters: 32, kernelSize: 3, dilationRate: 2, padding: 'causal', activation: 'relu' }));
-                    (model as tf.Sequential).add(tf.layers.gru({ units: 48, returnSequences: false }));
-                    (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
-                    (model as tf.Sequential).add(tf.layers.dense({ units: 32, activation: 'relu' }));
-                    (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
+                    model = buildUltraModel();
                     model.compile({ optimizer: tf.train.adam(0.0005), loss: tf.losses.huberLoss });
-                } else if (activeTopology === 'v4_tcn') {
+                } else {
+                    model = tf.sequential();
+                    if (activeTopology === 'v4_tcn') {
                     (model as tf.Sequential).add(tf.layers.conv1d({ filters: 16, kernelSize: 3, strides: 2, padding: 'valid', activation: 'relu', inputShape: [36, 20] }));
                     (model as tf.Sequential).add(tf.layers.dropout({ rate: 0.15 }));
                     (model as tf.Sequential).add(tf.layers.flatten());
@@ -1085,6 +1228,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
                     (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
                     (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
                     model.compile({ optimizer: tf.train.adam(0.005), loss: tf.losses.huberLoss });
+                }
                 }
                 await model.fit(inputsTensor, outputTensor, { epochs: mode === 'quick' ? 1 : 3, shuffle: true, verbose: 0 });
                 _cachedModel = model;
@@ -1822,7 +1966,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       // Delete the corrupted model from IndexedDB.
       try { tf.io.removeModel('indexeddb://glikosense-lstm-v5'); } catch(e) {}
       try { tf.io.removeModel('indexeddb://glikosense-tcn-v4-pad-fix'); } catch(e) {}
-      try { tf.io.removeModel('indexeddb://glikosense-ultra-v1'); } catch(e) {}
+      try { tf.io.removeModel('indexeddb://glikosense-ultra-v2'); } catch(e) {}
     }
     self.postMessage({ type: 'error', error: error.message });
   }

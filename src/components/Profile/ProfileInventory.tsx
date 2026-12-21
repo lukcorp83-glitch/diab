@@ -134,6 +134,9 @@ import i18n from '../../i18n';
 export default function ProfileInventory({ user, settings, setSettings }: any) {
  const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const [quickAddQty, setQuickAddQty] = useState<string>('10');
+  const [customRestockId, setCustomRestockId] = useState<string | null>(null);
+  const [customRestockAmount, setCustomRestockAmount] = useState<string>('10');
 
  const deleteMedication = async (id: string) => {
  if (!user) return;
@@ -307,6 +310,73 @@ const saveMedication = async () => {
  setMedLoading(false);
  }
  }
+const persistInventoryUpdate = async (updatedInventory: InventoryItem[], extraSettings: Record<string, any> = {}) => {
+  const cleanInventory = JSON.parse(JSON.stringify(updatedInventory));
+  setSettings((prev) => ({
+    ...prev,
+    inventory: cleanInventory,
+    ...extraSettings,
+  }));
+  if (!user) return;
+  await setDoc(
+    doc(
+      db,
+      "users",
+      getEffectiveUid(user),
+      "settings",
+      "profile",
+    ),
+    {
+      inventory: cleanInventory,
+      ...extraSettings,
+    },
+    { merge: true },
+  );
+  queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+};
+
+const quickAddCategoryStock = async (
+  category: 'infusion_sets' | 'sensors' | 'reservoirs',
+  delta: number,
+  defaultName: string,
+) => {
+  if (!user) return;
+  Haptics.success();
+  try {
+    const updatedInventory = [...(settings.inventory || [])];
+    const existingIndex = updatedInventory.findIndex((m) =>
+      category === 'infusion_sets'
+        ? (m.category === 'infusion_sets' || (m.category as string) === 'cannulas')
+        : m.category === category
+    );
+
+    if (existingIndex >= 0) {
+      const nextQty = Math.max(0, Number(updatedInventory[existingIndex].quantity || 0) + delta);
+      updatedInventory[existingIndex] = {
+        ...updatedInventory[existingIndex],
+        quantity: nextQty,
+      };
+      await persistInventoryUpdate(updatedInventory);
+      toast.success(`+${delta} → ${updatedInventory[existingIndex].name}: ${nextQty} ${updatedInventory[existingIndex].unit || 'szt.'}`);
+    } else {
+      const newItem: InventoryItem = {
+        id: Date.now().toString(),
+        name: defaultName,
+        quantity: delta,
+        unit: 'szt.',
+        lowStockThreshold: 2,
+        category,
+      };
+      updatedInventory.push(newItem);
+      await persistInventoryUpdate(updatedInventory);
+      toast.success(`Dodano ${defaultName}: ${delta} szt.`);
+    }
+  } catch (e) {
+    console.error(e);
+    toast.error(i18n.t('auto.blad_zapisu_zapasow', { defaultValue: "Błąd zapisu zapasów" }));
+  }
+};
+
 const saveInventoryItem = async () => {
  if (!newInventoryItem?.name) {
  toast.error(t('auto.podaj_nazwe_sprzetu', { defaultValue: 'Podaj nazwę zapasu!' }));
@@ -323,32 +393,36 @@ const saveInventoryItem = async () => {
  if (index >= 0) updatedInventory[index] = { ...newInventoryItem };
  toast.success(i18n.t('auto.sprzet_zaktualizowany', { defaultValue: i18n.t('auto.sprzet_zaktualizowany', { defaultValue: "Sprzęt zaktualizowany!" }) }));
  } else {
- updatedInventory.push({
- ...newInventoryItem,
- id: Date.now().toString(),
+ const normalizedName = newInventoryItem.name.trim().toLowerCase();
+ const matchIdx = updatedInventory.findIndex((m) => {
+   const sameCat = m.category === newInventoryItem.category ||
+     (m.category === 'cannulas' as any && newInventoryItem.category === 'infusion_sets');
+   if (!sameCat) return false;
+   if (m.name.trim().toLowerCase() === normalizedName) return true;
+   const isCoreSupply = newInventoryItem.category === 'sensors' || newInventoryItem.category === 'infusion_sets' || newInventoryItem.category === 'reservoirs';
+   return isCoreSupply && updatedInventory.filter((x) => x.category === newInventoryItem.category).length === 1;
  });
- toast.success(i18n.t('auto.sprzet_dodany_do_zapasow', { defaultValue: i18n.t('auto.sprzet_dodany_do_zapasow', { defaultValue: "Sprzęt dodany do zapasów!" }) }));
+
+ if (matchIdx >= 0) {
+   const mergedQty = Number(updatedInventory[matchIdx].quantity || 0) + Number(newInventoryItem.quantity || 0);
+   updatedInventory[matchIdx] = {
+     ...updatedInventory[matchIdx],
+     quantity: mergedQty,
+     ...(newInventoryItem.barcode ? { barcode: newInventoryItem.barcode } : {}),
+     ...(newInventoryItem.expiryDate ? { expiryDate: newInventoryItem.expiryDate } : {}),
+   };
+   toast.success(`Połączono ze stanem (+${newInventoryItem.quantity} → łącznie ${mergedQty} ${updatedInventory[matchIdx].unit || 'szt.'})`);
+ } else {
+   updatedInventory.push({
+     ...newInventoryItem,
+     id: Date.now().toString(),
+   });
+   toast.success(i18n.t('auto.sprzet_dodany_do_zapasow', { defaultValue: i18n.t('auto.sprzet_dodany_do_zapasow', { defaultValue: "Sprzęt dodany do zapasów!" }) }));
+ }
  }
 
- const cleanInventory = JSON.parse(JSON.stringify(updatedInventory));
     const resCapacity = newInventoryItem.category === 'reservoirs' && newInventoryItem.reservoirCapacity ? newInventoryItem.reservoirCapacity : settings?.reservoirCapacityUnits;
-    const newSettings = { ...settings, inventory: cleanInventory, ...(resCapacity ? { reservoirCapacityUnits: resCapacity } : {}) };
-    setSettings(newSettings);
-    await setDoc(
-      doc(
-        db,
-        "users",
-        getEffectiveUid(user),
-        "settings",
-        "profile",
-      ),
-      { 
-        inventory: cleanInventory,
-        ...(resCapacity ? { reservoirCapacityUnits: resCapacity } : {})
-      },
-      { merge: true },
-    );
- queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+    await persistInventoryUpdate(updatedInventory, resCapacity ? { reservoirCapacityUnits: resCapacity } : {});
  setNewInventoryItem(null);
  } catch (e) {
  console.error(e);
@@ -397,9 +471,29 @@ const saveInventoryItem = async () => {
 
          <div className="grid grid-cols-2 gap-4">
            <div className="space-y-1">
-             <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
-               {t('auto.ilość', { defaultValue: "Ilość" })}
-             </label>
+             <div className="flex items-center justify-between gap-1">
+               <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+                 {t('auto.ilość', { defaultValue: "Ilość" })}
+               </label>
+               <div className="flex items-center gap-1">
+                 {[5, 10].map((inc) => (
+                   <button
+                     key={inc}
+                     type="button"
+                     onClick={() => {
+                       Haptics.tick();
+                       setNewInventoryItem({
+                         ...newInventoryItem,
+                         quantity: Math.max(0, Number(newInventoryItem.quantity || 0)) + inc,
+                       });
+                     }}
+                     className="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-500 text-[8px] font-black hover:bg-rose-500/25 active:scale-95 transition-all cursor-pointer"
+                   >
+                     +{inc}
+                   </button>
+                 ))}
+               </div>
+             </div>
              <input
                type="number"
                value={newInventoryItem.quantity}
@@ -1067,7 +1161,54 @@ const saveInventoryItem = async () => {
  </div>
 
  <div className="space-y-4">
-
+ {/* Szybkie uzupełnianie stanu (domyślnie 10 lub własna liczba) łączące się z aktualnym stanem */}
+ {(() => {
+   const parsedQuickQty = Math.max(1, parseInt(quickAddQty, 10) || 10);
+   return (
+     <div className="flex flex-wrap items-center gap-2">
+       <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1.5 rounded-2xl">
+         <span className="text-[9px] font-black uppercase tracking-wider text-slate-400">Szt.:</span>
+         <input
+           type="number"
+           min={1}
+           value={quickAddQty}
+           onChange={(e) => setQuickAddQty(e.target.value)}
+           onBlur={() => {
+             const n = parseInt(quickAddQty, 10);
+             if (!Number.isFinite(n) || n < 1) setQuickAddQty('10');
+           }}
+           aria-label="Liczba sztuk do szybkiego dodania"
+           className="w-11 bg-white dark:bg-slate-900 rounded-xl px-1.5 py-0.5 text-center text-xs font-black dark:text-white outline-none focus:ring-2 ring-accent-500/30 tabular-nums"
+         />
+       </div>
+       {(!settings.treatmentMode || settings.treatmentMode === 'pump') && (
+         <button
+           type="button"
+           onClick={() => quickAddCategoryStock('infusion_sets', parsedQuickQty, 'Wkłucia')}
+           className="px-3 py-2 rounded-2xl bg-teal-500/12 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+         >
+           <Plus size={12} /> +{parsedQuickQty} Wkłuć
+         </button>
+       )}
+       <button
+         type="button"
+         onClick={() => quickAddCategoryStock('sensors', parsedQuickQty, 'Sensory CGM')}
+         className="px-3 py-2 rounded-2xl bg-sky-500/12 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+       >
+         <Plus size={12} /> +{parsedQuickQty} Sensorów
+       </button>
+       {(!settings.treatmentMode || settings.treatmentMode === 'pump') && (
+         <button
+           type="button"
+           onClick={() => quickAddCategoryStock('reservoirs', parsedQuickQty, 'Zbiorniczki')}
+           className="px-3 py-2 rounded-2xl bg-purple-500/12 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+         >
+           <Plus size={12} /> +{parsedQuickQty} Zbiorniczków
+         </button>
+       )}
+     </div>
+   );
+ })()}
 
  {(settings.inventory || []).map((item) => (
  <motion.div
@@ -1310,7 +1451,7 @@ const saveInventoryItem = async () => {
  </div>
 
  <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-2 relative z-10">
- <div className="flex items-center gap-2">
+ <div className="flex items-center gap-1.5">
  <button
  onClick={() => {
  const updatedInventory = [...settings.inventory!];
@@ -1318,55 +1459,68 @@ const saveInventoryItem = async () => {
  (m) => m.id === item.id,
  );
  if (updatedInventory[index].quantity > 0) {
+ Haptics.tick();
  updatedInventory[index].quantity -= 1;
- setSettings((prev) => ({
- ...prev,
- inventory: updatedInventory,
- }));
- setDoc(
- doc(
- db,
- "users",
- getEffectiveUid(user!),
- "settings",
- "profile",
- ),
- { inventory: JSON.parse(JSON.stringify(updatedInventory)) },
- { merge: true },
- );
- queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+ persistInventoryUpdate(updatedInventory);
  }
  }}
- className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center hover:bg-slate-300 dark:hover:bg-slate-600 active:scale-95 transition-all text-slate-600 dark:text-slate-300"
+ className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center hover:bg-slate-300 dark:hover:bg-slate-600 active:scale-95 transition-all text-slate-600 dark:text-slate-300 cursor-pointer"
  >
  <Minus size={14} />
  </button>
  <button
  onClick={() => {
+ Haptics.tick();
  const updatedInventory = [...settings.inventory!];
  const index = updatedInventory.findIndex(
  (m) => m.id === item.id,
  );
  updatedInventory[index].quantity += 1;
- setSettings((prev) => ({
- ...prev,
- inventory: updatedInventory,
- }));
- setDoc(
- doc(
- db,
- "users",
- getEffectiveUid(user!),
- "settings",
- "profile",
- ),
- { inventory: JSON.parse(JSON.stringify(updatedInventory)) },
- { merge: true },
- );
+ persistInventoryUpdate(updatedInventory);
  }}
- className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center hover:bg-slate-300 dark:hover:bg-slate-600 active:scale-95 transition-all text-slate-600 dark:text-slate-300"
+ className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center hover:bg-slate-300 dark:hover:bg-slate-600 active:scale-95 transition-all text-slate-600 dark:text-slate-300 cursor-pointer"
  >
  <Plus size={14} />
+ </button>
+ {[5, 10].map((step) => (
+   <button
+     key={step}
+     type="button"
+     onClick={() => {
+       Haptics.light();
+       const updatedInventory = [...settings.inventory!];
+       const index = updatedInventory.findIndex((m) => m.id === item.id);
+       if (index >= 0) {
+         updatedInventory[index].quantity += step;
+         persistInventoryUpdate(updatedInventory);
+         toast.success(`+${step} → ${item.name}: ${updatedInventory[index].quantity} ${item.unit || 'szt.'}`);
+       }
+     }}
+     className="h-8 px-2.5 rounded-full bg-accent-500/12 hover:bg-accent-500/20 text-accent-600 dark:text-accent-300 text-[10px] font-black active:scale-95 transition-all cursor-pointer"
+   >
+     +{step}
+   </button>
+ ))}
+ <button
+   type="button"
+   onClick={() => {
+     Haptics.light();
+     if (customRestockId === item.id) {
+       setCustomRestockId(null);
+     } else {
+       setCustomRestockAmount('10');
+       setCustomRestockId(item.id);
+     }
+   }}
+   title="Dodaj inną liczbę sztuk"
+   className={cn(
+     "h-8 px-2.5 rounded-full text-[10px] font-black active:scale-95 transition-all cursor-pointer",
+     customRestockId === item.id
+       ? "bg-accent-500 text-white"
+       : "bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600"
+   )}
+ >
+   +…
  </button>
  </div>
  <div className="flex gap-2">
@@ -1393,6 +1547,51 @@ const saveInventoryItem = async () => {
  </button>
  </div>
  </div>
+
+ {/* Inline dodanie własnej liczby sztuk do stanu */}
+ <AnimatePresence>
+   {customRestockId === item.id && (
+     <motion.div
+       initial={{ opacity: 0, height: 0 }}
+       animate={{ opacity: 1, height: 'auto' }}
+       exit={{ opacity: 0, height: 0 }}
+       transition={{ duration: 0.18 }}
+       className="overflow-hidden pt-3 relative z-10"
+     >
+       <div className="flex items-center gap-2 bg-slate-100/90 dark:bg-slate-900/70 p-2.5 rounded-2xl">
+         <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 pl-1 shrink-0">
+           Dodaj szt.:
+         </span>
+         <input
+           type="number"
+           min={1}
+           value={customRestockAmount}
+           onChange={(e) => setCustomRestockAmount(e.target.value)}
+           className="w-20 bg-white dark:bg-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-black dark:text-white outline-none focus:ring-2 ring-accent-500/30 tabular-nums"
+         />
+         <button
+           type="button"
+           onClick={() => {
+             const addVal = parseInt(customRestockAmount, 10);
+             if (!Number.isFinite(addVal) || addVal <= 0) return;
+             Haptics.success();
+             const updatedInventory = [...settings.inventory!];
+             const index = updatedInventory.findIndex((m) => m.id === item.id);
+             if (index >= 0) {
+               updatedInventory[index].quantity += addVal;
+               persistInventoryUpdate(updatedInventory);
+               toast.success(`+${addVal} → ${item.name}: ${updatedInventory[index].quantity} ${item.unit || 'szt.'}`);
+             }
+             setCustomRestockId(null);
+           }}
+           className="flex-1 py-1.5 px-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
+         >
+           Połącz ze stanem
+         </button>
+       </div>
+     </motion.div>
+   )}
+ </AnimatePresence>
 
  {/* Inline rozwijany formularz edycji */}
  <AnimatePresence>

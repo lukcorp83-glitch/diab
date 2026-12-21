@@ -14,13 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.14';
+export const CURRENT_VERSION = '7.0.15';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.15",
+    date: "2026-12-21",
+    title: "Pełne Uruchomienie GlikoSense Ultra oraz Szybkie Uzupełnianie Apteczki",
+    changes: [
+      "Naprawiono ładowanie i lokalne douczanie GlikoSense Ultra w TensorFlow.js dzięki warstwom CausalConv1D i GruResetAfter (pełna zgodność z oryginalnymi wagami modelu oraz zapisem do indexeddb://glikosense-ultra-v2)",
+      "Dodano w apteczce szybkie uzupełnianie stanu jednym kliknięciem (+10 Wkłuć, +10 Sensorów, +10 Zbiorniczków) z możliwością wpisania dowolnej liczby sztuk oraz przyciskami +5, +10 i +… na każdej karcie",
+      "Połączono ręczne i szybkie dodawanie zapasów z aktualnym stanem w apteczce, eliminując tworzenie duplikatów"
+    ]
+  },
+  {
     version: "7.0.14",
     date: "2026-12-21",
     title: "Strumień Dnia 2.1 ze Sparkline'ami, Ślad Prognoz i Szybkie GlikoSense Ultra",
@@ -63,23 +73,22 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Zwiększono widoczność numeru wersji na dole Pulpitu (zarówno w widoku klasycznym, jak i 2.0)",
       "Przyspieszono test połączenia Gemini 4 (usunięto Timeout_AI na Ping) i podniesiono limit czasu dla czatu oraz asystenta",
       "Dodano pełny plik THIRD_PARTY_LICENSES.txt (MIT + Apache-2.0) widoczny w repozytorium dzięki wyjątkowi w .gitignore"
-    ]
-  },
-  {
-    version: "7.0.10",
-    date: "2026-12-19",
-    title: "Styl 2.0 Bez Ramek, Synergia Cure × GlikoSense × Gemini 4 i Eksport AI",
-    changes: [
-      "Odświeżono Profil, Ustawienia, Raporty AI, Bazę produktów, Treningi, Towarzysza Gliko oraz modale do bezramkowego stylu 2.0 z separacją warstw tła",
-      "Połączono GlikoSense, Cure i Gemini 4: historia stabilności posiłków widoczna już w skanerze zdjęć i menu, obserwacja trendu przy wysokiej pewności modelu oraz wspólny kontekst dla czatu i raportów",
-      "Ulepszono GlikoSense 4.1 bez utraty wyuczonych wag: filtr luk CGM (> 25 min), pełne 14 dni (600 próbek) w trybie full oraz ochrona wag przed pogorszeniem",
-      "Naprawiono obsługę modeli Gemini 4 (poziom myślenia medium) oraz dodano eksport czystych danych treningowych AI (JSON) i naprawiono zapis logów w kopii lokalnej"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.15",
+    date: "2026-12-21",
+    title: "Pełne Uruchomienie GlikoSense Ultra oraz Szybkie Uzupełnianie Apteczki",
+    changes: [
+      "Naprawiono ładowanie i lokalne douczanie GlikoSense Ultra w TensorFlow.js dzięki warstwom CausalConv1D i GruResetAfter (pełna zgodność z oryginalnymi wagami modelu oraz zapisem do indexeddb://glikosense-ultra-v2)",
+      "Dodano w apteczce szybkie uzupełnianie stanu jednym kliknięciem (+10 Wkłuć, +10 Sensorów, +10 Zbiorniczków) z możliwością wpisania dowolnej liczby sztuk oraz przyciskami +5, +10 i +… na każdej karcie",
+      "Połączono ręczne i szybkie dodawanie zapasów z aktualnym stanem w apteczce, eliminując tworzenie duplikatów"
+    ]
+  },
+  {
     version: "7.0.14",
     date: "2026-12-21",
     title: "Strumień Dnia 2.1 ze Sparkline'ami, Ślad Prognoz i Szybkie GlikoSense Ultra",
@@ -122,17 +131,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Zwiększono widoczność numeru wersji na dole Pulpitu (zarówno w widoku klasycznym, jak i 2.0)",
       "Przyspieszono test połączenia Gemini 4 (usunięto Timeout_AI na Ping) i podniesiono limit czasu dla czatu oraz asystenta",
       "Dodano pełny plik THIRD_PARTY_LICENSES.txt (MIT + Apache-2.0) widoczny w repozytorium dzięki wyjątkowi w .gitignore"
-    ]
-  },
-  {
-    version: "7.0.10",
-    date: "2026-12-19",
-    title: "Styl 2.0 Bez Ramek, Synergia Cure × GlikoSense × Gemini 4 i Eksport AI",
-    changes: [
-      "Odświeżono Profil, Ustawienia, Raporty AI, Bazę produktów, Treningi, Towarzysza Gliko oraz modale do bezramkowego stylu 2.0 z separacją warstw tła",
-      "Połączono GlikoSense, Cure i Gemini 4: historia stabilności posiłków widoczna już w skanerze zdjęć i menu, obserwacja trendu przy wysokiej pewności modelu oraz wspólny kontekst dla czatu i raportów",
-      "Ulepszono GlikoSense 4.1 bez utraty wyuczonych wag: filtr luk CGM (> 25 min), pełne 14 dni (600 próbek) w trybie full oraz ochrona wag przed pogorszeniem",
-      "Naprawiono obsługę modeli Gemini 4 (poziom myślenia medium) oraz dodano eksport czystych danych treningowych AI (JSON) i naprawiono zapis logów w kopii lokalnej"
     ]
   }
 ];
