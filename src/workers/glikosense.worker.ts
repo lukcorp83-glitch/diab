@@ -455,6 +455,19 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     // HEURISTIC INSIGHTS
     let insights: string[] = [];
     const discoveredRules = { ...rules };
+    const PATTERN_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+    const prevPatternMeta: Record<string, { lastSeenAt: number; count: number }> = { ...(rules.patternMeta || {}) };
+    const nextPatternMeta: Record<string, { lastSeenAt: number; count: number }> = { ...prevPatternMeta };
+    const detectedPatterns = new Set<string>();
+    const markPattern = (key: string) => {
+      detectedPatterns.add(key);
+      const prev = prevPatternMeta[key];
+      const shouldIncrement = mode === 'full' || !prev;
+      nextPatternMeta[key] = {
+        lastSeenAt: now,
+        count: shouldIncrement ? ((prev?.count || 0) + 1) : (prev?.count || 1)
+      };
+    };
     const mealPatterns: { [key: string]: { spikes: number, count: number, totalCorrections?: number, totalReturnTime?: number, totalMaxBg?: number } } = {};
     const timeBlocks = {
       morning: { label: 'Poranek', starts: 6, ends: 11, sensitivity: 0, count: 0, drops: [] as number[] },
@@ -628,6 +641,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     });
     if (morningDawnRises.length >= 1) {
       discoveredRules.dawnPhenomenonEnabled = true;
+      markPattern('dawn');
     }
 
     // 2. Efekt Somogyi (Odbicie po hipoglikemii)
@@ -642,6 +656,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         });
         if (postHypo.some(p => (p.value || p.bg) >= 170)) {
           discoveredRules.somogyiEnabled = true;
+          markPattern('somogyi');
           break;
         }
       }
@@ -656,6 +671,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     });
     if (hasFatProteinMeal) {
       discoveredRules.pizzaEffectMultiplier = 1.2;
+      markPattern('pizza');
     }
 
     // 4. Opóźniony Spadek Powysiłkowy
@@ -665,6 +681,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     });
     if (hasExercise) {
       discoveredRules.delayedExerciseEnabled = true;
+      markPattern('exercise');
       insights.push(`🏃 Opóźniony Spadek Powysiłkowy: Wykryto odnotowaną aktywność fizyczną. Pamiętaj, że zwiększona wrażliwość po treningu utrzymuje się przez 6 do 12 godzin – zwróć uwagę na bazę nocną.`);
     }
 
@@ -690,6 +707,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       const weekdayAvg = weekdaySum / weekdayCount;
       if (Math.abs(weekendAvg - weekdayAvg) > 10) {
         discoveredRules.weekendInertiaEnabled = true;
+        markPattern('weekend');
         if (weekendAvg > weekdayAvg) {
           insights.push(`🏖️ Bezwładność Weekendowa: Twoja średnia glikemia w weekendy (${Math.round(weekendAvg)} mg/dL) jest wyższa niż w dni robocze (${Math.round(weekdayAvg)} mg/dL). Wskazuje to na opóźnione wchłanianie poranne lub inny rytm snu.`);
         } else {
@@ -704,9 +722,28 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       const stdDev = Math.sqrt(variance);
       if (stdDev / mean > 0.28) {
         discoveredRules.stressSensitivityEnabled = true;
+        markPattern('stress');
         insights.push(`⚡ Wrażliwość Cykliczna (Stres/Rytm): Wykryto znaczne wahania porannej glikemii w dni robocze (zmienność ${Math.round((stdDev/mean)*100)}%). Może to wynikać ze zmiennego poziomu porannego kortyzolu i stresu.`);
       }
     }
+
+    if (mode === 'full') {
+      const expireIfStale = (key: string, clearFn: () => void) => {
+        if (detectedPatterns.has(key)) return;
+        const lastSeenAt = prevPatternMeta[key]?.lastSeenAt;
+        if (!lastSeenAt || now - lastSeenAt > PATTERN_TTL_MS) {
+          clearFn();
+          delete nextPatternMeta[key];
+        }
+      };
+      expireIfStale('dawn', () => { discoveredRules.dawnPhenomenonEnabled = false; });
+      expireIfStale('somogyi', () => { discoveredRules.somogyiEnabled = false; });
+      expireIfStale('pizza', () => { discoveredRules.pizzaEffectMultiplier = 1.0; });
+      expireIfStale('exercise', () => { discoveredRules.delayedExerciseEnabled = false; });
+      expireIfStale('weekend', () => { discoveredRules.weekendInertiaEnabled = false; });
+      expireIfStale('stress', () => { discoveredRules.stressSensitivityEnabled = false; });
+    }
+    discoveredRules.patternMeta = nextPatternMeta;
 
     if (glucoseLogsOrig.length < 5) {
       self.postMessage({ type: 'result', payload: { predictedNextHour: 0, predictedNext2Hours: 0, riskOfHypo: false, insights: [...insights, i18n.t('auto.czekam_na_wiecej_odczytow_glik', { defaultValue: i18n.t('auto.czekam_na_wiecej_odczytow', { defaultValue: i18n.t('auto.czekam_na_wiecej_odczytow', { defaultValue: "Czekam na więcej odczytów glikemii..." }) }) })], accuracy: 0, analyzedPeriod: mode === 'quick' ? 'Ostatnie 4h' : 'Ostatnie 14 dni' } });
@@ -1682,7 +1719,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const latestDate = new Date(latestTimeMs);
     const lastHourDec = latestDate.getHours() + (latestDate.getMinutes() / 60);
 
-    if (rules.dawnPhenomenonEnabled && lastHourDec > 2 && lastHourDec < 9 && lastTrendNum > 3) {
+    if (discoveredRules.dawnPhenomenonEnabled && lastHourDec > 2 && lastHourDec < 9 && lastTrendNum > 3) {
          insights.push(i18n.t('auto.poranne_wstawanie_twoj_organiz', { defaultValue: i18n.t('auto.poranne_wstawanie_twoj_or', { defaultValue: i18n.t('auto.poranne_wstawanie_twoj_or', { defaultValue: "🌅 Poranne wstawanie... Twój organizm włącza Zjawisko Brzasku. Zapisuję, że w ostatnich dniach u Ciebie to częste." }) }) }));
     } else if (lastHourDec > 3 && lastHourDec < 8 && lastTrendNum > 5 && currentCob === 0 && currentPob === 0) {
         insights.push(i18n.t('auto.prawdopodobnie_organizm_budzi', { defaultValue: i18n.t('auto.prawdopodobnie_organizm_b', { defaultValue: i18n.t('auto.prawdopodobnie_organizm_b', { defaultValue: "🌅 Prawdopodobnie organizm budzi Cię właśnie hormonami porannymi. Tzw. zjawisko brzasku, rośniemy nawet bez jedzenia." }) }) }));
@@ -1690,7 +1727,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
 
     const twoHoursAgoMs = latestTimeMs - (2 * 60 * 60 * 1000);
     const recentHypos = sorted.filter(l => (l.type === 'glucose' && (l.value || l.bg) < 70 && (l.timestamp || new Date(l.createdAt).getTime()) >= twoHoursAgoMs));
-    if (rules.somogyiEnabled && recentHypos.length > 0 && lastTrendNum > 3) {
+    if (discoveredRules.somogyiEnabled && recentHypos.length > 0 && lastTrendNum > 3) {
         insights.push(i18n.t('auto.uwaga_ostatnio_miales_hipo_wie', { defaultValue: i18n.t('auto.uwaga_ostatnio_miales_hip', { defaultValue: "🔄 Po wcześniejszym niskim odczycie na wykresie widać wyraźniejszy trend wzrostowy (tzw. odbicie w danych historycznych)." }) }));
     } else if (recentHypos.length > 0 && lastTrendNum > 6) {
         insights.push(i18n.t('auto.miales_przed_chwila_gleboki_sp', { defaultValue: i18n.t('auto.miales_przed_chwila_glebo', { defaultValue: "🔄 Na wykresie odnotowano wcześniej głębszy spadek, po którym nastąpił szybki ruch odczytów w górę." }) }));

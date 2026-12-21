@@ -141,65 +141,79 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
       localRules = JSON.parse(localStorage.getItem('glikosense_medical_rules') || '{}');
     } catch {}
     const rules = { ...localRules, ...((mlResult as any)?.discoveredRules || {}) };
-    const patterns: { id: string; title: string; desc: string; icon: string; tag: string }[] = [];
+    const patternMeta: Record<string, { lastSeenAt?: number; count?: number }> = rules.patternMeta || {};
+    const PATTERN_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+    const nowMs = Date.now();
+    const isPatternFresh = (key: string) => {
+      const lastSeenAt = patternMeta[key]?.lastSeenAt;
+      if (!lastSeenAt) return true;
+      return nowMs - lastSeenAt <= PATTERN_TTL_MS;
+    };
+    const patterns: { id: string; title: string; desc: string; icon: string; tag: string; lastSeenAt?: number; count?: number }[] = [];
 
-    if (rules.dawnPhenomenonEnabled) {
+    if (rules.dawnPhenomenonEnabled && isPatternFresh('dawn')) {
       patterns.push({
         id: 'dawn',
         title: t('auto.wzorzec_brzask_tytul', { defaultValue: 'Wzrost Poranny' }),
         desc: t('auto.wzorzec_brzask_opis', { defaultValue: 'Wykryto regularny wzrost odczytów we wczesnych godzinach porannych przed posiłkiem.' }),
         icon: '🌅',
-        tag: t('auto.tag_poranny', { defaultValue: 'Poranny' })
+        tag: t('auto.tag_poranny', { defaultValue: 'Poranny' }),
+        ...patternMeta.dawn
       });
     }
 
-    if (rules.somogyiEnabled) {
+    if (rules.somogyiEnabled && isPatternFresh('somogyi')) {
       patterns.push({
         id: 'somogyi',
         title: t('auto.wzorzec_somogyi_tytul', { defaultValue: 'Wzrost Reakcyjny' }),
         desc: t('auto.wzorzec_somogyi_opis', { defaultValue: 'Wykryto podwyższone odczyty występujące po wcześniejszym spadku glikemii.' }),
         icon: '🔄',
-        tag: t('auto.tag_reakcyjny', { defaultValue: 'Reakcyjny' })
+        tag: t('auto.tag_reakcyjny', { defaultValue: 'Reakcyjny' }),
+        ...patternMeta.somogyi
       });
     }
 
-    if (rules.pizzaEffectMultiplier && rules.pizzaEffectMultiplier > 1.0) {
+    if (rules.pizzaEffectMultiplier && rules.pizzaEffectMultiplier > 1.0 && isPatternFresh('pizza')) {
       patterns.push({
         id: 'pizza',
         title: t('auto.wzorzec_pizza_tytul', { defaultValue: 'Opóźnione Wchłanianie (FPU)' }),
         desc: t('auto.wzorzec_pizza_opis', { defaultValue: 'Wykryto opóźniony szczyt odczytów po 3-5 godzinach od posiłków bogatych w tłuszcze i białka.' }),
         icon: '🍕',
-        tag: t('auto.tag_trawienny', { defaultValue: 'Trawienny' })
+        tag: t('auto.tag_trawienny', { defaultValue: 'Trawienny' }),
+        ...patternMeta.pizza
       });
     }
 
-    if (rules.weekendInertiaEnabled) {
+    if (rules.weekendInertiaEnabled && isPatternFresh('weekend')) {
       patterns.push({
         id: 'weekend',
         title: t('auto.wzorzec_weekend_tytul', { defaultValue: 'Rytm Weekendowy' }),
         desc: t('auto.wzorzec_weekend_opis', { defaultValue: 'Wykryto zmianę profilu odczytów i zapotrzebowania w dni wolne od pracy.' }),
         icon: '🏖️',
-        tag: t('auto.tag_rytm_dobowy', { defaultValue: 'Rytm dobowy' })
+        tag: t('auto.tag_rytm_dobowy', { defaultValue: 'Rytm dobowy' }),
+        ...patternMeta.weekend
       });
     }
 
-    if (rules.delayedExerciseEnabled) {
+    if (rules.delayedExerciseEnabled && isPatternFresh('exercise')) {
       patterns.push({
         id: 'exercise',
         title: t('auto.wzorzec_sport_tytul', { defaultValue: 'Wpływ Aktywności Fizycznej' }),
         desc: t('auto.wzorzec_sport_opis', { defaultValue: 'Zauważono tendencję do niższych odczytów w godzinach nocnych po zarejestrowanym treningu.' }),
         icon: '🏃',
-        tag: t('auto.tag_aktywnosc', { defaultValue: 'Aktywność' })
+        tag: t('auto.tag_aktywnosc', { defaultValue: 'Aktywność' }),
+        ...patternMeta.exercise
       });
     }
 
-    if (rules.stressSensitivityEnabled) {
+    if (rules.stressSensitivityEnabled && isPatternFresh('stress')) {
       patterns.push({
         id: 'stress',
         title: t('auto.wzorzec_stres_tytul', { defaultValue: 'Wahania w Dni Robocze' }),
         desc: t('auto.wzorzec_stres_opis', { defaultValue: 'Wykryto regularne wahania porannej glikemii w dni robocze związane z harmonogramem dnia.' }),
         icon: '⚡',
-        tag: t('auto.tag_dni_robocze', { defaultValue: 'Dni robocze' })
+        tag: t('auto.tag_dni_robocze', { defaultValue: 'Dni robocze' }),
+        ...patternMeta.stress
       });
     }
 
@@ -1624,6 +1638,22 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                                 </span>
                               </div>
                               <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug font-medium">{pat.desc}</p>
+                              {(pat.lastSeenAt || pat.count) && (
+                                <div className="flex items-center gap-1.5 mt-1.5 text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                                  {pat.lastSeenAt && (
+                                    <span>
+                                      {(() => {
+                                        const days = Math.max(0, Math.floor((Date.now() - pat.lastSeenAt) / (24 * 60 * 60 * 1000)));
+                                        if (days === 0) return t('auto.wzorzec_ostatnio_dzis', { defaultValue: 'Ostatnio: dziś' });
+                                        if (days === 1) return t('auto.wzorzec_ostatnio_1_dzien', { defaultValue: 'Ostatnio: 1 dzień temu' });
+                                        return t('auto.wzorzec_ostatnio_dni', { days, defaultValue: `Ostatnio: ${days} dni temu` });
+                                      })()}
+                                    </span>
+                                  )}
+                                  {pat.lastSeenAt && pat.count ? <span>•</span> : null}
+                                  {pat.count ? <span>{pat.count}×</span> : null}
+                                </div>
+                              )}
                             </div>
                           </div>
                         ))
