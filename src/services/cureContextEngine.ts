@@ -2058,7 +2058,7 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
           { label: isEn ? 'Today' : 'Dziś', value: `${todayBase.todayTir}%`, tone: isHigher ? 'emerald' : 'amber' },
           { label: isEn ? '7d avg' : 'Śr. 7d', value: `${todayBase.baseTir}%`, tone: 'neutral' },
         ],
-        actionLabel: isEn ? 'Open Statistics' : 'Statystyki i AGP',
+        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
         actionTab: 'statistics',
       },
     });
