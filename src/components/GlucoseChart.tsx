@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'react-hot-toast';
 import { LogEntry, UserSettings } from '../types';
 import { MLAnalyzer } from '../services/mlSugarAnalyzer';
+import { PredictionAccuracyTracker } from '../lib/predictionAccuracyTracker';
 import { getTs, cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { getBasalRateAtTime } from '../lib/nightscoutUtils';
@@ -970,6 +971,59 @@ export default function GlucoseChart({
     }
  }
  
+ // ML Prediction - Ślad historycznych prognoz (Co przewidywał model vs rzeczywisty odczyt)
+ if (showMLPrediction) {
+ const pastPreds = PredictionAccuracyTracker.getHistory()
+ .filter((r) => r.targetTime >= start && r.targetTime <= now && r.predictedBg > 0)
+ .sort((a, b) => a.targetTime - b.targetTime);
+
+ if (pastPreds.length > 0) {
+ ctx.save();
+ if (pastPreds.length > 1) {
+ ctx.beginPath();
+ ctx.moveTo(getX(pastPreds[0].targetTime), getY(pastPreds[0].predictedBg));
+ for (let i = 1; i < pastPreds.length; i++) {
+ ctx.lineTo(getX(pastPreds[i].targetTime), getY(pastPreds[i].predictedBg));
+ }
+ ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(217, 119, 6, 0.35)';
+ ctx.lineWidth = 1.5;
+ ctx.setLineDash([3, 3]);
+ ctx.stroke();
+ ctx.setLineDash([]);
+ }
+
+ for (const rec of pastPreds) {
+ const px = getX(rec.targetTime);
+ const py = getY(rec.predictedBg);
+ if (rec.actualBg && rec.actualBg > 0) {
+ const ay = getY(rec.actualBg);
+ ctx.beginPath();
+ ctx.moveTo(px, py);
+ ctx.lineTo(px, ay);
+ ctx.strokeStyle = rec.isHit
+ ? (isDark ? 'rgba(52, 211, 153, 0.35)' : 'rgba(16, 185, 129, 0.35)')
+ : (isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(217, 119, 6, 0.35)');
+ ctx.lineWidth = 1;
+ ctx.setLineDash([2, 2]);
+ ctx.stroke();
+ ctx.setLineDash([]);
+ }
+ ctx.beginPath();
+ ctx.moveTo(px, py - 4);
+ ctx.lineTo(px + 4, py);
+ ctx.lineTo(px, py + 4);
+ ctx.lineTo(px - 4, py);
+ ctx.closePath();
+ ctx.fillStyle = rec.isHit ? '#10b981' : '#fbbf24';
+ ctx.fill();
+ ctx.lineWidth = 1.25;
+ ctx.strokeStyle = isDark ? '#0f172a' : '#ffffff';
+ ctx.stroke();
+ }
+ ctx.restore();
+ }
+ }
+
  // ML Prediction - Confidence Cloud (Chmura Pewności)
  if (showMLPrediction) {
  const cPts = chartData.filter(d => d.mlPrediction !== undefined && d.mlConfMin !== undefined && d.mlConfMax !== undefined);
@@ -1898,6 +1952,23 @@ export default function GlucoseChart({
  </div>
  </>
  )}
+ {(() => {
+   if (!showMLPrediction) return null;
+   const matchedRec = PredictionAccuracyTracker.getHistory().find(
+     (r) => Math.abs(r.targetTime - crosshair.data.timestamp) <= 20 * 60000 && r.predictedBg > 0
+   );
+   if (!matchedRec) return null;
+   return (
+     <div className="flex items-center justify-center gap-1.5 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/20 text-amber-300">
+       <Zap size={12} className="text-amber-400" />
+       <span className="text-[10px] font-bold">AI:</span>
+       <span className="text-xs font-black">{matchedRec.predictedBg} mg/dL</span>
+       {matchedRec.errorMgDl !== undefined && (
+         <span className="text-[9px] font-bold opacity-80">(±{matchedRec.errorMgDl})</span>
+       )}
+     </div>
+   );
+ })()}
  {crosshair.data.originalB && (
  <div className="flex items-center justify-center gap-1.5 px-2 py-1 rounded-xl bg-indigo-500/15 border border-indigo-500/20 text-indigo-300">
  <Syringe size={12} className="text-indigo-400" />

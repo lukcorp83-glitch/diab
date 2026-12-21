@@ -14,13 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.13';
+export const CURRENT_VERSION = '7.0.14';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.14",
+    date: "2026-12-21",
+    title: "Strumień Dnia 2.1 ze Sparkline'ami, Ślad Prognoz i Szybkie GlikoSense Ultra",
+    changes: [
+      "Rozbudowano Strumień Dnia na Pulpicie 2.1 o strefę «Za chwilę», mini-wykresy glikemii (sparkline) przy posiłkach i treningach, podsumowanie nocy oraz szybkie dodawanie notatek i aktywności",
+      "Dodano na wykresie ślad historycznych prognoz GlikoSense (trafienia i odchylenia względem rzeczywistych odczytów), podgląd w dymku oraz czynniki wpływu (IOB, COB, Trend)",
+      "Przyspieszono i zabezpieczono silnik GlikoSense Ultra na telefonie, eliminując nadpisywanie wyniku pustym fallbackiem (-- mg/dL na kartach kierunku 2h i nocnej ochrony)",
+      "Dostrojono sprężyste animacje kart oraz kaskadowe pojawianie pozycji w Strumieniu Dnia z zachowaniem pełnego wsparcia Eco Mode"
+    ]
+  },
+  {
     version: "7.0.13",
     date: "2026-12-21",
     title: "Kalibracja GlikoSense Ultra, Pulpit 2.1, Aparat AI i Pełna Haptyka",
@@ -63,24 +74,23 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Połączono GlikoSense, Cure i Gemini 4: historia stabilności posiłków widoczna już w skanerze zdjęć i menu, obserwacja trendu przy wysokiej pewności modelu oraz wspólny kontekst dla czatu i raportów",
       "Ulepszono GlikoSense 4.1 bez utraty wyuczonych wag: filtr luk CGM (> 25 min), pełne 14 dni (600 próbek) w trybie full oraz ochrona wag przed pogorszeniem",
       "Naprawiono obsługę modeli Gemini 4 (poziom myślenia medium) oraz dodano eksport czystych danych treningowych AI (JSON) i naprawiono zapis logów w kopii lokalnej"
-    ]
-  },
-  {
-    version: "7.0.9",
-    date: "2026-12-18",
-    title: "Cure 2.0, Historia 10 Skanów, Jasny Motyw Talerza i Uproszczony Wykres",
-    changes: [
-      "Dodano kartę kontekstową Cure z unikatową ikoną i przełącznikiem w Ustawieniach oraz minimalistyczny, czytelniejszy wykres glikemii",
-      "Rozbudowano sekcję ostatnich skanów AI do 10 pozycji z wszystkich źródeł (Posiłki, Menu, Etykiety, Kody) w rozwijanej liście z zakładkami",
-      "Dostosowano «Twój Talerz», karty matrycy posiłku, trafność prognoz i wzory w trybie jasnym do palety 2.0 i kolorów systemu",
-      "Naprawiono otwieranie stron i Ustawień od samej góry, odczyt miejsca wkłucia w Pulpicie 2.0 oraz odświeżanie kart osprzętu na żywo",
-      "Wzmocniono zabezpieczenia RODO (pełne czyszczenie SQLite/localStorage przy usuwaniu konta i wylogowaniu Gościa, wygaszanie kodów parowania) oraz zastąpiono systemowe okna alert() powiadomieniami toast"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.14",
+    date: "2026-12-21",
+    title: "Strumień Dnia 2.1 ze Sparkline'ami, Ślad Prognoz i Szybkie GlikoSense Ultra",
+    changes: [
+      "Rozbudowano Strumień Dnia na Pulpicie 2.1 o strefę «Za chwilę», mini-wykresy glikemii (sparkline) przy posiłkach i treningach, podsumowanie nocy oraz szybkie dodawanie notatek i aktywności",
+      "Dodano na wykresie ślad historycznych prognoz GlikoSense (trafienia i odchylenia względem rzeczywistych odczytów), podgląd w dymku oraz czynniki wpływu (IOB, COB, Trend)",
+      "Przyspieszono i zabezpieczono silnik GlikoSense Ultra na telefonie, eliminując nadpisywanie wyniku pustym fallbackiem (-- mg/dL na kartach kierunku 2h i nocnej ochrony)",
+      "Dostrojono sprężyste animacje kart oraz kaskadowe pojawianie pozycji w Strumieniu Dnia z zachowaniem pełnego wsparcia Eco Mode"
+    ]
+  },
+  {
     version: "7.0.13",
     date: "2026-12-21",
     title: "Kalibracja GlikoSense Ultra, Pulpit 2.1, Aparat AI i Pełna Haptyka",
@@ -123,18 +133,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Połączono GlikoSense, Cure i Gemini 4: historia stabilności posiłków widoczna już w skanerze zdjęć i menu, obserwacja trendu przy wysokiej pewności modelu oraz wspólny kontekst dla czatu i raportów",
       "Ulepszono GlikoSense 4.1 bez utraty wyuczonych wag: filtr luk CGM (> 25 min), pełne 14 dni (600 próbek) w trybie full oraz ochrona wag przed pogorszeniem",
       "Naprawiono obsługę modeli Gemini 4 (poziom myślenia medium) oraz dodano eksport czystych danych treningowych AI (JSON) i naprawiono zapis logów w kopii lokalnej"
-    ]
-  },
-  {
-    version: "7.0.9",
-    date: "2026-12-18",
-    title: "Cure 2.0, Historia 10 Skanów, Jasny Motyw Talerza i Uproszczony Wykres",
-    changes: [
-      "Dodano kartę kontekstową Cure z unikatową ikoną i przełącznikiem w Ustawieniach oraz minimalistyczny, czytelniejszy wykres glikemii",
-      "Rozbudowano sekcję ostatnich skanów AI do 10 pozycji z wszystkich źródeł (Posiłki, Menu, Etykiety, Kody) w rozwijanej liście z zakładkami",
-      "Dostosowano «Twój Talerz», karty matrycy posiłku, trafność prognoz i wzory w trybie jasnym do palety 2.0 i kolorów systemu",
-      "Naprawiono otwieranie stron i Ustawień od samej góry, odczyt miejsca wkłucia w Pulpicie 2.0 oraz odświeżanie kart osprzętu na żywo",
-      "Wzmocniono zabezpieczenia RODO (pełne czyszczenie SQLite/localStorage przy usuwaniu konta i wylogowaniu Gościa, wygaszanie kodów parowania) oraz zastąpiono systemowe okna alert() powiadomieniami toast"
     ]
   }
 ];

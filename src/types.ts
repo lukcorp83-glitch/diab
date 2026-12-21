@@ -33,6 +33,7 @@ export interface LogEntry {
     | "site_change"
     | "sensor_change"
     | "activity"
+    | "note"
     | "water"
     | "medication";
   value: number;

@@ -351,13 +351,16 @@ export const MLAnalyzer = {
       return res;
     }).catch((err) => {
       console.warn("GlikoSense Worker analysis failed, using fallback:", err?.message || err);
-      if (_cachedResult && _cachedResult.engineMode === currentEngine) return _cachedResult;
+      if (_cachedResult && _cachedResult.engineMode === currentEngine && _cachedResult.predictedNext2Hours > 0) return _cachedResult;
       const persistentCache = localStorage.getItem('glikosense_last_result_v5_lstm');
       if (persistentCache) {
         try {
           const parsed = JSON.parse(persistentCache);
-          if (parsed?.engineMode === currentEngine) return parsed;
+          if (parsed?.engineMode === currentEngine && parsed?.predictedNext2Hours > 0) return parsed;
         } catch(e) {}
+      }
+      if (mode === 'full') {
+        throw err;
       }
       return { predictedNextHour: 0, predictedNext2Hours: 0, riskOfHypo: false, insights: [], accuracy: 0, datasetSize: logs.length };
     }).finally(() => {

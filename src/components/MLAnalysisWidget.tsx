@@ -512,8 +512,10 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  // Now start full analysis in the background without blocking the result display
  MLAnalyzer.analyzeData(logs, force, 'full')
  .then(fullResult => {
- setMlResult(fullResult);
- setError(null);
+ if (fullResult && (fullResult.predictedNextHour > 0 || fullResult.predictedNext2Hours > 0)) {
+   setMlResult(fullResult);
+   setError(null);
+ }
  })
  .catch(e => {
  console.error("GlikoSense Full Analysis Error:", e);
@@ -564,11 +566,13 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  isPrediction: false
  });
  
+ if (mlResult.predictedNext2Hours > 0) {
  data.push({
  name: 'Pred',
  value: mlResult.predictedNext2Hours,
  isPrediction: true
  });
+ }
  
  return data;
  }, [logs, mlResult, i18n.language, t]);

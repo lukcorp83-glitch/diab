@@ -946,9 +946,10 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         let loadedPretrainedUltra = false;
         if (isUltra) {
             try {
-                const origin = typeof self !== 'undefined' && self.location ? self.location.origin : '';
+                const rawOrigin = typeof self !== 'undefined' && self.location ? self.location.origin : '';
+                const baseOrigin = rawOrigin && rawOrigin !== 'null' ? rawOrigin : '';
                 model = await Promise.race([
-                    tf.loadLayersModel(`${origin}/models/glikosense-ultra/model.json`),
+                    tf.loadLayersModel(`${baseOrigin}/models/glikosense-ultra/model.json`),
                     new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Timeout loading pretrained ultra")), 8000))
                 ]) as tf.LayersModel;
                 model.compile({ optimizer: tf.train.adam(0.0003), loss: tf.losses.huberLoss });
@@ -957,7 +958,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
                 loadedPretrainedUltra = true;
                 // Zapisz bazowe wagi od razu do IndexedDB, aby wykres (quick) działał błyskawicznie, a douczanie ruszało w trybie full
                 try { await model.save(dbModelPath); } catch {}
-                isModelLoaded = (mode === 'quick');
+                isModelLoaded = true;
             } catch (ultraLoadErr) {
                 loadedPretrainedUltra = false;
             }
@@ -1024,10 +1025,12 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const qualityFiltered = activeLoggedDays.size >= 3
       ? basePool.filter((d: any) => d.dayKey && activeLoggedDays.has(d.dayKey))
       : basePool;
-    const trainLimit = isUltra ? (mode === 'full' ? 64 : 32) : (mode === 'full' ? 600 : 200);
+    const trainLimit = isUltra ? (mode === 'full' ? 32 : 16) : (mode === 'full' ? 600 : 200);
     const trainingDataset = (qualityFiltered.length >= 30 ? qualityFiltered : basePool).slice(-trainLimit);
     // W trybie 'quick' (wykres na Pulpicie) nigdy nie blokujemy rysowania linii długim treningiem, jeśli model bazowy/lokalny już jest
-    let shouldTrain = force || (mode === 'full' && (!isModelLoaded || (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000)));
+    let shouldTrain = isUltra
+      ? (mode === 'full' && (force || !lastTrainTime || (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000)))
+      : (force || (mode === 'full' && (!isModelLoaded || (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000))));
     let didTrain = false;
 
     if (shouldTrain && trainingDataset.length > 0) {
@@ -1055,7 +1058,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         const inputsTensor = tf.tensor3d(trainingDataset.map(d => d.inputs), [trainingDataset.length, sequenceLength, featureDim]);
         const outputTensor = tf.tensor2d(trainingDataset.map(d => d.output));
         try {
-            const ultraEpochs = mode === 'quick' ? 1 : 2;
+            const ultraEpochs = 1;
             const trainEpochs = isUltra ? ultraEpochs : (mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8));
             await model.fit(inputsTensor, outputTensor, { epochs: trainEpochs, batchSize: 32, shuffle: true, verbose: 0 });
         } catch (fitErr) {
@@ -1244,9 +1247,10 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const maxDeltaPerStep = isTcnOrUltra ? Math.max(8, Math.min(18, 8 + (cv - 15) * 0.4)) : 12;
 
     let ensembleRawPreds: number[][] = [];
-    if (isTcnOrUltra) {
+    const ensembleRuns = isUltra ? (mode === 'quick' ? 0 : 2) : 5;
+    if (isTcnOrUltra && ensembleRuns > 0) {
         tf.tidy(() => {
-            for (let n = 0; n < 5; n++) {
+            for (let n = 0; n < ensembleRuns; n++) {
                 const noisySeq = sequenceForPrediction.map(row => row.map((val, cIdx) => {
                   const isPerturbed = isUltra ? (cIdx === 0 || cIdx === 5 || cIdx === 7) : (cIdx === 0 || cIdx === 3 || cIdx === 6);
                   return isPerturbed ? val * (1 + (Math.random() * 0.08 - 0.04)) : val;
@@ -1308,7 +1312,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
           const variance = ensembleRawPreds.reduce((sum, p) => {
             const pVal = isUltra ? (currentSmoothedBg + p[idx] * 200.0) : (p[idx] * 400);
             return sum + Math.pow(pVal - actualVal, 2);
-          }, 0) / 5;
+          }, 0) / ensembleRawPreds.length;
           stdDev = Math.sqrt(variance);
       }
       if (isNaN(stdDev) || !isFinite(stdDev) || stdDev === 0) {

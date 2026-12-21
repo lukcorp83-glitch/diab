@@ -1,10 +1,10 @@
 {
-    "version": "7.0.13",
+    "version": "7.0.14",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.13-beta_OTA.apk",
-    "buildNumber": 198,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.14-beta_OTA.apk",
+    "buildNumber": 199,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.13 (Beta): Odblokowano pełną kalibrację GlikoSense Ultra (300+ odczytów CGM), dopasowano żółtą linię prognozy do aktywnego silnika oraz wyeliminowano skrajne odczyty (0 / 999) na kartach prognozy 2h i nocnej. Odświeżono widżet pompy i pigułkę odliczania w Pulpicie 2.1, poprawiono przewijanie wykresu, otwieranie aparatu AI, scalanie posiłków z bolusem oraz dodano aktywną haptykę w raporcie AGP, na osi czasu i w obserwacji ISF.",
-    "whatsNewEn": "Release 7.0.13 (Beta): Unlocked full GlikoSense Ultra calibration (300+ CGM readings), aligned the yellow forecast curve with the active engine, and eliminated extreme fallback values (0 / 999) on the 2h trend and night outlook cards. Refreshed the pump widget and pre-meal countdown pill in Dashboard 2.1, fixed chart scrolling, AI camera launch stability, and meal-bolus merging, and added active haptics to AGP report, timeline scrubber, and ISF observation.",
-    "otaRevision": 358
+    "whatsNew": "Wydanie 7.0.14 (Beta): Rozbudowano Strumień Dnia na Pulpicie 2.1 o sekcję Za chwilę, mini-wykresy glikemii przy posiłkach i aktywnościach, podsumowanie nocy oraz szybkie dodawanie notatek i treningów. Dodano wizualny ślad historycznych prognoz na wykresie, czynniki wpływu GlikoSense oraz poprawiono szybkość i niezawodność obliczeń GlikoSense Ultra na telefonie (brak -- mg/dL na kartach 2h i nocnej).",
+    "whatsNewEn": "Release 7.0.14 (Beta): Expanded Day Stream on Dashboard 2.1 with an Upcoming section, glucose sparklines under meals and activities, overnight summary, and quick note/activity logging. Added a visual historical forecast trail on the glucose chart, GlikoSense influence chips, and improved GlikoSense Ultra speed and reliability on mobile (fixing -- mg/dL on 2h and night outlook cards).",
+    "otaRevision": 359
 }

@@ -23,6 +23,9 @@ import {
   ChevronDown,
   ChevronUp,
   Zap,
+  Moon,
+  StickyNote,
+  Sparkles,
 } from 'lucide-react';
 import { LogEntry, UserSettings } from '../../types';
 import { cn, getTs, extractInfusionSite, safeJsonParse, getCumulativeAbsorption } from '../../lib/utils';
@@ -79,17 +82,59 @@ function formatRemainingTime(remainingMs: number): { label: string; expired: boo
       expired: true,
     };
   }
-  const totalHours = Math.floor(remainingMs / 3600000);
-  const days = Math.floor(totalHours / 24);
-  const hours = totalHours % 24;
-  if (days > 0) {
-    return { label: `Za ${days}d ${hours}h`, expired: false };
+  const totalH = Math.floor(remainingMs / 3600000);
+  const days = Math.floor(totalH / 24);
+  const hours = totalH % 24;
+  return {
+    label: days > 0 ? `za ${days}d ${hours}h` : `za ${hours}h`,
+    expired: false,
+  };
+}
+
+function StreamSparkline({
+  points,
+  tone = 'sky',
+  highlightPeak = false,
+}: {
+  points: { ts: number; val: number }[];
+  tone?: 'emerald' | 'sky';
+  highlightPeak?: boolean;
+}) {
+  if (!points || points.length < 2) return null;
+  const w = 136;
+  const h = 26;
+  const pad = 3;
+  const vals = points.map((p) => p.val);
+  const minV = Math.min(...vals);
+  const maxV = Math.max(...vals);
+  const span = Math.max(12, maxV - minV);
+
+  const coords = points.map((p, idx) => {
+    const x = pad + (idx / Math.max(1, points.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((p.val - minV) / span) * (h - pad * 2);
+    return { x, y, val: p.val };
+  });
+
+  const linePath = coords
+    .map((c, idx) => `${idx === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+    .join(' ');
+  const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${h} L${coords[0].x.toFixed(1)},${h} Z`;
+
+  let marker = coords[coords.length - 1];
+  if (highlightPeak) {
+    marker = coords.reduce((best, cur) => (cur.val > best.val ? cur : best), coords[0]);
   }
-  if (totalHours > 0) {
-    return { label: `Za ${totalHours}h`, expired: false };
-  }
-  const mins = Math.max(1, Math.floor(remainingMs / 60000));
-  return { label: `Za ${mins} min`, expired: false };
+
+  const stroke = tone === 'emerald' ? '#10b981' : '#38bdf8';
+  const fill = tone === 'emerald' ? 'rgba(16, 185, 129, 0.16)' : 'rgba(56, 189, 248, 0.16)';
+
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible shrink-0">
+      <path d={areaPath} fill={fill} />
+      <path d={linePath} fill="none" stroke={stroke} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={marker.x} cy={marker.y} r={2.6} fill={stroke} />
+    </svg>
+  );
 }
 
 export default function DashboardV2({
@@ -135,6 +180,11 @@ export default function DashboardV2({
   const lastScrubHapticRef = useRef<number>(100);
   const [selectedEvent, setSelectedEvent] = useState<LogEntry | null>(null);
   const [showTirSheet, setShowTirSheet] = useState<boolean>(false);
+  const [showQuickStreamModal, setShowQuickStreamModal] = useState<boolean>(false);
+  const [quickStreamMode, setQuickStreamMode] = useState<'note' | 'exercise'>('note');
+  const [quickNoteText, setQuickNoteText] = useState<string>('');
+  const [quickExerciseName, setQuickExerciseName] = useState<string>('Spacer');
+  const [quickExerciseMin, setQuickExerciseMin] = useState<number>(30);
   const [isDrawerExpanded, setIsDrawerExpanded] = useState<boolean>(() => {
     try { return localStorage.getItem('gliko_v2_drawer_expanded') === 'true'; } catch { return false; }
   });
@@ -355,18 +405,25 @@ export default function DashboardV2({
     return Math.round(total);
   }, [logs, now]);
 
-  // Zdarzenia na osi czasu (posiłki, dawki, wymiany osprzętu) — łączymy posiłek i bolus z tej samej minuty
+  // Zdarzenia na osi czasu (posiłki, dawki, treningi, notatki, wymiany osprzętu) — łączymy posiłek i bolus z tej samej minuty
   const timelineEvents = useMemo(() => {
     const raw = (logs || [])
       .filter((l) => {
         const ts = getTs(l.timestamp);
         if (ts < windowStart || ts > now) return false;
-        return l.type === 'meal' || l.type === 'bolus' || l.type === 'site_change' || l.type === 'sensor_change';
+        return (
+          l.type === 'meal' ||
+          l.type === 'bolus' ||
+          l.type === 'activity' ||
+          l.type === 'note' ||
+          l.type === 'site_change' ||
+          l.type === 'sensor_change'
+        );
       })
       .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp));
 
     const usedIds = new Set<string>();
-    const grouped: Array<LogEntry & { pairedCarbs?: number; pairedBolus?: number }> = [];
+    const grouped: Array<LogEntry & { pairedCarbs?: number; pairedBolus?: number; mealLabel?: string }> = [];
 
     for (let i = 0; i < raw.length; i++) {
       const ev = raw[i];
@@ -380,15 +437,21 @@ export default function DashboardV2({
           : raw.find((m, j) => j !== i && !usedIds.has(m.id) && m.type === 'meal' && Math.floor(getTs(m.timestamp) / 60_000) === evMin);
         if (matchMeal) usedIds.add(matchMeal.id);
         const totalCarbs = linkedCarbs > 0 ? linkedCarbs : (matchMeal ? Number(matchMeal.value || 0) : 0);
-        grouped.push(totalCarbs > 0 ? { ...ev, pairedCarbs: totalCarbs, pairedBolus: Number(ev.value || 0) } : ev);
+        const mealLabel = ev.linkedMeal?.name || matchMeal?.notes || ev.notes;
+        grouped.push(totalCarbs > 0 ? { ...ev, pairedCarbs: totalCarbs, pairedBolus: Number(ev.value || 0), mealLabel } : ev);
         usedIds.add(ev.id);
       } else if (ev.type === 'meal') {
         const matchBolus = raw.find((b, j) => j !== i && !usedIds.has(b.id) && b.type === 'bolus' && Math.floor(getTs(b.timestamp) / 60_000) === evMin && !b.linkedMeal?.carbs);
         if (matchBolus) {
           usedIds.add(matchBolus.id);
-          grouped.push({ ...matchBolus, pairedCarbs: Number(ev.value || 0), pairedBolus: Number(matchBolus.value || 0) });
+          grouped.push({
+            ...matchBolus,
+            pairedCarbs: Number(ev.value || 0),
+            pairedBolus: Number(matchBolus.value || 0),
+            mealLabel: ev.notes || matchBolus.notes,
+          });
         } else {
-          grouped.push(ev);
+          grouped.push({ ...ev, mealLabel: ev.notes });
         }
         usedIds.add(ev.id);
       } else {
@@ -399,6 +462,58 @@ export default function DashboardV2({
 
     return grouped.slice(0, 24);
   }, [logs, windowStart, now]);
+
+  const nightSummary = useMemo(() => {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const nightStart = startOfDay.getTime();
+    const nightEnd = nightStart + 7 * 3600_000;
+    const nightVals = (logs || [])
+      .filter((l) => (l.type === 'glucose' || (l.type as any) === 'sgv') && getTs(l.timestamp) >= nightStart && getTs(l.timestamp) <= nightEnd)
+      .map((l) => Number(l.value || 0))
+      .filter((v) => Number.isFinite(v) && v > 0);
+    if (nightVals.length < 6) return null;
+    const inRange = nightVals.filter((v) => v >= targetMin && v <= targetMax).length;
+    return {
+      tirPct: Math.round((inRange / nightVals.length) * 100),
+      count: nightVals.length,
+    };
+  }, [logs, targetMin, targetMax]);
+
+  const handleSaveQuickStreamEntry = () => {
+    const ts = Date.now();
+    const id = `stream_${quickStreamMode}_${ts}`;
+    if (quickStreamMode === 'note') {
+      const trimmed = quickNoteText.trim();
+      if (!trimmed) return;
+      window.dispatchEvent(new CustomEvent('localLogAdd', {
+        detail: {
+          id,
+          type: 'note',
+          value: 0,
+          notes: trimmed,
+          timestamp: ts,
+          createdAt: new Date(ts).toISOString(),
+        },
+      }));
+      setQuickNoteText('');
+    } else {
+      const dur = Math.max(5, Math.min(300, Number(quickExerciseMin) || 30));
+      const label = (quickExerciseName || 'Trening').trim();
+      window.dispatchEvent(new CustomEvent('localLogAdd', {
+        detail: {
+          id,
+          type: 'activity',
+          value: dur,
+          notes: `${label} (${dur} min)`,
+          timestamp: ts,
+          createdAt: new Date(ts).toISOString(),
+        },
+      }));
+    }
+    Haptics.success();
+    setShowQuickStreamModal(false);
+  };
 
   const glucosePoints = useMemo(() => {
     return (logs || [])
@@ -878,31 +993,75 @@ export default function DashboardV2({
             )}
           </div>
 
+          {/* CZYNNIKI WPŁYWU GLIKOSENSE POD WYKRESEM */}
+          {showMLPrediction && glucosePoints.length > 0 && (
+            <div className="px-1 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-300 text-[10px] font-black">
+                <Sparkles size={10} />
+                {glikoNextHour ? `AI +1h: ~${glikoNextHour} mg/dL` : 'GlikoSense aktywne'}
+              </span>
+              {isInsulinMode && iob > 0.05 && (
+                <span className="px-2 py-0.5 rounded-full bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold tabular-nums">
+                  IOB: {iob.toFixed(1)}j
+                </span>
+              )}
+              {cob > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10px] font-bold tabular-nums">
+                  COB: {Math.round(cob)}g
+                </span>
+              )}
+              {trend?.deltaText && (
+                <span className="px-2 py-0.5 rounded-full bg-slate-200/75 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 text-[10px] font-bold tabular-nums">
+                  Trend: {trend.deltaText}
+                </span>
+              )}
+            </div>
+          )}
+
           {/* ROZWIJANY STRUMIEŃ DNIA POD WYKRESEM */}
           <div className="px-1 pt-0.5 space-y-2">
-            <button
-              type="button"
-              onClick={() => {
-                Haptics.light();
-                setIsStreamExpanded((prev) => !prev);
-              }}
-              className="w-full px-3 py-2 rounded-2xl bg-slate-100/85 dark:bg-white/[0.05] hover:bg-slate-200/75 dark:hover:bg-white/[0.08] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer active:scale-[0.99]"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-accent-500 shrink-0" />
-                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300 shrink-0">
-                  Strumień dnia
+            <div className="flex items-center gap-1.5">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.99 }}
+                onClick={() => {
+                  Haptics.light();
+                  setIsStreamExpanded((prev) => !prev);
+                }}
+                className="flex-1 px-3 py-2 rounded-2xl bg-slate-100/85 dark:bg-white/[0.05] hover:bg-slate-200/75 dark:hover:bg-white/[0.08] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer min-w-0"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-accent-500 shrink-0" />
+                  <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300 shrink-0">
+                    Strumień dnia
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                    {timelineEvents[0]
+                      ? `• ${new Date(getTs(timelineEvents[0].timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ${formatEventLabel(timelineEvents[0])} (${timelineEvents.length} w ${rangeHours}h)`
+                      : `• ${currentGlucose !== null ? `${currentGlucose} mg/dL` : 'Brak wpisów'} (${rangeHours}h)`}
+                  </span>
+                </div>
+                <span className="text-slate-400 shrink-0">
+                  {isStreamExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 </span>
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
-                  {timelineEvents[0]
-                    ? `• ${new Date(getTs(timelineEvents[0].timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ${formatEventLabel(timelineEvents[0])} (${timelineEvents.length} w ${rangeHours}h)`
-                    : `• ${currentGlucose !== null ? `${currentGlucose} mg/dL` : 'Brak wpisów'} (${rangeHours}h)`}
-                </span>
-              </div>
-              <span className="text-slate-400 shrink-0">
-                {isStreamExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-              </span>
-            </button>
+              </motion.button>
+
+              {!settings.followerMode && (
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  onClick={() => {
+                    Haptics.light();
+                    setShowQuickStreamModal(true);
+                  }}
+                  aria-label="Dodaj szybki wpis do strumienia"
+                  className="px-2.5 py-2 rounded-2xl bg-accent-500/12 hover:bg-accent-500/20 text-accent-600 dark:text-accent-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+                >
+                  <Plus size={13} />
+                  <span>Wpis</span>
+                </motion.button>
+              )}
+            </div>
 
             <AnimatePresence>
               {isStreamExpanded && (
@@ -910,24 +1069,33 @@ export default function DashboardV2({
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  transition={settings.ecoMode ? { duration: 0.12 } : { type: 'spring', stiffness: 420, damping: 32, mass: 0.85 }}
                   className="overflow-hidden"
                 >
-                  <div className="relative pl-7 space-y-2 py-1.5 max-h-[260px] overflow-y-auto pr-1">
-                    {/* Świecąca oś pionowa */}
-                    <div className="pointer-events-none absolute left-[11px] top-3 bottom-3 w-[2px] rounded-full bg-gradient-to-b from-sky-400/70 via-emerald-500/60 to-slate-400/15" />
+                  <div className="relative pl-7 space-y-2.5 py-1.5 max-h-[380px] overflow-y-auto pr-1">
+                    {/* Przerywana linia strefy przyszłości (Za chwilę) */}
+                    <div className="pointer-events-none absolute left-[11px] top-3 h-14 w-[2px] border-l-2 border-dashed border-sky-400/60" />
+                    {/* Świecąca oś pionowa od TERAZ w dół */}
+                    <div className="pointer-events-none absolute left-[11px] top-16 bottom-3 w-[2px] rounded-full bg-gradient-to-b from-emerald-400/80 via-sky-500/45 to-slate-400/15" />
 
                     {/* Strefa: Za chwilę */}
                     {(() => {
-                      const upcomingItems = [
-                        glikoNextHour ? `GlikoSense za 1h: ~${glikoNextHour} mg/dL` : null,
-                        activeAbsorptionEnd ? `Wchłanianie posiłku do ok. ${activeAbsorptionEnd}` : null,
-                        sensorInfo?.expired ? 'Sensor po terminie' : null,
-                        siteInfo?.expired && isInsulinMode ? 'Wkłucie po terminie' : null,
+                      const trendWord =
+                        glikoNextHour && currentGlucose
+                          ? glikoNextHour - currentGlucose > 15
+                            ? 'wzrost'
+                            : glikoNextHour - currentGlucose < -15
+                              ? 'spadek'
+                              : 'stabilnie'
+                          : '';
+                      const nextLines = [
+                        glikoNextHour ? `GlikoSense: ${trendWord} ~${glikoNextHour} mg/dL (+1h)` : null,
+                        activeAbsorptionEnd ? `Koniec wchłaniania: ${activeAbsorptionEnd}` : null,
+                        isInsulinMode && siteInfo ? `Wkłucie: ${siteInfo.label}` : sensorInfo ? `Sensor: ${sensorInfo.label}` : null,
                       ].filter(Boolean) as string[];
-                      if (upcomingItems.length === 0) return null;
+                      if (nextLines.length === 0) return null;
                       return (
-                        <div className="relative rounded-2xl bg-sky-500/10 px-3 py-2">
+                        <div className="relative rounded-2xl bg-sky-500/10 px-3 py-2.5 space-y-0.5">
                           <span className="absolute -left-[22px] top-3 w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.75)] ring-4 ring-white dark:ring-[#020617]" />
                           <div className="flex items-center gap-1.5">
                             <GlikoSenseIcon size={12} isAnalyzing={false} />
@@ -935,16 +1103,31 @@ export default function DashboardV2({
                               Za chwilę
                             </span>
                           </div>
-                          <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-snug mt-0.5">
-                            {upcomingItems.join(' • ')}
-                          </p>
+                          {nextLines.map((line, idx) => (
+                            <p
+                              key={idx}
+                              className={cn(
+                                'leading-snug',
+                                idx === 0
+                                  ? 'text-xs font-extrabold text-slate-800 dark:text-slate-100'
+                                  : 'text-[11px] font-semibold text-slate-500 dark:text-slate-400'
+                              )}
+                            >
+                              {line}
+                            </p>
+                          ))}
                         </div>
                       );
                     })()}
 
                     {/* Węzeł: TERAZ */}
                     <div className="relative rounded-2xl bg-emerald-500/12 px-3 py-2 flex items-center justify-between gap-2">
-                      <span className="absolute -left-[22px] top-3 w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.85)] ring-4 ring-white dark:ring-[#020617] animate-pulse" />
+                      <span
+                        className={cn(
+                          'absolute -left-[22px] top-3 w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.85)] ring-4 ring-white dark:ring-[#020617]',
+                          !settings.ecoMode && 'animate-pulse'
+                        )}
+                      />
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
                           <Activity size={13} />
@@ -958,83 +1141,158 @@ export default function DashboardV2({
                       </span>
                     </div>
 
-                    {/* Chronologiczne zdarzenia (wyłącznie informacyjne) */}
+                    {/* Chronologiczne zdarzenia z mini-wykresami */}
                     {timelineEvents.length > 0 ? (
-                      timelineEvents.map((ev) => {
+                      timelineEvents.map((ev: any, idx: number) => {
                         const evTs = getTs(ev.timestamp);
                         const evTime = new Date(evTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                         const isCombo = Boolean(ev.pairedCarbs && ev.pairedBolus);
                         const isMeal = ev.type === 'meal';
                         const isBolus = ev.type === 'bolus';
+                        const isExercise = ev.type === 'activity';
+                        const isNote = ev.type === 'note';
                         const isSensor = ev.type === 'sensor_change';
 
-                        const dotClass = isCombo
+                        const dotClass = isExercise
                           ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]'
-                          : isMeal
-                            ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]'
-                            : isBolus
-                              ? 'bg-accent-400 shadow-[0_0_8px_rgba(99,102,241,0.7)]'
-                              : 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.7)]';
-                        const iconClass = isCombo
+                          : isCombo
+                            ? 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.7)]'
+                            : isMeal
+                              ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]'
+                              : isBolus
+                                ? 'bg-accent-400 shadow-[0_0_8px_rgba(99,102,241,0.7)]'
+                                : isNote
+                                  ? 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.7)]'
+                                  : 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.7)]';
+                        const iconClass = isExercise
                           ? 'bg-emerald-500/15 text-emerald-500'
-                          : isMeal
-                            ? 'bg-amber-500/15 text-amber-500'
-                            : isBolus
-                              ? 'bg-accent-500/15 text-accent-500'
-                              : 'bg-teal-500/15 text-teal-500';
-                        const evIcon = isCombo ? (
-                          <Utensils size={12} />
-                        ) : isMeal ? (
+                          : isCombo
+                            ? 'bg-sky-500/15 text-sky-500'
+                            : isMeal
+                              ? 'bg-amber-500/15 text-amber-500'
+                              : isBolus
+                                ? 'bg-accent-500/15 text-accent-500'
+                                : isNote
+                                  ? 'bg-violet-500/15 text-violet-500'
+                                  : 'bg-teal-500/15 text-teal-500';
+                        const evIcon = isExercise ? (
+                          <Dumbbell size={12} />
+                        ) : isCombo || isMeal ? (
                           <Utensils size={12} />
                         ) : isBolus ? (
                           <Syringe size={12} />
+                        ) : isNote ? (
+                          <StickyNote size={12} />
                         ) : isSensor ? (
                           <Radio size={12} />
                         ) : (
                           <Droplet size={12} />
                         );
-                        const evTitle = isCombo
-                          ? `Posiłek ${Math.round(ev.pairedCarbs!)}g W • Bolus ${ev.pairedBolus!.toFixed(1)}j`
-                          : isMeal
-                            ? `Posiłek • ${Math.round(Number(ev.value || 0))}g W`
-                            : isBolus
-                              ? `Bolus • ${Number(ev.value || 0).toFixed(1)}j`
-                              : isSensor
-                                ? 'Wymiana sensora'
-                                : 'Wymiana wkłucia';
+                        const mealNamePrefix = ev.mealLabel && !String(ev.mealLabel).toLowerCase().includes('posiłek')
+                          ? `${String(ev.mealLabel).slice(0, 22)} • `
+                          : '';
+                        const evTitle = isExercise
+                          ? `${ev.notes || `Trening ${Math.round(Number(ev.value || 0))} min`}`
+                          : isNote
+                            ? `${ev.notes || 'Notatka'}`
+                            : isCombo
+                              ? `${mealNamePrefix}${Math.round(ev.pairedCarbs!)}g W • ${ev.pairedBolus!.toFixed(1)}j`
+                              : isMeal
+                                ? `${mealNamePrefix}${Math.round(Number(ev.value || 0))}g W`
+                                : isBolus
+                                  ? `Bolus • ${Number(ev.value || 0).toFixed(1)}j`
+                                  : isSensor
+                                    ? 'Wymiana sensora'
+                                    : 'Wymiana wkłucia';
 
                         const nearBg = glucosePoints.find((p) => Math.abs(p.ts - evTs) <= 10 * 60_000);
+                        const sparkPoints = isExercise
+                          ? glucosePoints.filter((p) => p.ts >= evTs - 10 * 60_000 && p.ts <= evTs + 50 * 60_000)
+                          : (isMeal || isCombo)
+                            ? glucosePoints.filter((p) => p.ts >= evTs && p.ts <= evTs + 120 * 60_000)
+                            : [];
+                        const peakPoint =
+                          (isMeal || isCombo) && sparkPoints.length >= 2
+                            ? sparkPoints.reduce((best, cur) => (cur.val > best.val ? cur : best), sparkPoints[0])
+                            : null;
+                        const exStartVal = isExercise && sparkPoints.length >= 2 ? Math.round(sparkPoints[0].val) : null;
+                        const exEndVal = isExercise && sparkPoints.length >= 2 ? Math.round(sparkPoints[sparkPoints.length - 1].val) : null;
 
                         return (
-                          <div
+                          <motion.div
                             key={ev.id}
-                            className="relative rounded-2xl bg-slate-100/80 dark:bg-white/[0.04] px-3 py-2 flex items-center justify-between gap-2"
+                            initial={settings.ecoMode ? false : { opacity: 0, x: -6 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: Math.min(idx * 0.025, 0.18), duration: 0.18 }}
+                            onClick={() => {
+                              Haptics.light();
+                              setSelectedEvent(ev);
+                            }}
+                            className="relative rounded-2xl bg-slate-100/80 dark:bg-white/[0.04] hover:bg-slate-200/70 dark:hover:bg-white/[0.07] px-3 py-2 space-y-1.5 cursor-pointer transition-colors"
                           >
                             <span className={cn('absolute -left-[21px] top-3 w-2.5 h-2.5 rounded-full ring-4 ring-white dark:ring-[#020617]', dotClass)} />
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className={cn('w-6 h-6 rounded-lg flex items-center justify-center shrink-0', iconClass)}>
-                                {evIcon}
-                              </span>
-                              <div className="min-w-0">
-                                <span className="text-xs font-bold dark:text-slate-100 block truncate leading-tight">
-                                  {evTitle}
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className={cn('w-6 h-6 rounded-lg flex items-center justify-center shrink-0', iconClass)}>
+                                  {evIcon}
                                 </span>
-                                {nearBg && (
-                                  <span className="text-[10px] font-semibold text-slate-400 tabular-nums">
-                                    glikemia ~{Math.round(nearBg.val)} mg/dL
+                                <div className="min-w-0">
+                                  <span className="text-xs font-bold dark:text-slate-100 block truncate leading-tight">
+                                    {evTitle}
                                   </span>
-                                )}
+                                  {exStartVal !== null && exEndVal !== null ? (
+                                    <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                                      {exStartVal} → {exEndVal} mg/dL
+                                    </span>
+                                  ) : peakPoint ? (
+                                    <span className="text-[10px] font-semibold text-slate-400 tabular-nums">
+                                      szczyt {Math.round(peakPoint.val)} mg/dL ({new Date(peakPoint.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})
+                                    </span>
+                                  ) : nearBg ? (
+                                    <span className="text-[10px] font-semibold text-slate-400 tabular-nums">
+                                      glikemia ~{Math.round(nearBg.val)} mg/dL
+                                    </span>
+                                  ) : null}
+                                </div>
                               </div>
+                              <span className="text-[10px] font-black text-slate-400 tabular-nums shrink-0">
+                                {evTime}
+                              </span>
                             </div>
-                            <span className="text-[10px] font-black text-slate-400 tabular-nums shrink-0">
-                              {evTime}
-                            </span>
-                          </div>
+
+                            {sparkPoints.length >= 3 && (
+                              <div className="pl-8">
+                                <StreamSparkline
+                                  points={sparkPoints}
+                                  tone={isExercise ? 'emerald' : 'sky'}
+                                  highlightPeak={isMeal || isCombo}
+                                />
+                              </div>
+                            )}
+                          </motion.div>
                         );
                       })
                     ) : (
                       <div className="rounded-2xl bg-slate-100/60 dark:bg-white/[0.03] px-3 py-2 text-[11px] text-slate-400 font-medium">
                         Brak wpisów w oknie {rangeHours}h.
+                      </div>
+                    )}
+
+                    {/* Podsumowanie nocy (00:00-07:00) */}
+                    {nightSummary && (
+                      <div className="relative rounded-2xl bg-emerald-500/8 px-3 py-2 flex items-center justify-between gap-2">
+                        <span className="absolute -left-[21px] top-3 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] ring-4 ring-white dark:ring-[#020617]" />
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                            <Moon size={12} />
+                          </span>
+                          <span className="text-xs font-bold dark:text-slate-100 truncate">
+                            Noc w zakresie {nightSummary.tirPct}%
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-black text-slate-400 tabular-nums shrink-0">
+                          07:00
+                        </span>
                       </div>
                     )}
                   </div>
@@ -1647,6 +1905,108 @@ export default function DashboardV2({
             </div>
           </>
         )}
+      </BottomSheet>
+
+      <BottomSheet
+        isOpen={showQuickStreamModal}
+        onClose={() => setShowQuickStreamModal(false)}
+        variant="solid"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h4 className="text-base font-black dark:text-white">Szybki wpis w Strumieniu</h4>
+            <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              <button
+                type="button"
+                onClick={() => {
+                  Haptics.selection();
+                  setQuickStreamMode('note');
+                }}
+                className={cn(
+                  'px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer',
+                  quickStreamMode === 'note'
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-500'
+                )}
+              >
+                Notatka
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  Haptics.selection();
+                  setQuickStreamMode('exercise');
+                }}
+                className={cn(
+                  'px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer',
+                  quickStreamMode === 'exercise'
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-500'
+                )}
+              >
+                Trening
+              </button>
+            </div>
+          </div>
+
+          {quickStreamMode === 'note' ? (
+            <textarea
+              value={quickNoteText}
+              onChange={(e) => setQuickNoteText(e.target.value)}
+              rows={3}
+              placeholder="Np. Stres, spacer po obiedzie, zmiana pory..."
+              className="w-full rounded-2xl bg-slate-100 dark:bg-slate-800/80 px-3.5 py-2.5 text-sm dark:text-white outline-none focus:ring-2 focus:ring-accent-500"
+            />
+          ) : (
+            <div className="space-y-3">
+              <input
+                type="text"
+                value={quickExerciseName}
+                onChange={(e) => setQuickExerciseName(e.target.value)}
+                placeholder="Rodzaj aktywności (np. Spacer, Rower, Siłownia)"
+                className="w-full rounded-2xl bg-slate-100 dark:bg-slate-800/80 px-3.5 py-2.5 text-sm font-bold dark:text-white outline-none focus:ring-2 focus:ring-accent-500"
+              />
+              <div className="flex items-center gap-2">
+                {[15, 30, 45, 60].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => {
+                      Haptics.selection();
+                      setQuickExerciseMin(m);
+                    }}
+                    className={cn(
+                      'flex-1 py-2 rounded-xl text-xs font-black transition-all cursor-pointer',
+                      quickExerciseMin === m
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    )}
+                  >
+                    {m} min
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex gap-2.5">
+            <button
+              type="button"
+              onClick={handleSaveQuickStreamEntry}
+              disabled={quickStreamMode === 'note' && !quickNoteText.trim()}
+              className="flex-1 py-3 rounded-2xl bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white font-black text-xs uppercase tracking-wider cursor-pointer"
+            >
+              Dodaj do strumienia
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowQuickStreamModal(false)}
+              className="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-xs uppercase tracking-wider cursor-pointer"
+            >
+              Anuluj
+            </button>
+          </div>
+        </div>
       </BottomSheet>
 
       <div className="pt-2 pb-2 text-center">
