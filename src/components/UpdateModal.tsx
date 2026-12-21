@@ -92,6 +92,11 @@ export default function UpdateModal() {
           return;
         }
 
+        // Na Androidzie nie powiadamiaj o nowej wersji, dopóki plik .apk nie istnieje fizycznie w GitHub Releases
+        if (Capacitor.isNativePlatform() && !resolvedApk?.verifiedOnReleases) {
+          return;
+        }
+
         if (isNewApkVersion && dismissed !== data.version) {
           // Wyślij powiadomienie push / lokalne w belce powiadomień Androida natychmiast
           notificationService.notifyAppUpdateAvailable(data.version, isBeta);

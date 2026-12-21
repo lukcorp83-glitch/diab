@@ -8,6 +8,7 @@ export interface ApkDownloadInfo {
   isBeta: boolean;
   filename: string;
   releasePageUrl: string;
+  verifiedOnReleases: boolean;
 }
 
 /**
@@ -41,6 +42,7 @@ export async function resolveApkDownloadUrl(): Promise<ApkDownloadInfo> {
             isBeta: apkAsset.name.toLowerCase().includes('beta') || isBeta,
             filename: apkAsset.name,
             releasePageUrl: targetRelease?.html_url || `https://github.com/lukcorp83-glitch/diab/releases/tag/${targetTag}`,
+            verifiedOnReleases: true,
           };
         }
       }
@@ -70,6 +72,7 @@ export async function resolveApkDownloadUrl(): Promise<ApkDownloadInfo> {
           isBeta,
           filename: isBeta ? `GlikoControl_${v}-beta_OTA.apk` : `GlikoControl_${v}_OTA.apk`,
           releasePageUrl: `https://github.com/lukcorp83-glitch/diab/releases/tag/${targetTag}`,
+          verifiedOnReleases: false,
         };
       }
     }
@@ -89,6 +92,7 @@ export async function resolveApkDownloadUrl(): Promise<ApkDownloadInfo> {
     isBeta,
     filename: isBeta ? `GlikoControl_${fallbackVersion}-beta_OTA.apk` : `GlikoControl_${fallbackVersion}_OTA.apk`,
     releasePageUrl: `https://github.com/lukcorp83-glitch/diab/releases/tag/${targetTag}`,
+    verifiedOnReleases: false,
   };
 }
 
