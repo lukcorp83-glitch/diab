@@ -14,14 +14,14 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.16';
+export const CURRENT_VERSION = '7.0.17';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
-    version: "7.0.16",
+    version: "7.0.17",
     date: "2026-12-21",
     title: "Powiadomienie z IOB/COB, Minimalizowany Cure AI, Grupy Leków i Pełne Dane Ultra",
     changes: [
@@ -30,6 +30,17 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Dodano w widżecie leków sortowanie (niezażyte na górze, zażyte na dole), grupowanie po godzinie z akcją «Zażyj grupę» oraz zwijanie listy, a także gest ściągania w dół w oknie czatu",
       "Naprawiono przekazywanie węglowodanów z bolusa (linkedMeal), carbs i aktywności fizycznej do GlikoSense Ultra wraz z jednorazowym odświeżeniem lokalnych wag oraz poprawiono scalanie posiłku i bolusa w Strumieniu Dnia",
       "Dodano dynamiczne skalowanie osi Y w raporcie AGP, weryfikację pliku APK w GitHub Releases przed powiadomieniem o aktualizacji oraz usprawniono obsługę klawiatury na Androidzie"
+    ]
+  },
+  {
+    version: "7.0.16",
+    date: "2026-12-21",
+    title: "Czyste GlikoSense Ultra + 3.0, Notatki w Historii i Dymek Wykresu",
+    changes: [
+      "Całkowicie usunięto kod przestarzałego silnika GlikoSense 4.1 (v4_tcn), zostawiając wyłącznie GlikoSense Ultra oraz lekki GlikoSense 3.0",
+      "Naprawiono zapis czasu ostatniego treningu per silnik (storage_update), dzięki czemu sesje Ultra działają niezależnie",
+      "Dodano obsługę notatek (note) i typu insulin_change w Historii, rozróżniono wymiany wkłucia i zbiorniczka w Strumieniu Dnia oraz dodano usuwanie notatek i treningów z poziomu Strumienia Dnia",
+      "Dodano przycisk zamykania (X) w dymku crosshair na wykresie glikemii"
     ]
   },
   {
@@ -62,24 +73,13 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Odświeżono widżet pompy na Pulpicie 2.1, dodano czytelną pigułkę czasu odliczania przed posiłkiem, poprawiono start widoku od góry i płynne przewijanie nad wykresem",
       "Poprawiono otwieranie aparatu AI z Pulpitu 2.1 i widżetu (brak zawieszeń), naprawiono scalanie posiłku z bolusem z pompy oraz błąd pustej listy w Talerzu",
       "Rozszerzono aktywną haptykę (Haptics) na raport AGP, suwak osi czasu oraz przełącznik obserwacji ISF"
-    ]
-  },
-  {
-    version: "7.0.12",
-    date: "2026-12-20",
-    title: "GlikoSense Ultra 6h, Nowy Selektor Modeli i Nawigacja Karuzeli 2.1",
-    changes: [
-      "Dodano nowy silnik GlikoSense Ultra analizujący pełne 6 godzin historii (wytrenowany na dużej ilości danych, z bezpiecznym lokalnym douczaniem, ochroną wag i progiem kalibracji 300 odczytów CGM)",
-      "Dodano pasek postępu kalibracji oraz poziomu wyuczenia modelu GlikoSense Ultra i zapis wersji silnika w statystykach trafności prognoz",
-      "Usunięto koło zębate w GlikoSense i wyciągnięto na wierzch rozwijane menu wyboru modeli z czytelnymi opisami oraz wymaganiami na telefon",
-      "Naprawiono przekierowania wszystkich kart w karuzeli na Pulpicie 2.1 (Pompa, Sensor, Wkłucie, Kroki, Bilans, Trening, Leki) do właściwych zakładek"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
-    version: "7.0.16",
+    version: "7.0.17",
     date: "2026-12-21",
     title: "Powiadomienie z IOB/COB, Minimalizowany Cure AI, Grupy Leków i Pełne Dane Ultra",
     changes: [
@@ -88,6 +88,17 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Dodano w widżecie leków sortowanie (niezażyte na górze, zażyte na dole), grupowanie po godzinie z akcją «Zażyj grupę» oraz zwijanie listy, a także gest ściągania w dół w oknie czatu",
       "Naprawiono przekazywanie węglowodanów z bolusa (linkedMeal), carbs i aktywności fizycznej do GlikoSense Ultra wraz z jednorazowym odświeżeniem lokalnych wag oraz poprawiono scalanie posiłku i bolusa w Strumieniu Dnia",
       "Dodano dynamiczne skalowanie osi Y w raporcie AGP, weryfikację pliku APK w GitHub Releases przed powiadomieniem o aktualizacji oraz usprawniono obsługę klawiatury na Androidzie"
+    ]
+  },
+  {
+    version: "7.0.16",
+    date: "2026-12-21",
+    title: "Czyste GlikoSense Ultra + 3.0, Notatki w Historii i Dymek Wykresu",
+    changes: [
+      "Całkowicie usunięto kod przestarzałego silnika GlikoSense 4.1 (v4_tcn), zostawiając wyłącznie GlikoSense Ultra oraz lekki GlikoSense 3.0",
+      "Naprawiono zapis czasu ostatniego treningu per silnik (storage_update), dzięki czemu sesje Ultra działają niezależnie",
+      "Dodano obsługę notatek (note) i typu insulin_change w Historii, rozróżniono wymiany wkłucia i zbiorniczka w Strumieniu Dnia oraz dodano usuwanie notatek i treningów z poziomu Strumienia Dnia",
+      "Dodano przycisk zamykania (X) w dymku crosshair na wykresie glikemii"
     ]
   },
   {
@@ -120,17 +131,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Odświeżono widżet pompy na Pulpicie 2.1, dodano czytelną pigułkę czasu odliczania przed posiłkiem, poprawiono start widoku od góry i płynne przewijanie nad wykresem",
       "Poprawiono otwieranie aparatu AI z Pulpitu 2.1 i widżetu (brak zawieszeń), naprawiono scalanie posiłku z bolusem z pompy oraz błąd pustej listy w Talerzu",
       "Rozszerzono aktywną haptykę (Haptics) na raport AGP, suwak osi czasu oraz przełącznik obserwacji ISF"
-    ]
-  },
-  {
-    version: "7.0.12",
-    date: "2026-12-20",
-    title: "GlikoSense Ultra 6h, Nowy Selektor Modeli i Nawigacja Karuzeli 2.1",
-    changes: [
-      "Dodano nowy silnik GlikoSense Ultra analizujący pełne 6 godzin historii (wytrenowany na dużej ilości danych, z bezpiecznym lokalnym douczaniem, ochroną wag i progiem kalibracji 300 odczytów CGM)",
-      "Dodano pasek postępu kalibracji oraz poziomu wyuczenia modelu GlikoSense Ultra i zapis wersji silnika w statystykach trafności prognoz",
-      "Usunięto koło zębate w GlikoSense i wyciągnięto na wierzch rozwijane menu wyboru modeli z czytelnymi opisami oraz wymaganiami na telefon",
-      "Naprawiono przekierowania wszystkich kart w karuzeli na Pulpicie 2.1 (Pompa, Sensor, Wkłucie, Kroki, Bilans, Trening, Leki) do właściwych zakładek"
     ]
   }
 ];

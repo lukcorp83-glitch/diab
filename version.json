@@ -1,10 +1,10 @@
 {
-    "version": "7.0.16",
+    "version": "7.0.17",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.16-beta_OTA.apk",
-    "buildNumber": 201,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.17-beta_OTA.apk",
+    "buildNumber": 202,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.16 (Beta): Odświeżono wykres w powiadomieniu Androida i dodano podgląd IOB/COB, wdrożono minimalizowany od dołu Cure Vision AI z drgającym paskiem po zakończeniu, własny wybór Aparatu/Galerii, sortowanie i grupowanie leków z akcją «Zażyj grupę», gest ściągania w dół w oknie czatu, pełne zasilenie GlikoSense Ultra danymi posiłków z bolusem i aktywności fizycznej, poprawki skalowania AGP oraz weryfikację pliku APK przed powiadomieniem o aktualizacji.",
-    "whatsNewEn": "Release 7.0.16 (Beta): Refreshed the Android notification chart with IOB/COB indicators, added a bottom-docked minimizable Cure Vision AI bar that nudges when results are ready, custom Camera/Gallery picker, medication sorting & hourly grouping with batch confirm, swipe-to-close chat sheet, full meal/activity feature feeding for GlikoSense Ultra, dynamic AGP scaling, and verified APK asset checks before update notifications.",
-    "otaRevision": 361
+    "whatsNew": "Wydanie 7.0.17 (Beta): Odświeżono wykres w powiadomieniu Androida i dodano podgląd IOB/COB, wdrożono minimalizowany od dołu Cure Vision AI z drgającym paskiem po zakończeniu, własny wybór Aparatu/Galerii, sortowanie i grupowanie leków z akcją «Zażyj grupę», gest ściągania w dół w oknie czatu, pełne zasilenie GlikoSense Ultra danymi posiłków z bolusem i aktywności fizycznej, poprawki skalowania AGP oraz weryfikację pliku APK przed powiadomieniem o aktualizacji.",
+    "whatsNewEn": "Release 7.0.17 (Beta): Refreshed the Android notification chart with IOB/COB indicators, added a bottom-docked minimizable Cure Vision AI bar that nudges when results are ready, custom Camera/Gallery picker, medication sorting & hourly grouping with batch confirm, swipe-to-close chat sheet, full meal/activity feature feeding for GlikoSense Ultra, dynamic AGP scaling, and verified APK asset checks before update notifications.",
+    "otaRevision": 362
 }
