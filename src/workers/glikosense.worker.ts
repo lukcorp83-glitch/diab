@@ -745,6 +745,11 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       return;
     }
 
+    const rawGridBg = new Float32Array(resampledGlucose.length);
+    for (let ri = 0; ri < resampledGlucose.length; ri++) {
+      rawGridBg[ri] = resampledGlucose[ri].value;
+    }
+
     let smoothedValue = resampledGlucose[0].value;
     const alpha = 0.4;
     resampledGlucose.forEach((p, idx) => {
@@ -892,9 +897,9 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     if (isUltra && resampledGlucose.length > 0) {
       const nU = resampledGlucose.length;
       const smoothedBg = new Float32Array(nU);
-      smoothedBg[0] = resampledGlucose[0].value;
+      smoothedBg[0] = rawGridBg[0];
       for (let k = 1; k < nU; k++) {
-        smoothedBg[k] = 0.45 * resampledGlucose[k].value + 0.55 * smoothedBg[k - 1];
+        smoothedBg[k] = 0.45 * rawGridBg[k] + 0.55 * smoothedBg[k - 1];
       }
       const fastCobArr = new Float32Array(nU);
       const slowCobArr = new Float32Array(nU);
