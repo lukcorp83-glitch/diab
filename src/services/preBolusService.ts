@@ -667,16 +667,22 @@ export function checkAndNotifyNewMeal(
     return;
   }
 
-  const mealId = `meal_${latestMeal.id || latestMeal.timestamp}_${latestMeal.value || (latestMeal as any).carbs}`;
-  const lastProcessed = sessionStorage.getItem('last_processed_meal_alert');
-
-  if (lastProcessed === mealId) {
-    return;
-  }
-
-  sessionStorage.setItem('last_processed_meal_alert', mealId);
-
   const carbs = Math.round(Number(latestMeal.value || (latestMeal as any).carbs || 0) * 10) / 10;
+  // Stabilny klucz niezależny od zmiany ID po synchronizacji z chmurą / Nightscout
+  const mealKey = `meal_${Math.floor(latestMeal.timestamp / 60_000)}_${carbs}`;
+  try {
+    const notifiedRaw = localStorage.getItem('gliko_notified_meals_v1');
+    const notifiedList: string[] = notifiedRaw ? JSON.parse(notifiedRaw) : [];
+    if (notifiedList.includes(mealKey)) {
+      return;
+    }
+    const nextList = [...notifiedList, mealKey].slice(-30);
+    localStorage.setItem('gliko_notified_meals_v1', JSON.stringify(nextList));
+  } catch {
+    const lastProcessed = sessionStorage.getItem('last_processed_meal_alert');
+    if (lastProcessed === mealKey) return;
+    sessionStorage.setItem('last_processed_meal_alert', mealKey);
+  }
   const mealName = latestMeal.description || latestMeal.notes || (latestMeal.items && latestMeal.items[0]?.name) || i18n.t('auto.posilek', { defaultValue: 'Posiłek' });
   const timeStr = new Date(latestMeal.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 

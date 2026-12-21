@@ -9,13 +9,15 @@ import {
  CartesianGrid,
  Tooltip,
  ResponsiveContainer,
- ReferenceLine
+ ReferenceLine,
+ ReferenceArea
 } from 'recharts';
 import { LogEntry, UserSettings } from '../types';
 import { ChevronLeft, Info, Calendar, AlertTriangle, ActivitySquare } from 'lucide-react';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { useBackButton } from "../hooks/useBackButton";
+import { Haptics } from "../lib/haptics";
 
 interface AGPReportProps {
  settings: UserSettings;
@@ -216,23 +218,21 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  };
 
  return (
- <div className="fixed inset-0 pt-safe pb-safe z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col animation-fade-in">
- {/* Header */}
- <div className="pt-safe px-4 pb-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-lg">
+ <div className="fixed inset-0 pt-safe pb-safe z-[100] bg-[#f8fafc] dark:bg-[#020617] flex flex-col animation-fade-in">
+ {/* Header 2.1 */}
+ <div className="pt-safe px-4 pb-3 flex items-center justify-between bg-[#f8fafc]/90 dark:bg-[#020617]/90 backdrop-blur-xl">
  <div className="flex items-center gap-3">
  <button
- onClick={onClose}
- className="p-2 -ml-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
+ onClick={() => { Haptics.light(); onClose(); }}
+ className="w-10 h-10 rounded-2xl bg-slate-200/70 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/[0.1] flex items-center justify-center transition-all active:scale-95 cursor-pointer"
  >
- <ChevronLeft size={24} className="text-slate-700 dark:text-slate-300" />
+ <ChevronLeft size={20} className="text-slate-700 dark:text-slate-200" />
  </button>
  <div>
- <h1 className="font-display font-black text-lg text-slate-900 dark:text-white uppercase tracking-wider">
- 
- {t('auto.ambulatory_glucose_profile', { defaultValue: 'Ambulatory Glucose Profile' })}
+ <h1 className="font-display font-black text-base tracking-tight text-slate-900 dark:text-white leading-tight">
+ {t('auto.ambulatory_glucose_profile', { defaultValue: 'Profil Glikemii (AGP)' })}
  </h1>
- <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">
- 
+ <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-[0.18em]">
  {t('auto.standard_kliniczny_agp', { defaultValue: 'Standard Kliniczny AGP' })}
  </p>
  </div>
@@ -240,24 +240,23 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  </div>
 
  {/* Content */}
- <div className="flex-1 overflow-y-auto p-4 space-y-6">
+ <div className="flex-1 overflow-y-auto px-4 pb-6 pt-1 space-y-4">
  
  {/* Kontrolki */}
- <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)] rounded-[2rem] p-4 flex flex-wrap gap-4 items-center justify-between">
- <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 text-sm font-bold">
- <Calendar size={18} />
- 
- {t('auto.zakres_analizy', { defaultValue: 'Zakres analizy:' })}
+ <div className="bg-white/90 dark:bg-white/[0.04] border-0 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] rounded-[1.75rem] p-3.5 flex flex-wrap gap-3 items-center justify-between">
+ <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 text-xs font-black uppercase tracking-wider">
+ <Calendar size={15} className="text-accent-500" />
+ {t('auto.zakres_analizy', { defaultValue: 'Zakres analizy' })}
  </div>
- <div className="flex bg-slate-200 dark:bg-slate-800 p-1 rounded-xl">
+ <div className="flex bg-slate-100 dark:bg-white/[0.05] p-1 rounded-xl gap-1">
  {availableDays.map(d => (
  <button
  key={d}
- onClick={() => setDaysBack(d)}
- className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${
+ onClick={() => { Haptics.selection(); setDaysBack(d); }}
+ className={`px-3.5 py-1.5 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
  daysBack === d 
- ? 'bg-accent-500 text-white shadow-md shadow-accent-500/20' 
- : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+ ? 'bg-accent-500 text-white shadow-sm' 
+ : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
  }`}
  >
  {d}D
@@ -267,40 +266,71 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  </div>
 
  {/* Info box */}
- <div className="bg-indigo-50/90 dark:bg-indigo-900/25 border-0 shadow-xs rounded-3xl p-4 flex gap-3">
- <Info className="text-indigo-500 shrink-0 mt-0.5" size={20} />
- <div className="text-xs text-indigo-900 dark:text-indigo-200 space-y-2 font-medium">
+ <div className="bg-indigo-500/10 dark:bg-indigo-500/[0.08] border-0 rounded-[1.75rem] p-4 flex gap-3">
+ <Info className="text-indigo-500 shrink-0 mt-0.5" size={18} />
+ <div className="text-xs text-slate-700 dark:text-slate-200 space-y-1.5 font-medium">
  <p><strong>{t('auto.czym_jest_agp', { defaultValue: 'Czym jest AGP?' })}</strong> {t('auto.to_nałożenie_na_siebie_wszystkich_d', { defaultValue: i18n.t('auto.to_nalozenie_na_siebie_ws', { defaultValue: "To nałożenie na siebie wszystkich dób z wybranego okresu. Pokazuje jak typowo zachowuje się Twój cukier o danej porze dnia." }) })}</p>
- <ul className="list-disc pl-4 space-y-1 opacity-80 text-[11px]">
- <li><strong className="text-accent-500">{t('auto.ciemna_linia_mediana', { defaultValue: 'Ciemna linia (Mediana)' })}</strong> {t('auto.najczęstszy_poziom_cukru_o_tej_porz', { defaultValue: i18n.t('auto.najczestszy_poziom_cukru', { defaultValue: "- najczęstszy poziom cukru o tej porze." }) })}</li>
- <li><strong>{t('auto.ciemny_pas_25_75', { defaultValue: 'Ciemny pas (25-75%)' })}</strong> {t('auto.połowa_wszystkich_twoich_wyników_mi', { defaultValue: i18n.t('auto.polowa_wszystkich_twoich', { defaultValue: "- połowa wszystkich Twoich wyników mieści się w tym przedziale. Jeśli pas jest wąski, cukry są stabilne." }) })}</li>
+ <ul className="list-disc pl-4 space-y-0.5 opacity-85 text-[11px]">
+ <li><strong className="text-emerald-600 dark:text-emerald-400">{t('auto.ciemna_linia_mediana', { defaultValue: 'Zielona linia (Mediana)' })}</strong> {t('auto.najczęstszy_poziom_cukru_o_tej_porz', { defaultValue: i18n.t('auto.najczestszy_poziom_cukru', { defaultValue: "- najczęstszy poziom cukru o tej porze." }) })}</li>
+ <li><strong>{t('auto.ciemny_pas_25_75', { defaultValue: 'Ciemniejszy pas (25-75%)' })}</strong> {t('auto.połowa_wszystkich_twoich_wyników_mi', { defaultValue: i18n.t('auto.polowa_wskich_twoich', { defaultValue: "- połowa wszystkich Twoich wyników mieści się w tym przedziale. Jeśli pas jest wąski, cukry są stabilne." }) })}</li>
  <li><strong>{t('auto.jasny_pas_10_90', { defaultValue: 'Jasny pas (10-90%)' })}</strong> {t('auto.margines_błędów_i_wahań_pokazuje_sk', { defaultValue: i18n.t('auto.margines_bledow_i_wahan_p', { defaultValue: "- margines błędów i wahań. Pokazuje skrajne wyrzuty i spadki." }) })}</li>
  </ul>
  </div>
  </div>
 
- {/* Wykres */}
- <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)] rounded-[2rem] p-4 md:p-6 h-[400px] md:h-[500px] flex flex-col relative">
+ {/* Wykres 2.1 */}
+ <div className="bg-white/95 dark:bg-white/[0.04] border-0 shadow-[0_12px_30px_-14px_rgba(15,23,42,0.14)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] rounded-[2rem] p-4 md:p-5 h-[390px] md:h-[470px] flex flex-col relative">
+ <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-1">
+ <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
+ {daysBack}D • {targetMin}–{targetMax} mg/dL
+ </span>
+ <div className="flex items-center gap-3 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+ <span className="flex items-center gap-1.5">
+ <span className="w-3 h-0.5 rounded-full bg-emerald-500" />
+ Mediana
+ </span>
+ <span className="flex items-center gap-1.5">
+ <span className="w-2.5 h-2.5 rounded-sm bg-indigo-500/45" />
+ 25–75%
+ </span>
+ <span className="flex items-center gap-1.5">
+ <span className="w-2.5 h-2.5 rounded-sm bg-indigo-400/20" />
+ 10–90%
+ </span>
+ </div>
+ </div>
+
  {agpData.length === 0 ? (
- <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
- <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+ <div className="flex-1 flex flex-col items-center justify-center p-6 text-center z-10">
+ <div className="w-16 h-16 bg-slate-100 dark:bg-white/[0.05] rounded-full flex items-center justify-center mb-4">
  <Info size={28} className="text-slate-400" />
  </div>
- <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300 mb-2">{t('auto.brak_wystarczajacej_ilosci_da', { defaultValue: 'Brak wystarczającej ilości danych' })}</h3>
- <p className="text-sm text-slate-500 max-w-xs mx-auto">
+ <h3 className="text-base font-black text-slate-700 dark:text-slate-200 mb-2">{t('auto.brak_wystarczajacej_ilosci_da', { defaultValue: 'Brak wystarczającej ilości danych' })}</h3>
+ <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
  {t('auto.aby_wykres_agp_byl_statystyczni', { defaultValue: 'Aby wykres AGP był statystycznie poprawny, potrzebuje przynajmniej 30 odczytów glikemii w wybranym okresie. Zwiększ zakres dni lub dodaj więcej pomiarów.' })}
  </p>
  </div>
  ) : (
+ <div className="flex-1 min-h-0">
  <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 500, height: 250 }}>
- <ComposedChart data={agpData} margin={{ top: 20, right: 10, left: -20, bottom: 0 }}>
- <CartesianGrid strokeDasharray="3 3" stroke={theme === 'dark' ? '#334155' : '#e2e8f0'} vertical={false} />
+ <ComposedChart data={agpData} margin={{ top: 10, right: 8, left: -22, bottom: 0 }}>
+ <defs>
+ <linearGradient id="agpOuterGrad" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stopColor="#6366f1" stopOpacity={0.22} />
+ <stop offset="100%" stopColor="#6366f1" stopOpacity={0.08} />
+ </linearGradient>
+ <linearGradient id="agpInnerGrad" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stopColor="#6366f1" stopOpacity={0.44} />
+ <stop offset="100%" stopColor="#6366f1" stopOpacity={0.24} />
+ </linearGradient>
+ </defs>
+ <CartesianGrid strokeDasharray="3 3" stroke={theme === 'dark' ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)'} vertical={false} />
  
  <XAxis 
  dataKey="time" 
  tick={{ fill: theme === 'dark' ? '#94a3b8' : '#64748b', fontSize: 10, fontWeight: 700 }}
- tickMargin={10}
- interval={5} // Pokaż co 3 godziny (5 * 30 min)
+ tickMargin={8}
+ interval={5}
  axisLine={false}
  tickLine={false}
  />
@@ -312,18 +342,18 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  tickLine={false}
  />
 
- <Tooltip content={<CustomTooltip />} cursor={{ stroke: theme === 'dark' ? '#475569' : '#cbd5e1', strokeWidth: 2, strokeDasharray: '4 4' }} />
+ <Tooltip content={<CustomTooltip />} cursor={{ stroke: theme === 'dark' ? '#475569' : '#cbd5e1', strokeWidth: 1.5, strokeDasharray: '4 4' }} />
 
- <ReferenceLine y={targetMax} stroke="#f59e0b" strokeDasharray="3 3" opacity={0.5} label={{ position: 'insideTopLeft', value: 'Cel Max', fill: '#f59e0b', fontSize: 9, fontWeight: 800 }} />
- <ReferenceLine y={targetMin} stroke="#ef4444" strokeDasharray="3 3" opacity={0.5} label={{ position: 'insideBottomLeft', value: 'Cel Min', fill: '#ef4444', fontSize: 9, fontWeight: 800 }} />
+ <ReferenceArea y1={targetMin} y2={targetMax} fill="#10b981" fillOpacity={theme === 'dark' ? 0.08 : 0.06} />
+ <ReferenceLine y={targetMax} stroke="#f59e0b" strokeDasharray="3 3" opacity={0.45} />
+ <ReferenceLine y={targetMin} stroke="#ef4444" strokeDasharray="3 3" opacity={0.45} />
 
  {/* Obszar 10% - 90% */}
  <Area 
  type="monotone" 
  dataKey="p10_90" 
  stroke="none" 
- fill={theme === 'dark' ? '#6366f1' : '#818cf8'} 
- fillOpacity={0.2} 
+ fill="url(#agpOuterGrad)"
  isAnimationActive={true}
  connectNulls
  />
@@ -333,8 +363,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  type="monotone" 
  dataKey="p25_75" 
  stroke="none" 
- fill={theme === 'dark' ? '#4f46e5' : '#6366f1'} 
- fillOpacity={0.4} 
+ fill="url(#agpInnerGrad)"
  isAnimationActive={true}
  connectNulls
  />
@@ -343,14 +372,15 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  <Line 
  type="monotone" 
  dataKey="median" 
- stroke={theme === 'dark' ? '#10b981' : '#059669'} 
- strokeWidth={3} 
+ stroke={theme === 'dark' ? '#34d399' : '#059669'} 
+ strokeWidth={3.5} 
  dot={false}
  isAnimationActive={true}
  connectNulls
  />
  </ComposedChart>
  </ResponsiveContainer>
+ </div>
  )}
  </div>
 

@@ -585,7 +585,7 @@ export const MealPlateModals = (props: any) => {
  >
  <div className="flex-1 min-w-0">
  <div className="font-bold text-sm dark:text-white truncate">
- {new Date(c.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {c.description || (c.type === 'bolus' ? 'Bolus' : i18n.t('auto.posilek', { defaultValue: "Posiłek" }))}
+ {new Date(c.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {c.description || (c.pairedMealId ? `${i18n.t('auto.posilek', { defaultValue: "Posiłek" })} + Bolus` : (c.type === 'bolus' ? 'Bolus' : i18n.t('auto.posilek', { defaultValue: "Posiłek" })))}
  </div>
  <div className="text-[10px] font-bold text-slate-400 mt-1">
  {Number(carbsVal).toFixed(1)}g W {insulinVal > 0 ? `| ${Number(insulinVal).toFixed(1)}j.` : ''}

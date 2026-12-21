@@ -2,13 +2,14 @@ import { useMemo } from 'react';
 
 export function useMealPlateLogic(plate: any[], cookingMethod: string) {
  const calculations = useMemo(() => {
- const rawCarbs = plate.reduce((s: number, i: any) => s + (i.carbs * i.weight) / 100, 0);
- const rawPolyols = plate.reduce((s: number, i: any) => s + ((i.polyols || 0) * i.weight) / 100, 0);
- const rawProtein = plate.reduce((s: number, i: any) => s + (i.protein * i.weight) / 100, 0);
- const rawFat = plate.reduce((s: number, i: any) => s + (i.fat * i.weight) / 100, 0);
+ const safePlate = Array.isArray(plate) ? plate : [];
+ const rawCarbs = safePlate.reduce((s: number, i: any) => s + (i.carbs * i.weight) / 100, 0);
+ const rawPolyols = safePlate.reduce((s: number, i: any) => s + ((i.polyols || 0) * i.weight) / 100, 0);
+ const rawProtein = safePlate.reduce((s: number, i: any) => s + (i.protein * i.weight) / 100, 0);
+ const rawFat = safePlate.reduce((s: number, i: any) => s + (i.fat * i.weight) / 100, 0);
 
- const totalWeight = plate.reduce((s: number, i: any) => s + i.weight, 0);
- const rawCals = plate.reduce((s: number, i: any) => s + (i.calories || i.kcal || i.carbs * 4 + i.protein * 4 + i.fat * 9) * (i.weight / 100), 0);
+ const totalWeight = safePlate.reduce((s: number, i: any) => s + i.weight, 0);
+ const rawCals = safePlate.reduce((s: number, i: any) => s + (i.calories || i.kcal || i.carbs * 4 + i.protein * 4 + i.fat * 9) * (i.weight / 100), 0);
 
  const totalCarbs = Math.round(Math.max(0, rawCarbs - rawPolyols) * 10) / 10; // Net carbs
  const totalProtein = Math.round(rawProtein * 10) / 10;
@@ -20,7 +21,7 @@ export function useMealPlateLogic(plate: any[], cookingMethod: string) {
  const totalWW = totalCarbs / 10;
  const totalWBT = (totalProtein * 4 + totalFat * 9) / 100;
 
- const rawGL = plate.reduce((s: number, i: any) => {
+ const rawGL = safePlate.reduce((s: number, i: any) => {
  if (typeof i.gi !== "number") return s;
  const itemNetCarbs = Math.max(0, i.carbs - (i.polyols || 0));
  return s + (((itemNetCarbs * i.weight) / 100) * i.gi) / 100;

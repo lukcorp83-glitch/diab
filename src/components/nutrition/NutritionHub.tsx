@@ -51,6 +51,19 @@ export default function NutritionHub({
     }
   }, [initialSubTab]);
 
+  useEffect(() => {
+    const forceCreatorForCamera = () => {
+      setActiveSubTab("creator");
+      try {
+        sessionStorage.setItem("gliko_nutrition_subtab", "creator");
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener("open_meal_camera", forceCreatorForCamera);
+    return () => window.removeEventListener("open_meal_camera", forceCreatorForCamera);
+  }, []);
+
   const handleTabChange = (tab: "creator" | "database" | "diet" | "history" | "nutri") => {
     if (tab !== activeSubTab) {
       Haptics.selection();

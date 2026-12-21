@@ -385,28 +385,60 @@ public class NightscoutFetcher {
 
     public static Bitmap createPillBadgeBitmap(Context context, String text, boolean isReady) {
         try {
-            int width = 192;
-            int height = 80;
-            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            // Kwadratowa bitmapa wysokiej rozdzielczości (384x384), aby Android SystemUI nie przycinał i nie rozmywał ikony
+            int size = 384;
+            Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
 
-            Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            bgPaint.setColor(isReady ? Color.parseColor("#10B981") : Color.parseColor("#0284C7"));
+            float center = size / 2.0f;
+            float radius = (size / 2.0f) - 12.0f;
+
+            Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+            bgPaint.setShader(new android.graphics.LinearGradient(
+                0, 0, size, size,
+                isReady ? Color.parseColor("#10B981") : Color.parseColor("#0EA5E9"),
+                isReady ? Color.parseColor("#059669") : Color.parseColor("#4F46E5"),
+                android.graphics.Shader.TileMode.CLAMP
+            ));
             bgPaint.setStyle(Paint.Style.FILL);
+            canvas.drawCircle(center, center, radius, bgPaint);
 
-            RectF rect = new RectF(4, 4, width - 4, height - 4);
-            float rx = height / 2.0f;
-            canvas.drawRoundRect(rect, rx, rx, bgPaint);
+            Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            ringPaint.setColor(Color.argb(55, 255, 255, 255));
+            ringPaint.setStyle(Paint.Style.STROKE);
+            ringPaint.setStrokeWidth(8.0f);
+            canvas.drawCircle(center, center, radius - 4.0f, ringPaint);
 
-            Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
             textPaint.setColor(Color.WHITE);
-            textPaint.setTextSize(32);
             textPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
             textPaint.setTextAlign(Paint.Align.CENTER);
 
-            Paint.FontMetrics fm = textPaint.getFontMetrics();
-            float baseline = (height - fm.bottom + fm.top) / 2 - fm.top;
-            canvas.drawText(text, width / 2.0f, baseline, textPaint);
+            String clean = text != null ? text.trim() : "";
+            int spaceIdx = clean.indexOf(' ');
+            if (!isReady && spaceIdx > 0) {
+                String mainPart = clean.substring(0, spaceIdx);
+                String unitPart = clean.substring(spaceIdx + 1).toUpperCase();
+
+                textPaint.setTextSize(mainPart.length() >= 3 ? 116f : 138f);
+                Paint.FontMetrics fmMain = textPaint.getFontMetrics();
+                float mainBaseline = center - 6f - (fmMain.ascent + fmMain.descent) / 2f - 28f;
+                canvas.drawText(mainPart, center, mainBaseline, textPaint);
+
+                Paint unitPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+                unitPaint.setColor(Color.argb(225, 255, 255, 255));
+                unitPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                unitPaint.setTextAlign(Paint.Align.CENTER);
+                unitPaint.setTextSize(54f);
+                Paint.FontMetrics fmUnit = unitPaint.getFontMetrics();
+                float unitBaseline = center + 68f - (fmUnit.ascent + fmUnit.descent) / 2f;
+                canvas.drawText(unitPart, center, unitBaseline, unitPaint);
+            } else {
+                textPaint.setTextSize(clean.length() >= 4 ? 96f : 132f);
+                Paint.FontMetrics fm = textPaint.getFontMetrics();
+                float baseline = center - (fm.ascent + fm.descent) / 2f;
+                canvas.drawText(clean, center, baseline, textPaint);
+            }
 
             return bitmap;
         } catch (Exception e) {

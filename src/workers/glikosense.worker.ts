@@ -287,11 +287,12 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const glucoseLogsOrig = sorted.filter(l => l.type === 'glucose' || l.bg);
     
     const glucoseCount = glucoseLogsOrig.length;
+    const totalGlucoseCount = logs.filter(l => l.type === 'glucose' || l.bg).length;
     const isColdStartGuardrail =
-      (engineMode === 'v4_tcn' && glucoseCount < 150) ||
-      (engineMode === 'v5_ultra' && glucoseCount < 300);
+      (engineMode === 'v4_tcn' && totalGlucoseCount < 150) ||
+      (engineMode === 'v5_ultra' && totalGlucoseCount < 300);
     const activeTopology: 'v3_lstm' | 'v4_tcn' | 'v5_ultra' = isColdStartGuardrail
-      ? (engineMode === 'v5_ultra' && glucoseCount >= 150 ? 'v4_tcn' : 'v3_lstm')
+      ? (engineMode === 'v5_ultra' && totalGlucoseCount >= 150 ? 'v4_tcn' : 'v3_lstm')
       : (engineMode as 'v3_lstm' | 'v4_tcn' | 'v5_ultra');
     const engineStatus = engineMode === 'v5_ultra'
       ? (isColdStartGuardrail ? 'ultra_calibrating' : 'ready_ultra')
@@ -954,8 +955,9 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
                 _cachedModel = model;
                 _cachedModelType = activeTopology;
                 loadedPretrainedUltra = true;
-                // Wymusza pierwszą sesję delikatnego fine-tuningu na danych użytkownika
-                isModelLoaded = false;
+                // Zapisz bazowe wagi od razu do IndexedDB, aby wykres (quick) działał błyskawicznie, a douczanie ruszało w trybie full
+                try { await model.save(dbModelPath); } catch {}
+                isModelLoaded = (mode === 'quick');
             } catch (ultraLoadErr) {
                 loadedPretrainedUltra = false;
             }
@@ -1022,9 +1024,11 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const qualityFiltered = activeLoggedDays.size >= 3
       ? basePool.filter((d: any) => d.dayKey && activeLoggedDays.has(d.dayKey))
       : basePool;
-    const trainLimit = mode === 'full' ? 600 : 200;
+    const trainLimit = isUltra ? (mode === 'full' ? 64 : 32) : (mode === 'full' ? 600 : 200);
     const trainingDataset = (qualityFiltered.length >= 30 ? qualityFiltered : basePool).slice(-trainLimit);
-    let shouldTrain = force || !isModelLoaded || (mode === 'full' && (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000));
+    // W trybie 'quick' (wykres na Pulpicie) nigdy nie blokujemy rysowania linii długim treningiem, jeśli model bazowy/lokalny już jest
+    let shouldTrain = force || (mode === 'full' && (!isModelLoaded || (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000)));
+    let didTrain = false;
 
     if (shouldTrain && trainingDataset.length > 0) {
         const outputScale = isUltra ? 200 : 400;
@@ -1051,9 +1055,9 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         const inputsTensor = tf.tensor3d(trainingDataset.map(d => d.inputs), [trainingDataset.length, sequenceLength, featureDim]);
         const outputTensor = tf.tensor2d(trainingDataset.map(d => d.output));
         try {
-            const ultraEpochs = mode === 'quick' ? 1 : 3;
+            const ultraEpochs = mode === 'quick' ? 1 : 2;
             const trainEpochs = isUltra ? ultraEpochs : (mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8));
-            await model.fit(inputsTensor, outputTensor, { epochs: trainEpochs, shuffle: true, verbose: 0 });
+            await model.fit(inputsTensor, outputTensor, { epochs: trainEpochs, batchSize: 32, shuffle: true, verbose: 0 });
         } catch (fitErr) {
             try {
                 model = tf.sequential();
@@ -1088,6 +1092,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             }
         }
         inputsTensor.dispose(); outputTensor.dispose();
+        didTrain = true;
         
         self.postMessage({ type: 'storage_update', payload: { key: 'glikosense_last_train_time', value: Date.now().toString() } });
         if (mode === 'full') {
@@ -1267,10 +1272,10 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       
       if (isNaN(actualVal) || !isFinite(actualVal)) actualVal = latestBg + lastTrendNum * currentStep;
       
-      // Smooth initial prediction by blending heavily with the physical trend for the first 30 minutes
+      // Smooth initial prediction by blending with the physical trend (Ultra has higher model weight)
       if (currentStep <= 6) {
          const trendPrediction = latestBg + (lastTrendNum * currentStep);
-         const weight = currentStep / 6; // step 3 -> 50% model, step 6 -> 100% model
+         const weight = isUltra ? (currentStep === 3 ? 0.75 : 1.0) : (currentStep / 6);
          actualVal = (actualVal * weight) + (trendPrediction * (1 - weight));
 
          // Physical momentum protection: when sugar is actively rising (lastTrendNum > 0), prevent instantaneous drop from current point
@@ -1799,7 +1804,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         nutriProfile,
         engineMode,
         engineStatus,
-        glucoseCount,
+        glucoseCount: totalGlucoseCount,
+        didTrain,
         modelParams: model ? model.countParams() : 0,
         epochsTrained: mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8),
         avgError: Math.round(avgErrorInMgDl)

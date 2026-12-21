@@ -1,7 +1,8 @@
 import i18n from '../i18n';
 import React from 'react';
 import { motion } from 'motion/react';
-import { Battery, Activity, Zap, Clock, Cylinder } from 'lucide-react';
+import { Battery, Activity, Zap, Clock } from 'lucide-react';
+import PumpIcon from './PumpIcon';
 import { cn } from '../lib/utils';
 import { useTranslation } from "react-i18next";
 
@@ -77,6 +78,7 @@ export const PumpStatusCard: React.FC<PumpStatusProps> = ({ data, inventory = []
       {/* Top Header: Device Name & Update Time */}
       <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-100 dark:border-slate-800/60">
         <div className="flex items-center gap-2 min-w-0">
+          <PumpIcon size={16} className="text-indigo-500 shrink-0" />
           <span className="font-black text-xs sm:text-sm dark:text-white truncate">{deviceName}</span>
           <span className="px-2 py-0.5 bg-blue-500/10 text-blue-500 dark:text-blue-400 text-[9px] font-black rounded-full uppercase shrink-0">{deviceSource}</span>
         </div>

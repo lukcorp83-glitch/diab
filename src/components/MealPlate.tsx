@@ -644,8 +644,9 @@ export default function MealPlate({
     if (!logs) return null;
 
     // Jeśli trwa wchłanianie posiłków, preferujemy najświeższy aktywny posiłek jako reprezentanta głównego
-    if (cumulativeAbsorption.isAbsorbing && cumulativeAbsorption.activeMeals.length > 0) {
-      const sortedByLatest = [...cumulativeAbsorption.activeMeals].sort((a, b) => b.startTime - a.startTime);
+    const activeMealsList = Array.isArray(cumulativeAbsorption?.activeMeals) ? cumulativeAbsorption.activeMeals : [];
+    if (cumulativeAbsorption?.isAbsorbing && activeMealsList.length > 0) {
+      const sortedByLatest = [...activeMealsList].sort((a, b) => b.startTime - a.startTime);
       return sortedByLatest[0].log;
     }
 
@@ -683,11 +684,12 @@ export default function MealPlate({
   }, [logs, activeMeal]);
 
   const activeChartData = useMemo(() => {
-    if (!cumulativeAbsorption.isAbsorbing || cumulativeAbsorption.activeMeals.length === 0) {
+    const activeMeals = Array.isArray(cumulativeAbsorption?.activeMeals) ? cumulativeAbsorption.activeMeals : [];
+    if (!cumulativeAbsorption?.isAbsorbing || activeMeals.length === 0) {
       return [];
     }
 
-    const { activeMeals, earliestStartTime, latestEndTime, totalActiveWW, totalActiveWBT } = cumulativeAbsorption;
+    const { earliestStartTime, latestEndTime, totalActiveWW, totalActiveWBT } = cumulativeAbsorption;
 
     // Pobierz wszystkie bolusy w oknie czasowym aktywnych posiłków
     const windowStart = earliestStartTime - 1000 * 60 * 60; // 1h przed pierwszym posiłkiem
@@ -869,7 +871,7 @@ export default function MealPlate({
       onSuccess: () => {
         const entryTimestamp = new Date(entryTime).getTime();
         const timeLimit = 3 * 60 * 60 * 1000;
-        const candidates = (logs || []).filter(l => {
+        const rawCandidates = (logs || []).filter(l => {
           if (!l) return false;
           const isEligibleType = l.type === "bolus" || l.type === "meal" || (l.type as string) === "carbs";
           if (!isEligibleType) return false;
@@ -884,7 +886,63 @@ export default function MealPlate({
           // Musi zawierać węglowodany
           const hasCarbs = ((l as any).carbs > 0 || l.value > 0 || (l.linkedMeal?.carbs || 0) > 0);
           return hasCarbs;
-        });
+        }).sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+
+        // Grupuj osobny bolus i posiłek z tej samej minuty w jeden wpis na liście scalania
+        const usedIds = new Set<string>();
+        const candidates: any[] = [];
+        for (let i = 0; i < rawCandidates.length; i++) {
+          const item = rawCandidates[i];
+          const itemId = item.id || item.nsId || (item as any)._id || `idx-${i}`;
+          if (usedIds.has(itemId)) continue;
+          const itemMin = Math.floor(Number(item.timestamp || 0) / 60_000);
+
+          if (item.type === "bolus") {
+            const matchMeal = rawCandidates.find((m, j) => {
+              if (j === i) return false;
+              const mId = m.id || m.nsId || (m as any)._id || `idx-${j}`;
+              return !usedIds.has(mId) && (m.type === "meal" || (m.type as string) === "carbs") && Math.floor(Number(m.timestamp || 0) / 60_000) === itemMin;
+            });
+            if (matchMeal) {
+              const mId = matchMeal.id || matchMeal.nsId || (matchMeal as any)._id;
+              if (mId) usedIds.add(mId);
+              const mealCarbs = Number((matchMeal as any).carbs || matchMeal.value || 0);
+              candidates.push({
+                ...item,
+                pairedMealId: mId,
+                linkedMeal: {
+                  ...(item.linkedMeal || {}),
+                  carbs: item.linkedMeal?.carbs || mealCarbs,
+                },
+              });
+            } else {
+              candidates.push(item);
+            }
+            usedIds.add(itemId);
+          } else {
+            const matchBolus = rawCandidates.find((b, j) => {
+              if (j === i) return false;
+              const bId = b.id || b.nsId || (b as any)._id || `idx-${j}`;
+              return !usedIds.has(bId) && b.type === "bolus" && Math.floor(Number(b.timestamp || 0) / 60_000) === itemMin;
+            });
+            if (matchBolus) {
+              const bId = matchBolus.id || matchBolus.nsId || (matchBolus as any)._id;
+              if (bId) usedIds.add(bId);
+              const mealCarbs = Number((item as any).carbs || item.value || 0);
+              candidates.push({
+                ...matchBolus,
+                pairedMealId: item.id || item.nsId || (item as any)._id,
+                linkedMeal: {
+                  ...(matchBolus.linkedMeal || {}),
+                  carbs: matchBolus.linkedMeal?.carbs || mealCarbs,
+                },
+              });
+            } else {
+              candidates.push(item);
+            }
+            usedIds.add(itemId);
+          }
+        }
 
         if (candidates.length > 0) {
           setMergeCandidates(candidates);
@@ -910,9 +968,11 @@ export default function MealPlate({
         return;
       }
 
+      const plateLabel = plate.map((i) => i.name).join(", ");
       const isBolus = logToMerge.type === "bolus";
       const updates: any = {
-        description: plate.map((i) => i.name).join(", "),
+        name: plateLabel,
+        description: plateLabel,
         items: plate,
         polyols: rawPolyols,
         protein: totalProtein,
@@ -960,6 +1020,42 @@ export default function MealPlate({
           console.warn("Firestore setDoc merge warning:", err);
         });
       }
+
+      // Jeśli w tej samej minucie istniał osobny wpis posiłku (z pary bolus + posiłek), również go uzupełniamy
+      const candidateObj = (mergeCandidates || []).find((c: any) => (c.id || c.nsId || c._id) === logIdOrNsId) as any;
+      const targetMin = Math.floor(Number(logToMerge.timestamp || 0) / 60_000);
+      const pairedMeal = candidateObj?.pairedMealId
+        ? (logs || []).find(l => (l.id || l.nsId || (l as any)._id) === candidateObj.pairedMealId)
+        : (isBolus ? (logs || []).find(l =>
+            (l.type === "meal" || (l.type as string) === "carbs") &&
+            Math.floor(Number(l.timestamp || 0) / 60_000) === targetMin &&
+            !(l.items && l.items.length > 0)
+          ) : undefined);
+
+      if (pairedMeal) {
+        const pairedId = pairedMeal.id || pairedMeal.nsId || (pairedMeal as any)._id;
+        if (pairedId && pairedId !== effectiveLogId) {
+          const pairedUpdates = {
+            ...pairedMeal,
+            id: pairedId,
+            name: plateLabel,
+            description: plateLabel,
+            items: plate,
+            polyols: rawPolyols,
+            protein: totalProtein,
+            fat: totalFat,
+            calories: Math.round(totalCalsFromMacros),
+            value: pairedMeal.value || totalCarbs,
+            userModified: true,
+          };
+          useLogsStore.getState().updateLog(pairedId, pairedUpdates);
+          await dbService.saveLog(pairedUpdates);
+          window.dispatchEvent(new CustomEvent('localLogUpdate', { detail: { id: pairedId, updates: pairedUpdates } }));
+          if (uid) {
+            setDoc(doc(db, "users", uid, "logs", pairedId), pairedUpdates, { merge: true }).catch(() => {});
+          }
+        }
+      }
       
       setPlate([]);
       setMergeCandidates(null);
@@ -976,8 +1072,10 @@ export default function MealPlate({
     if (!plate || plate.length === 0) return;
     Haptics.medium();
     try {
+      const plateLabel = plate.map((i) => i.name).join(", ");
       const payload: any = {
         type: "meal",
+        name: plateLabel,
         value: totalCarbs,
         carbs: totalCarbs,
         polyols: rawPolyols,
@@ -985,7 +1083,7 @@ export default function MealPlate({
         fat: totalFat,
         calories: Math.round(totalCalsFromMacros),
         timestamp: new Date(entryTime).getTime(),
-        description: plate.map((i) => i.name).join(", "),
+        description: plateLabel,
         items: plate,
         createdAt: Date.now()
       };
@@ -1486,42 +1584,23 @@ export default function MealPlate({
  animate={{ opacity: 1, scale: 1 }}
  className="flex flex-col items-center justify-center py-16 px-6 text-center bg-slate-100/75 dark:bg-slate-900/50 rounded-[3.5rem] overflow-hidden relative"
  >
- {/* Floating Food Icons Animation */}
- <div className="absolute inset-0 pointer-events-none opacity-20 dark:opacity-10 overflow-hidden">
+ {/* Statyczne lekkie ikony w tle pustego talerza (bez ciężkich pętli animacji na WebView) */}
+ <div className="absolute inset-0 pointer-events-none opacity-15 dark:opacity-10 overflow-hidden">
  {[
- AppleIcon,
- Utensils,
- Zap,
- Database,
- Star,
- Soup,
- Salad,
- Pizza,
- Sandwich,
- ].map((Icon, i) => (
- <motion.div
+ { Icon: AppleIcon, x: -120, y: -90, s: 44 },
+ { Icon: Utensils, x: 110, y: -80, s: 42 },
+ { Icon: Zap, x: -130, y: 70, s: 40 },
+ { Icon: Database, x: 120, y: 80, s: 42 },
+ { Icon: Star, x: -45, y: -120, s: 38 },
+ { Icon: Soup, x: 55, y: 115, s: 44 },
+ ].map(({ Icon, x, y, s }, i) => (
+ <div
  key={i}
- initial={{
- x: Math.random() * 300 - 150,
- y: Math.random() * 300 - 150,
- rotate: 0,
- opacity: 0,
- }}
- animate={{
- y: [null, Math.random() * 40 - 20],
- rotate: [0, 360],
- opacity: [0, 1, 0],
- }}
- transition={{
- duration: 5 + Math.random() * 5,
- repeat: Infinity,
- delay: i * 0.5,
- ease: "easeInOut",
- }}
+ style={{ transform: `translate(${x}px, ${y}px)` }}
  className="absolute left-1/2 top-1/2"
  >
- <Icon size={40 + Math.random() * 40} />
- </motion.div>
+ <Icon size={s} />
+ </div>
  ))}
  </div>
 
@@ -1637,12 +1716,14 @@ export default function MealPlate({
   </div>
   <div>
   <h3 className="font-bold text-slate-800 dark:text-white text-sm">
-  {cumulativeAbsorption.activeMeals.length > 1
-  ? `${t('meal.active_meals_count', { defaultValue: 'Aktywne posiłki' })} (${cumulativeAbsorption.activeMeals.length})`
+  {(cumulativeAbsorption?.activeMeals?.length || 0) > 1
+  ? `${t('meal.active_meals_count', { defaultValue: 'Aktywne posiłki' })} (${cumulativeAbsorption?.activeMeals?.length || 0})`
   : activeMeal.type === "bolus" && activeMeal.linkedMeal
-  ? activeMeal.linkedMeal.name || t('meal.pump_meal_fallback', { defaultValue: i18n.t('auto.posilek_z_pompy', { defaultValue: "Posiłek z pompy" }) })
+  ? activeMeal.linkedMeal.name || (activeMeal as any).description || t('meal.pump_meal_fallback', { defaultValue: i18n.t('auto.posilek_z_pompy', { defaultValue: "Posiłek z pompy" }) })
   : (activeMeal as any).name ||
+  (activeMeal as any).description ||
   activeMeal.notes ||
+  (Array.isArray(activeMeal.items) && activeMeal.items.length > 0 ? activeMeal.items.map((i: any) => i.name).filter(Boolean).join(", ") : null) ||
   t('meal.active_meal_fallback', { defaultValue: i18n.t('auto.aktywny_posilek', { defaultValue: "Aktywny posiłek" }) })}
   </h3>
   <p className="text-xs text-slate-500 dark:text-slate-400">

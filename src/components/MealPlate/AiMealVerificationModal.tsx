@@ -85,7 +85,7 @@ export default function AiMealVerificationModal({
   useEffect(() => {
     if (initialResult) {
       setMealName(initialResult.mealName || t('auto.posilek_ai', { defaultValue: 'Danie z aparatu' }));
-      setIngredients(initialResult.ingredients || []);
+      setIngredients(Array.isArray(initialResult.ingredients) ? initialResult.ingredients : []);
       setAnalysisText(initialResult.analysis || '');
       setGlycemicImpact(initialResult.glycemicImpact || '');
       setBalanceAdvice(initialResult.balanceAdvice || '');

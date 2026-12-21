@@ -873,9 +873,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
            ].map((opt) => {
              const isSelected = engineMode === opt.id;
              const isLowSpecDevice = typeof window !== 'undefined' && (
-               typeof OffscreenCanvas === 'undefined' ||
                typeof window.WebGLRenderingContext === 'undefined' ||
-               localStorage.getItem('glikosense_active_backend') === 'cpu' ||
                ((navigator as any).deviceMemory && (navigator as any).deviceMemory < 3)
              );
              const showLowSpecWarn = opt.id !== 'v3_lstm' && isLowSpecDevice;
@@ -947,6 +945,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
              <button
                type="button"
                onClick={() => {
+                 Haptics.selection();
                  const newState = !autoTuningEnabled;
                  setAutoTuningEnabled(newState);
                  localStorage.setItem('glikosense_autotuning', newState.toString());
@@ -971,9 +970,9 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
    </AnimatePresence>
 
    {engineMode === 'v5_ultra' && (() => {
-     const cgmCount = typeof (mlResult as any)?.glucoseCount === 'number'
-       ? (mlResult as any).glucoseCount
-       : logs.filter(l => l.type === 'glucose' || l.bg).length;
+     const localCgmCount = logs.filter(l => l.type === 'glucose' || l.bg).length;
+     const workerCgmCount = typeof (mlResult as any)?.glucoseCount === 'number' ? (mlResult as any).glucoseCount : 0;
+     const cgmCount = Math.max(localCgmCount, workerCgmCount);
      const isCalibrating = (mlResult as any)?.engineStatus === 'ultra_calibrating' || cgmCount < 300;
      const calPct = Math.min(100, Math.round((cgmCount / 300) * 100));
      const sessions = typeof window !== 'undefined'
@@ -1242,7 +1241,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <span className="text-[10px] font-black text-indigo-300/80 uppercase tracking-widest">{t('auto.kierunek_za_2h', { defaultValue: 'Kierunek za 2h' })}</span>
  <div className="flex items-center gap-1.5 mt-0.5">
  <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
- <span className="text-[8px] font-bold text-indigo-200/50 uppercase tracking-wider">{t('auto.na_podstawie_ai', { defaultValue: 'Na podstawie AI' })}</span>
+ <span className="text-[8px] font-bold text-indigo-200/70 uppercase tracking-wider">{glikoName}</span>
  </div>
  </div>
  <div className="p-2 bg-white/5 rounded-xl backdrop-blur-sm border border-white/10 shrink-0">
@@ -1251,7 +1250,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </div>
  
  <div className="flex items-baseline gap-2 relative z-10 my-auto pt-4">
- <span className="text-5xl sm:text-6xl font-black tracking-tight leading-none">{mlResult.predictedNext2Hours}</span>
+ <span className="text-5xl sm:text-6xl font-black tracking-tight leading-none">{mlResult.predictedNext2Hours > 0 ? mlResult.predictedNext2Hours : '--'}</span>
  <div className="flex flex-col">
    <span className="text-xs font-bold text-indigo-300 tracking-widest">{t('auto.mg_dl', { defaultValue: 'mg/dL' })}</span>
    {realAccuracyStats && realAccuracyStats.totalEvaluated > 0 && (
@@ -1322,11 +1321,16 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </div>
  
  <div className="flex items-baseline gap-2 relative z-10 my-auto">
- <span className="text-5xl sm:text-6xl font-black tracking-tight leading-none">{Math.round(Math.min(...(mlResult.predictionCurve?.map((p: any) => p.value) || [999])))}</span>
+ <span className="text-5xl sm:text-6xl font-black tracking-tight leading-none">
+   {(() => {
+     const validVals = (mlResult.predictionCurve || []).map((p: any) => Number(p?.value)).filter((v: number) => Number.isFinite(v) && v > 0);
+     return validVals.length > 0 ? Math.round(Math.min(...validVals)) : '--';
+   })()}
+ </span>
  <span className="text-xs font-bold text-cyan-300 tracking-widest">{t('auto.mg_dl', { defaultValue: 'mg/dL' })}</span>
  </div>
  <div className="mt-3 text-[10px] font-bold text-cyan-300/80 uppercase tracking-wider relative z-10">
- 🛸 TCN Pro • Horyzont Nocny
+ 🛸 {glikoName} • Horyzont Nocny
  </div>
  </div>
  ) : null}

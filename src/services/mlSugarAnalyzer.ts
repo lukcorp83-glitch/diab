@@ -195,14 +195,18 @@ export const MLAnalyzer = {
       }
       
       if (mode === 'full') {
+        const lastTrainTime = parseInt(localStorage.getItem('glikosense_last_train_time') || '0', 10) || 0;
+        const trainCacheExpired = Date.now() - lastTrainTime > 2 * 60 * 60 * 1000;
         const persistentCache = localStorage.getItem('glikosense_last_result_v5_lstm');
         const persistentFingerprint = localStorage.getItem('glikosense_last_fingerprint_v5');
-        if (persistentCache && persistentFingerprint === logsFingerprint) {
+        if (!trainCacheExpired && persistentCache && persistentFingerprint === logsFingerprint) {
           try {
             const parsed = JSON.parse(persistentCache);
-            _cachedResult = parsed;
-            _lastLogsFingerprint = logsFingerprint;
-            return Promise.resolve(parsed);
+            if (!parsed?.engineMode || parsed.engineMode === currentEngine) {
+              _cachedResult = parsed;
+              _lastLogsFingerprint = logsFingerprint;
+              return Promise.resolve(parsed);
+            }
           } catch (e) {
             console.warn(i18n.t('auto.blad_odczytu_cache_glikosense', { defaultValue: i18n.t('auto.blad_odczytu_cache_glikos', { defaultValue: "Błąd odczytu cache GlikoSense" }) }));
           }
@@ -221,7 +225,7 @@ export const MLAnalyzer = {
       const timeoutId = setTimeout(() => {
         worker.terminate();
         reject(new Error("GlikoSense Worker timeout"));
-      }, mode === 'quick' ? 35000 : 90000);
+      }, mode === 'quick' ? 50000 : 110000);
 
       worker.onerror = (err) => {
         clearTimeout(timeoutId);
@@ -245,12 +249,10 @@ export const MLAnalyzer = {
               PredictionAccuracyTracker.recordPrediction(payload.predictedNextHour, Date.now() + 60 * 60 * 1000, payload.engineMode);
             } catch(e) {}
           }
-          if (payload.engineMode === 'v5_ultra' && payload.engineStatus === 'ready_ultra') {
+          if (payload.engineMode === 'v5_ultra' && payload.engineStatus === 'ready_ultra' && payload.didTrain) {
             try {
               const prevSessions = parseInt(localStorage.getItem('glikosense_ultra_sessions') || '0', 10) || 0;
-              if (payload.epochsTrained > 0) {
-                localStorage.setItem('glikosense_ultra_sessions', String(prevSessions + 1));
-              }
+              localStorage.setItem('glikosense_ultra_sessions', String(prevSessions + 1));
             } catch {}
           }
           
@@ -349,10 +351,13 @@ export const MLAnalyzer = {
       return res;
     }).catch((err) => {
       console.warn("GlikoSense Worker analysis failed, using fallback:", err?.message || err);
-      if (_cachedResult) return _cachedResult;
+      if (_cachedResult && _cachedResult.engineMode === currentEngine) return _cachedResult;
       const persistentCache = localStorage.getItem('glikosense_last_result_v5_lstm');
       if (persistentCache) {
-        try { return JSON.parse(persistentCache); } catch(e) {}
+        try {
+          const parsed = JSON.parse(persistentCache);
+          if (parsed?.engineMode === currentEngine) return parsed;
+        } catch(e) {}
       }
       return { predictedNextHour: 0, predictedNext2Hours: 0, riskOfHypo: false, insights: [], accuracy: 0, datasetSize: logs.length };
     }).finally(() => {

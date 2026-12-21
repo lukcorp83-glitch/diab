@@ -1,5 +1,5 @@
 import { Cylinder, FlaskConical, Layers } from 'lucide-react';
-import { getEffectiveUid } from '../lib/utils';
+import { getEffectiveUid, scrollMainToTop } from '../lib/utils';
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAppStore } from '../stores/useAppStore';
 import { motion, AnimatePresence } from "motion/react";
@@ -486,6 +486,9 @@ export default function Dashboard({
       localStorage.setItem('gliko_dashboard_v2', String(useV2Layout));
       window.dispatchEvent(new CustomEvent('gliko_dashboard_v2_change', { detail: useV2Layout }));
     } catch {}
+    scrollMainToTop('auto');
+    const rafId = window.requestAnimationFrame(() => scrollMainToTop('auto'));
+    return () => window.cancelAnimationFrame(rafId);
   }, [useV2Layout]);
 
   const [isEditingLayout, setIsEditingLayout] = useState(false);

@@ -1136,6 +1136,7 @@ export default function App() {
       lastHandledActionTime = now;
       
       if (cleanAction === 'open_camera_vision' || cleanAction === 'ai_camera') {
+        try { sessionStorage.setItem('gliko_nutrition_subtab', 'creator'); } catch {}
         useAppStore.getState().setActiveTab('meal');
         useAppStore.getState().setInitialAction('open_camera_vision');
         window.dispatchEvent(new CustomEvent('open_meal_camera'));

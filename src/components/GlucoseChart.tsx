@@ -98,6 +98,17 @@ export default function GlucoseChart({
  };
  const [mlPredictionDataState, setMlPredictionDataState] = useState<{timestamp: number, value: number, confidenceMin?: number, confidenceMax?: number}[]>([]);
  const [isMlProcessing, setIsMlProcessing] = useState(false);
+ const [engineRefreshTick, setEngineRefreshTick] = useState(0);
+
+ useEffect(() => {
+   const onEngineChange = () => setEngineRefreshTick((v) => v + 1);
+   window.addEventListener('storage', onEngineChange);
+   window.addEventListener('glikosense_backend_changed', onEngineChange);
+   return () => {
+     window.removeEventListener('storage', onEngineChange);
+     window.removeEventListener('glikosense_backend_changed', onEngineChange);
+   };
+ }, []);
 
  useEffect(() => {
  if (!showMLPrediction || logs.length < 5) {
@@ -110,7 +121,7 @@ export default function GlucoseChart({
  setIsMlProcessing(true);
  try {
  // Use 'quick' mode for the chart to keep it responsive
- const result = await MLAnalyzer.analyzeData(logs, false, 'quick');
+ const result = await MLAnalyzer.analyzeData(logs, engineRefreshTick > 0, 'quick');
  if (isMounted && result.predictionCurve) {
  setMlPredictionDataState(result.predictionCurve.map(p => ({
  timestamp: p.timestamp,
@@ -128,7 +139,7 @@ export default function GlucoseChart({
 
  runAnalysis();
  return () => { isMounted = false; };
- }, [logs, showMLPrediction]);
+ }, [logs, showMLPrediction, engineRefreshTick]);
  
  // Interactive View State
  const [zoomLevel, setZoomLevel] = useState(1); // 1 = default (hours), higher = zoom in
@@ -231,8 +242,19 @@ export default function GlucoseChart({
     pendingPanRef.current = 0;
   };
 
+  const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
+  const touchAxisLockRef = useRef<'x' | 'y' | null>(null);
+
   const handleTouchStartNative = (e: React.TouchEvent) => {
     if (e.touches.length === 1) {
+      if (compact && zoomLevel <= 1) {
+        touchStartPosRef.current = null;
+        touchAxisLockRef.current = 'y';
+        setIsDragging(false);
+        return;
+      }
+      touchStartPosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      touchAxisLockRef.current = null;
       setIsDragging(true);
       setLastX(e.touches[0].clientX);
       setCrosshair(null);
@@ -240,11 +262,22 @@ export default function GlucoseChart({
   };
 
   const handleTouchMoveNative = (e: React.TouchEvent) => {
+    if (compact && zoomLevel <= 1) return;
     if (isDragging && e.touches.length === 1 && lastX !== null && containerRef.current) {
+      const currentX = e.touches[0].clientX;
+      const currentY = e.touches[0].clientY;
+
+      if (touchAxisLockRef.current === null && touchStartPosRef.current) {
+        const dx = Math.abs(currentX - touchStartPosRef.current.x);
+        const dy = Math.abs(currentY - touchStartPosRef.current.y);
+        if (dx < 8 && dy < 8) return;
+        touchAxisLockRef.current = dy >= dx * 0.9 ? 'y' : 'x';
+      }
+      if (touchAxisLockRef.current === 'y') return;
+
       const width = containerRef.current.clientWidth || 1000;
       const rangeMs = (hours * 60 * 60 * 1000) / zoomLevel;
       const msPerPixel = rangeMs / width;
-      const currentX = e.touches[0].clientX;
       const deltaX = currentX - lastX;
       setLastX(currentX);
       pendingPanRef.current += deltaX * msPerPixel;
@@ -1725,13 +1758,13 @@ export default function GlucoseChart({
  return (
  <div 
  ref={containerRef} 
- className={`relative w-full h-full ${compact ? 'min-h-[205px]' : 'min-h-[300px]'} flex-1 flex flex-col select-none touch-none`} 
+ className={`relative w-full h-full ${compact ? 'min-h-[205px]' : 'min-h-[300px]'} flex-1 flex flex-col select-none touch-pan-y`} 
  style={{ 
  WebkitTapHighlightColor: 'transparent',
  WebkitUserSelect: 'none',
  msUserSelect: 'none',
  userSelect: 'none',
- touchAction: 'none' 
+ touchAction: 'pan-y' 
  }} 
  onClick={() => setCrosshair(null)} 
  onWheel={handleWheel}
@@ -1814,13 +1847,13 @@ export default function GlucoseChart({
  <div className="absolute inset-0 pointer-events-auto">
  <canvas 
  ref={canvasRef}
- className="w-full h-full outline-none select-none touch-none" 
+ className="w-full h-full outline-none select-none touch-pan-y" 
  onClick={handleCanvasClick}
  onPointerDown={handleCanvasPointerDown}
  onPointerMove={handleCanvasPointerMove}
  onPointerUp={handleCanvasPointerUp}
  onPointerCancel={handleCanvasPointerUp}
- style={{ cursor: "pointer", touchAction: "none" }} 
+ style={{ cursor: "pointer", touchAction: "pan-y" }} 
  />
  </div>
  ) : null}

@@ -14,13 +14,24 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.12';
+export const CURRENT_VERSION = '7.0.13';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.13",
+    date: "2026-12-21",
+    title: "Kalibracja GlikoSense Ultra, Pulpit 2.1, Aparat AI i Pełna Haptyka",
+    changes: [
+      "Odblokowano pełną kalibrację GlikoSense Ultra (300+ odczytów CGM), dopasowano żółtą linię prognozy do aktywnego silnika oraz usunięto skrajne wartości (0 / 999) na kartach prognozy 2h i nocnej",
+      "Odświeżono widżet pompy na Pulpicie 2.1, dodano czytelną pigułkę czasu odliczania przed posiłkiem, poprawiono start widoku od góry i płynne przewijanie nad wykresem",
+      "Poprawiono otwieranie aparatu AI z Pulpitu 2.1 i widżetu (brak zawieszeń), naprawiono scalanie posiłku z bolusem z pompy oraz błąd pustej listy w Talerzu",
+      "Rozszerzono aktywną haptykę (Haptics) na raport AGP, suwak osi czasu oraz przełącznik obserwacji ISF"
+    ]
+  },
+  {
     version: "7.0.12",
     date: "2026-12-20",
     title: "GlikoSense Ultra 6h, Nowy Selektor Modeli i Nawigacja Karuzeli 2.1",
@@ -64,24 +75,23 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Dostosowano «Twój Talerz», karty matrycy posiłku, trafność prognoz i wzory w trybie jasnym do palety 2.0 i kolorów systemu",
       "Naprawiono otwieranie stron i Ustawień od samej góry, odczyt miejsca wkłucia w Pulpicie 2.0 oraz odświeżanie kart osprzętu na żywo",
       "Wzmocniono zabezpieczenia RODO (pełne czyszczenie SQLite/localStorage przy usuwaniu konta i wylogowaniu Gościa, wygaszanie kodów parowania) oraz zastąpiono systemowe okna alert() powiadomieniami toast"
-    ]
-  },
-  {
-    version: "7.0.8",
-    date: "2026-12-18",
-    title: "Animowany Skaner AI 2.0, Pełna Wersja EN (3149 kluczy) i Timeouty Sieciowe",
-    changes: [
-      "Nowa płynna animacja skanowania AI: okrągły podgląd pojawia się centralnie, przesuwa na bok i odsłania postęp analizy, przechodząc do odświeżonego okna wyników 2.0",
-      "Dodano skaner kodów kreskowych bezpośrednio do menu trybów aparatu, wybór zdjęć z galerii dla talerza i menu restauracji oraz limit rozdzielczości 1600px",
-      "Uzupełniono i zsynchronizowano wszystkie brakujące tłumaczenia angielskie (3149 kluczy PL = 3149 kluczy EN) oraz usunięto ponad 1000 martwych wpisów",
-      "Dodano bezpieczne timeouty sieciowe (AbortController) dla zapytań Nightscout i OpenFoodFacts oraz poprawiono obsługę zamykania natywnego skanera",
-      "Rozszerzono testy jednostkowe kluczowych obliczeń (IOB, COB, trendy CGM, czas pre-bolus) oraz ujednolicono komunikaty i prompty pod kątem zgodności MDR/SaMD"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.13",
+    date: "2026-12-21",
+    title: "Kalibracja GlikoSense Ultra, Pulpit 2.1, Aparat AI i Pełna Haptyka",
+    changes: [
+      "Odblokowano pełną kalibrację GlikoSense Ultra (300+ odczytów CGM), dopasowano żółtą linię prognozy do aktywnego silnika oraz usunięto skrajne wartości (0 / 999) na kartach prognozy 2h i nocnej",
+      "Odświeżono widżet pompy na Pulpicie 2.1, dodano czytelną pigułkę czasu odliczania przed posiłkiem, poprawiono start widoku od góry i płynne przewijanie nad wykresem",
+      "Poprawiono otwieranie aparatu AI z Pulpitu 2.1 i widżetu (brak zawieszeń), naprawiono scalanie posiłku z bolusem z pompy oraz błąd pustej listy w Talerzu",
+      "Rozszerzono aktywną haptykę (Haptics) na raport AGP, suwak osi czasu oraz przełącznik obserwacji ISF"
+    ]
+  },
+  {
     version: "7.0.12",
     date: "2026-12-20",
     title: "GlikoSense Ultra 6h, Nowy Selektor Modeli i Nawigacja Karuzeli 2.1",
@@ -125,18 +135,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Dostosowano «Twój Talerz», karty matrycy posiłku, trafność prognoz i wzory w trybie jasnym do palety 2.0 i kolorów systemu",
       "Naprawiono otwieranie stron i Ustawień od samej góry, odczyt miejsca wkłucia w Pulpicie 2.0 oraz odświeżanie kart osprzętu na żywo",
       "Wzmocniono zabezpieczenia RODO (pełne czyszczenie SQLite/localStorage przy usuwaniu konta i wylogowaniu Gościa, wygaszanie kodów parowania) oraz zastąpiono systemowe okna alert() powiadomieniami toast"
-    ]
-  },
-  {
-    version: "7.0.8",
-    date: "2026-12-18",
-    title: "Animowany Skaner AI 2.0, Pełna Wersja EN (3149 kluczy) i Timeouty Sieciowe",
-    changes: [
-      "Nowa płynna animacja skanowania AI: okrągły podgląd pojawia się centralnie, przesuwa na bok i odsłania postęp analizy, przechodząc do odświeżonego okna wyników 2.0",
-      "Dodano skaner kodów kreskowych bezpośrednio do menu trybów aparatu, wybór zdjęć z galerii dla talerza i menu restauracji oraz limit rozdzielczości 1600px",
-      "Uzupełniono i zsynchronizowano wszystkie brakujące tłumaczenia angielskie (3149 kluczy PL = 3149 kluczy EN) oraz usunięto ponad 1000 martwych wpisów",
-      "Dodano bezpieczne timeouty sieciowe (AbortController) dla zapytań Nightscout i OpenFoodFacts oraz poprawiono bezpieczne zamykanie natywnego skanera ML Kit",
-      "Rozszerzono testy jednostkowe kluczowych obliczeń (IOB, COB, trendy CGM, czas pre-bolus) oraz ujednolicono komunikaty i prompty pod kątem zgodności MDR/SaMD"
     ]
   }
 ];

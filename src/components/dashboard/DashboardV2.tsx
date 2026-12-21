@@ -23,10 +23,9 @@ import {
   ChevronDown,
   ChevronUp,
   Zap,
-  Cylinder,
 } from 'lucide-react';
 import { LogEntry, UserSettings } from '../../types';
-import { cn, getTs, extractInfusionSite, safeJsonParse } from '../../lib/utils';
+import { cn, getTs, extractInfusionSite, safeJsonParse, getCumulativeAbsorption } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
 import { healthService } from '../../services/healthService';
 import AnimatedNumber from '../common/AnimatedNumber';
@@ -34,6 +33,7 @@ import BottomSheet from '../common/BottomSheet';
 import SegmentedButton from '../common/SegmentedButton';
 import GlucoseChart from '../GlucoseChart';
 import GlikoSenseIcon from '../GlikoSenseIcon';
+import PumpIcon from '../PumpIcon';
 import { FloatingTrendArrow } from '../GlikoWidget';
 import MedicationsWidget from '../MedicationsWidget';
 import WeatherWidget from '../WeatherWidget';
@@ -108,7 +108,17 @@ export default function DashboardV2({
   onOpenGlucoseModal,
   onEditLog,
 }: DashboardV2Props) {
-  const [rangeHours, setRangeHours] = useState<TimelineRangeHours>(6);
+  const [rangeHours, setRangeHours] = useState<TimelineRangeHours>(() => {
+    try {
+      const saved = Number(localStorage.getItem('gliko_v2_chart_range_hours'));
+      return saved === 3 || saved === 6 || saved === 12 || saved === 24 ? saved : 6;
+    } catch {
+      return 6;
+    }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('gliko_v2_chart_range_hours', String(rangeHours)); } catch {}
+  }, [rangeHours]);
   const [showMLPrediction, setShowMLPrediction] = useState<boolean>(() => {
     try {
       return safeJsonParse<boolean>(localStorage.getItem('glikosfera_ml_prediction'), true);
@@ -122,10 +132,21 @@ export default function DashboardV2({
     } catch (_) {}
   }, [showMLPrediction]);
   const [scrubPct, setScrubPct] = useState<number>(100);
+  const lastScrubHapticRef = useRef<number>(100);
   const [selectedEvent, setSelectedEvent] = useState<LogEntry | null>(null);
   const [showTirSheet, setShowTirSheet] = useState<boolean>(false);
-  const [isDrawerExpanded, setIsDrawerExpanded] = useState<boolean>(false);
-  const [isStreamExpanded, setIsStreamExpanded] = useState<boolean>(false);
+  const [isDrawerExpanded, setIsDrawerExpanded] = useState<boolean>(() => {
+    try { return localStorage.getItem('gliko_v2_drawer_expanded') === 'true'; } catch { return false; }
+  });
+  const [isStreamExpanded, setIsStreamExpanded] = useState<boolean>(() => {
+    try { return localStorage.getItem('gliko_v2_stream_expanded') === 'true'; } catch { return false; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('gliko_v2_drawer_expanded', String(isDrawerExpanded)); } catch {}
+  }, [isDrawerExpanded]);
+  useEffect(() => {
+    try { localStorage.setItem('gliko_v2_stream_expanded', String(isStreamExpanded)); } catch {}
+  }, [isStreamExpanded]);
   const dataDrawerRef = useRef<HTMLDivElement>(null);
 
   const widgetsCarouselRef = useRef<HTMLDivElement>(null);
@@ -297,6 +318,24 @@ export default function DashboardV2({
   const windowMs = rangeHours * 60 * 60 * 1000;
   const windowStart = now - windowMs;
 
+  const activeAbsorptionEnd = useMemo(() => {
+    const abs = getCumulativeAbsorption(logs || [], now);
+    if (abs.isAbsorbing && abs.latestEndTime > now) {
+      return new Date(abs.latestEndTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    return null;
+  }, [logs, now]);
+
+  const glikoNextHour = useMemo(() => {
+    try {
+      const cached = safeJsonParse<any>(localStorage.getItem('glikosense_last_result_v5_lstm'), null);
+      const val = Number(cached?.predictedNextHour || 0);
+      return Number.isFinite(val) && val > 20 ? Math.round(val) : null;
+    } catch {
+      return null;
+    }
+  }, [logs?.length, now]);
+
   // Szacowanie aktywnych węglowodanów (COB) z posiłków z ostatnich 3.5h
   const cob = useMemo(() => {
     const cobWindowMs = 3.5 * 60 * 60 * 1000;
@@ -316,16 +355,49 @@ export default function DashboardV2({
     return Math.round(total);
   }, [logs, now]);
 
-  // Zdarzenia na osi czasu (posiłki, dawki, wymiany osprzętu)
+  // Zdarzenia na osi czasu (posiłki, dawki, wymiany osprzętu) — łączymy posiłek i bolus z tej samej minuty
   const timelineEvents = useMemo(() => {
-    return (logs || [])
+    const raw = (logs || [])
       .filter((l) => {
         const ts = getTs(l.timestamp);
         if (ts < windowStart || ts > now) return false;
         return l.type === 'meal' || l.type === 'bolus' || l.type === 'site_change' || l.type === 'sensor_change';
       })
-      .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp))
-      .slice(0, 24);
+      .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp));
+
+    const usedIds = new Set<string>();
+    const grouped: Array<LogEntry & { pairedCarbs?: number; pairedBolus?: number }> = [];
+
+    for (let i = 0; i < raw.length; i++) {
+      const ev = raw[i];
+      if (usedIds.has(ev.id)) continue;
+      const evMin = Math.floor(getTs(ev.timestamp) / 60_000);
+
+      if (ev.type === 'bolus') {
+        const linkedCarbs = Number(ev.linkedMeal?.carbs || 0);
+        const matchMeal = linkedCarbs > 0
+          ? null
+          : raw.find((m, j) => j !== i && !usedIds.has(m.id) && m.type === 'meal' && Math.floor(getTs(m.timestamp) / 60_000) === evMin);
+        if (matchMeal) usedIds.add(matchMeal.id);
+        const totalCarbs = linkedCarbs > 0 ? linkedCarbs : (matchMeal ? Number(matchMeal.value || 0) : 0);
+        grouped.push(totalCarbs > 0 ? { ...ev, pairedCarbs: totalCarbs, pairedBolus: Number(ev.value || 0) } : ev);
+        usedIds.add(ev.id);
+      } else if (ev.type === 'meal') {
+        const matchBolus = raw.find((b, j) => j !== i && !usedIds.has(b.id) && b.type === 'bolus' && Math.floor(getTs(b.timestamp) / 60_000) === evMin && !b.linkedMeal?.carbs);
+        if (matchBolus) {
+          usedIds.add(matchBolus.id);
+          grouped.push({ ...matchBolus, pairedCarbs: Number(ev.value || 0), pairedBolus: Number(matchBolus.value || 0) });
+        } else {
+          grouped.push(ev);
+        }
+        usedIds.add(ev.id);
+      } else {
+        grouped.push(ev);
+        usedIds.add(ev.id);
+      }
+    }
+
+    return grouped.slice(0, 24);
   }, [logs, windowStart, now]);
 
   const glucosePoints = useMemo(() => {
@@ -465,7 +537,10 @@ export default function DashboardV2({
       ? Math.max(0, Math.min(100, (siteRemainingMs / siteTotalMs) * 100))
       : 0;
 
-  const formatEventLabel = (ev: LogEntry) => {
+  const formatEventLabel = (ev: LogEntry & { pairedCarbs?: number; pairedBolus?: number }) => {
+    if (ev.pairedCarbs && ev.pairedBolus) {
+      return `🍽️ ${Math.round(ev.pairedCarbs)}g + 💉 ${ev.pairedBolus.toFixed(1)}j`;
+    }
     if (ev.type === 'meal') return `🍽️ ${Math.round(Number(ev.value || 0))}g`;
     if (ev.type === 'bolus') return `💉 ${Number(ev.value || 0).toFixed(1)}j`;
     if (ev.type === 'sensor_change') return '📡 Sensor';
@@ -544,10 +619,10 @@ export default function DashboardV2({
       tone: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400',
       onClick: () => {
         Haptics.light();
+        try { sessionStorage.setItem('gliko_nutrition_subtab', 'creator'); } catch {}
+        useAppStore.getState().setInitialAction('open_camera_vision');
         setTab('meal');
-        setTimeout(() => {
-          window.dispatchEvent(new CustomEvent('open_meal_camera'));
-        }, 120);
+        window.dispatchEvent(new CustomEvent('open_meal_camera'));
       },
     },
   ];
@@ -777,7 +852,14 @@ export default function DashboardV2({
               min={0}
               max={100}
               value={scrubPct}
-              onChange={(e) => setScrubPct(Number(e.target.value))}
+              onChange={(e) => {
+                const nextVal = Number(e.target.value);
+                if (Math.abs(nextVal - lastScrubHapticRef.current) >= 6) {
+                  Haptics.tick();
+                  lastScrubHapticRef.current = nextVal;
+                }
+                setScrubPct(nextVal);
+              }}
               aria-label="Przesuń po osi czasu"
               className="flex-1 accent-accent-500 cursor-pointer h-1.5"
             />
@@ -813,8 +895,8 @@ export default function DashboardV2({
                 </span>
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
                   {timelineEvents[0]
-                    ? `• ${new Date(getTs(timelineEvents[0].timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ${formatEventLabel(timelineEvents[0])}`
-                    : `• ${currentGlucose !== null ? `${currentGlucose} mg/dL` : 'Brak wpisów'}`}
+                    ? `• ${new Date(getTs(timelineEvents[0].timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ${formatEventLabel(timelineEvents[0])} (${timelineEvents.length} w ${rangeHours}h)`
+                    : `• ${currentGlucose !== null ? `${currentGlucose} mg/dL` : 'Brak wpisów'} (${rangeHours}h)`}
                 </span>
               </div>
               <span className="text-slate-400 shrink-0">
@@ -836,27 +918,29 @@ export default function DashboardV2({
                     <div className="pointer-events-none absolute left-[11px] top-3 bottom-3 w-[2px] rounded-full bg-gradient-to-b from-sky-400/70 via-emerald-500/60 to-slate-400/15" />
 
                     {/* Strefa: Za chwilę */}
-                    {(cob > 0 || (isInsulinMode && iob > 0.1) || hasEquipmentAlert) && (
-                      <div className="relative rounded-2xl bg-sky-500/10 px-3 py-2">
-                        <span className="absolute -left-[22px] top-3 w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.75)] ring-4 ring-white dark:ring-[#020617]" />
-                        <div className="flex items-center gap-1.5">
-                          <GlikoSenseIcon size={12} isAnalyzing={false} />
-                          <span className="text-[9px] font-black uppercase tracking-[0.16em] text-sky-500">
-                            Za chwilę
-                          </span>
+                    {(() => {
+                      const upcomingItems = [
+                        glikoNextHour ? `GlikoSense za 1h: ~${glikoNextHour} mg/dL` : null,
+                        activeAbsorptionEnd ? `Wchłanianie posiłku do ok. ${activeAbsorptionEnd}` : null,
+                        sensorInfo?.expired ? 'Sensor po terminie' : null,
+                        siteInfo?.expired && isInsulinMode ? 'Wkłucie po terminie' : null,
+                      ].filter(Boolean) as string[];
+                      if (upcomingItems.length === 0) return null;
+                      return (
+                        <div className="relative rounded-2xl bg-sky-500/10 px-3 py-2">
+                          <span className="absolute -left-[22px] top-3 w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.75)] ring-4 ring-white dark:ring-[#020617]" />
+                          <div className="flex items-center gap-1.5">
+                            <GlikoSenseIcon size={12} isAnalyzing={false} />
+                            <span className="text-[9px] font-black uppercase tracking-[0.16em] text-sky-500">
+                              Za chwilę
+                            </span>
+                          </div>
+                          <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-snug mt-0.5">
+                            {upcomingItems.join(' • ')}
+                          </p>
                         </div>
-                        <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-snug mt-0.5">
-                          {[
-                            cob > 0 ? `Aktywne węgle: ${Math.round(cob)}g` : null,
-                            isInsulinMode && iob > 0.1 ? `Aktywne IOB: ${iob.toFixed(1)}j` : null,
-                            sensorInfo?.expired ? 'Sensor po terminie' : null,
-                            siteInfo?.expired && isInsulinMode ? 'Wkłucie po terminie' : null,
-                          ]
-                            .filter(Boolean)
-                            .join(' • ')}
-                        </p>
-                      </div>
-                    )}
+                      );
+                    })()}
 
                     {/* Węzeł: TERAZ */}
                     <div className="relative rounded-2xl bg-emerald-500/12 px-3 py-2 flex items-center justify-between gap-2">
@@ -879,21 +963,28 @@ export default function DashboardV2({
                       timelineEvents.map((ev) => {
                         const evTs = getTs(ev.timestamp);
                         const evTime = new Date(evTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        const isCombo = Boolean(ev.pairedCarbs && ev.pairedBolus);
                         const isMeal = ev.type === 'meal';
                         const isBolus = ev.type === 'bolus';
                         const isSensor = ev.type === 'sensor_change';
 
-                        const dotClass = isMeal
-                          ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]'
-                          : isBolus
-                            ? 'bg-accent-400 shadow-[0_0_8px_rgba(99,102,241,0.7)]'
-                            : 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.7)]';
-                        const iconClass = isMeal
-                          ? 'bg-amber-500/15 text-amber-500'
-                          : isBolus
-                            ? 'bg-accent-500/15 text-accent-500'
-                            : 'bg-teal-500/15 text-teal-500';
-                        const evIcon = isMeal ? (
+                        const dotClass = isCombo
+                          ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]'
+                          : isMeal
+                            ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]'
+                            : isBolus
+                              ? 'bg-accent-400 shadow-[0_0_8px_rgba(99,102,241,0.7)]'
+                              : 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.7)]';
+                        const iconClass = isCombo
+                          ? 'bg-emerald-500/15 text-emerald-500'
+                          : isMeal
+                            ? 'bg-amber-500/15 text-amber-500'
+                            : isBolus
+                              ? 'bg-accent-500/15 text-accent-500'
+                              : 'bg-teal-500/15 text-teal-500';
+                        const evIcon = isCombo ? (
+                          <Utensils size={12} />
+                        ) : isMeal ? (
                           <Utensils size={12} />
                         ) : isBolus ? (
                           <Syringe size={12} />
@@ -902,13 +993,15 @@ export default function DashboardV2({
                         ) : (
                           <Droplet size={12} />
                         );
-                        const evTitle = isMeal
-                          ? `Posiłek • ${Math.round(Number(ev.value || 0))}g W`
-                          : isBolus
-                            ? `Bolus • ${Number(ev.value || 0).toFixed(1)}j`
-                            : isSensor
-                              ? 'Wymiana sensora'
-                              : 'Wymiana wkłucia';
+                        const evTitle = isCombo
+                          ? `Posiłek ${Math.round(ev.pairedCarbs!)}g W • Bolus ${ev.pairedBolus!.toFixed(1)}j`
+                          : isMeal
+                            ? `Posiłek • ${Math.round(Number(ev.value || 0))}g W`
+                            : isBolus
+                              ? `Bolus • ${Number(ev.value || 0).toFixed(1)}j`
+                              : isSensor
+                                ? 'Wymiana sensora'
+                                : 'Wymiana wkłucia';
 
                         const nearBg = glucosePoints.find((p) => Math.abs(p.ts - evTs) <= 10 * 60_000);
 
@@ -1127,7 +1220,7 @@ export default function DashboardV2({
                     <div className="flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <div className="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
-                          <Cylinder size={13} />
+                          <PumpIcon size={14} />
                         </div>
                         <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
                           Pompa

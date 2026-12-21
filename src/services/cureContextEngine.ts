@@ -1349,7 +1349,7 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
         mode: 'review_14d',
         priority: 'normal',
         badge: isEn ? 'CURE • 14D REVIEW' : 'CURE • PRZEGLĄD DANYCH',
-        title: isEn ? '14-day summary & AGP ready' : 'Podsumowanie 14 dni i wykres AGP gotowe',
+        title: isEn ? '14-day summary is ready' : 'Podsumowanie 14 dni jest gotowe',
         subtitle: isEn
           ? 'Useful to review before a visit or to track your recent patterns.'
           : 'Warto zajrzeć przed wizytą lub żeby zobaczyć swoje ostatnie trendy.',
@@ -1595,7 +1595,7 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
           { label: isEn ? 'Best' : 'Najlepsza', value: `${todStability.bestTir}%`, tone: 'emerald' },
           { label: isEn ? 'Watch' : 'Uwaga', value: `${todStability.worstTir}%`, tone: 'amber' },
         ],
-        actionLabel: isEn ? 'Open AGP / Stats' : 'Statystyki i AGP',
+        actionLabel: isEn ? 'Open Stats' : 'Statystyki',
         actionTab: 'statistics',
       },
     });
