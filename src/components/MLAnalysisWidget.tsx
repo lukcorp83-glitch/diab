@@ -7,7 +7,7 @@ import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 import { LogEntry, UserSettings } from '../types';
 import { MLAnalyzer } from '../services/mlSugarAnalyzer';
 import { detectIsfChanges, AutoTunerResult } from '../services/isfAutoTuner';
-import { cn, getEffectiveUid } from '../lib/utils';
+import { cn, getEffectiveUid, pluralize } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import GlikoSenseIcon from './GlikoSenseIcon';
 import { db, auth } from '../lib/firebase';
@@ -992,7 +992,11 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
            )}>
              {isCalibrating
                ? `${Math.min(cgmCount, 300)} / 300 (${calPct}%)`
-               : `${learnPct}% • ${sessions} ${t('ml.sessions_short', { defaultValue: 'sesji' })}`}
+               : `${learnPct}% • ${sessions} ${
+                   i18n.language?.startsWith('en')
+                     ? (sessions === 1 ? 'session' : 'sessions')
+                     : pluralize(sessions, 'sesja', 'sesje', 'sesji')
+                 }`}
            </span>
          </div>
          <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-700/70 overflow-hidden">
