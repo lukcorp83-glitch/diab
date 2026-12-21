@@ -25,6 +25,21 @@ interface AGPReportProps {
  theme: 'light' | 'dark' | 'system';
 }
 
+const getTs = (ts: unknown): number => {
+  if (typeof ts === 'number') return ts;
+  if (typeof ts === 'string') {
+    const num = Number(ts);
+    if (Number.isFinite(num) && num > 0) return num;
+    const parsed = Date.parse(ts);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return 0;
+};
+
+const isGlucoseEntry = (l: any): boolean => {
+  return l?.type === 'glucose' || l?.type === 'sgv' || (typeof l?.bg === 'number' && l.bg > 0);
+};
+
 const getPercentile = (sortedData: number[], p: number) => {
  if (sortedData.length === 0) return 0;
  if (sortedData.length === 1) return sortedData[0];
@@ -42,12 +57,13 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  const [daysBack, setDaysBack] = useState(14);
 
  const availableDays = useMemo(() => {
- const glucoseLogs = logs.filter(l => l.type === 'glucose' || l.bg);
+ const glucoseLogs = logs.filter(isGlucoseEntry);
  if (glucoseLogs.length === 0) return [7];
  
- const uniqueDays = new Set();
+ const uniqueDays = new Set<string>();
  glucoseLogs.forEach(l => {
- uniqueDays.add(new Date(l.timestamp).toLocaleDateString());
+ const ts = getTs(l.timestamp);
+ if (ts > 0) uniqueDays.add(new Date(ts).toLocaleDateString());
  });
  const activeDays = uniqueDays.size;
  
@@ -65,11 +81,10 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  const agpData = useMemo(() => {
  const cutoffTime = Date.now() - (daysBack * 24 * 60 * 60 * 1000);
  const glucoseLogs = logs.filter(
- (l) => (l.type === 'glucose' || l.bg) && l.timestamp >= cutoffTime
+ (l) => isGlucoseEntry(l) && getTs(l.timestamp) >= cutoffTime
  );
 
- // Aby wykres AGP miał kliniczny sens, potrzebujemy przynajmniej jakiejś puli danych,
- // inaczej percentyle (10,25,75,90) pokazują bzdury.
+ // Aby wykres AGP miał sens statystyczny, potrzebujemy przynajmniej puli 30 odczytów
  if (glucoseLogs.length < 30) return [];
 
  // Create 48 buckets (one for every 30 minutes)
@@ -79,9 +94,10 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  }
 
  glucoseLogs.forEach(log => {
- const val = log.value || log.bg;
- if (!val) return;
- const d = new Date(log.timestamp);
+ const val = Number(log.value || log.bg || 0);
+ const ts = getTs(log.timestamp);
+ if (!val || ts <= 0) return;
+ const d = new Date(ts);
  const bucketIdx = d.getHours() * 2 + Math.floor(d.getMinutes() / 30);
  buckets[bucketIdx].push(val);
  });
@@ -118,13 +134,29 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  }, [logs, daysBack]);
 
  const targetMin = settings.targetMin || 70;
- const targetMax = settings.targetMax || 140;
+ const targetMax = settings.targetMax || 180;
+
+ const yDomain = useMemo<[number, number]>(() => {
+ if (agpData.length === 0) return [40, 300];
+ let minVal = 40;
+ let maxVal = Math.max(260, targetMax + 40);
+ agpData.forEach((d) => {
+ const low = d.p10_90?.[0];
+ const high = d.p10_90?.[1];
+ if (typeof low === 'number' && low > 0 && low < minVal) minVal = low;
+ if (typeof high === 'number' && high > maxVal) maxVal = high;
+ });
+ return [
+ Math.max(20, Math.min(40, Math.floor(minVal / 10) * 10)),
+ Math.ceil(maxVal / 20) * 20,
+ ];
+ }, [agpData, targetMax]);
 
  const incidentStats = useMemo(() => {
  const cutoffTime = Date.now() - (daysBack * 24 * 60 * 60 * 1000);
  const glucoseLogs = logs
- .filter((l) => (l.type === 'glucose' || l.bg) && l.timestamp >= cutoffTime)
- .sort((a, b) => a.timestamp - b.timestamp);
+ .filter((l) => isGlucoseEntry(l) && getTs(l.timestamp) >= cutoffTime)
+ .sort((a, b) => getTs(a.timestamp) - getTs(b.timestamp));
 
  let hypos = 0;
  let hypers = 0;
@@ -136,19 +168,21 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  let lastTimestamp = 0;
 
  glucoseLogs.forEach(log => {
- if (lastTimestamp > 0 && (log.timestamp - lastTimestamp) > 2 * 60 * 60 * 1000) {
+ const ts = getTs(log.timestamp);
+ if (ts <= 0) return;
+ if (lastTimestamp > 0 && (ts - lastTimestamp) > 2 * 60 * 60 * 1000) {
  currentState = 'normal';
  }
- lastTimestamp = log.timestamp;
+ lastTimestamp = ts;
  
- const val = log.value || log.bg;
+ const val = Number(log.value || log.bg || 0);
  if (!val) return;
  
  let newState: 'normal' | 'hypo' | 'hyper' = 'normal';
  if (val < targetMin) newState = 'hypo';
  else if (val > targetMax) newState = 'hyper';
  
- const hour = new Date(log.timestamp).getHours();
+ const hour = new Date(ts).getHours();
 
  if (newState === 'hypo' && currentState !== 'hypo') {
  hypos++;
@@ -177,7 +211,8 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  const peakHypo = findPeakHour(hypoHours);
  const peakHyper = findPeakHour(hyperHours);
 
- const actualDaysSpan = Math.max(1, Math.ceil((Date.now() - (glucoseLogs[0]?.timestamp || Date.now())) / (1000 * 60 * 60 * 24)));
+ const firstTs = getTs(glucoseLogs[0]?.timestamp) || Date.now();
+ const actualDaysSpan = Math.max(1, Math.ceil((Date.now() - firstTs) / (1000 * 60 * 60 * 24)));
  const effectiveDays = Math.min(daysBack, actualDaysSpan);
 
  const avgHyposPerWeek = Math.round((hypos / effectiveDays) * 7);
@@ -336,7 +371,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  />
  
  <YAxis 
- domain={[40, 300]}
+ domain={yDomain}
  tick={{ fill: theme === 'dark' ? '#94a3b8' : '#64748b', fontSize: 10, fontWeight: 700 }}
  axisLine={false}
  tickLine={false}
