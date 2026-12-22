@@ -1337,6 +1337,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       : (force || (mode === 'full' && (!isModelLoaded || (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000))));
     let didTrain = false;
     let actualEpochsTrained = 0;
+    let prevHoldoutMae: number | null = null;
 
     if (shouldTrain && trainingDataset.length > 0) {
         const outputScale = isUltra ? 200 : 400;
@@ -1361,7 +1362,10 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
           return mae;
         };
 
-        const prevHoldoutMae = measureHoldoutMae();
+        prevHoldoutMae = measureHoldoutMae();
+        if (prevHoldoutMae !== null && Number.isFinite(prevHoldoutMae)) {
+          self.postMessage({ type: 'storage_update', key: 'glikosense_unseen_mae', value: String(Math.round(prevHoldoutMae)) });
+        }
         const replayBuffer = isUltra && mode === 'full'
           ? (await loadReplayBuffer(REPLAY_KEY_ULTRA)).filter(
               (s) => Array.isArray(s?.inputs) && s.inputs.length === sequenceLength &&
@@ -2145,7 +2149,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         didTrain,
         modelParams: model ? model.countParams() : 0,
         epochsTrained: actualEpochsTrained,
-        avgError: Math.round(avgErrorInMgDl)
+        avgError: Math.round(avgErrorInMgDl),
+        unseenMae: (typeof prevHoldoutMae === 'number' && Number.isFinite(prevHoldoutMae)) ? Math.round(prevHoldoutMae) : undefined
       } 
     });
 

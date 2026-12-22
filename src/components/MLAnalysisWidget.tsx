@@ -1397,6 +1397,28 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {t('auto.glikosense_no_evaluated_yet', { defaultValue: 'Zbieram dane do weryfikacji (weryfikacja po 1-2 godzinach od pierwszej analizy)...' })}
  </p>
  )}
+ {(() => {
+   const storedUnseen = (() => {
+     try {
+       const v = parseInt(localStorage.getItem('glikosense_unseen_mae') || '', 10);
+       return Number.isFinite(v) && v >= 0 ? v : null;
+     } catch {
+       return null;
+     }
+   })();
+   const unseenMae = typeof (mlResult as any)?.unseenMae === 'number' ? (mlResult as any).unseenMae : storedUnseen;
+   if (unseenMae === null) return null;
+   return (
+     <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 mt-2 border-0 shadow-xs flex items-center justify-between gap-2">
+       <span className="text-[10px] text-indigo-600/90 dark:text-indigo-300/90 font-bold uppercase">
+         {t('auto.glikosense_unseen_mae', { defaultValue: 'Błąd na nowych danych (+1h)' })}
+       </span>
+       <span className="text-sm font-black text-indigo-600 dark:text-indigo-300 shrink-0">
+         ±{unseenMae} mg/dL
+       </span>
+     </div>
+   );
+ })()}
  </div>
  )}
 

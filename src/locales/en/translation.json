@@ -727,6 +727,7 @@
     "wzorzec_ostatnio_dzis": "Last seen: today",
     "wzorzec_ostatnio_1_dzien": "Last seen: 1 day ago",
     "wzorzec_ostatnio_dni": "Last seen: {{days}} days ago",
+    "glikosense_unseen_mae": "Unseen data error (+1h)",
     "informacje_o_cukrach_na_pasku": "Glucose info on status bar",
     "powiadomienia_na_systemowym_pasku_opis": "Current glucose level and alerts on the phone status bar",
     "rotacja_wkluc_tytul": "Smart Site Rotation",
