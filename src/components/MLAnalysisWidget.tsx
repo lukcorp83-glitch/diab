@@ -296,7 +296,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  }
 
  setIsBackupActionRunning(true);
- const toastId = toast.loading(`Archiwizowanie modelu {glikoName} w chmurze...`);;
+ const toastId = toast.loading(`Archiwizowanie modelu ${glikoName} w chmurze...`);
  const docPath = `/users/${getEffectiveUid(user)}/neural_model/backup`;
  try {
  const modelData = await MLAnalyzer.exportCurrentModel();
@@ -343,7 +343,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
    variant: 'warning',
    onConfirm: async () => {
      setIsBackupActionRunning(true);
-     const toastId = toast.loading(`Archiwizowanie modelu {glikoName} w chmurze...`);
+     const toastId = toast.loading(`Przywracanie modelu ${glikoName} z chmury...`);
      const docPath = `/users/${getEffectiveUid(user)}/neural_model/backup`;
      try {
        const docRef = doc(db, 'users', getEffectiveUid(user), 'neural_model', 'backup');
@@ -360,7 +360,10 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
        const success = await MLAnalyzer.importModelFromBackup({
          modelTopology: backupData.modelTopology,
          weightSpecs: backupData.weightSpecs,
-         weightDataB64: backupData.weightDataB64
+         weightDataB64: backupData.weightDataB64,
+         ...(typeof backupData.datasetSize === 'number' ? { datasetSize: backupData.datasetSize } : {}),
+         ...(typeof backupData.engineMode === 'string' ? { engineMode: backupData.engineMode } : {}),
+         ...(typeof backupData.ultraSessions === 'number' ? { ultraSessions: backupData.ultraSessions } : {}),
        });
 
        if (success) {
@@ -387,7 +390,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
    variant: 'danger',
    onConfirm: async () => {
      setIsBackupActionRunning(true);
-     const toastId = toast.loading(`Archiwizowanie modelu {glikoName} w chmurze...`);
+     const toastId = toast.loading(`Usuwanie kopii modelu ${glikoName} z chmury...`);
      const docPath = `/users/${getEffectiveUid(user)}/neural_model/backup`;
      try {
        const docRef = doc(db, 'users', getEffectiveUid(user), 'neural_model', 'backup');
@@ -412,14 +415,15 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  return;
  }
  
- const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
- JSON.stringify(modelData, null, 2)
- )}`;
+ const blob = new Blob([JSON.stringify(modelData)], { type: 'application/json;charset=utf-8' });
+ const url = URL.createObjectURL(blob);
  const downloadAnchor = document.createElement('a');
- downloadAnchor.setAttribute("href", jsonString);
- downloadAnchor.setAttribute("download", `glikosense_model_backup_${Date.now()}.json`);
+ downloadAnchor.setAttribute("href", url);
+ downloadAnchor.setAttribute("download", `glikosense_model_backup_${modelData.engineMode || 'model'}_${Date.now()}.json`);
+ document.body.appendChild(downloadAnchor);
  downloadAnchor.click();
  downloadAnchor.remove();
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
  toast.success(i18n.t('', { glikoName, defaultValue: i18n.t('auto.pomyslnie_pobrano_model_d', { glikoName, defaultValue: "Pomyślnie pobrano model do pliku JSON!" }) }));
  } catch (err) {
  toast.error(i18n.t('', { glikoName, defaultValue: i18n.t('auto.blad_eksportu_do_pliku', { glikoName, defaultValue: "Błąd eksportu do pliku." }) }));
