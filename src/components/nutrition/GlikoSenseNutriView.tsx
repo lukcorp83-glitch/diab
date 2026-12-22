@@ -412,6 +412,90 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
     );
   };
 
+  const spikeSummary = useMemo(() => {
+    const now = Date.now();
+    const cutoff30d = now - 30 * 24 * 60 * 60 * 1000;
+    const glucosePoints = logs
+      .filter(l => (l.type === 'glucose' || (l as any).bg) && (l.value || (l as any).bg))
+      .map(l => ({
+        ts: l.timestamp || new Date((l as any).createdAt || 0).getTime(),
+        val: Number(l.value || (l as any).bg) || 0,
+      }))
+      .filter(p => p.ts >= cutoff30d && p.val > 0)
+      .sort((a, b) => a.ts - b.ts);
+
+    if (glucosePoints.length < 10) return null;
+
+    const mealEvents = logs
+      .filter(l => l.type === 'meal' || l.type === 'carbs' || (l.type === 'bolus' && l.linkedMeal))
+      .map(l => {
+        const ts = l.eatenAt || l.timestamp || new Date((l as any).createdAt || 0).getTime();
+        const src: any = l.linkedMeal ? l.linkedMeal : l;
+        const carbs = Number(src.carbs ?? l.value ?? 0) || 0;
+        const protein = Number(src.protein ?? 0) || 0;
+        const fat = Number(src.fat ?? 0) || 0;
+        const wbt = (protein * 4 + fat * 9) / 100;
+        return { ts, carbs, wbt };
+      })
+      .filter(m => m.ts >= cutoff30d && m.ts <= now - 90 * 60000 && m.carbs >= 5);
+
+    if (mealEvents.length < 4) return null;
+
+    const records: Array<{ peak: number; slot: 'morning' | 'afternoon' | 'evening'; carbs: number; wbt: number }> = [];
+    for (const m of mealEvents) {
+      let peak = 0;
+      for (const g of glucosePoints) {
+        if (g.ts >= m.ts && g.ts <= m.ts + 3 * 60 * 60 * 1000) {
+          if (g.val > peak) peak = g.val;
+        }
+      }
+      if (peak <= 0) continue;
+      const h = new Date(m.ts).getHours();
+      const slot: 'morning' | 'afternoon' | 'evening' = h < 11 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+      records.push({ peak, slot, carbs: m.carbs, wbt: m.wbt });
+    }
+
+    if (records.length < 4) return null;
+
+    const avg = (arr: number[]) => Math.round(arr.reduce((s, v) => s + v, 0) / arr.length);
+    const bySlot = (['morning', 'afternoon', 'evening'] as const)
+      .map(slot => {
+        const items = records.filter(r => r.slot === slot).map(r => r.peak);
+        return items.length >= 2 ? { slot, count: items.length, avgPeak: avg(items) } : null;
+      })
+      .filter(Boolean) as Array<{ slot: 'morning' | 'afternoon' | 'evening'; count: number; avgPeak: number }>;
+
+    const highestSlot = bySlot.length >= 2
+      ? [...bySlot].sort((a, b) => b.avgPeak - a.avgPeak)[0]
+      : null;
+    const calmestSlot = bySlot.length >= 2
+      ? [...bySlot].sort((a, b) => a.avgPeak - b.avgPeak)[0]
+      : null;
+
+    const largeCarbs = records.filter(r => r.carbs >= 40).map(r => r.peak);
+    const smallCarbs = records.filter(r => r.carbs < 40).map(r => r.peak);
+    const carbsInsight = largeCarbs.length >= 2 && smallCarbs.length >= 2
+      ? { largeAvg: avg(largeCarbs), smallAvg: avg(smallCarbs), diff: avg(largeCarbs) - avg(smallCarbs) }
+      : null;
+
+    const highWbt = records.filter(r => r.wbt >= 1.5).map(r => r.peak);
+    const lowWbt = records.filter(r => r.wbt < 1.5).map(r => r.peak);
+    const wbtInsight = highWbt.length >= 2 && lowWbt.length >= 2
+      ? { highAvg: avg(highWbt), lowAvg: avg(lowWbt), diff: avg(highWbt) - avg(lowWbt) }
+      : null;
+
+    const spikeRate = Math.round((records.filter(r => r.peak > 180).length / records.length) * 100);
+
+    return {
+      totalMeals: records.length,
+      spikeRate,
+      highestSlot,
+      calmestSlot,
+      carbsInsight,
+      wbtInsight,
+    };
+  }, [logs]);
+
   const handleAddMealToPlate = (meal: NutriMealEntry) => {
     if (!onAddToPlate) return;
     Haptics.impact();
@@ -759,6 +843,101 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
           </button>
         </div>
       </motion.div>
+
+      {/* OGÓLNE WNIOSKI ZE WSZYSTKICH POSIŁKÓW (30 DNI, STYL 2.1) */}
+      {spikeSummary && (spikeSummary.highestSlot || spikeSummary.carbsInsight || spikeSummary.wbtInsight) && (
+        <div className="bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl rounded-3xl p-4 sm:p-5 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] space-y-3">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 shrink-0">
+                <TrendingUp size={16} className="text-amber-600 dark:text-amber-400" />
+              </div>
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
+                  {t('auto.nutri_summary_title', { defaultValue: 'Wzorce ze wszystkich posiłków' })}
+                </h3>
+                <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  {t('auto.nutri_summary_subtitle', {
+                    count: spikeSummary.totalMeals,
+                    defaultValue: `Ostatnie 30 dni • ${spikeSummary.totalMeals} analizowanych posiłków`
+                  })}
+                </p>
+              </div>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-black text-slate-700 dark:text-slate-200 tabular-nums shrink-0">
+              {t('auto.nutri_summary_over180', { rate: spikeSummary.spikeRate, defaultValue: `>180: ${spikeSummary.spikeRate}%` })}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {spikeSummary.highestSlot && (
+              <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-3 flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {t('auto.nutri_summary_highest_slot', { defaultValue: 'Najwyższe szczyty' })}
+                </span>
+                <span className="text-sm font-black text-amber-600 dark:text-amber-400">
+                  {t(`auto.nutri_slot_${spikeSummary.highestSlot.slot}`, {
+                    defaultValue: spikeSummary.highestSlot.slot === 'morning' ? 'Poranek' : spikeSummary.highestSlot.slot === 'afternoon' ? 'Popołudnie' : 'Wieczór'
+                  })}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                  {t('auto.nutri_summary_avg_peak', { avg: spikeSummary.highestSlot.avgPeak, defaultValue: `Śr. ${spikeSummary.highestSlot.avgPeak} mg/dL` })}
+                </span>
+              </div>
+            )}
+
+            {spikeSummary.calmestSlot && (
+              <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-3 flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {t('auto.nutri_summary_calmest_slot', { defaultValue: 'Najstabilniejsza pora' })}
+                </span>
+                <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
+                  {t(`auto.nutri_slot_${spikeSummary.calmestSlot.slot}`, {
+                    defaultValue: spikeSummary.calmestSlot.slot === 'morning' ? 'Poranek' : spikeSummary.calmestSlot.slot === 'afternoon' ? 'Popołudnie' : 'Wieczór'
+                  })}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                  {t('auto.nutri_summary_avg_peak', { avg: spikeSummary.calmestSlot.avgPeak, defaultValue: `Śr. ${spikeSummary.calmestSlot.avgPeak} mg/dL` })}
+                </span>
+              </div>
+            )}
+
+            {spikeSummary.carbsInsight && (
+              <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-3 flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {t('auto.nutri_summary_carbs', { defaultValue: 'Porcje ≥40g W vs <40g' })}
+                </span>
+                <span className="text-sm font-black text-sky-600 dark:text-sky-400 tabular-nums">
+                  {spikeSummary.carbsInsight.largeAvg} vs {spikeSummary.carbsInsight.smallAvg} mg/dL
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                  {t('auto.nutri_summary_diff', {
+                    diff: `${spikeSummary.carbsInsight.diff > 0 ? '+' : ''}${spikeSummary.carbsInsight.diff}`,
+                    defaultValue: `Różnica: ${spikeSummary.carbsInsight.diff > 0 ? '+' : ''}${spikeSummary.carbsInsight.diff} mg/dL`
+                  })}
+                </span>
+              </div>
+            )}
+
+            {spikeSummary.wbtInsight && (
+              <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-3 flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {t('auto.nutri_summary_wbt', { defaultValue: 'Wyższe WBT (≥1.5) vs niższe' })}
+                </span>
+                <span className="text-sm font-black text-slate-800 dark:text-slate-100 tabular-nums">
+                  {spikeSummary.wbtInsight.highAvg} vs {spikeSummary.wbtInsight.lowAvg} mg/dL
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                  {t('auto.nutri_summary_diff', {
+                    diff: `${spikeSummary.wbtInsight.diff > 0 ? '+' : ''}${spikeSummary.wbtInsight.diff}`,
+                    defaultValue: `Różnica: ${spikeSummary.wbtInsight.diff > 0 ? '+' : ''}${spikeSummary.wbtInsight.diff} mg/dL`
+                  })}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* PASEK FILTRÓW, WYSZUKIWARKI I WIDOKÓW */}
       <div className="flex items-center justify-between gap-2.5 flex-wrap bg-white/95 dark:bg-slate-900/75 p-3 rounded-2xl border-0 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md">
