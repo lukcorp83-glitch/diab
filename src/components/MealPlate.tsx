@@ -498,15 +498,40 @@ export default function MealPlate({
     if (!user || !mealName || plate.length === 0) return;
     Haptics.medium();
     try {
-      const totalCarbs = plate.reduce((sum: number, item: any) => sum + (item.carbs || 0), 0);
-      const totalProtein = plate.reduce((sum: number, item: any) => sum + (item.protein || 0), 0);
-      const totalFat = plate.reduce((sum: number, item: any) => sum + (item.fat || 0), 0);
-      const totalCarbsForGI = plate.reduce((sum: number, item: any) => sum + (item.carbs || 0), 0);
-      const weightedGI = totalCarbsForGI > 0 
-        ? plate.reduce((sum: number, item: any) => sum + ((item.gi || 50) * (item.carbs || 0)), 0) / totalCarbsForGI
+      const totalWeight = plate.reduce((sum: number, item: any) => {
+        const w = Number(item.weight);
+        return sum + (Number.isFinite(w) && w > 0 ? w : 100);
+      }, 0);
+      const totalCarbs = plate.reduce((sum: number, item: any) => {
+        const w = Number(item.weight);
+        const factor = (Number.isFinite(w) && w > 0 ? w : 100) / 100;
+        return sum + Number(item.carbs || 0) * factor;
+      }, 0);
+      const totalProtein = plate.reduce((sum: number, item: any) => {
+        const w = Number(item.weight);
+        const factor = (Number.isFinite(w) && w > 0 ? w : 100) / 100;
+        return sum + Number(item.protein || 0) * factor;
+      }, 0);
+      const totalFat = plate.reduce((sum: number, item: any) => {
+        const w = Number(item.weight);
+        const factor = (Number.isFinite(w) && w > 0 ? w : 100) / 100;
+        return sum + Number(item.fat || 0) * factor;
+      }, 0);
+      const weightedGI = totalCarbs > 0
+        ? plate.reduce((sum: number, item: any) => {
+            const w = Number(item.weight);
+            const itemCarbs = Number(item.carbs || 0) * ((Number.isFinite(w) && w > 0 ? w : 100) / 100);
+            return sum + Number(item.gi || 50) * itemCarbs;
+          }, 0) / totalCarbs
         : 50;
 
-      // Zapis jako szablon (na wypadek, gdyby stary kod gdzieś go używał)
+      const normFactor = totalWeight > 0 ? 100 / totalWeight : 1;
+      const carbsPer100g = Number((totalCarbs * normFactor).toFixed(1));
+      const proteinPer100g = Number((totalProtein * normFactor).toFixed(1));
+      const fatPer100g = Number((totalFat * normFactor).toFixed(1));
+      const roundedGI = Number(weightedGI.toFixed(0));
+
+      // Zapis jako szablon (pełna lista składników z wagami)
       await addDoc(
         collection(
           db,
@@ -522,7 +547,7 @@ export default function MealPlate({
         },
       );
 
-      // Zapis jako pojedynczy, gotowy produkt do wyszukiwania we Własnych
+      // Zapis jako pojedynczy produkt przeliczony na 100g do wyszukiwania we Własnych
       await addDoc(
         collection(
           db,
@@ -532,10 +557,10 @@ export default function MealPlate({
         ),
         {
           name: mealName,
-          carbs: Number(totalCarbs.toFixed(1)),
-          protein: Number(totalProtein.toFixed(1)),
-          fat: Number(totalFat.toFixed(1)),
-          gi: Number(weightedGI.toFixed(0)),
+          carbs: carbsPer100g,
+          protein: proteinPer100g,
+          fat: fatPer100g,
+          gi: roundedGI,
           category: "Zestawy",
           isCustom: true
         }
@@ -544,15 +569,16 @@ export default function MealPlate({
       await dbService.saveFoodProduct({
         id: `meal_set_${Date.now()}`,
         name: mealName,
-        carbs: Number(totalCarbs.toFixed(1)),
-        protein: Number(totalProtein.toFixed(1)),
-        fat: Number(totalFat.toFixed(1)),
-        gi: Number(weightedGI.toFixed(0)),
+        carbs: carbsPer100g,
+        protein: proteinPer100g,
+        fat: fatPer100g,
+        gi: roundedGI,
         category: "Zestawy",
         isCustom: true
       });
       
       queryClient.invalidateQueries({ queryKey: ["customProducts"] });
+      queryClient.invalidateQueries({ queryKey: ["savedMeals"] });
       
       setIsSaveModalOpen(false);
       setMealName("");
