@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.18';
+export const CURRENT_VERSION = '7.0.19';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.19",
+    date: "2026-12-22",
+    title: "Naprawiona Chmura i JSON Modeli, Replay Buffer, Błąd (+1h) i Styl 2.1",
+    changes: [
+      "Naprawiono eksport, przywracanie z chmury oraz pobieranie/wgrywanie plików JSON modeli GlikoSense Ultra i 3.0 (surowe artefakty IndexedDB + bezpieczny Blob, zachowanie engineMode, datasetSize i ultraSessions)",
+      "Dodano warstwowy Replay Buffer (36 okien w osobnym IndexedDB: calm / low / high), chroniący model przed zapominaniem spokojnych nocy podczas lokalnego douczania",
+      "Ograniczono splajn Catmull-Rom, nałożono ogranicznik fizjologiczny po korekcie avgBias (koniec z gwałtowną «piłą» na wykresie) oraz poprawiono odstęp etykiety TERAZ na osi X",
+      "Dodano kafelek «Błąd na nowych danych (+1h)» z oceny przed treningiem (prevHoldoutMae), uzupełnianie do 6h punktów wstecznych WST. bez mieszania ich w statystykach na żywo oraz wyrównano targetTime prognozy",
+      "Zamieniono pasek po osiągnięciu 100% na «Aktywna adaptacja Ultra» oraz odświeżono karty Trafność, Kierunek za 2h i Nocna Ochrona pod styl 2.1 (bez pulsujących ikon, emoji i zdublowanego błędu)"
+    ]
+  },
+  {
     version: "7.0.18",
     date: "2026-12-22",
     title: "Stabilniejsze GlikoSense Ultra, Korekta avgBias i Świeże Wzorce w Cure",
@@ -63,23 +75,24 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Naprawiono ładowanie i lokalne douczanie GlikoSense Ultra w TensorFlow.js dzięki warstwom CausalConv1D i GruResetAfter (pełna zgodność z oryginalnymi wagami modelu oraz zapisem do indexeddb://glikosense-ultra-v2)",
       "Dodano w apteczce szybkie uzupełnianie stanu jednym kliknięciem (+10 Wkłuć, +10 Sensorów, +10 Zbiorniczków) z możliwością wpisania dowolnej liczby sztuk oraz przyciskami +5, +10 i +… na każdej karcie",
       "Połączono ręczne i szybkie dodawanie zapasów z aktualnym stanem w apteczce, eliminując tworzenie duplikatów"
-    ]
-  },
-  {
-    version: "7.0.14",
-    date: "2026-12-21",
-    title: "Strumień Dnia 2.1 ze Sparkline'ami, Ślad Prognoz i Szybkie GlikoSense Ultra",
-    changes: [
-      "Rozbudowano Strumień Dnia na Pulpicie 2.1 o strefę «Za chwilę», mini-wykresy glikemii (sparkline) przy posiłkach i treningach, podsumowanie nocy oraz szybkie dodawanie notatek i aktywności",
-      "Dodano na wykresie ślad historycznych prognoz GlikoSense (trafienia i odchylenia względem rzeczywistych odczytów), podgląd w dymku oraz czynniki wpływu (IOB, COB, Trend)",
-      "Przyspieszono i zabezpieczono silnik GlikoSense Ultra na telefonie, eliminując nadpisywanie wyniku pustym fallbackiem (-- mg/dL na kartach kierunku 2h i nocnej ochrony)",
-      "Dostrojono sprężyste animacje kart oraz kaskadowe pojawianie pozycji w Strumieniu Dnia z zachowaniem pełnego wsparcia Eco Mode"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.19",
+    date: "2026-12-22",
+    title: "Naprawiona Chmura i JSON Modeli, Replay Buffer, Błąd (+1h) i Styl 2.1",
+    changes: [
+      "Naprawiono eksport, przywracanie z chmury oraz pobieranie/wgrywanie plików JSON modeli GlikoSense Ultra i 3.0 (surowe artefakty IndexedDB + bezpieczny Blob, zachowanie engineMode, datasetSize i ultraSessions)",
+      "Dodano warstwowy Replay Buffer (36 okien w osobnym IndexedDB: calm / low / high), chroniący model przed zapominaniem spokojnych nocy podczas lokalnego douczania",
+      "Ograniczono splajn Catmull-Rom, nałożono ogranicznik fizjologiczny po korekcie avgBias (koniec z gwałtowną «piłą» na wykresie) oraz poprawiono odstęp etykiety TERAZ na osi X",
+      "Dodano kafelek «Błąd na nowych danych (+1h)» z oceny przed treningiem (prevHoldoutMae), uzupełnianie do 6h punktów wstecznych WST. bez mieszania ich w statystykach na żywo oraz wyrównano targetTime prognozy",
+      "Zamieniono pasek po osiągnięciu 100% na «Aktywna adaptacja Ultra» oraz odświeżono karty Trafność, Kierunek za 2h i Nocna Ochrona pod styl 2.1 (bez pulsujących ikon, emoji i zdublowanego błędu)"
+    ]
+  },
+  {
     version: "7.0.18",
     date: "2026-12-22",
     title: "Stabilniejsze GlikoSense Ultra, Korekta avgBias i Świeże Wzorce w Cure",
@@ -122,17 +135,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Naprawiono ładowanie i lokalne douczanie GlikoSense Ultra w TensorFlow.js dzięki warstwom CausalConv1D i GruResetAfter (pełna zgodność z oryginalnymi wagami modelu oraz zapisem do indexeddb://glikosense-ultra-v2)",
       "Dodano w apteczce szybkie uzupełnianie stanu jednym kliknięciem (+10 Wkłuć, +10 Sensorów, +10 Zbiorniczków) z możliwością wpisania dowolnej liczby sztuk oraz przyciskami +5, +10 i +… na każdej karcie",
       "Połączono ręczne i szybkie dodawanie zapasów z aktualnym stanem w apteczce, eliminując tworzenie duplikatów"
-    ]
-  },
-  {
-    version: "7.0.14",
-    date: "2026-12-21",
-    title: "Strumień Dnia 2.1 ze Sparkline'ami, Ślad Prognoz i Szybkie GlikoSense Ultra",
-    changes: [
-      "Rozbudowano Strumień Dnia na Pulpicie 2.1 o strefę «Za chwilę», mini-wykresy glikemii (sparkline) przy posiłkach i treningach, podsumowanie nocy oraz szybkie dodawanie notatek i aktywności",
-      "Dodano na wykresie ślad historycznych prognoz GlikoSense (trafienia i odchylenia względem rzeczywistych odczytów), podgląd w dymku oraz czynniki wpływu (IOB, COB, Trend)",
-      "Przyspieszono i zabezpieczono silnik GlikoSense Ultra na telefonie, eliminując nadpisywanie wyniku pustym fallbackiem (-- mg/dL na kartach kierunku 2h i nocnej ochrony)",
-      "Dostrojono sprężyste animacje kart oraz kaskadowe pojawianie pozycji w Strumieniu Dnia z zachowaniem pełnego wsparcia Eco Mode"
     ]
   }
 ];
