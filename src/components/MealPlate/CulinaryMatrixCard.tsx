@@ -178,7 +178,7 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
                     {t('meal.acidic_factor_title', { defaultValue: 'Bufor Kwasowy' })}
                   </span>
                   <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">
-                    {matrix.hasAcidicBuffer ? '+20m pasażu' : 'Neutralny'}
+                    {matrix.hasAcidicBuffer ? t('auto.cm_acid_on', { defaultValue: '+20m pasażu' }) : t('auto.cm_acid_off', { defaultValue: 'Neutralny' })}
                   </span>
                 </div>
                 <p className="text-[9px] text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -201,7 +201,7 @@ export const CulinaryMatrixCard: React.FC<CulinaryMatrixCardProps> = ({
                     {t('meal.gel_fiber_title', { defaultValue: 'Błonnik Żelujący' })}
                   </span>
                   <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">
-                    {matrix.hasGelFiber ? 'Wysoka lepkość' : 'Standard'}
+                    {matrix.hasGelFiber ? t('auto.cm_gel_on', { defaultValue: 'Wysoka lepkość' }) : t('auto.cm_gel_off', { defaultValue: 'Standard' })}
                   </span>
                 </div>
                 <p className="text-[9px] text-slate-600 dark:text-slate-300 leading-relaxed">

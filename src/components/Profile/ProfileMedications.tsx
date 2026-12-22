@@ -156,9 +156,9 @@ export default function ProfileMedications({ user, settings, setSettings }: any)
  setSettings(newSettings);
  await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { inventory: updatedInv }, { merge: true });
  queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
- toast.success("Zapas usunięty");
+ toast.success(t('auto.inv_stock_deleted', { defaultValue: "Zapas usunięty" }));
  } catch (e) {
- toast.error("Błąd usuwania zapasu");
+ toast.error(t('auto.inv_stock_delete_err', { defaultValue: "Błąd usuwania zapasu" }));
  }
  };
 
@@ -702,7 +702,7 @@ const saveInventoryItem = async () => {
         type="button"
         onClick={() => {
           Haptics.medium();
-          if (confirm(`Czy na pewno chcesz usunąć lek "${med.name}"?`)) {
+          if (confirm(t('auto.med_del_confirm', { name: med.name, defaultValue: `Czy na pewno chcesz usunąć lek "${med.name}"?` }))) {
             deleteMedication(med.id);
           }
         }}

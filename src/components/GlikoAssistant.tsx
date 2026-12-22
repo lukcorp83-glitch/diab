@@ -158,7 +158,7 @@ export default function GlikoAssistant({
  if (permStatus.speechRecognition !== 'granted') {
  const reqStatus = await SpeechRecognition.requestPermissions();
  if (reqStatus.speechRecognition !== 'granted') {
- toast.error('Brak uprawnień do mikrofonu! Zezwól na nagrywanie w ustawieniach Androida.');
+ toast.error(t('auto.ps_mic_perm', { defaultValue: 'Brak uprawnień do mikrofonu! Zezwól na nagrywanie w ustawieniach Androida.' }));
  return;
  }
  }
@@ -180,7 +180,7 @@ export default function GlikoAssistant({
  } catch (e) {
  console.error('Native speech recognition error:', e);
  setIsListening(false);
- toast.error('Nie udało się uruchomić mikrofonu natywnego.');
+ toast.error(t('auto.ps_mic_native_err', { defaultValue: 'Nie udało się uruchomić mikrofonu natywnego.' }));
  return;
  }
  }
@@ -191,7 +191,7 @@ export default function GlikoAssistant({
  setIsListening(true);
  } catch (e) {
  console.error('Speech recognition start error:', e);
- toast.error('Nie udało się uruchomić mikrofonu.');
+ toast.error(t('auto.ga_mic_err', { defaultValue: 'Nie udało się uruchomić mikrofonu.' }));
  }
  }
  };

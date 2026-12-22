@@ -163,7 +163,7 @@ export default function NotebookManager() {
     } catch (e) {
       console.error("[Notebook] Error adding note:", e);
       setIsAdding(false);
-      toast.error('Błąd zapisu notatki.');
+      toast.error(t('auto.nb_save_err', { defaultValue: 'Błąd zapisu notatki.' }));
     }
   };
 
@@ -187,7 +187,7 @@ export default function NotebookManager() {
       toast.success(t('auto.notatka_usunieta', { defaultValue: 'Notatka została usunięta.' }));
     } catch (e) {
       console.error("[Notebook] Error deleting note:", e);
-      toast.error('Błąd usuwania notatki.');
+      toast.error(t('auto.nb_del_err', { defaultValue: 'Błąd usuwania notatki.' }));
     }
   };
 
@@ -298,7 +298,7 @@ export default function NotebookManager() {
                         onClick={() => deleteNote(note.id)}
                         className="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors shrink-0"
                         title={t('auto.usun', { defaultValue: 'Usuń' })}
-                        aria-label="Usuń notatkę"
+                        aria-label={t('auto.nb_del_aria', { defaultValue: "Usuń notatkę" })}
                       >
                         <Trash2 size={16} />
                       </button>

@@ -92,7 +92,7 @@ export default function ShortcutsWidget({
         ),
         tempLog
       );
-      toast.success(`Dodano posiłek: ${shortcut.name} (${shortcut.carbs}g)`);
+      toast.success(t('auto.sw_added', { name: shortcut.name, carbs: shortcut.carbs, defaultValue: `Dodano posiłek: ${shortcut.name} (${shortcut.carbs}g)` }));
     } catch (err) {
       console.error("Error quick adding shortcut:", err);
       toast.error(i18n.t('auto.wystapil_blad', { defaultValue: i18n.t('auto.wystapil_blad', { defaultValue: "Wystąpił błąd" }) }));
@@ -143,14 +143,14 @@ export default function ShortcutsWidget({
               <button 
                 onClick={() => scrollSide('left')}
                 className="w-6 h-6 rounded-lg bg-slate-200/60 dark:bg-slate-800/60 hover:bg-slate-300 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 active:scale-95 transition-all"
-                title="Przewiń w lewo"
+                title={t('auto.sw_scroll_left', { defaultValue: "Przewiń w lewo" })}
               >
                 <ChevronLeft size={13} />
               </button>
               <button 
                 onClick={() => scrollSide('right')}
                 className="w-6 h-6 rounded-lg bg-slate-200/60 dark:bg-slate-800/60 hover:bg-slate-300 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 active:scale-95 transition-all"
-                title="Przewiń w prawo"
+                title={t('auto.sw_scroll_right', { defaultValue: "Przewiń w prawo" })}
               >
                 <ChevronRight size={13} />
               </button>

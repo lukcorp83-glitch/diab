@@ -560,7 +560,7 @@ export function DynamicActionCapsule({
                 <button
                   onClick={handleMinimizePreBolus}
                   className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20 active:scale-90 transition-all cursor-pointer"
-                  title="Zwiń pigułkę (stoper działa w tle)"
+                  title={t('auto.dac_min_pill', { defaultValue: "Zwiń pigułkę (stoper działa w tle)" })}
                 >
                   <X size={11} strokeWidth={3} />
                 </button>
@@ -578,7 +578,7 @@ export function DynamicActionCapsule({
               <div 
                 className="flex items-center gap-2 cursor-pointer overflow-hidden min-w-0" 
                 onClick={() => { Haptics.medium(); onClickMain(); }}
-                title="Przejdź do talerza"
+                title={t('auto.dac_go_plate', { defaultValue: "Przejdź do talerza" })}
               >
                 <div className="bg-white/20 p-1.5 rounded-full shrink-0 flex items-center justify-center shadow-inner">
                   <Merge size={14} className="text-amber-300 animate-pulse" />
@@ -604,7 +604,7 @@ export function DynamicActionCapsule({
                   className="bg-white text-indigo-600 hover:bg-indigo-50 active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-2.5 rounded-full shadow-md transition-all flex items-center gap-1 cursor-pointer relative"
                 >
                   <Utensils size={10} className="text-indigo-500" />
-                  <span>Talerz</span>
+                  <span>{t('auto.dac_plate_btn', { defaultValue: 'Talerz' })}</span>
                   {plateCount > 0 && (
                     <span className="bg-rose-500 text-white text-[8px] font-black px-1 rounded-full leading-tight">
                       {plateCount}
@@ -619,7 +619,7 @@ export function DynamicActionCapsule({
                     setShowUnlinkedModal(true);
                   }}
                   className="bg-indigo-500/30 hover:bg-indigo-500/50 text-white active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-2 rounded-full border border-white/20 transition-all flex items-center gap-1 cursor-pointer"
-                  title="Rozpoznaj składniki AI"
+                  title={t('auto.dac_ai_ing', { defaultValue: "Rozpoznaj składniki AI" })}
                 >
                   <Sparkles size={10} className="text-amber-300" />
                   <span>AI</span>
@@ -627,7 +627,7 @@ export function DynamicActionCapsule({
                 <button
                   onClick={handleDismissUnlinked}
                   className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20 active:scale-90 transition-all cursor-pointer"
-                  title="Pomiń"
+                  title={t('auto.dac_skip', { defaultValue: "Pomiń" })}
                 >
                   <X size={12} strokeWidth={3} />
                 </button>

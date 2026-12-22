@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
 import { motion } from 'motion/react';
 import { CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
@@ -16,6 +17,7 @@ function formatMb(bytes: number): string {
 }
 
 export default function ApkDownloadProgressBar({ active, className }: ApkDownloadProgressBarProps) {
+  const { t } = useTranslation();
   const isNative = Capacitor.isNativePlatform();
   const [status, setStatus] = useState<ApkDownloadStatus>({
     status: 'pending',
@@ -57,7 +59,7 @@ export default function ApkDownloadProgressBar({ active, className }: ApkDownloa
         <div className="flex items-center justify-between text-[11px] font-bold text-sky-700 dark:text-sky-300">
           <span className="flex items-center gap-1.5">
             <Loader2 size={13} className="animate-spin shrink-0" />
-            Pobieranie rozpoczęte w przeglądarce...
+            {t('auto.apk_bar_browser', { defaultValue: 'Pobieranie rozpoczęte w przeglądarce...' })}
           </span>
         </div>
         <div className="h-2 w-full rounded-full bg-sky-500/20 overflow-hidden relative">
@@ -78,14 +80,14 @@ export default function ApkDownloadProgressBar({ active, className }: ApkDownloa
   const pct = isDone ? 100 : Math.max(0, Math.min(100, status.progress));
 
   const label = isFailed
-    ? 'Błąd pobierania — użyj linku awaryjnego poniżej'
+    ? t('auto.apk_bar_failed', { defaultValue: 'Błąd pobierania — użyj linku awaryjnego poniżej' })
     : isDone
-      ? 'Pobrano! Uruchamiam instalator...'
+      ? t('auto.apk_bar_done', { defaultValue: 'Pobrano! Uruchamiam instalator...' })
       : status.status === 'paused'
-        ? 'Pobieranie wstrzymane...'
+        ? t('auto.apk_bar_paused', { defaultValue: 'Pobieranie wstrzymane...' })
         : isIndeterminate
-          ? 'Przygotowywanie pobierania...'
-          : 'Pobieranie aplikacji...';
+          ? t('auto.apk_bar_prep', { defaultValue: 'Przygotowywanie pobierania...' })
+          : t('auto.apk_bar_dl', { defaultValue: 'Pobieranie aplikacji...' });
 
   return (
     <div
@@ -149,7 +151,7 @@ export default function ApkDownloadProgressBar({ active, className }: ApkDownloa
       {status.totalBytes > 0 && !isFailed && (
         <div className="flex justify-between items-center text-[10px] font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
           <span>{formatMb(status.bytesDownloaded)} / {formatMb(status.totalBytes)}</span>
-          {!isDone && <span>Systemowy menedżer pobierania</span>}
+          {!isDone && <span>{t('auto.apk_bar_mgr', { defaultValue: 'Systemowy menedżer pobierania' })}</span>}
         </div>
       )}
     </div>

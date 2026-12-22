@@ -107,7 +107,7 @@ export default function HealthWidget() {
               setIsEditing(!isEditing);
             }}
             className="p-2 -mr-2 text-slate-400 hover:text-emerald-500 rounded-xl transition-colors active:scale-95"
-            title="Wpisz kroki ręcznie"
+            title={t('auto.hw_manual_title', { defaultValue: "Wpisz kroki ręcznie" })}
           >
             <Edit2 size={16} />
           </button>
@@ -157,13 +157,13 @@ export default function HealthWidget() {
               </div>
               {steps === 0 && (
                 <div className="mt-2 text-[9px] text-slate-400 dark:text-slate-500 italic leading-tight">
-                  Aktywny czujnik kroków telefonu. Możesz też kliknąć ✏️ w rogu, aby wpisać kroki ręcznie.
+                  {t('auto.hw_sensor_on', { defaultValue: 'Aktywny czujnik kroków telefonu. Możesz też kliknąć ✏️ w rogu, aby wpisać kroki ręcznie.' })}
                 </div>
               )}
             </div>
           ) : (
             <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400 italic leading-tight">
-              Kliknij ✏️ u góry aby wpisać kroki ręcznie lub nadaj uprawnienia Aktywności Fizycznej w ustawieniach telefonu.
+              {t('auto.hw_sensor_off', { defaultValue: 'Kliknij ✏️ u góry aby wpisać kroki ręcznie lub nadaj uprawnienia Aktywności Fizycznej w ustawieniach telefonu.' })}
             </div>
           )}
         </div>

@@ -167,7 +167,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  const targetUid = getEffectiveUid(effectiveUser);
 
  if (!targetUid) {
- toast.error('Zaloguj się, aby zapisać przepis');
+ toast.error(t('auto.diet_login_save', { defaultValue: 'Zaloguj się, aby zapisać przepis' }));
  return;
  }
 
@@ -221,7 +221,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  queryClient.invalidateQueries({ queryKey: ['savedMeals'] });
  
  setSavedMealIds(prev => new Set(prev).add(key));
- toast.success('Przepis zapisano w Mojej Bazie Dań (Talerz / Baza)!');
+ toast.success(t('auto.diet_saved_db', { defaultValue: 'Przepis zapisano w Mojej Bazie Dań (Talerz / Baza)!' }));
  } catch (err) {
  console.error("[DietManager] Error saving meal:", err);
  toast.error(i18n.t('auto.blad_podczas_zapisywania', { defaultValue: "Błąd podczas zapisywania" }));

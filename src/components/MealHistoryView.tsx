@@ -167,7 +167,7 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
       toast.success(t('auto.usunieto', { defaultValue: "Usunięto!" }), { id: "meal-delete" });
     } catch (e) {
       console.error("Meal delete error:", e);
-      toast.error("Błąd usuwania", { id: "meal-delete" });
+      toast.error(t('auto.hist_del_err', { defaultValue: "Błąd usuwania" }), { id: "meal-delete" });
     }
   };
 
@@ -336,7 +336,7 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
                             setConfirmEatenLog(log);
                           }}
                           className="text-[10px] font-black px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 text-white shadow-md shadow-orange-500/20 border border-orange-400/40 transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap z-10"
-                          title="Kliknij, aby oznaczyć moment rozpoczęcia jedzenia"
+                          title={t('auto.mh_eaten_title', { defaultValue: "Kliknij, aby oznaczyć moment rozpoczęcia jedzenia" })}
                         >
                           <Utensils size={12} strokeWidth={2.5} />
                           <span>{t('meal_history.btn_eaten_now', { defaultValue: 'Zjadłem teraz' })}</span>

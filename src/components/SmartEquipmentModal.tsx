@@ -54,8 +54,8 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
   const handleConfirmAction = () => {
     if (!type) return;
     requireParentalAuth(userSettings, 'canEditEquipment', {
-      title: type === 'sensor' ? 'Wymiana Sensora 📡' : 'Wymiana Zbiorniczka 💉',
-      description: 'Modyfikacja daty osprzętu wymaga autoryzacji Opiekuna. Podaj PIN rodzica, aby zatwierdzić.',
+      title: type === 'sensor' ? t('auto.sem_sensor_title', { defaultValue: 'Wymiana Sensora 📡' }) : t('auto.sem_res_title', { defaultValue: 'Wymiana Zbiorniczka 💉' }),
+      description: t('auto.sem_auth_desc', { defaultValue: 'Modyfikacja daty osprzętu wymaga autoryzacji Opiekuna. Podaj PIN rodzica, aby zatwierdzić.' }),
       onSuccess: () => {
         Haptics.medium();
         onConfirm(replaceInfusionSet, replaceInfusionSet ? (selectedZone?.name || selectedSiteId) : undefined);
@@ -198,13 +198,13 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
                                     ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                                     : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                                 )}>
-                                  {rec?.status === 'fresh' ? 'Wypoczęta' : rec?.status === 'recovering' ? 'Regeneracja' : 'Zmęczona'}
+                                  {rec?.status === 'fresh' ? t('auto.sem_fresh', { defaultValue: 'Wypoczęta' }) : rec?.status === 'recovering' ? t('auto.sem_recovering', { defaultValue: 'Regeneracja' }) : t('auto.sem_tired', { defaultValue: 'Zmęczona' })}
                                 </span>
                                 <span className={cn(
                                   "text-[8px] font-bold opacity-75",
                                   isSelected ? "text-white/80" : "text-slate-400"
                                 )}>
-                                  {rec?.daysSinceLastUse !== null ? (rec.daysSinceLastUse >= 30 ? '>30d' : rec.daysSinceLastUse + 'd') : 'nowa'}
+                                  {rec?.daysSinceLastUse !== null ? (rec.daysSinceLastUse >= 30 ? '>30d' : rec.daysSinceLastUse + 'd') : t('auto.sem_new', { defaultValue: 'nowa' })}
                                 </span>
                               </div>
 
@@ -227,7 +227,7 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
                             selectedZone.absorptionSpeed === 'fast' ? "bg-emerald-500/15 text-emerald-600" :
                             selectedZone.absorptionSpeed === 'medium' ? "bg-amber-500/15 text-amber-600" : "bg-blue-500/15 text-blue-600"
                           )}>
-                            {selectedZone.absorptionSpeed === 'fast' ? '⚡ Szybkie' : selectedZone.absorptionSpeed === 'medium' ? '⏱️ Średnie' : '🌙 Wolne'}
+                            {selectedZone.absorptionSpeed === 'fast' ? t('auto.srm_fast', { defaultValue: '⚡ Szybkie' }) : selectedZone.absorptionSpeed === 'medium' ? t('auto.srm_medium', { defaultValue: '⏱️ Średnie' }) : t('auto.srm_slow', { defaultValue: '🌙 Wolne' })}
                           </span>
                         </div>
                       )}

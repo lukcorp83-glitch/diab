@@ -148,7 +148,7 @@ export default function SiteRotationModal({
       onClose();
     } catch (e) {
       console.error('Błąd zapisu wymiany wkłucia:', e);
-      toast.error('Błąd zapisu wymiany.');
+      toast.error(t('auto.srm_save_err', { defaultValue: 'Błąd zapisu wymiany.' }));
     }
   };
 
@@ -157,7 +157,7 @@ export default function SiteRotationModal({
     let nextAllowed: string[];
     if (allowedSiteIds.includes(zoneId)) {
       if (allowedSiteIds.length <= 2) {
-        toast.error('Musisz pozostawić przynajmniej 2 dozwolone strefy do rotacji!');
+        toast.error(t('auto.srm_min_zones', { defaultValue: 'Musisz pozostawić przynajmniej 2 dozwolone strefy do rotacji!' }));
         return;
       }
       nextAllowed = allowedSiteIds.filter(id => id !== zoneId);
@@ -449,14 +449,14 @@ export default function SiteRotationModal({
                           "w-7 h-7 rounded-xl flex items-center justify-center text-[10px] font-bold shrink-0",
                           isAllowed ? "bg-accent-500/15 text-accent-500" : "bg-slate-200 dark:bg-slate-800 text-slate-400"
                         )}>
-                          {zone.view === 'front' ? 'Przód' : 'Tył'}
+                          {zone.view === 'front' ? t('auto.srm_front', { defaultValue: 'Przód' }) : t('auto.srm_back', { defaultValue: 'Tył' })}
                         </div>
                         <div>
                           <p className="text-xs font-black text-slate-800 dark:text-white leading-tight">
                             {zone.name}
                           </p>
                           <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-                            {zone.absorptionSpeed === 'fast' ? '⚡ Szybkie' : zone.absorptionSpeed === 'medium' ? '⏱️ Średnie' : '🌙 Wolne'}
+                            {zone.absorptionSpeed === 'fast' ? t('auto.srm_fast', { defaultValue: '⚡ Szybkie' }) : zone.absorptionSpeed === 'medium' ? t('auto.srm_medium', { defaultValue: '⏱️ Średnie' }) : t('auto.srm_slow', { defaultValue: '🌙 Wolne' })}
                           </p>
                         </div>
                       </div>

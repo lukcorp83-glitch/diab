@@ -127,7 +127,7 @@ export default function TrainingWidget({
     setStepGoal(newGoal);
     localStorage.setItem("glikocontrol_step_goal", newGoal.toString());
     Haptics.success();
-    toast.success(`Ustawiono cel dzienny: ${newGoal.toLocaleString()} kroków 🎯`);
+    toast.success(t('auto.trw_goal_set', { goal: newGoal.toLocaleString(), defaultValue: `Ustawiono cel dzienny: ${newGoal.toLocaleString()} kroków 🎯` }));
     setEditMode('none');
 
     if (user) {
@@ -203,7 +203,7 @@ export default function TrainingWidget({
                   setEditMode(editMode === 'goal' ? 'none' : 'goal');
                 }}
                 className="p-1 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-emerald-500/10 transition-colors"
-                title="Dopasuj cel kroków"
+                title={t('auto.trw_edit_goal', { defaultValue: "Dopasuj cel kroków" })}
               >
                 <Edit2 size={12} />
               </button>
@@ -323,7 +323,7 @@ export default function TrainingWidget({
                       setEditMode('goal');
                     }}
                     className="text-[9px] font-bold text-emerald-500 tabular-nums hover:underline flex items-center gap-0.5"
-                    title="Kliknij, aby zmienić cel"
+                    title={t('auto.trw_click_goal', { defaultValue: "Kliknij, aby zmienić cel" })}
                   >
                     <span>{progressPercent}%</span>
                     <span className="text-[7.5px] text-slate-400">({(stepGoal / 1000).toFixed(0)}k)</span>
@@ -340,7 +340,7 @@ export default function TrainingWidget({
                   setCustomGoalInput(stepGoal.toString());
                   setEditMode('goal');
                 }}
-                title="Kliknij, aby ustalić cel kroków"
+                title={t('auto.trw_click_set_goal', { defaultValue: "Kliknij, aby ustalić cel kroków" })}
               >
                 <motion.div
                   initial={{ width: 0 }}
@@ -363,7 +363,7 @@ export default function TrainingWidget({
                   {activeSport?.name || t('auto.trening', { defaultValue: 'Trening' })}
                 </p>
                 <p className="text-[8px] font-bold text-slate-400 leading-tight mt-0.5">
-                  {activeTraining.duration} min • Kliknij, aby zakończyć
+                  {activeTraining.duration} {t('auto.trw_click_end', { defaultValue: 'min • Kliknij, aby zakończyć' })}
                 </p>
               </div>
             </div>

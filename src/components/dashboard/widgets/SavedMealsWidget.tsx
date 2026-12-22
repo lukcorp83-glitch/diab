@@ -170,14 +170,14 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                 <button 
                   onClick={() => scrollSide('left')}
                   className="w-6 h-6 rounded-lg bg-slate-200/60 dark:bg-slate-800/60 hover:bg-slate-300 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 active:scale-95 transition-all"
-                  title="Przewiń w lewo"
+                  title={t('auto.sw_scroll_left', { defaultValue: "Przewiń w lewo" })}
                 >
                   <ChevronLeft size={13} />
                 </button>
                 <button 
                   onClick={() => scrollSide('right')}
                   className="w-6 h-6 rounded-lg bg-slate-200/60 dark:bg-slate-800/60 hover:bg-slate-300 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 active:scale-95 transition-all"
-                  title="Przewiń w prawo"
+                  title={t('auto.sw_scroll_right', { defaultValue: "Przewiń w prawo" })}
                 >
                   <ChevronRight size={13} />
                 </button>

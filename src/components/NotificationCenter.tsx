@@ -109,11 +109,11 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
       Haptics.light();
       await stopAllAudio();
       setIsPlayingTestSound(false);
-      toast.success('Zatrzymano dźwięk testowy');
+      toast.success(t('auto.nc_test_stopped', { defaultValue: 'Zatrzymano dźwięk testowy' }));
     } else {
       Haptics.medium();
       setIsPlayingTestSound(true);
-      toast.success('Odtwarzanie dźwięku alarmu MP3 (status_clear.mp3)...', { icon: '🔔' });
+      toast.success(t('auto.nc_test_playing', { defaultValue: 'Odtwarzanie dźwięku alarmu MP3 (status_clear.mp3)...' }), { icon: '🔔' });
       await playMp3Alert();
       setTimeout(() => {
         setIsPlayingTestSound(false);
@@ -669,10 +669,10 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                         </div>
                         <div>
                           <p className="text-xs font-black leading-tight text-slate-900 dark:text-white">
-                            Dźwięk alarmu glikemii (MP3)
+                            {t('auto.nc_mp3_title', { defaultValue: 'Dźwięk alarmu glikemii (MP3)' })}
                           </p>
                           <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
-                            Plik status_clear.mp3 (niski / wysoki cukier)
+                            {t('auto.nc_mp3_desc', { defaultValue: 'Plik status_clear.mp3 (niski / wysoki cukier)' })}
                           </p>
                         </div>
                       </div>

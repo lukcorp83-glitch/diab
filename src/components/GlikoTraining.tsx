@@ -445,7 +445,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
     } catch (e) {}
     window.dispatchEvent(new CustomEvent('localLogAdd', { detail: startLog }));
 
-    toast.success("Rozpoczęto trening! 🏃‍♂️");
+    toast.success(t('auto.tr_started', { defaultValue: "Rozpoczęto trening! 🏃‍♂️" }));
 
     // 3. Synchronizacja z chmurą jeśli użytkownik jest zalogowany
     if (user) {
@@ -524,7 +524,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
       localStorage.removeItem('gliko_active_training');
     } catch (e) {}
 
-    toast.success("Trening zakończony i zapisany w historii! 🏆");
+    toast.success(t('auto.tr_finished', { defaultValue: "Trening zakończony i zapisany w historii! 🏆" }));
 
     // 3. Zaktualizuj chmurę
     if (user && currentActive) {

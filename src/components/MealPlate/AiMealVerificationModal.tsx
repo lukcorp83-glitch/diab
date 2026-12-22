@@ -279,7 +279,7 @@ export default function AiMealVerificationModal({
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
                   <Scale size={12} className="text-emerald-500" />
-                  <span>{Math.round(totalWeight)}g łącznie</span>
+                  <span>{Math.round(totalWeight)}{t('auto.aim_total_weight', { defaultValue: 'g łącznie' })}</span>
                   <span>•</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-bold">{ingredients.length} {t('camera.ingredients_count', { defaultValue: 'składników' })}</span>
                 </div>
@@ -294,22 +294,22 @@ export default function AiMealVerificationModal({
               className="grid grid-cols-4 gap-2"
             >
               <div className="bg-emerald-500/10 dark:bg-emerald-500/15 border-0 p-2.5 rounded-2xl text-center">
-                <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Węgle</span>
+                <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">{t('auto.ps_carbs_short', { defaultValue: 'Węgle' })}</span>
                 <span className="text-base font-black text-emerald-700 dark:text-emerald-300 leading-tight block">{Math.round(totalCarbs * 10) / 10}g</span>
                 <span className="text-[9px] font-mono font-bold text-emerald-600/80 dark:text-emerald-400/80">{totalWW} WW</span>
               </div>
               <div className="bg-blue-500/10 dark:bg-blue-500/15 border-0 p-2.5 rounded-2xl text-center">
-                <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">Białko</span>
+                <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">{t('auto.ps_protein_short', { defaultValue: 'Białko' })}</span>
                 <span className="text-base font-black text-blue-700 dark:text-blue-300 leading-tight block">{Math.round(totalProtein * 10) / 10}g</span>
                 <span className="text-[9px] font-mono font-bold text-blue-500">{(totalProtein * 4).toFixed(0)} kcal</span>
               </div>
               <div className="bg-amber-500/10 dark:bg-amber-500/15 border-0 p-2.5 rounded-2xl text-center">
-                <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">Tłuszcz</span>
+                <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">{t('auto.ps_fat_short', { defaultValue: 'Tłuszcz' })}</span>
                 <span className="text-base font-black text-amber-700 dark:text-amber-300 leading-tight block">{Math.round(totalFat * 10) / 10}g</span>
                 <span className="text-[9px] font-mono font-bold text-amber-600/80 dark:text-amber-400/80">{totalWBT} WBT</span>
               </div>
               <div className="bg-purple-500/10 dark:bg-purple-500/15 border-0 p-2.5 rounded-2xl text-center">
-                <span className="text-[9px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider block">Energia</span>
+                <span className="text-[9px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider block">{t('auto.aim_energy', { defaultValue: 'Energia' })}</span>
                 <span className="text-base font-black text-purple-700 dark:text-purple-300 leading-tight block">{totalKcal}</span>
                 <span className="text-[9px] font-mono font-bold text-purple-500">IG: {weightedGI}</span>
               </div>
@@ -336,7 +336,7 @@ export default function AiMealVerificationModal({
                       </span>
                       <span className="text-[10px] opacity-85">
                         {nutriMatch.count} {t('camera.glikosense_logs_count', { defaultValue: 'zapisanych posiłków' })}
-                        {nutriMatch.avgMaxBg ? ` • śr. szczyt ~${Math.round(nutriMatch.avgMaxBg)} mg/dL` : ''}
+                        {nutriMatch.avgMaxBg ? t('auto.rest_nutri_peak', { bg: Math.round(nutriMatch.avgMaxBg), defaultValue: ` • śr. szczyt ~${Math.round(nutriMatch.avgMaxBg)} mg/dL` }) : ''}
                       </span>
                     </div>
                   </div>

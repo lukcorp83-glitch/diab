@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { VolumeX, AlertTriangle, TrendingUp, X } from 'lucide-react';
 import { stopAllAudio } from '../lib/audioUtils';
@@ -12,6 +13,7 @@ interface AlarmEventDetail {
 }
 
 export function GlucoseAlarmModal() {
+  const { t } = useTranslation();
   const [alarmData, setAlarmData] = useState<AlarmEventDetail | null>(null);
 
   useEffect(() => {
@@ -96,11 +98,11 @@ export function GlucoseAlarmModal() {
           <p className="text-xs font-semibold text-white/90 leading-snug">
             {isLow
               ? (isChildMode
-                  ? 'Niski cukier! Natychmiast powiedz rodzicowi, opiekunowi lub nauczycielowi!'
-                  : 'Wykryto spadek glikemii! Zjedz natychmiast węglowodany proste (np. sok, glukozę).')
+                  ? t('auto.alm_low_child', { defaultValue: 'Niski odczyt! Natychmiast powiedz rodzicowi, opiekunowi lub nauczycielowi!' })
+                  : t('auto.alm_low_adult', { defaultValue: 'Odczyt poniżej ustawionego progu! Zgodnie ze swoim planem sprawdź wynik i reaguj.' }))
               : (isChildMode
-                  ? 'Wysoki cukier! Pokaż ten odczyt rodzicom lub opiekunowi.'
-                  : 'Glikemia przekroczyła cel! Sprawdź poziom insuliny i miejsce wkłucia.')}
+                  ? t('auto.alm_high_child', { defaultValue: 'Wysoki odczyt! Pokaż ten wynik rodzicom lub opiekunowi.' })
+                  : t('auto.alm_high_adult', { defaultValue: 'Odczyt przekroczył ustawiony cel! Sprawdź stan sprzętu i ostatnie wpisy.' }))}
           </p>
 
           <button
@@ -108,7 +110,7 @@ export function GlucoseAlarmModal() {
             className="w-full py-3.5 px-4 rounded-2xl bg-white text-slate-900 font-black text-sm uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer"
           >
             <VolumeX size={20} className="text-rose-600 shrink-0" />
-            <span>🔕 WYCISZ ALARM ({isLow ? '15 MIN' : '30 MIN'})</span>
+            <span>{t('auto.alm_mute', { defaultValue: '🔕 WYCISZ ALARM' })} ({isLow ? '15 MIN' : '30 MIN'})</span>
           </button>
         </div>
       </motion.div>
