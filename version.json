@@ -1,10 +1,10 @@
 {
-    "version": "7.0.19",
+    "version": "7.0.20",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.19-beta_OTA.apk",
-    "buildNumber": 204,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.20-beta_OTA.apk",
+    "buildNumber": 205,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.19 (Beta): Naprawiono eksport, przywracanie w chmurze oraz pobieranie/wgrywanie plików JSON modeli GlikoSense Ultra i 3.0 (surowe artefakty IndexedDB + Blob). Dodano warstwowy Replay Buffer (36 okien) chroniący przed zapominaniem dobrych nocy, ograniczono splajn Catmull-Rom i nałożono ogranicznik fizjologiczny po korekcie avgBias, poprawiono nakładanie etykiety TERAZ na osi X, dodano kafelek «Błąd na nowych danych (+1h)», uzupełnianie do 6h punktów wstecznych WST., status «Aktywna adaptacja Ultra» po 100% oraz odświeżono karty Trafność, Kierunek za 2h i Nocna Ochrona pod styl 2.1.",
-    "whatsNewEn": "Release 7.0.19 (Beta): Fixed cloud backup/restore and JSON export/import for GlikoSense Ultra and 3.0 models (raw IndexedDB artifacts + Blob download). Added a stratified Replay Buffer (36 windows) to prevent catastrophic forgetting, clamped Catmull-Rom spline overshoot with post-avgBias physics guardrails, fixed TERAZ X-axis label overlap, added the «Unseen data error (+1h)» metric, 6h hindsight backfill (WST.) isolated from live stats, «Ultra Active Adaptation» bar status at 100%, and restyled Accuracy, 2h Direction, and Night Protect cards to the 2.1 design.",
-    "otaRevision": 364
+    "whatsNew": "Wydanie 7.0.20 (Beta): Pełna lokalizacja PL/EN interfejsu (ponad 330 nowych par kluczy w Profile, Parowaniu, Bazie Żywności, Talerzu, Historii, Statystykach, AGP, Osiągnięciach, GlikoQuiz, JetLag, GlikoGarden, Widżetach, UpdateModal, NotificationCenter i innych) oraz neutralne sformułowania w GlucoseAlarmModal. W Talerzu dodano przełącznik «Gotowe / Własne» z automatycznym wykrywaniem dań AI, restauracyjnych i zapisanych zestawów, naprawiono przeliczanie makroskładników na 100g w saveMealSet oraz odświeżanie listy savedMeals. Poprawiono też układ karty wpływu leków AI w Profilu na pełną szerokość karty. Dodatkowo GlikoSense Nutri otrzymał 30-dniowe podsumowanie wzorców ze wszystkich posiłków.",
+    "whatsNewEn": "Release 7.0.20 (Beta): Complete PL/EN UI localization (330+ new translation key pairs across Profile, Pairing, Food Database, Plate, History, Statistics, AGP, Achievements, GlikoQuiz, JetLag, GlikoGarden, Widgets, UpdateModal, NotificationCenter and more) with neutral wording in GlucoseAlarmModal. Added the «Ready / Custom» switcher in MealComposer with automatic detection for AI camera, restaurant and saved meals, fixed per-100g macro weighting in saveMealSet and savedMeals cache invalidation. Fixed the medication AI impact card in Profile to span the full card width. GlikoSense Nutri also gained a 30-day summary of patterns across all meals.",
+    "otaRevision": 365
 }

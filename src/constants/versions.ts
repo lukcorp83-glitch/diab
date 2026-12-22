@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.19';
+export const CURRENT_VERSION = '7.0.20';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.20",
+    date: "2026-12-22",
+    title: "Pełna Lokalizacja PL/EN, Talerz Gotowe/Własne, Zestawy i Karta Leków AI",
+    changes: [
+      "Przetłumaczono ponad 330 par kluczy PL/EN w całej aplikacji (Profil, Parowanie, Baza Żywności, Talerz, Historia, Statystyki, AGP, Osiągnięcia, GlikoQuiz, JetLag, GlikoGarden, Widżety, UpdateModal, NotificationCenter i inne) oraz ujednolicono neutralne komunikaty w GlucoseAlarmModal",
+      "W Talerzu dodano przełącznik «Gotowe / Własne» z automatycznym wykrywaniem posiłków z aparatu AI, menu restauracji i zapisanych zestawów (obróbka termiczna widoczna tylko dla «Własne»)",
+      "Naprawiono przeliczanie makroskładników i ważonego IG na 100g w saveMealSet oraz dodano natychmiastowe odświeżanie listy savedMeals po zapisie",
+      "Poprawiono układ karty analizy AI leków w Profilu na pełną szerokość karty z wyrównaną plakietką wpływu i czytelniejszym tekstem",
+      "Dodano 30-dniowe podsumowanie wzorców ze wszystkich posiłków w GlikoSense Nutri"
+    ]
+  },
+  {
     version: "7.0.19",
     date: "2026-12-22",
     title: "Naprawiona Chmura i JSON Modeli, Replay Buffer, Błąd (+1h) i Styl 2.1",
@@ -65,22 +77,24 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Naprawiono zapis czasu ostatniego treningu per silnik (storage_update), dzięki czemu sesje Ultra działają niezależnie",
       "Dodano obsługę notatek (note) i typu insulin_change w Historii, rozróżniono wymiany wkłucia i zbiorniczka w Strumieniu Dnia oraz dodano usuwanie notatek i treningów z poziomu Strumienia Dnia",
       "Dodano przycisk zamykania (X) w dymku crosshair na wykresie glikemii"
-    ]
-  },
-  {
-    version: "7.0.15",
-    date: "2026-12-21",
-    title: "Pełne Uruchomienie GlikoSense Ultra oraz Szybkie Uzupełnianie Apteczki",
-    changes: [
-      "Naprawiono ładowanie i lokalne douczanie GlikoSense Ultra w TensorFlow.js dzięki warstwom CausalConv1D i GruResetAfter (pełna zgodność z oryginalnymi wagami modelu oraz zapisem do indexeddb://glikosense-ultra-v2)",
-      "Dodano w apteczce szybkie uzupełnianie stanu jednym kliknięciem (+10 Wkłuć, +10 Sensorów, +10 Zbiorniczków) z możliwością wpisania dowolnej liczby sztuk oraz przyciskami +5, +10 i +… na każdej karcie",
-      "Połączono ręczne i szybkie dodawanie zapasów z aktualnym stanem w apteczce, eliminując tworzenie duplikatów"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.20",
+    date: "2026-12-22",
+    title: "Pełna Lokalizacja PL/EN, Talerz Gotowe/Własne, Zestawy i Karta Leków AI",
+    changes: [
+      "Przetłumaczono ponad 330 par kluczy PL/EN w całej aplikacji (Profil, Parowanie, Baza Żywności, Talerz, Historia, Statystyki, AGP, Osiągnięcia, GlikoQuiz, JetLag, GlikoGarden, Widżety, UpdateModal, NotificationCenter i inne) oraz ujednolicono neutralne komunikaty w GlucoseAlarmModal",
+      "W Talerzu dodano przełącznik «Gotowe / Własne» z automatycznym wykrywaniem posiłków z aparatu AI, menu restauracji i zapisanych zestawów (obróbka termiczna widoczna tylko dla «Własne»)",
+      "Naprawiono przeliczanie makroskładników i ważonego IG na 100g w saveMealSet oraz dodano natychmiastowe odświeżanie listy savedMeals po zapisie",
+      "Poprawiono układ karty analizy AI leków w Profilu na pełną szerokość karty z wyrównaną plakietką wpływu i czytelniejszym tekstem",
+      "Dodano 30-dniowe podsumowanie wzorców ze wszystkich posiłków w GlikoSense Nutri"
+    ]
+  },
+  {
     version: "7.0.19",
     date: "2026-12-22",
     title: "Naprawiona Chmura i JSON Modeli, Replay Buffer, Błąd (+1h) i Styl 2.1",
@@ -125,16 +139,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Naprawiono zapis czasu ostatniego treningu per silnik (storage_update), dzięki czemu sesje Ultra działają niezależnie",
       "Dodano obsługę notatek (note) i typu insulin_change w Historii, rozróżniono wymiany wkłucia i zbiorniczka w Strumieniu Dnia oraz dodano usuwanie notatek i treningów z poziomu Strumienia Dnia",
       "Dodano przycisk zamykania (X) w dymku crosshair na wykresie glikemii"
-    ]
-  },
-  {
-    version: "7.0.15",
-    date: "2026-12-21",
-    title: "Pełne Uruchomienie GlikoSense Ultra oraz Szybkie Uzupełnianie Apteczki",
-    changes: [
-      "Naprawiono ładowanie i lokalne douczanie GlikoSense Ultra w TensorFlow.js dzięki warstwom CausalConv1D i GruResetAfter (pełna zgodność z oryginalnymi wagami modelu oraz zapisem do indexeddb://glikosense-ultra-v2)",
-      "Dodano w apteczce szybkie uzupełnianie stanu jednym kliknięciem (+10 Wkłuć, +10 Sensorów, +10 Zbiorniczków) z możliwością wpisania dowolnej liczby sztuk oraz przyciskami +5, +10 i +… na każdej karcie",
-      "Połączono ręczne i szybkie dodawanie zapasów z aktualnym stanem w apteczce, eliminując tworzenie duplikatów"
     ]
   }
 ];
