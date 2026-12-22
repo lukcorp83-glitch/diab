@@ -1229,9 +1229,11 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
 
     if (shouldTrain && trainingDataset.length > 0) {
         const outputScale = isUltra ? 200 : 400;
-        const evalHoldout = mode === 'full' && (isModelLoaded || isUltra) && trainingDataset.length >= 25
-          ? trainingDataset.slice(-Math.max(5, Math.floor(trainingDataset.length * 0.2)))
-          : null;
+        const holdoutCount = mode === 'full' && (isModelLoaded || isUltra) && trainingDataset.length >= 25
+          ? Math.max(5, Math.floor(trainingDataset.length * 0.2))
+          : 0;
+        const evalHoldout = holdoutCount > 0 ? trainingDataset.slice(-holdoutCount) : null;
+        const fitDataset = holdoutCount > 0 ? trainingDataset.slice(0, trainingDataset.length - holdoutCount) : trainingDataset;
         const measureHoldoutMae = (): number | null => {
           if (!evalHoldout) return null;
           let mae: number | null = null;
@@ -1249,8 +1251,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         };
 
         const prevHoldoutMae = measureHoldoutMae();
-        const inputsTensor = tf.tensor3d(trainingDataset.map(d => d.inputs), [trainingDataset.length, sequenceLength, featureDim]);
-        const outputTensor = tf.tensor2d(trainingDataset.map(d => d.output));
+        const inputsTensor = tf.tensor3d(fitDataset.map(d => d.inputs), [fitDataset.length, sequenceLength, featureDim]);
+        const outputTensor = tf.tensor2d(fitDataset.map(d => d.output));
         try {
             const ultraEpochs = 1;
             const trainEpochs = isUltra ? ultraEpochs : (mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8));
@@ -1282,7 +1284,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         self.postMessage({ type: 'storage_update', key: 'glikosense_last_train_time', value: Date.now().toString() });
         if (mode === 'full') {
           const nextHoldoutMae = measureHoldoutMae();
-          const shouldSaveWeights = prevHoldoutMae === null || nextHoldoutMae === null || nextHoldoutMae <= prevHoldoutMae * 1.05;
+          const shouldSaveWeights = prevHoldoutMae === null || nextHoldoutMae === null || nextHoldoutMae <= prevHoldoutMae;
           if (shouldSaveWeights) {
             try { await model.save(dbModelPath); } catch(err) {}
           }
@@ -1790,11 +1792,11 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             insights.push(i18n.t('raw.utknal', { bolus: totalRecentBolus, defaultValue: `🚨 UWAGA! Cukier utknął wysoko i nie idzie w dół nawet przy podanych ${totalRecentBolus}j insuliny od 4 godzin. Istnieje powód by zerknąć na miejsce wkłucia, mogła wygiąć się kaniula!` }));
         }
     } else if (isTcnOrUltra && avgBias > 28 && totalRecentBolus > 1.0 && latestBg > 160) {
-        // GlikoSense 4.1 / Ultra Positive Bias Drift insight
+        // GlikoSense Ultra Positive Bias Drift insight
         const isEn = i18n.language && i18n.language.startsWith('en');
         insights.push(isEn 
-            ? `🚨 GlikoSense 4.1 detected persistent insulin resistance (+${Math.round(avgBias)} mg/dL above forecast). Check infusion set or cannula for potential site fatigue.`
-            : `🚨 GlikoSense 4.1 wykrył utrzymujący się opór na insulinę (+${Math.round(avgBias)} mg/dL powyżej prognozy). Sprawdź wkłucie lub kaniulę pod kątem zmęczenia miejsca.`);
+            ? `🚨 GlikoSense Ultra noted sustained readings above forecast (+${Math.round(avgBias)} mg/dL). Review recent entries and check infusion set status.`
+            : `🚨 GlikoSense Ultra odnotowało utrzymujące się odczyty powyżej prognozy (+${Math.round(avgBias)} mg/dL). Przejrzyj ostatnie wpisy i sprawdź stan sprzętu / wkłucia.`);
     }
 
     if (currentIob > 3 && latestBg < 110 && lastTrendNum < -5 && currentCob < 10) {
