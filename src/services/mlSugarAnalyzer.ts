@@ -310,7 +310,8 @@ export const MLAnalyzer = {
           
           if (payload.predictedNextHour) {
             try {
-              PredictionAccuracyTracker.recordPrediction(payload.predictedNextHour, Date.now() + 60 * 60 * 1000, payload.engineMode);
+              const anchorTs = Number(payload.predictionCurve?.[0]?.timestamp) || Date.now();
+              PredictionAccuracyTracker.recordPrediction(payload.predictedNextHour, anchorTs + 60 * 60 * 1000, payload.engineMode);
             } catch(e) {}
           }
           if (payload.engineMode === 'v5_ultra' && payload.engineStatus === 'ready_ultra' && payload.didTrain) {

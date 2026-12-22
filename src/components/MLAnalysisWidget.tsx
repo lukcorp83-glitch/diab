@@ -995,6 +995,27 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
        ? (parseInt(localStorage.getItem('glikosense_ultra_sessions') || '0', 10) || 0)
        : 0;
      const learnPct = isCalibrating ? calPct : Math.min(100, 60 + sessions * 5);
+     const isFullyAdapted = !isCalibrating && learnPct >= 100;
+     const isEn = Boolean(i18n.language?.startsWith('en'));
+     const lastTrainLabel = (() => {
+       try {
+         const ts = parseInt(
+           localStorage.getItem('glikosense_last_train_time_v5_ultra') ||
+           localStorage.getItem('glikosense_last_train_time') ||
+           '0',
+           10
+         );
+         if (!ts || !Number.isFinite(ts)) return isEn ? 'Active' : 'Aktywna';
+         const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+         if (mins < 60) return isEn ? `${mins} min ago` : `${mins} min temu`;
+         const hours = Math.floor(mins / 60);
+         if (hours < 24) return isEn ? `${hours}h ago` : `${hours}h temu`;
+         const days = Math.floor(hours / 24);
+         return isEn ? `${days}d ago` : `${days}d temu`;
+       } catch {
+         return isEn ? 'Active' : 'Aktywna';
+       }
+     })();
 
      return (
        <div className="mt-2.5 px-3.5 py-2.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/40">
@@ -1002,7 +1023,9 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
            <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
              {isCalibrating
                ? t('ml.ultra_calibrating_label', { defaultValue: 'Poziom kalibracji Ultra' })
-               : t('ml.ultra_learned_label', { defaultValue: 'Poziom wyuczenia Ultra' })}
+               : isFullyAdapted
+                 ? t('ml.ultra_active_adaptation', { defaultValue: 'Aktywna adaptacja Ultra' })
+                 : t('ml.ultra_learned_label', { defaultValue: 'Poziom wyuczenia Ultra' })}
            </span>
            <span className={cn(
              "text-[10px] font-black tabular-nums",
@@ -1010,11 +1033,13 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
            )}>
              {isCalibrating
                ? `${Math.min(cgmCount, 300)} / 300 (${calPct}%)`
-               : `${learnPct}% • ${sessions} ${
-                   i18n.language?.startsWith('en')
-                     ? (sessions === 1 ? 'session' : 'sessions')
-                     : pluralize(sessions, 'sesja', 'sesje', 'sesji')
-                 }`}
+               : isFullyAdapted
+                 ? `${t('ml.ultra_last_train', { defaultValue: 'Trening' })}: ${lastTrainLabel}`
+                 : `${learnPct}% • ${sessions} ${
+                     isEn
+                       ? (sessions === 1 ? 'session' : 'sessions')
+                       : pluralize(sessions, 'sesja', 'sesje', 'sesji')
+                   }`}
            </span>
          </div>
          <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-700/70 overflow-hidden">
@@ -1026,6 +1051,14 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
              style={{ width: `${learnPct}%` }}
            />
          </div>
+         {isFullyAdapted && (
+           <p className="mt-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+             {t('ml.ultra_active_meta', {
+               count: cgmCount,
+               defaultValue: `Baza CGM: ${cgmCount} odczytów • bufor pamięci aktywny`
+             })}
+           </p>
+         )}
        </div>
      );
    })()}

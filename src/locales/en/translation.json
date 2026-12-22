@@ -3298,6 +3298,9 @@
     "device_may_be_slow": "May run slower on this phone",
     "ultra_calibrating_label": "Ultra Calibration Progress",
     "ultra_learned_label": "Ultra Personalization Level",
+    "ultra_active_adaptation": "Ultra Active Adaptation",
+    "ultra_last_train": "Last train",
+    "ultra_active_meta": "CGM base: {{count}} readings • replay buffer active",
     "sessions_short": "sessions"
   }
 }

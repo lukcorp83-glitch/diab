@@ -3298,6 +3298,9 @@
     "device_may_be_slow": "Na tym telefonie może działać wolniej",
     "ultra_calibrating_label": "Poziom kalibracji Ultra",
     "ultra_learned_label": "Poziom wyuczenia Ultra",
+    "ultra_active_adaptation": "Aktywna adaptacja Ultra",
+    "ultra_last_train": "Trening",
+    "ultra_active_meta": "Baza CGM: {{count}} odczytów • bufor pamięci aktywny",
     "sessions_short": "sesji"
   }
 }
