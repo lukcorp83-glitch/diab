@@ -545,30 +545,10 @@ const saveInventoryItem = async () => {
  </span>
  ))}
  </div>
- {med.aiData && (
- <div className="mt-3 bg-white/75 dark:bg-slate-900/65 p-2.5 rounded-2xl border-0 shadow-xs">
- <div className="flex items-center gap-1.5 mb-1.5">
- <Sparkles size={12} className="text-teal-500" />
- <span className="text-[10px] font-black text-slate-700 dark:text-slate-300">
- {med.aiData.activeIngredient}
- </span>
- </div>
- <p className="text-[9px] text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
- <strong className={med.aiData.sugarImpact === 'lowers' ? 'text-blue-500 uppercase' : med.aiData.sugarImpact === 'raises' ? 'text-rose-500 uppercase' : 'text-slate-500 uppercase'}>
- {med.aiData.sugarImpact === 'lowers' ? t('auto.obniza_cukier', { defaultValue: 'OBNIŻA CUKIER' }) : med.aiData.sugarImpact === 'raises' ? t('auto.podnosi_cukier', { defaultValue: 'PODNOSI CUKIER' }) : t('auto.neutralny', { defaultValue: 'NEUTRALNY' })}
- </strong>
- {' • '}{med.aiData.interactions}
- </p>
- <p className="text-[8.5px] text-slate-400 dark:text-slate-500 italic pt-1 border-t border-slate-200/40 dark:border-slate-800/40 flex items-center gap-1">
- <Info size={10} className="shrink-0 text-teal-500" />
- <span>{t('medication_ai_disclaimer', { defaultValue: 'Informacja edukacyjna: Skonsultuj się z lekarzem lub farmaceutą.' })}</span>
- </p>
- </div>
- )}
  </div>
  </div>
 
- <div className="flex flex-col items-end gap-2">
+ <div className="flex flex-col items-end gap-2 shrink-0">
  <button
  onClick={async () => {
  const updates = { active: !med.active };
@@ -604,6 +584,44 @@ const saveInventoryItem = async () => {
  </button>
  </div>
  </div>
+
+ {med.aiData && (
+   <div className="mt-3 w-full bg-white/85 dark:bg-slate-900/70 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 shadow-xs space-y-2 relative z-10 text-left">
+     <div className="flex items-center justify-between gap-2 flex-wrap">
+       <div className="flex items-center gap-1.5 min-w-0">
+         <Sparkles size={13} className="text-teal-500 shrink-0" />
+         <span className="text-[11px] font-black text-slate-800 dark:text-slate-100 truncate">
+           {med.aiData.activeIngredient}
+         </span>
+       </div>
+       <span
+         className={cn(
+           "text-[8.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0",
+           med.aiData.sugarImpact === 'lowers'
+             ? 'bg-blue-500/12 text-blue-600 dark:text-blue-400'
+             : med.aiData.sugarImpact === 'raises'
+             ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+             : 'bg-slate-500/12 text-slate-600 dark:text-slate-300'
+         )}
+       >
+         {med.aiData.sugarImpact === 'lowers'
+           ? t('auto.obniza_cukier', { defaultValue: 'OBNIŻA CUKIER' })
+           : med.aiData.sugarImpact === 'raises'
+           ? t('auto.podnosi_cukier', { defaultValue: 'PODNOSI CUKIER' })
+           : t('auto.neutralny', { defaultValue: 'NEUTRALNY' })}
+       </span>
+     </div>
+     {med.aiData.interactions && (
+       <p className="text-[10.5px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+         {med.aiData.interactions}
+       </p>
+     )}
+     <p className="text-[9px] text-slate-400 dark:text-slate-500 italic pt-1.5 border-t border-slate-200/50 dark:border-slate-800/60 flex items-center gap-1.5">
+       <Info size={11} className="shrink-0 text-teal-500" />
+       <span>{t('medication_ai_disclaimer', { defaultValue: 'Informacja edukacyjna: Skonsultuj się z lekarzem lub farmaceutą.' })}</span>
+     </p>
+   </div>
+ )}
 
       {/* Wskaźnik zapasu tabletek i szacunkowy czas wyczerpania */}
       {(() => {
