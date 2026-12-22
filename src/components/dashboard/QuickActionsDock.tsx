@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Activity,
@@ -203,6 +204,7 @@ export default function QuickActionsDock({
   setTab,
   onOpenGlucoseModal,
 }: QuickActionsDockProps) {
+  const { t } = useTranslation();
   const [slots, setSlots] = useState<(QuickActionId | null)[]>(() => loadSavedSlots(isInsulinMode));
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -445,7 +447,7 @@ export default function QuickActionsDock({
                 {def.renderIcon()}
               </span>
               <span className="text-[11px] font-black dark:text-slate-200 tracking-tight truncate max-w-full">
-                {def.label}
+                {t(`auto.qa_${def.id}_label`, { defaultValue: def.label })}
               </span>
             </>
           ) : (
@@ -454,7 +456,7 @@ export default function QuickActionsDock({
                 <Plus size={18} />
               </span>
               <span className="text-[10.5px] font-bold text-slate-400 dark:text-slate-500 tracking-tight truncate max-w-full">
-                Dodaj
+                {t('auto.qa_add', { defaultValue: 'Dodaj' })}
               </span>
             </>
           )}
@@ -464,7 +466,7 @@ export default function QuickActionsDock({
           <button
             type="button"
             onClick={(e) => handleClearSlot(idx, e)}
-            aria-label={`Usuń ${def.label}`}
+            aria-label={t('auto.qa_remove_aria', { label: t(`auto.qa_${def.id}_label`, { defaultValue: def.label }), defaultValue: `Usuń ${def.label}` })}
             className="absolute -top-1 -right-0.5 w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-sm cursor-pointer active:scale-90 transition-transform z-10"
           >
             <X size={11} strokeWidth={3} />
@@ -495,8 +497,8 @@ export default function QuickActionsDock({
                 <GripHorizontal size={14} className="text-accent-500 shrink-0" />
                 <span className="text-[10.5px] font-bold text-accent-700 dark:text-accent-300 truncate">
                   {selectedSwapIdx !== null
-                    ? 'Dotknij drugie miejsce, aby zamienić'
-                    : 'Dotknij dwie ikony, aby zmienić kolejność'}
+                    ? t('auto.qa_swap_pick_second', { defaultValue: 'Dotknij drugie miejsce, aby zamienić' })
+                    : t('auto.qa_swap_pick_two', { defaultValue: 'Dotknij dwie ikony, aby zmienić kolejność' })}
                 </span>
               </div>
               <button
@@ -509,7 +511,7 @@ export default function QuickActionsDock({
                 className="px-2.5 py-1 rounded-xl bg-accent-500 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shrink-0 cursor-pointer active:scale-95"
               >
                 <Check size={12} />
-                Gotowe
+                {t('auto.qa_done', { defaultValue: 'Gotowe' })}
               </button>
             </div>
           </motion.div>
@@ -548,7 +550,7 @@ export default function QuickActionsDock({
           }}
           className="px-3 py-1 rounded-full bg-slate-200/60 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
         >
-          <span>{isExpanded ? 'Zwiń' : 'Więcej skrótów'}</span>
+          <span>{isExpanded ? t('auto.qa_collapse', { defaultValue: 'Zwiń' }) : t('auto.qa_more_shortcuts', { defaultValue: 'Więcej skrótów' })}</span>
           <ChevronDown
             size={12}
             className={cn('transition-transform duration-200', isExpanded && 'rotate-180')}
@@ -566,7 +568,7 @@ export default function QuickActionsDock({
             className="px-3 py-1 rounded-full bg-accent-500/12 hover:bg-accent-500/20 text-[10px] font-black uppercase tracking-wider text-accent-600 dark:text-accent-400 flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
           >
             <Edit3 size={11} />
-            <span>Edytuj</span>
+            <span>{t('auto.qa_edit', { defaultValue: 'Edytuj' })}</span>
           </button>
         )}
       </div>
@@ -584,10 +586,10 @@ export default function QuickActionsDock({
         <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
           <div>
             <span className="text-[10px] font-black uppercase tracking-widest text-accent-500 block">
-              Personalizacja pulpitu
+              {t('auto.qa_personalize', { defaultValue: 'Personalizacja pulpitu' })}
             </span>
             <h4 className="text-lg font-black dark:text-white leading-tight mt-0.5">
-              Wybierz skrót do dodania
+              {t('auto.qa_pick_shortcut', { defaultValue: 'Wybierz skrót do dodania' })}
             </h4>
           </div>
           <button
@@ -602,7 +604,7 @@ export default function QuickActionsDock({
         <div className="grid grid-cols-1 gap-2">
           {unpinnedCatalog.length === 0 ? (
             <div className="p-5 text-center rounded-2xl bg-slate-100/70 dark:bg-white/[0.04] text-xs font-bold text-slate-500 dark:text-slate-400">
-              Wszystkie dostępne skróty są już przypięte na pulpicie.
+              {t('auto.qa_all_pinned', { defaultValue: 'Wszystkie dostępne skróty są już przypięte na pulpicie.' })}
             </div>
           ) : (
             unpinnedCatalog.map((item) => (
@@ -618,15 +620,15 @@ export default function QuickActionsDock({
                   </span>
                   <div className="min-w-0">
                     <span className="text-xs font-black dark:text-white block truncate">
-                      {item.label}
+                      {t(`auto.qa_${item.id}_label`, { defaultValue: item.label })}
                     </span>
                     <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block truncate">
-                      {item.description}
+                      {t(`auto.qa_${item.id}_desc`, { defaultValue: item.description })}
                     </span>
                   </div>
                 </div>
                 <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-xl shrink-0 bg-accent-500/15 text-accent-600 dark:text-accent-400">
-                  Dodaj
+                  {t('auto.qa_add', { defaultValue: 'Dodaj' })}
                 </span>
               </button>
             ))

@@ -390,7 +390,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
     return (
       <div className="w-full flex items-center justify-between bg-slate-50/60 dark:bg-slate-800/40 p-2.5 rounded-xl /60">
         <div className="flex flex-col text-[9.5px] font-bold text-slate-400">
-          <span>Krzywa poposiłkowa</span>
+          <span>{t('auto.nutri_postmeal_curve', { defaultValue: 'Krzywa poposiłkowa' })}</span>
           <span className="text-[8px] text-slate-500 dark:text-slate-400">0h ➔ 3h</span>
         </div>
         <div className="flex-1 max-w-[240px] px-2 flex justify-end">
@@ -728,7 +728,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
                     <button
                       onClick={() => handleAddMealToPlate(meal)}
                       className="p-1.5 rounded-xl bg-slate-100 hover:bg-emerald-500 hover:text-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all cursor-pointer inline-flex items-center justify-center shadow-xs"
-                      title="Wrzuć na Talerz"
+                      title={t('auto.nutri_add_to_plate', { defaultValue: 'Wrzuć na Talerz' })}
                     >
                       <Plus size={14} />
                     </button>
@@ -1005,12 +1005,12 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
               }}
               className="bg-transparent text-slate-900 dark:text-white text-[10px] font-bold focus:outline-none cursor-pointer"
             >
-              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="date_desc">📅 Najnowsze</option>
-              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="date_asc">📅 Najstarsze</option>
-              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="tolerance_desc">💚 Stabilność</option>
-              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="count_desc">🔥 Najczęstsze</option>
-              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="maxBg_desc">📈 Najwyższy szczyt</option>
-              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="name_asc">🔤 Nazwa A-Z</option>
+              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="date_desc">📅 {t('auto.nutri_sort_newest', { defaultValue: 'Najnowsze' })}</option>
+              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="date_asc">📅 {t('auto.nutri_sort_oldest', { defaultValue: 'Najstarsze' })}</option>
+              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="tolerance_desc">💚 {t('auto.nutri_col_stability', { defaultValue: 'Stabilność' })}</option>
+              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="count_desc">🔥 {t('auto.nutri_sort_most_frequent', { defaultValue: 'Najczęstsze' })}</option>
+              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="maxBg_desc">📈 {t('auto.nutri_sort_highest_peak', { defaultValue: 'Najwyższy szczyt' })}</option>
+              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="name_asc">🔤 {t('auto.nutri_sort_name_az', { defaultValue: 'Nazwa A-Z' })}</option>
             </select>
           </div>
 
@@ -1026,7 +1026,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
                   ? "bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs"
                   : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
               )}
-              title="Karty"
+              title={t('auto.nutri_view_cards', { defaultValue: 'Karty' })}
             >
               <LayoutGrid size={13} />
             </button>
@@ -1041,7 +1041,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
                   ? "bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs"
                   : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
               )}
-              title="Tabela"
+              title={t('auto.nutri_view_table', { defaultValue: 'Tabela' })}
             >
               <TableIcon size={13} />
             </button>
@@ -1060,7 +1060,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
               </h3>
             </div>
             <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-              {filteredGolden.length} dań
+              {t('auto.nutri_meals_count', { count: filteredGolden.length, defaultValue: `${filteredGolden.length} dań` })}
             </span>
           </div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400 px-1 -mt-1">
@@ -1069,7 +1069,9 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
           {filteredGolden.length === 0 ? (
             <div className="p-7 rounded-3xl bg-slate-100/50 dark:bg-slate-900/50 border border-dashed border-slate-300 dark:border-slate-800 text-center text-xs font-semibold text-slate-400">
-              {searchQuery ? "Brak złotych posiłków pasujących do wyszukiwania." : "Zbieram pierwsze logi posiłków z nazwami..."}
+              {searchQuery
+                ? t('auto.nutri_no_golden_match', { defaultValue: 'Brak złotych posiłków pasujących do wyszukiwania.' })
+                : t('auto.nutri_collecting_meals', { defaultValue: 'Zbieram pierwsze logi posiłków z nazwami...' })}
             </div>
           ) : (
             <>
@@ -1090,9 +1092,14 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
                   className="w-full py-2.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-black transition-all flex items-center justify-center gap-1.5 border border-emerald-500/20 cursor-pointer"
                 >
                   {showAllGolden ? (
-                    <>Zwiń listę <ChevronUp size={14} /></>
+                    <>{t('auto.nutri_collapse_list', { defaultValue: 'Zwiń listę' })} <ChevronUp size={14} /></>
                   ) : (
-                    <>Pokaż pozostałe {getPluralForm(filteredGolden.length - 6, 'złoty posiłek', 'złote posiłki', 'złotych posiłków')} <ChevronDown size={14} /></>
+                    <>
+                      {isEn
+                        ? t('auto.nutri_show_more', { count: filteredGolden.length - 6, defaultValue: `Show ${filteredGolden.length - 6} more` })
+                        : `Pokaż pozostałe ${getPluralForm(filteredGolden.length - 6, 'złoty posiłek', 'złote posiłki', 'złotych posiłków')}`}{' '}
+                      <ChevronDown size={14} />
+                    </>
                   )}
                 </button>
               )}
@@ -1112,7 +1119,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
               </h3>
             </div>
             <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
-              {filteredTricky.length} dań
+              {t('auto.nutri_meals_count', { count: filteredTricky.length, defaultValue: `${filteredTricky.length} dań` })}
             </span>
           </div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400 px-1 -mt-1">
@@ -1121,7 +1128,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
           {filteredTricky.length === 0 ? (
             <div className="p-7 rounded-3xl bg-emerald-500/5 border border-emerald-500/20 text-center text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center justify-center gap-2">
-              <CheckCircle2 size={18} /> Brak trudnych posiłków w wybranym filtrze.
+              <CheckCircle2 size={18} /> {t('auto.nutri_no_tricky', { defaultValue: 'Brak trudnych posiłków w wybranym filtrze.' })}
             </div>
           ) : (
             <>
@@ -1142,9 +1149,14 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
                   className="w-full py-2.5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-black transition-all flex items-center justify-center gap-1.5 border border-amber-500/20 cursor-pointer"
                 >
                   {showAllTricky ? (
-                    <>Zwiń listę <ChevronUp size={14} /></>
+                    <>{t('auto.nutri_collapse_list', { defaultValue: 'Zwiń listę' })} <ChevronUp size={14} /></>
                   ) : (
-                    <>Pokaż pozostałe {getPluralForm(filteredTricky.length - 6, 'kapryśny posiłek', 'kapryśne posiłki', 'kapryśnych posiłków')} <ChevronDown size={14} /></>
+                    <>
+                      {isEn
+                        ? t('auto.nutri_show_more', { count: filteredTricky.length - 6, defaultValue: `Show ${filteredTricky.length - 6} more` })
+                        : `Pokaż pozostałe ${getPluralForm(filteredTricky.length - 6, 'kapryśny posiłek', 'kapryśne posiłki', 'kapryśnych posiłków')}`}{' '}
+                      <ChevronDown size={14} />
+                    </>
                   )}
                 </button>
               )}
@@ -1156,9 +1168,9 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
       {allMeals.length === 0 && (
         <div className="p-8 rounded-[2.5rem] bg-slate-100/60 dark:bg-slate-900/60 text-center space-y-2">
           <Utensils size={32} className="mx-auto text-slate-400" />
-          <h4 className="text-base font-black text-slate-900 dark:text-white">Brak zapisanych posiłków z nazwami</h4>
+          <h4 className="text-base font-black text-slate-900 dark:text-white">{t('auto.nutri_empty_title', { defaultValue: 'Brak zapisanych posiłków z nazwami' })}</h4>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Wpisuj nazwy dań lub dodawaj składniki za pomocą Talerza. Silnik automatycznie zbada reakcję glikemiczną dla każdego z nich.
+            {t('auto.nutri_empty_desc', { defaultValue: 'Wpisuj nazwy dań lub dodawaj składniki za pomocą Talerza. Silnik automatycznie zbada reakcję glikemiczną dla każdego z nich.' })}
           </p>
         </div>
       )}

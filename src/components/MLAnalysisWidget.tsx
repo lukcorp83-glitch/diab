@@ -764,16 +764,30 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
             <div className="flex flex-col gap-1.5 flex-1">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
-                  Obserwacja skuteczności bolusów ({autoTunerResult.timeBlock.start} - {autoTunerResult.timeBlock.end})
+                  {t('auto.ml_bolus_observation_title', {
+                    start: autoTunerResult.timeBlock.start,
+                    end: autoTunerResult.timeBlock.end,
+                    defaultValue: `Obserwacja skuteczności bolusów (${autoTunerResult.timeBlock.start} - ${autoTunerResult.timeBlock.end})`
+                  })}
                 </h4>
                 <span className="text-[9px] font-black uppercase text-sky-600 dark:text-sky-400 tracking-wider bg-sky-500/10 px-2 py-0.5 rounded-full shrink-0">
-                  Statystyka
+                  {t('auto.ml_stat_badge', { defaultValue: 'Statystyka' })}
                 </span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
                 {autoTunerResult.reasonType === 'decreased_sensitivity'
-                  ? `W ostatnich 3 dniach bolusy korekcyjne w godzinach ${autoTunerResult.timeBlock.start} - ${autoTunerResult.timeBlock.end} obniżały glikemię średnio o ${100 - autoTunerResult.efficiencyPercent}% słabiej niż model statystyczny. Omów tę obserwację z lekarzem diabetologiem pod kątem ewentualnego dostosowania współczynnika ISF.`
-                  : `W ostatnich 3 dniach bolusy korekcyjne w godzinach ${autoTunerResult.timeBlock.start} - ${autoTunerResult.timeBlock.end} obniżały glikemię silniej niż zwykle (+ ${autoTunerResult.efficiencyPercent - 100}%). Omów tę obserwację z lekarzem diabetologiem.`}
+                  ? t('auto.ml_isf_weaker_note', {
+                      start: autoTunerResult.timeBlock.start,
+                      end: autoTunerResult.timeBlock.end,
+                      pct: 100 - autoTunerResult.efficiencyPercent,
+                      defaultValue: `W ostatnich 3 dniach wpisy w godzinach ${autoTunerResult.timeBlock.start} - ${autoTunerResult.timeBlock.end} pokrywały się ze średnio o ${100 - autoTunerResult.efficiencyPercent}% słabszym spadkiem niż model statystyczny. Możesz przejrzeć ten okres w dzienniku.`
+                    })
+                  : t('auto.ml_isf_stronger_note', {
+                      start: autoTunerResult.timeBlock.start,
+                      end: autoTunerResult.timeBlock.end,
+                      pct: autoTunerResult.efficiencyPercent - 100,
+                      defaultValue: `W ostatnich 3 dniach wpisy w godzinach ${autoTunerResult.timeBlock.start} - ${autoTunerResult.timeBlock.end} pokrywały się z silniejszym spadkiem niż zwykle (+${autoTunerResult.efficiencyPercent - 100}%). Możesz przejrzeć ten okres w dzienniku.`
+                    })}
               </p>
               
               <div className="flex items-center gap-2 mt-2">
@@ -1530,7 +1544,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  ) : (
  <span className="text-xs font-bold text-slate-300">-</span>
  )}
- <span className="text-[7px] font-bold text-slate-400 uppercase">Śr.</span>
+ <span className="text-[7px] font-bold text-slate-400 uppercase">{t('auto.ml_avg_short', { defaultValue: 'Śr.' })}</span>
  </div>
  <div className="flex flex-col items-center justify-center border-l border-slate-100 dark:border-slate-800">
  <span className="text-xs font-black text-indigo-500">{stat.bolus > 0 ? stat.bolus.toFixed(1) : '0'}</span>
@@ -1551,7 +1565,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  >
  <AlertTriangle size={16} className="shrink-0 animate-bounce text-amber-500" />
  <span className="text-[10px] font-bold leading-snug">
- {t('auto.glikosense_stacking_warning', { min: mlResult.stackingAlert.timeAgoMin || 60, defaultValue: `Ostrzeżenie TCN: Nakładanie dawek insuliny (bolus sprzed ${mlResult.stackingAlert.timeAgoMin || 60} min). Zachowaj ostrożność!` })}
+ {t('auto.glikosense_stacking_warning', { min: mlResult.stackingAlert.timeAgoMin || 60, defaultValue: `Uwaga GlikoSense: Nakładanie wpisów insuliny (poprzedni sprzed ${mlResult.stackingAlert.timeAgoMin || 60} min).` })}
  </span>
  </motion.div>
  )}
@@ -1569,7 +1583,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {/* Zmienność glikemii (CV i SD) */}
  <div className="bg-slate-100/80 dark:bg-slate-950/50 p-3 rounded-2xl border-0 flex flex-col items-center justify-center text-center">
  <h4 className={`text-[10px] font-black uppercase tracking-widest mb-1 ${glikosenseAnalysis.cv > 36 ? 'text-rose-500/80' : 'text-emerald-500/80'}`}>
- Zmienność Glikemii (CV)
+ {t('auto.ml_cv_title', { defaultValue: 'Zmienność Glikemii (CV)' })}
  </h4>
  <span className={`text-4xl font-black tracking-tighter ${glikosenseAnalysis.cv > 36 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
  {glikosenseAnalysis.cv.toFixed(1)}
@@ -1579,7 +1593,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {t('auto.odchylenie_standardowe_sd', { defaultValue: 'Odchylenie standardowe (SD):' })} <strong className="font-black">{glikosenseAnalysis.sd.toFixed(1)} mg/dL</strong>
  </p>
  <p className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[9px] text-slate-500 dark:text-slate-400 leading-tight w-full">
- <strong className="text-slate-600 dark:text-slate-300">Cel: &lt; 36%.</strong> Zmienność glikemii (CV) określa stabilność cukrów. Zależy m.in. od precyzji szacowania posiłków (WBT), wyprzedzenia bolusa (timing) oraz stresu. Im mniejsza, tym lepsza jakość wyrównania.
+ <strong className="text-slate-600 dark:text-slate-300">{t('auto.ml_cv_goal', { defaultValue: 'Cel: < 36%.' })}</strong> {t('auto.ml_cv_desc', { defaultValue: 'Zmienność glikemii (CV) określa stabilność odczytów w dzienniku. Zależy m.in. od czasu wpisów, składu posiłków (WBT) i rytmu dnia.' })}
  </p>
  </div>
  

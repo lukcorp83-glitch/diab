@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Droplet,
@@ -154,6 +155,7 @@ export default function DashboardV2({
   onOpenGlucoseModal,
   onEditLog,
 }: DashboardV2Props) {
+  const { t } = useTranslation();
   const [rangeHours, setRangeHours] = useState<TimelineRangeHours>(() => {
     try {
       const saved = Number(localStorage.getItem('gliko_v2_chart_range_hours'));
@@ -699,10 +701,10 @@ export default function DashboardV2({
     if (ev.type === 'note') return `📝 ${ev.notes || 'Notatka'}`;
     if (ev.type === 'sensor_change') return '📡 Sensor';
     const siteKind = getSiteChangeKind(ev);
-    if (siteKind === 'site_and_reservoir') return '💧 Wkłucie + Zbiorniczek';
-    if (siteKind === 'reservoir') return '🧪 Zbiorniczek';
-    if (siteKind === 'battery') return '🔋 Bateria pompy';
-    return '💧 Wkłucie';
+    if (siteKind === 'site_and_reservoir') return t('auto.v2_site_and_res_chip', { defaultValue: '💧 Wkłucie + Zbiorniczek' });
+    if (siteKind === 'reservoir') return t('auto.v2_reservoir_chip', { defaultValue: '💧 Zbiorniczek' });
+    if (siteKind === 'battery') return t('auto.v2_battery_chip', { defaultValue: '🔋 Bateria pompy' });
+    return t('auto.v2_site_chip', { defaultValue: '💧 Wkłucie' });
   };
 
   const inventoryList = Array.isArray(settings?.inventory) ? settings.inventory : [];
@@ -849,7 +851,7 @@ export default function DashboardV2({
                 <span>
                   {lastAgeMin !== null
                     ? lastAgeMin === 0
-                      ? 'Przed chwilą'
+                      ? t('auto.v2_just_now', { defaultValue: 'Przed chwilą' })
                       : `${lastAgeMin} min temu`
                     : 'Brak odczytu'}{' '}
                   • {targetMin}–{targetMax}
@@ -929,7 +931,7 @@ export default function DashboardV2({
                     ? 'bg-accent-500/15 text-accent-600 dark:text-accent-400'
                     : 'bg-slate-200/60 dark:bg-white/[0.06] text-slate-400 dark:text-slate-500'
                 )}
-                title={showMLPrediction ? 'Wyłącz prognozę GlikoSense na wykresie' : 'Włącz prognozę GlikoSense na wykresie'}
+                title={showMLPrediction ? t('auto.v2_hide_ml', { defaultValue: 'Wyłącz prognozę GlikoSense na wykresie' }) : t('auto.v2_show_ml', { defaultValue: 'Włącz prognozę GlikoSense na wykresie' })}
               >
                 <GlikoSenseIcon size={12} isAnalyzing={showMLPrediction} />
                 <span>{showMLPrediction ? 'ON' : 'OFF'}</span>
@@ -957,7 +959,7 @@ export default function DashboardV2({
                   Haptics.light();
                   setTab('chart');
                 }}
-                aria-label="Otwórz pełny wykres"
+                aria-label={t('auto.v2_open_full_chart', { defaultValue: 'Otwórz pełny wykres' })}
                 className="w-7 h-7 rounded-xl bg-slate-200/60 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <Maximize2 size={13} />
@@ -1018,7 +1020,7 @@ export default function DashboardV2({
                 }
                 setScrubPct(nextVal);
               }}
-              aria-label="Przesuń po osi czasu"
+              aria-label={t('auto.v2_timeline_scrub', { defaultValue: 'Przesuń po osi czasu' })}
               className="flex-1 accent-accent-500 cursor-pointer h-1.5"
             />
             {scrubPct < 98 && (
@@ -1076,12 +1078,12 @@ export default function DashboardV2({
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-accent-500 shrink-0" />
                   <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300 shrink-0">
-                    Strumień dnia
+                    {t('auto.v2_day_stream', { defaultValue: 'Strumień dnia' })}
                   </span>
                   <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
                     {timelineEvents[0]
                       ? `• ${new Date(getTs(timelineEvents[0].timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ${formatEventLabel(timelineEvents[0])} (${timelineEvents.length} w ${rangeHours}h)`
-                      : `• ${currentGlucose !== null ? `${currentGlucose} mg/dL` : 'Brak wpisów'} (${rangeHours}h)`}
+                      : `• ${currentGlucose !== null ? `${currentGlucose} mg/dL` : t('auto.v2_no_entries', { defaultValue: 'Brak wpisów' })} (${rangeHours}h)`}
                   </span>
                 </div>
                 <span className="text-slate-400 shrink-0">
@@ -1133,7 +1135,7 @@ export default function DashboardV2({
                           : '';
                       const nextLines = [
                         glikoNextHour ? `GlikoSense: ${trendWord} ~${glikoNextHour} mg/dL (+1h)` : null,
-                        activeAbsorptionEnd ? `Koniec wchłaniania: ${activeAbsorptionEnd}` : null,
+                        activeAbsorptionEnd ? t('auto.v2_absorption_end', { time: activeAbsorptionEnd, defaultValue: `Koniec wchłaniania: ${activeAbsorptionEnd}` }) : null,
                       ].filter(Boolean) as string[];
                       if (nextLines.length === 0) return null;
                       return (
@@ -1142,7 +1144,7 @@ export default function DashboardV2({
                           <div className="flex items-center gap-1.5">
                             <GlikoSenseIcon size={12} isAnalyzing={false} />
                             <span className="text-[9px] font-black uppercase tracking-[0.16em] text-sky-500">
-                              Za chwilę
+                              {t('auto.v2_up_next', { defaultValue: 'Za chwilę' })}
                             </span>
                           </div>
                           {nextLines.map((line, idx) => (
@@ -1255,14 +1257,14 @@ export default function DashboardV2({
                                 : isBolus
                                   ? `Bolus • ${Number(ev.value || 0).toFixed(1)}j`
                                   : isSensor
-                                    ? 'Wymiana sensora'
+                                    ? t('auto.v2_sensor_change', { defaultValue: 'Wymiana sensora' })
                                     : siteKind === 'site_and_reservoir'
-                                      ? 'Wymiana wkłucia i zbiorniczka'
+                                      ? t('auto.v2_site_and_res_change', { defaultValue: 'Wymiana wkłucia i zbiorniczka' })
                                       : siteKind === 'reservoir'
-                                        ? 'Wymiana zbiorniczka'
+                                        ? t('auto.v2_reservoir_change', { defaultValue: 'Wymiana zbiorniczka' })
                                         : siteKind === 'battery'
-                                          ? 'Wymiana baterii pompy'
-                                          : 'Wymiana wkłucia';
+                                          ? t('auto.v2_battery_change', { defaultValue: 'Wymiana baterii pompy' })
+                                          : t('auto.v2_site_change', { defaultValue: 'Wymiana wkłucia' });
 
                         const nearBg = glucosePoints.find((p) => Math.abs(p.ts - evTs) <= 10 * 60_000);
                         const sparkPoints = isExercise
@@ -1333,7 +1335,7 @@ export default function DashboardV2({
                       })
                     ) : (
                       <div className="rounded-2xl bg-slate-100/60 dark:bg-white/[0.03] px-3 py-2 text-[11px] text-slate-400 font-medium">
-                        Brak wpisów w oknie {rangeHours}h.
+                        {t('auto.v2_no_entries_window', { hours: rangeHours, defaultValue: `Brak wpisów w oknie ${rangeHours}h.` })}
                       </div>
                     )}
 
@@ -1450,7 +1452,7 @@ export default function DashboardV2({
             className="w-full py-2.5 px-4 rounded-full bg-slate-200/70 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] cursor-pointer active:scale-[0.99] transition-all"
           >
             {hasEquipmentAlert && <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />}
-            <span>{isDrawerExpanded ? 'Ukryj karuzelę i dane' : 'Pompa · Osprzęt · Dane dnia'}</span>
+            <span>{isDrawerExpanded ? t('auto.v2_hide_drawer', { defaultValue: 'Ukryj karuzelę i dane' }) : t('auto.v2_show_drawer', { defaultValue: 'Pompa · Osprzęt · Dane dnia' })}</span>
             {isDrawerExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
         </div>
@@ -1471,7 +1473,7 @@ export default function DashboardV2({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between px-1">
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-                  Pompa, Osprzęt i Dzień
+                  {t('auto.v2_drawer_title', { defaultValue: 'Pompa, Osprzęt i Dzień' })}
                 </span>
                 <div className="hidden sm:flex items-center gap-1">
                   <button
@@ -1480,7 +1482,7 @@ export default function DashboardV2({
                       Haptics.tick();
                       widgetsCarouselRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
                     }}
-                    aria-label="Przewiń karty w lewo"
+                    aria-label={t('auto.v2_scroll_left', { defaultValue: 'Przewiń karty w lewo' })}
                     className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
                   >
                     <ChevronLeft size={14} />
@@ -1491,7 +1493,7 @@ export default function DashboardV2({
                       Haptics.tick();
                       widgetsCarouselRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
                     }}
-                    aria-label="Przewiń karty w prawo"
+                    aria-label={t('auto.v2_scroll_right', { defaultValue: 'Przewiń karty w prawo' })}
                     className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
                   >
                     <ChevronRight size={14} />
@@ -1699,7 +1701,7 @@ export default function DashboardV2({
                           e.stopPropagation();
                           handleChangeWaterGlass(-1);
                         }}
-                        aria-label="Odejmij szklankę wody"
+                        aria-label={t('auto.v2_water_minus', { defaultValue: 'Odejmij szklankę wody' })}
                         className={cn(
                           'w-5 h-5 rounded-md flex items-center justify-center transition-transform',
                           waterGlasses > 0
@@ -1715,7 +1717,7 @@ export default function DashboardV2({
                           e.stopPropagation();
                           handleChangeWaterGlass(1);
                         }}
-                        aria-label="Dodaj szklankę wody (250 ml)"
+                        aria-label={t('auto.v2_water_plus', { defaultValue: 'Dodaj szklankę wody (250 ml)' })}
                         className="px-1.5 h-5 rounded-md bg-sky-500 hover:bg-sky-600 text-white text-[9px] font-black flex items-center gap-0.5 cursor-pointer active:scale-90 transition-transform"
                       >
                         <Plus size={10} />
@@ -1801,9 +1803,9 @@ export default function DashboardV2({
                     </span>
                   </div>
                   <span className="text-xs font-black dark:text-white tabular-nums truncate">
-                    {todaySummary.activityMins > 0 ? `${todaySummary.activityMins} min` : 'Brak wpisów'}
+                    {todaySummary.activityMins > 0 ? `${todaySummary.activityMins} min` : t('auto.v2_no_entries', { defaultValue: 'Brak wpisów' })}
                   </span>
-                  <span className="text-[9px] font-bold text-slate-400 truncate">Moduł treningu →</span>
+                  <span className="text-[9px] font-bold text-slate-400 truncate">{t('auto.v2_training_module', { defaultValue: 'Moduł treningu →' })}</span>
                 </motion.div>
               </div>
             </div>
@@ -1863,9 +1865,9 @@ export default function DashboardV2({
             {todayTir.high > 0 && <div className="h-full rounded-full bg-amber-500" style={{ width: `${todayTir.high}%` }} />}
           </div>
           <div className="flex justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
-            <span>Poniżej: {todayTir.low}%</span>
-            <span>Śr. glikemia: {todayAvgGlucose > 0 ? `${todayAvgGlucose} mg/dL` : '—'}</span>
-            <span>Powyżej: {todayTir.high}%</span>
+            <span>{t('auto.v2_below', { val: todayTir.low, defaultValue: `Poniżej: ${todayTir.low}%` })}</span>
+            <span>{t('auto.v2_avg_glucose', { val: todayAvgGlucose > 0 ? `${todayAvgGlucose} mg/dL` : '—', defaultValue: `Śr. glikemia: ${todayAvgGlucose > 0 ? `${todayAvgGlucose} mg/dL` : '—'}` })}</span>
+            <span>{t('auto.v2_above', { val: todayTir.high, defaultValue: `Powyżej: ${todayTir.high}%` })}</span>
           </div>
         </div>
 
@@ -1894,7 +1896,7 @@ export default function DashboardV2({
             }}
             className="flex-1 py-3 rounded-2xl bg-accent-500 hover:bg-accent-600 text-white font-black text-xs uppercase tracking-wider cursor-pointer"
           >
-            Pełne statystyki
+            {t('auto.v2_full_stats', { defaultValue: 'Pełne statystyki' })}
           </button>
           <button
             type="button"
@@ -1968,7 +1970,7 @@ export default function DashboardV2({
                   className="flex-1 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Trash2 size={14} />
-                  Usuń wpis
+                  {t('auto.v2_delete_entry', { defaultValue: 'Usuń wpis' })}
                 </button>
               )}
               <button
@@ -2039,7 +2041,7 @@ export default function DashboardV2({
                 type="text"
                 value={quickExerciseName}
                 onChange={(e) => setQuickExerciseName(e.target.value)}
-                placeholder="Rodzaj aktywności (np. Spacer, Rower, Siłownia)"
+                placeholder={t('auto.v2_activity_placeholder', { defaultValue: 'Rodzaj aktywności (np. Spacer, Rower, Siłownia)' })}
                 className="w-full rounded-2xl bg-slate-100 dark:bg-slate-800/80 px-3.5 py-2.5 text-sm font-bold dark:text-white outline-none focus:ring-2 focus:ring-accent-500"
               />
               <div className="flex items-center gap-2">
