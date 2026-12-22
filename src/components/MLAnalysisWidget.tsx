@@ -14,6 +14,65 @@ import { db, auth } from '../lib/firebase';
 import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { toast } from 'react-hot-toast';
 import { PixelAlertDialog } from './common/PixelAlertDialog';
+
+const EngineBadgeIcon: React.FC<{ mode: string; size?: number; active?: boolean }> = ({
+  mode,
+  size = 18,
+  active = true,
+}) => {
+  const isUltra = mode === 'v5_ultra';
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center justify-center rounded-xl shrink-0 transition-colors',
+        size >= 18 ? 'w-9 h-9' : 'w-8 h-8',
+        isUltra
+          ? active
+            ? 'bg-accent-500/15 text-accent-600 dark:text-accent-400 ring-1 ring-accent-500/25'
+            : 'bg-slate-200/70 dark:bg-slate-700/60 text-slate-500 dark:text-slate-300'
+          : active
+            ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 ring-1 ring-sky-500/25'
+            : 'bg-slate-200/70 dark:bg-slate-700/60 text-slate-500 dark:text-slate-300'
+      )}
+    >
+      {isUltra ? (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 2.75 20 7.5v9L12 21.25 4 16.5v-9L12 2.75Z" />
+          <path d="M7.5 12h2l1.6-3.2 2.1 6.4 1.5-3.2h1.8" />
+          <circle cx="12" cy="2.75" r="1.1" fill="currentColor" stroke="none" />
+          <circle cx="20" cy="16.5" r="1.1" fill="currentColor" stroke="none" />
+          <circle cx="4" cy="16.5" r="1.1" fill="currentColor" stroke="none" />
+        </svg>
+      ) : (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="8.5" strokeDasharray="3.5 3" />
+          <path d="M5.5 12c2-4 4-4 6.5 0s4.5 4 6.5 0" />
+          <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      )}
+    </span>
+  );
+};
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -846,9 +905,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
      className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-100/90 dark:bg-slate-800/60 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all text-left border border-slate-200/60 dark:border-slate-700/50"
    >
      <div className="flex items-center gap-2.5 min-w-0">
-       <span className="text-base shrink-0">
-         {engineMode === 'v5_ultra' ? '⚡' : '🧠'}
-       </span>
+       <EngineBadgeIcon mode={engineMode} size={18} active />
        <div className="flex flex-col min-w-0">
          <div className="flex items-center gap-2 flex-wrap">
            <span className="text-xs font-black text-slate-800 dark:text-white truncate">
@@ -929,20 +986,20 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                  className={cn(
                    "w-full text-left p-3 rounded-xl transition-all border",
                    isSelected
-                     ? "bg-white dark:bg-slate-900 border-indigo-500/60 shadow-sm"
+                     ? "bg-white dark:bg-slate-900 border-accent-500/60 shadow-sm"
                      : "bg-white/50 dark:bg-slate-900/40 border-transparent hover:border-slate-300 dark:hover:border-slate-700"
                  )}
                >
-                 <div className="flex items-center justify-between gap-2 mb-1">
-                   <div className="flex items-center gap-2">
-                     <span>{opt.icon}</span>
-                     <span className={cn("text-xs font-black", isSelected ? "text-indigo-600 dark:text-indigo-400" : "text-slate-800 dark:text-slate-100")}>
+                 <div className="flex items-center justify-between gap-2 mb-1.5">
+                   <div className="flex items-center gap-2.5">
+                     <EngineBadgeIcon mode={opt.id} size={16} active={isSelected} />
+                     <span className={cn("text-xs font-black", isSelected ? "text-accent-600 dark:text-accent-400" : "text-slate-800 dark:text-slate-100")}>
                        {opt.name}
                      </span>
                    </div>
                    <span className={cn(
                      "text-[9px] font-black uppercase px-2 py-0.5 rounded-full",
-                     isSelected ? "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" : "bg-slate-200/70 dark:bg-slate-700/70 text-slate-500 dark:text-slate-300"
+                     isSelected ? "bg-accent-500/15 text-accent-600 dark:text-accent-400" : "bg-slate-200/70 dark:bg-slate-700/70 text-slate-500 dark:text-slate-300"
                    )}>
                      {opt.badge}
                    </span>
