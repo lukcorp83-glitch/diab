@@ -75,6 +75,7 @@ export default function GlucoseChart({
  const logs = useLogsStore((state) => state.logs);
  const { t } = useTranslation();
  const [crosshair, setCrosshair] = useState<{ x: number, data: any, tClick: number } | null>(null);
+ const lastCrosshairSetAtRef = useRef<number>(0);
  const [internalShowBasal, setInternalShowBasal] = useState<boolean>(() => {
    try {
      const saved = localStorage.getItem('glikosfera_chart_basal');
@@ -259,7 +260,6 @@ export default function GlucoseChart({
       touchAxisLockRef.current = null;
       setIsDragging(true);
       setLastX(e.touches[0].clientX);
-      setCrosshair(null);
     }
   };
 
@@ -1787,6 +1787,7 @@ export default function GlucoseChart({
         }
         lastHapticPointRef.current = closestData.timestamp;
       }
+      lastCrosshairSetAtRef.current = Date.now();
       setCrosshair({ x: clickX, data: closestData, tClick });
     }
   };
@@ -1831,7 +1832,10 @@ export default function GlucoseChart({
  userSelect: 'none',
  touchAction: 'pan-y' 
  }} 
- onClick={() => setCrosshair(null)} 
+ onClick={() => {
+   if (Date.now() - lastCrosshairSetAtRef.current < 350) return;
+   setCrosshair(null);
+ }} 
  onWheel={handleWheel}
  onMouseDown={handleMouseDownNative}
  onMouseMove={handleMouseMoveNative}
