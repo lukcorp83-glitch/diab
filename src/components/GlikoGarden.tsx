@@ -36,32 +36,32 @@ export default function GlikoGarden({ onHarvest }: GlikoGardenProps) {
   const plants = [
     {
       id: 1,
-      name: 'Leśne Jagody',
-      desc: 'Niski IG i błonnik — łagodne wchłanianie',
+      name: t('auto.garden_p1_name', { defaultValue: 'Leśne Jagody' }),
+      desc: t('auto.garden_p1_desc', { defaultValue: 'Niski IG i błonnik — łagodne wchłanianie' }),
       threshold: 50,
       icon: '🫐',
       yield: 1,
     },
     {
       id: 2,
-      name: 'Chrupiące Orzechy',
-      desc: 'Zdrowe tłuszcze i białko spowalniają skoki',
+      name: t('auto.garden_p2_name', { defaultValue: 'Chrupiące Orzechy' }),
+      desc: t('auto.garden_p2_desc', { defaultValue: 'Zdrowe tłuszcze i białko spowalniają skoki' }),
       threshold: 75,
       icon: '🌰',
       yield: 1,
     },
     {
       id: 3,
-      name: 'Awokado Mocy',
-      desc: 'Błonnik + zdrowe tłuszcze = stabilna krzywa',
+      name: t('auto.garden_p3_name', { defaultValue: 'Awokado Mocy' }),
+      desc: t('auto.garden_p3_desc', { defaultValue: 'Błonnik + zdrowe tłuszcze = stabilna krzywa' }),
       threshold: 90,
       icon: '🥑',
       yield: 2,
     },
     {
       id: 4,
-      name: 'Zielone Warzywa',
-      desc: 'Mnóstwo błonnika, prawie zero WW',
+      name: t('auto.garden_p4_name', { defaultValue: 'Zielone Warzywa' }),
+      desc: t('auto.garden_p4_desc', { defaultValue: 'Mnóstwo błonnika, prawie zero WW' }),
       threshold: 100,
       icon: '🥦',
       yield: 2,
@@ -92,7 +92,7 @@ export default function GlikoGarden({ onHarvest }: GlikoGardenProps) {
             {t('auto.ogród_tir', { defaultValue: i18n.t('auto.ogrod_tir', { defaultValue: 'Ogród TIR' }) })}
           </h4>
           <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-            Zbieraj plony na darmowe przekąski dla Gliko
+            {t('auto.garden_subtitle', { defaultValue: 'Zbieraj plony na darmowe przekąski dla Gliko' })}
           </p>
         </div>
         <div className="bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">

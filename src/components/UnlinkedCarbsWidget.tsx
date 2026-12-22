@@ -93,7 +93,7 @@ export default function UnlinkedCarbsWidget({ user: propUser, onAddCarbs, onClos
  manualProtein: null
  }]));
 
- const mealName = product.name || product.namePl || "Własny posiłek";
+ const mealName = product.name || product.namePl || t('auto.unlinked_custom_meal', { defaultValue: "Własny posiłek" });
 
  if (latestUnlinked.type === "meal") {
  const updatedLog = {
@@ -131,7 +131,7 @@ export default function UnlinkedCarbsWidget({ user: propUser, onAddCarbs, onClos
  handleDismiss(latestUnlinked.id);
  } catch (e: any) {
  console.error(e);
- toast.error(`Błąd: ${e?.message || e || 'Nieznany błąd zapisu'}`);
+ toast.error(t('auto.unlinked_err', { msg: e?.message || e || t('auto.unlinked_unknown_err', { defaultValue: 'Nieznany błąd zapisu' }), defaultValue: `Błąd: ${e?.message || e || 'Nieznany błąd zapisu'}` }));
  } finally {
  setIsSaving(false);
  }
@@ -174,12 +174,12 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
       };
 
       toast.dismiss(toastId);
-      toast.success(`✨ Zapisano z AI! Białko: ${estimatedProtein}g, Tłuszcz: ${estimatedFat}g, IG: ${estimatedIg}`);
+      toast.success(t('auto.unlinked_ai_saved', { p: estimatedProtein, f: estimatedFat, ig: estimatedIg, defaultValue: `✨ Zapisano z AI! Białko: ${estimatedProtein}g, Tłuszcz: ${estimatedFat}g, IG: ${estimatedIg}` }));
       await handleQuickAdd(customProduct, carbs);
     } catch(err) {
       console.error(err);
       toast.dismiss(toastId);
-      toast.error("Błąd AI. Zapisano tylko węglowodany.");
+      toast.error(t('auto.unlinked_ai_err', { defaultValue: "Błąd AI. Zapisano tylko węglowodany." }));
       const fallbackProduct = {
         id: "custom_" + Date.now(),
         namePl: mealName,
@@ -215,7 +215,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
       <button 
         onClick={() => handleDismiss(latestUnlinked.id)}
         className="absolute top-4 right-4 z-20 text-white/70 hover:text-white transition-colors p-1.5 bg-black/20 hover:bg-black/40 rounded-full cursor-pointer"
-        title="Pomiń ten posiłek"
+        title={t('auto.unlinked_skip_title', { defaultValue: "Pomiń ten posiłek" })}
       >
         <X size={16} strokeWidth={2.5} />
       </button>
@@ -260,7 +260,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
                 onClick={() => handleAiEstimate(searchQuery.trim())}
                 disabled={isAiEstimating || isSaving}
                 className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-emerald-500 hover:bg-emerald-400 text-white p-1.5 rounded-lg shadow-md transition-transform active:scale-90 flex items-center justify-center cursor-pointer"
-                title="Oszacuj z AI"
+                title={t('auto.unlinked_est_ai', { defaultValue: "Oszacuj z AI" })}
               >
                 {isAiEstimating ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
               </button>
@@ -272,7 +272,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
             <div className="flex flex-col gap-1.5 w-full mb-2">
               <span className="text-[10px] font-black uppercase tracking-wider text-indigo-200 flex items-center gap-1">
                 <Sparkles size={11} className="text-emerald-300" />
-                Szybkie propozycje AI:
+                {t('auto.unlinked_quick_ai', { defaultValue: "Szybkie propozycje AI:" })}
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {['Kanapka', 'Banan', 'Pizza', 'Jabłko', 'Makaron', 'Owsianka', 'Zupa'].map((item) => (
@@ -295,7 +295,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
           {searchResults.length > 0 && (
             <div className="flex flex-col gap-1 w-full mb-2">
               <span className="text-[10px] font-black uppercase tracking-wider text-indigo-200">
-                Z bazy produktów:
+                {t('auto.unlinked_from_db', { defaultValue: "Z bazy produktów:" })}
               </span>
               {searchResults.map(p => {
                 const amount = Math.round((carbs / (p.carbs || 1)) * 100);
@@ -321,8 +321,8 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
             <div className="flex items-center gap-3 bg-emerald-950/90 border-0 p-3 rounded-xl w-full mb-2 shadow-lg animate-pulse">
               <Loader2 size={18} className="animate-spin text-emerald-400 shrink-0" />
               <div className="flex flex-col">
-                <span className="text-[12px] font-black text-white">AI szuka i wylicza makroskładniki...</span>
-                <span className="text-[10px] font-bold text-emerald-200">GlikoSense dopasowuje wartości odżywcze</span>
+                <span className="text-[12px] font-black text-white">{t('auto.unlinked_ai_loading', { defaultValue: "AI szuka i wylicza makroskładniki..." })}</span>
+                <span className="text-[10px] font-bold text-emerald-200">{t('auto.unlinked_ai_loading_sub', { defaultValue: "GlikoSense dopasowuje wartości odżywcze" })}</span>
               </div>
             </div>
           )}
@@ -357,7 +357,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
             onClick={() => handleDismiss(latestUnlinked.id)}
             className="px-4 py-3 bg-white/10 hover:bg-white/20 text-white/80 font-bold text-[11px] uppercase tracking-wider rounded-2xl transition-all active:scale-95 cursor-pointer"
           >
-            Pomiń
+            {t('auto.unlinked_skip', { defaultValue: "Pomiń" })}
           </button>
         </div>
       </div>

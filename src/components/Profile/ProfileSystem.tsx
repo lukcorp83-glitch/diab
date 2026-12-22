@@ -366,7 +366,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
        }
      }
 
-     toast.success(targetState ? 'Włączono informacje o cukrach na pasku powiadomień' : 'Wyłączono informacje o cukrach na pasku powiadomień');
+     toast.success(targetState ? t('auto.notif_bar_on', { defaultValue: 'Włączono informacje o cukrach na pasku powiadomień' }) : t('auto.notif_bar_off', { defaultValue: 'Wyłączono informacje o cukrach na pasku powiadomień' }));
    }}
  />
  </div>
@@ -1051,9 +1051,9 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
                     queryClient.invalidateQueries({ queryKey: ["userSettings"] });
                   }
                   if (isBeta) {
-                    toast.success("Włączono kanał Beta! Zrestartuj aplikację, aby pobrać wersję testową.");
+                    toast.success(t('auto.sys_beta_on', { defaultValue: "Włączono kanał Beta! Zrestartuj aplikację, aby pobrać wersję testową." }));
                   } else {
-                    toast.success("Przywrócono kanał Stabilny.");
+                    toast.success(t('auto.sys_stable_on', { defaultValue: "Przywrócono kanał Stabilny." }));
                   }
                 }}
               />
@@ -1141,7 +1141,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </span>
  </div>
  <p className="text-[10px] text-slate-400 leading-tight mt-1">
- Aplikacja przechowuje dane w pamięci przeglądarki. Po zalogowaniu na nowym urządzeniu pobiera 5 dni z chmury, a przy połączeniu z Nightscout pobiera historię do 34 dni.
+ {t('auto.sys_storage_note', { defaultValue: 'Aplikacja przechowuje dane w pamięci przeglądarki. Po zalogowaniu na nowym urządzeniu pobiera 5 dni z chmury, a przy połączeniu z Nightscout pobiera historię do 34 dni.' })}
  </p>
  </div>
  )}
@@ -1261,10 +1261,10 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
  <div>
  <p className="text-[10px] font-black dark:text-white uppercase tracking-tight">
- Pobierz Instalator APK (Android)
+ {t('auto.sys_apk_title', { defaultValue: 'Pobierz Instalator APK (Android)' })}
  </p>
  <p className="text-[9px] text-slate-500 dark:text-slate-400 font-medium mt-1">
- Oficjalna aplikacja na telefon z widżetami i odczytem CGM w tle
+ {t('auto.sys_apk_desc', { defaultValue: 'Oficjalna aplikacja na telefon z widżetami i odczytem CGM w tle' })}
  </p>
  </div>
  </div>

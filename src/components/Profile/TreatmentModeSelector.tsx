@@ -290,7 +290,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
 
               {/* Klauzula Medyczna */}
               <div className="p-2.5 bg-amber-500/10 text-amber-800 dark:text-amber-200 rounded-xl border-0 text-[9px] leading-relaxed">
-                ℹ️ <strong>Ważne:</strong> Aplikacja GlikoControl nie wylicza ani nie ustala dawek leków w nagłych wypadkach. Wszelkie dawki korekcyjne i posiłkowe w penie należy podawać zgodnie z pisemną kartą leczenia wydaną przez diabetologa.
+                {t('auto.tms_disclaimer', { defaultValue: 'ℹ️ Ważne: GlikoControl nie wylicza ani nie ustala dawek leków. Wszelkie wpisy i plan postępowania prowadź zgodnie z ustaleniami z lekarzem.' })}
               </div>
             </div>
 
@@ -303,15 +303,15 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
               <ul className="space-y-1.5 text-[10px] text-slate-600 dark:text-slate-300 font-medium">
                 <li className="flex items-start gap-2">
                   <span className="text-teal-500 font-bold">•</span>
-                  <span><strong>Strzał kontrolny (odpowietrzenie):</strong> Wypuść 1–2 j. w powietrze przed każdym wkłuciem, aby upewnić się, że igła jest drożna i nie ma pęcherzyków powietrza.</span>
+                  <span>{t('auto.tms_pen_rule_1', { defaultValue: 'Strzał kontrolny (odpowietrzenie): Sprawdź drożność igły zgodnie z instrukcją producenta pena przed użyciem.' })}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-teal-500 font-bold">•</span>
-                  <span><strong>Reguła 10 sekund:</strong> Po wciśnięciu przycisku pena odlicz powoli do 10 przed wyjęciem igły ze skóry, by insulina nie wyciekła.</span>
+                  <span>{t('auto.tms_pen_rule_2', { defaultValue: 'Reguła 10 sekund: Po podaniu odczekaj zgodnie z instrukcją producenta pena przed wyjęciem igły.' })}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-teal-500 font-bold">•</span>
-                  <span><strong>Miejsca wkłucia:</strong> Brzuch/ramiona (insulina posiłkowa szybka), uda/pośladki (insulina bazowa długodziałająca).</span>
+                  <span>{t('auto.tms_pen_rule_3', { defaultValue: 'Miejsca podania: Rotuj miejsca podania zgodnie z zaleceniami producenta i lekarza.' })}</span>
                 </li>
               </ul>
             </div>

@@ -444,9 +444,9 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  
  {incidentStats.peakHypo && (
  <div className="mt-auto bg-white/80 dark:bg-slate-900/70 rounded-2xl p-4 text-xs font-medium text-rose-900 dark:text-rose-200 border-0 shadow-xs">
- <span className="block text-[10px] uppercase font-black tracking-wider text-rose-500/80 mb-1">Największe Ryzyko</span>
- Najczęstsze spadki w godzinach: <strong className="text-rose-600 dark:text-rose-400 font-black">{String(incidentStats.peakHypo.hour).padStart(2, '0')}:00 - {String(incidentStats.peakHypo.hour + 1).padStart(2, '0')}:00</strong> 
- <span className="block mt-1 opacity-70">({incidentStats.peakHypo.count} incydentów w tym przedziale)</span>
+ <span className="block text-[10px] uppercase font-black tracking-wider text-rose-500/80 mb-1">{t('auto.agp_peak_risk', { defaultValue: 'Największe Ryzyko' })}</span>
+ {t('auto.agp_peak_drops', { defaultValue: 'Najczęstsze spadki w godzinach:' })} <strong className="text-rose-600 dark:text-rose-400 font-black">{String(incidentStats.peakHypo.hour).padStart(2, '0')}:00 - {String(incidentStats.peakHypo.hour + 1).padStart(2, '0')}:00</strong> 
+ <span className="block mt-1 opacity-70">{t('auto.agp_peak_count', { count: incidentStats.peakHypo.count, defaultValue: `(${incidentStats.peakHypo.count} incydentów w tym przedziale)` })}</span>
  </div>
  )}
  </div>
@@ -473,9 +473,9 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  
  {incidentStats.peakHyper && (
  <div className="mt-auto bg-white/80 dark:bg-slate-900/70 rounded-2xl p-4 text-xs font-medium text-orange-900 dark:text-orange-200 border-0 shadow-xs">
- <span className="block text-[10px] uppercase font-black tracking-wider text-orange-500/80 mb-1">Największe Ryzyko</span>
- Najczęstsze wzrosty w godzinach: <strong className="text-orange-600 dark:text-orange-400 font-black">{String(incidentStats.peakHyper.hour).padStart(2, '0')}:00 - {String(incidentStats.peakHyper.hour + 1).padStart(2, '0')}:00</strong> 
- <span className="block mt-1 opacity-70">({incidentStats.peakHyper.count} incydentów w tym przedziale)</span>
+ <span className="block text-[10px] uppercase font-black tracking-wider text-orange-500/80 mb-1">{t('auto.agp_peak_risk', { defaultValue: 'Największe Ryzyko' })}</span>
+ {t('auto.agp_peak_rises', { defaultValue: 'Najczęstsze wzrosty w godzinach:' })} <strong className="text-orange-600 dark:text-orange-400 font-black">{String(incidentStats.peakHyper.hour).padStart(2, '0')}:00 - {String(incidentStats.peakHyper.hour + 1).padStart(2, '0')}:00</strong> 
+ <span className="block mt-1 opacity-70">{t('auto.agp_peak_count', { count: incidentStats.peakHyper.count, defaultValue: `(${incidentStats.peakHyper.count} incydentów w tym przedziale)` })}</span>
  </div>
  )}
  </div>

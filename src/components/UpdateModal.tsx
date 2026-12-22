@@ -249,11 +249,11 @@ export default function UpdateModal() {
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-slate-800 dark:text-white">
-                    Pobieranie w toku...
+                    {t('auto.upd_dl_in_prog', { defaultValue: 'Pobieranie w toku...' })}
                   </h3>
                   <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                     <CheckCircle2 size={13} />
-                    Sygnał wysłany do przeglądarki
+                    {t('auto.upd_sig_sent', { defaultValue: 'Sygnał wysłany do przeglądarki' })}
                   </p>
                 </div>
               </div>
@@ -265,10 +265,10 @@ export default function UpdateModal() {
 
                   <div className="p-3.5 bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/30 rounded-2xl text-left space-y-1">
                     <div className="text-indigo-800 dark:text-indigo-300 font-bold text-xs">
-                      Automatyczne uruchomienie instalatora
+                      {t('auto.upd_auto_inst_title', { defaultValue: 'Automatyczne uruchomienie instalatora' })}
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Zaraz po zakończeniu pobierania na ekranie pojawi się systemowe okno z pytaniem: <b>„Czy chcesz zainstalować aktualizację tej aplikacji?”</b>. Jeśli się nie pojawi, dotknij powiadomienia o pobraniu na belce.
+                      {t('auto.upd_auto_inst_desc', { defaultValue: 'Zaraz po zakończeniu pobierania na ekranie pojawi się systemowe okno z pytaniem: „Czy chcesz zainstalować aktualizację tej aplikacji?”. Jeśli się nie pojawi, dotknij powiadomienia o pobraniu na belce.' })}
                     </p>
                   </div>
                 </>
@@ -280,23 +280,23 @@ export default function UpdateModal() {
                   <div className="p-3.5 bg-rose-500/10 dark:bg-rose-500/20 border border-rose-500/30 rounded-2xl text-left space-y-1.5">
                     <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-xs">
                       <AlertTriangle size={16} className="shrink-0" />
-                      <span>Krok 1: Zaakceptuj pobieranie w Chrome</span>
+                      <span>{t('auto.upd_step1_title', { defaultValue: 'Krok 1: Zaakceptuj pobieranie w Chrome' })}</span>
                     </div>
                     <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
-                      Przeglądarka wyświetla ostrzeżenie o pliku APK:
+                      {t('auto.upd_step1_warn', { defaultValue: 'Przeglądarka wyświetla ostrzeżenie o pliku APK:' })}
                       <br />
-                      <b className="text-rose-700 dark:text-rose-300">„Plik może być szkodliwy. Czy chcesz zachować plik...?”</b>
+                      <b className="text-rose-700 dark:text-rose-300">{t('auto.upd_step1_quote', { defaultValue: '„Plik może być szkodliwy. Czy chcesz zachować plik...?”' })}</b>
                       <br />
-                      👉 <b>Koniecznie kliknij „Zachowaj” lub „Pobierz mimo to”!</b>
+                      👉 <b>{t('auto.upd_step1_cta', { defaultValue: 'Koniecznie kliknij „Zachowaj” lub „Pobierz mimo to”!' })}</b>
                     </p>
                   </div>
 
                   <div className="p-3.5 bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/30 rounded-2xl text-left space-y-1">
                     <div className="text-amber-800 dark:text-amber-300 font-bold text-xs">
-                      Krok 2: Instalacja z folderu Pobrane
+                      {t('auto.upd_step2_title', { defaultValue: 'Krok 2: Instalacja z folderu Pobrane' })}
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                      Jeśli plik ma rozszerzenie <code>.crdownload</code>, rozwiń pasek powiadomień i potwierdź jego zachowanie. Następnie otwórz aplikację <b>„Pliki” ➔ „Pobrane”</b> i kliknij pobrany plik .apk.
+                      {t('auto.upd_step2_desc', { defaultValue: 'Jeśli plik ma rozszerzenie .crdownload, rozwiń pasek powiadomień i potwierdź jego zachowanie. Następnie otwórz aplikację „Pliki” ➔ „Pobrane” i kliknij pobrany plik .apk.' })}
                     </p>
                   </div>
                 </>
@@ -311,7 +311,7 @@ export default function UpdateModal() {
                   className="flex items-center justify-center gap-2 w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-white py-2.5 rounded-xl font-bold text-xs transition-colors"
                 >
                   <RefreshCw size={14} />
-                  Pobierz ponownie (link bezpośredni)
+                  {t('auto.upd_retry_direct', { defaultValue: 'Pobierz ponownie (link bezpośredni)' })}
                 </a>
 
                 <a
@@ -321,14 +321,14 @@ export default function UpdateModal() {
                   className="flex items-center justify-center gap-2 w-full text-indigo-600 dark:text-indigo-400 py-2 font-bold text-xs hover:underline"
                 >
                   <ExternalLink size={14} />
-                  Otwórz dedykowaną stronę pobierania
+                  {t('auto.upd_open_page', { defaultValue: 'Otwórz dedykowaną stronę pobierania' })}
                 </a>
 
                 <button
                   onClick={handleClose}
                   className="w-full mt-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-sm shadow-md transition-all active:scale-95"
                 >
-                  Rozumiem, zamknij
+                  {t('auto.upd_got_it', { defaultValue: 'Rozumiem, zamknij' })}
                 </button>
               </div>
             </div>

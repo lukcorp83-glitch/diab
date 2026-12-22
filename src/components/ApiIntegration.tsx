@@ -128,7 +128,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
 
   const handleGenerate = async () => {
     if (!user) {
-      toast.error("Zaloguj się, aby wygenerować klucz API.");
+      toast.error(t('auto.api_login_req', { defaultValue: "Zaloguj się, aby wygenerować klucz API." }));
       return;
     }
     setLoading(true);
@@ -178,10 +178,10 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
       setLocalSecret(newSecret);
       setLastHash(newHash);
       localStorage.setItem('diacontrol_api_secret', newSecret);
-      toast.success("Klucz API wygenerowany pomyślnie!");
+      toast.success(t('auto.api_gen_ok', { defaultValue: "Klucz API wygenerowany pomyślnie!" }));
     } catch (e: any) {
       console.error("Failed to generate API secret", e);
-      toast.error("Błąd generowania klucza: " + (e?.message || 'Spróbuj ponownie.'));
+      toast.error(t('auto.api_gen_err', { msg: e?.message || t('auto.api_try_again', { defaultValue: 'Spróbuj ponownie.' }), defaultValue: "Błąd generowania klucza: " + (e?.message || 'Spróbuj ponownie.') }));
     } finally {
       setLoading(false);
     }
@@ -238,7 +238,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  {/* Gotowy scalony link dla xDrip+ */}
  <div className="p-3.5 bg-indigo-50/90 dark:bg-indigo-950/40 rounded-2xl border-0 shadow-xs space-y-1.5">
  <label className="text-[9px] font-black uppercase text-indigo-600 dark:text-indigo-400 block tracking-wider">
-   ⭐ Pełny adres dla xDrip+ (wklej w pole Base URL)
+   {t('auto.api_xdrip_url_label', { defaultValue: '⭐ Pełny adres dla xDrip+ (wklej w pole Base URL)' })}
  </label>
  <div className="flex bg-white dark:bg-slate-900 rounded-xl border border-indigo-200 dark:border-indigo-800/60 overflow-hidden items-center shadow-xs">
    <div className="flex-1 p-2.5 text-[10px] font-mono select-all dark:text-indigo-300 break-all">
@@ -249,11 +249,11 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
      className="p-2.5 px-3 bg-indigo-500 hover:bg-indigo-600 text-white transition-all font-bold text-[10px] flex items-center gap-1 uppercase tracking-wider shrink-0"
    >
      {xdripCopied ? <CheckCircle2 size={14} className="text-white"/> : <Copy size={14}/>}
-     {xdripCopied ? "Skopiowano" : "Kopiuj"}
+     {xdripCopied ? t('auto.api_copied', { defaultValue: "Skopiowano" }) : t('auto.api_copy', { defaultValue: "Kopiuj" })}
    </button>
  </div>
  <p className="text-[9px] text-slate-500 dark:text-slate-400 leading-tight">
-   💡 <b>W xDrip+ nie ma osobnego pola na hasło API.</b> Klucz wpisuje się przed adresem po znaku <code>@</code> (dokładnie tak, jak w powyższym linku). Wklej ten cały adres w pole <b>Base URL</b> w xDrip+.
+   {t('auto.api_xdrip_hint', { defaultValue: '💡 W xDrip+ nie ma osobnego pola na hasło API. Klucz wpisuje się przed adresem po znaku @ (dokładnie tak, jak w powyższym linku). Wklej ten cały adres w pole Base URL w xDrip+.' })}
  </p>
  </div>
 

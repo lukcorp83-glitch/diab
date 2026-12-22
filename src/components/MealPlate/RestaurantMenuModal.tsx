@@ -160,12 +160,12 @@ export default function RestaurantMenuModal({
           <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
             {filteredItems.length === 0 ? (
               <div className="py-12 text-center text-slate-400 space-y-2">
-                <p className="text-sm font-bold">Brak dań spełniających wybrane filtry.</p>
+                <p className="text-sm font-bold">{t('auto.rest_empty', { defaultValue: 'Brak dań spełniających wybrane filtry.' })}</p>
                 <button
                   onClick={() => { setFilter('all'); setSelectedCategory('all'); }}
                   className="text-xs text-indigo-500 font-bold underline"
                 >
-                  Pokaż wszystkie dania z menu
+                  {t('auto.rest_show_all', { defaultValue: 'Pokaż wszystkie dania z menu' })}
                 </button>
               </div>
             ) : (
@@ -208,22 +208,22 @@ export default function RestaurantMenuModal({
                           ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
                           : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
                       )}>
-                        {dish.safetyRating === 'safe' ? '🟢 Stabilne' : dish.safetyRating === 'medium' ? '🟡 Standard' : '🔴 Wyzwanie (Tłuszcz/WW)'}
+                        {dish.safetyRating === 'safe' ? t('auto.rest_safe', { defaultValue: '🟢 Stabilne' }) : dish.safetyRating === 'medium' ? t('auto.rest_medium', { defaultValue: '🟡 Standard' }) : t('auto.rest_high', { defaultValue: '🔴 Wyzwanie (Tłuszcz/WW)' })}
                       </span>
                     </div>
 
                     {/* Statystyki makroskładników */}
                     <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 p-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/75 border-0 shadow-xs text-center">
                       <div className="flex flex-col">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase">Węglowodany</span>
+                        <span className="text-[9px] font-bold text-slate-400 uppercase">{t('auto.rest_carbs', { defaultValue: 'Węglowodany' })}</span>
                         <span className="text-sm font-black text-indigo-600 dark:text-indigo-400">{dish.carbs}g</span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase">Białko</span>
+                        <span className="text-[9px] font-bold text-slate-400 uppercase">{t('auto.rest_protein', { defaultValue: 'Białko' })}</span>
                         <span className="text-sm font-black text-slate-700 dark:text-slate-200">{dish.protein}g</span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase">Tłuszcz</span>
+                        <span className="text-[9px] font-bold text-slate-400 uppercase">{t('auto.rest_fat', { defaultValue: 'Tłuszcz' })}</span>
                         <span className="text-sm font-black text-slate-700 dark:text-slate-200">{dish.fat}g</span>
                       </div>
                       <div className="flex flex-col">
@@ -233,7 +233,7 @@ export default function RestaurantMenuModal({
                         </span>
                       </div>
                       <div className="hidden sm:flex flex-col">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase">Kalorie</span>
+                        <span className="text-[9px] font-bold text-slate-400 uppercase">{t('auto.rest_kcal', { defaultValue: 'Kalorie' })}</span>
                         <span className="text-sm font-black text-slate-700 dark:text-slate-200">{dish.kcal || Math.round(dish.carbs*4 + dish.protein*4 + dish.fat*9)}</span>
                       </div>
                       <div className="hidden sm:flex flex-col">
@@ -249,7 +249,7 @@ export default function RestaurantMenuModal({
                       </div>
                       <div className="space-y-0.5 text-slate-700 dark:text-slate-300">
                         <span className="font-black block text-indigo-900 dark:text-indigo-200">
-                          {isFast ? '⚡ Szybki szczyt glikemii (40-60 min)' : isDelayed ? '⏳ Opóźniony wyrzut cukru (2.5-4h, efekt tłuszczowo-białkowy)' : '🟢 Stabilna, płaska krzywa wchłaniania'}
+                          {isFast ? t('auto.rest_abs_fast', { defaultValue: '⚡ Szybki szczyt glikemii (40-60 min)' }) : isDelayed ? t('auto.rest_abs_delayed', { defaultValue: '⏳ Opóźniony wyrzut cukru (2.5-4h, efekt tłuszczowo-białkowy)' }) : t('auto.rest_abs_stable', { defaultValue: '🟢 Stabilna, płaska krzywa wchłaniania' })}
                         </span>
                         {dish.absorptionText && <p className="text-[11px] text-slate-500 dark:text-slate-400">{dish.absorptionText}</p>}
                       </div>
@@ -271,8 +271,8 @@ export default function RestaurantMenuModal({
                           <div className="flex items-center gap-2 min-w-0">
                             <CureIcon size={14} className="shrink-0" />
                             <span className="font-bold truncate">
-                              GlikoSense ({nutriMatch.count}× w historii): {Math.round(nutriMatch.toleranceScore)}/100
-                              {nutriMatch.avgMaxBg ? ` • śr. szczyt ~${Math.round(nutriMatch.avgMaxBg)} mg/dL` : ''}
+                              {t('auto.rest_nutri_hist', { count: nutriMatch.count, score: Math.round(nutriMatch.toleranceScore), defaultValue: `GlikoSense (${nutriMatch.count}× w historii): ${Math.round(nutriMatch.toleranceScore)}/100` })}
+                              {nutriMatch.avgMaxBg ? t('auto.rest_nutri_peak', { bg: Math.round(nutriMatch.avgMaxBg), defaultValue: ` • śr. szczyt ~${Math.round(nutriMatch.avgMaxBg)} mg/dL` }) : ''}
                             </span>
                           </div>
                         </div>

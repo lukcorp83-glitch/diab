@@ -449,7 +449,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                     <span className="text-lg font-black text-teal-700 dark:text-teal-400 leading-none">
                       {month.glucoseCount > 0 ? <AnimatedNumber value={month.tir ?? 0} suffix="%" /> : '—'}
                     </span>
-                    <span className="text-[10px] font-bold text-teal-600/70 whitespace-nowrap" title={`${month.glucoseCount} pomiarów`}>
+                    <span className="text-[10px] font-bold text-teal-600/70 whitespace-nowrap" title={t('auto.stat_readings_title', { count: month.glucoseCount, defaultValue: `${month.glucoseCount} pomiarów` })}>
                       {month.glucoseCount > 0 ? `${month.glucoseCount}p` : ''}
                     </span>
                   </div>
@@ -651,7 +651,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                                             ? "bg-orange-500/15 text-orange-600 dark:text-orange-400" 
                                             : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                                       )}
-                                      title={`Średnia glikemia: ${stats.avgGlucose} mg/dL | W normie: ${stats.tir ?? 0}% | Pomiarów: ${stats.glucoseCount}`}
+                                      title={t('auto.stat_day_title', { avg: stats.avgGlucose, tir: stats.tir ?? 0, count: stats.glucoseCount, defaultValue: `Średnia glikemia: ${stats.avgGlucose} mg/dL | W normie: ${stats.tir ?? 0}% | Pomiarów: ${stats.glucoseCount}` })}
                                     >
                                       {stats.avgGlucose}
                                       <span className="text-[6.5px] opacity-75 font-semibold ml-0.5">mg</span>
@@ -744,7 +744,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                       onClick={goToPrevDay}
                       disabled={!hasPrevDay}
                       className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-90 cursor-pointer"
-                      aria-label="Poprzedni dzień"
+                      aria-label={t('auto.stat_prev_day', { defaultValue: "Poprzedni dzień" })}
                     >
                       <ChevronLeft size={18} />
                     </button>
@@ -753,7 +753,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                       onClick={goToNextDay}
                       disabled={!hasNextDay}
                       className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-90 cursor-pointer"
-                      aria-label="Następny dzień"
+                      aria-label={t('auto.stat_next_day', { defaultValue: "Następny dzień" })}
                     >
                       <ChevronRight size={18} />
                     </button>
@@ -761,7 +761,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                       type="button"
                       onClick={() => { Haptics.light(); setSelectedDay(null); }}
                       className="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-colors active:scale-90 cursor-pointer"
-                      aria-label="Zamknij"
+                      aria-label={t('auto.stat_close', { defaultValue: "Zamknij" })}
                     >
                       <X size={18} />
                     </button>
@@ -853,13 +853,13 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                     {selectedDay.stats.hypos > 0 && (
                       <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-black">
                         <AlertTriangle size={13} />
-                        <span>Poniżej progu: {selectedDay.stats.hypos}×</span>
+                        <span>{t('auto.stat_below_thr', { count: selectedDay.stats.hypos, defaultValue: `Poniżej progu: ${selectedDay.stats.hypos}×` })}</span>
                       </div>
                     )}
                     {selectedDay.stats.hypers > 0 && (
                       <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 text-xs font-black">
                         <ActivitySquare size={13} />
-                        <span>Powyżej progu: {selectedDay.stats.hypers}×</span>
+                        <span>{t('auto.stat_above_thr', { count: selectedDay.stats.hypers, defaultValue: `Powyżej progu: ${selectedDay.stats.hypers}×` })}</span>
                       </div>
                     )}
                     {selectedDay.stats.siteChange && (

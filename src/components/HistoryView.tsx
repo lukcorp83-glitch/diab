@@ -291,7 +291,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
      setDeletingLog(null);
    } catch (err) {
      console.error("Delete failed:", err);
-     toast.error("Błąd usuwania");
+     toast.error(t('auto.hist_del_err', { defaultValue: "Błąd usuwania" }));
    } finally {
      setIsDeleting(false);
    }
@@ -328,10 +328,10 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
           <Trash2 size={28} />
         </div>
         <h3 className="text-lg font-black text-slate-800 dark:text-white leading-tight mb-2">
-          Usunąć ten wpis?
+          {t('auto.hist_del_title', { defaultValue: "Usunąć ten wpis?" })}
         </h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-6">
-          {deletingLog.notes || deletingLog.name || (deletingLog.type === "glucose" ? `Glukoza ${deletingLog.value} mg/dL` : "Tej operacji nie można cofnąć.")}
+          {deletingLog.notes || deletingLog.name || (deletingLog.type === "glucose" ? t('auto.hist_del_glucose', { val: deletingLog.value, defaultValue: `Glukoza ${deletingLog.value} mg/dL` }) : t('auto.hist_del_irreversible', { defaultValue: "Tej operacji nie można cofnąć." }))}
         </p>
         <div className="flex items-center gap-3">
           <button
@@ -339,7 +339,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
             disabled={isDeleting}
             className="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs uppercase tracking-wider hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
           >
-            Anuluj
+            {t('auto.hist_cancel', { defaultValue: "Anuluj" })}
           </button>
           <button
             onClick={() => executeDelete(deletingLog)}
@@ -347,7 +347,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
             className="flex-1 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-rose-600/30 transition-colors flex items-center justify-center gap-1.5"
           >
             {isDeleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
-            Usuń
+            {t('auto.hist_delete', { defaultValue: "Usuń" })}
           </button>
         </div>
    </>
@@ -389,7 +389,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
         <button
           type="button"
           onClick={() => setSearchQuery("")}
-          aria-label="Wyczyść wyszukiwanie"
+          aria-label={t('auto.hist_clear_search', { defaultValue: "Wyczyść wyszukiwanie" })}
           className="absolute right-2.5 p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
         >
           <X size={14} />
@@ -405,10 +405,10 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
         setDateRange(val as "today" | "7d" | "30d" | "all");
       }}
       options={[
-        { value: "today", label: "Dziś" },
-        { value: "7d", label: "7 dni" },
-        { value: "30d", label: "30 dni" },
-        { value: "all", label: "Wszystkie" },
+        { value: "today", label: t('auto.hist_today', { defaultValue: "Dziś" }) },
+        { value: "7d", label: t('auto.hist_7d', { defaultValue: "7 dni" }) },
+        { value: "30d", label: t('auto.hist_30d', { defaultValue: "30 dni" }) },
+        { value: "all", label: t('auto.hist_all', { defaultValue: "Wszystkie" }) },
       ]}
       className="w-full"
     />
@@ -463,8 +463,8 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
     if (e) e.stopPropagation();
     if (settings?.followerMode) return;
     requireParentalAuth(settings, 'canDeleteLogs', {
-      title: 'Usuwanie Wpisu 🗑️',
-      description: 'Usuwanie danych z historii zostało zablokowane przez Opiekuna. Podaj PIN rodzica, aby zatwierdzić.',
+      title: t('auto.hist_auth_title', { defaultValue: 'Usuwanie Wpisu 🗑️' }),
+      description: t('auto.hist_auth_desc', { defaultValue: 'Usuwanie danych z historii zostało zablokowane przez Opiekuna. Podaj PIN rodzica, aby zatwierdzić.' }),
       onSuccess: () => {
         setDeletingLog(log);
       }

@@ -160,11 +160,11 @@ export default function BolusCalculator({
     }
 
     const permRequired = doseValue > 0 ? 'canAddBolus' : 'canAddGlucose';
-    const permTitle = doseValue > 0 ? 'Wprowadzanie Bolusa 💉' : 'Pomiar Cukru 🩸';
+    const permTitle = doseValue > 0 ? t('auto.bolus_auth_bolus', { defaultValue: 'Wprowadzanie Bolusa 💉' }) : t('auto.bolus_auth_glucose', { defaultValue: 'Pomiar Cukru 🩸' });
 
     requireParentalAuth(settings, permRequired, {
       title: permTitle,
-      description: 'Ta czynność wymaga autoryzacji Opiekuna. Podaj PIN rodzica, aby zatwierdzić.',
+      description: t('auto.bolus_auth_desc', { defaultValue: 'Ta czynność wymaga autoryzacji Opiekuna. Podaj PIN rodzica, aby zatwierdzić.' }),
       onSuccess: async () => {
         setSaving(true);
         Haptics.medium();
