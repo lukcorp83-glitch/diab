@@ -14,6 +14,7 @@ import { dbService } from "../services/databaseService";
 import { geminiService } from "../services/gemini";
 import { toast } from "react-hot-toast";
 import { getEffectiveUid, cn } from "../lib/utils";
+import { getRecentProducts } from "../lib/foodFavorites";
 import { db } from "../lib/firebase";
 import { doc, setDoc } from "firebase/firestore";
 import { useBackButton } from "../hooks/useBackButton";
@@ -63,6 +64,17 @@ export default function UnlinkedCarbsWidget({ user: propUser, onAddCarbs, onClos
  }, [logs]);
 
   const libBase = LIB_BASE;
+
+  const recentProducts = useMemo(() => {
+    const recents = getRecentProducts();
+    const seen = new Set<string>();
+    return recents.filter((p) => {
+      const label = (p.namePl || p.name || '').trim().toLowerCase();
+      if (!label || seen.has(label) || !p.carbs || p.carbs <= 0) return false;
+      seen.add(label);
+      return true;
+    }).slice(0, 6);
+  }, [latestUnlinked?.id]);
 
   const searchResults = useMemo(() => {
     if (!searchQuery.trim() || libBase.length === 0) return [];
@@ -204,45 +216,46 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
 
   const cardContent = (
     <motion.div
-      initial={isModal ? { opacity: 0, y: 50, scale: 0.95 } : { opacity: 0, y: 10, scale: 0.95 }}
+      initial={isModal ? { opacity: 0, y: 24, scale: 0.98 } : { opacity: 0, y: 10, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={isModal ? { opacity: 0, y: 50, scale: 0.95 } : { opacity: 0, y: -10, scale: 0.95 }}
+      exit={isModal ? { opacity: 0, y: 24, scale: 0.98 } : { opacity: 0, y: -10, scale: 0.98 }}
       className={cn(
-        "bg-gradient-to-br from-indigo-600 via-purple-600 to-violet-700 rounded-[2.5rem] p-6 shadow-2xl relative overflow-hidden text-white",
-        isModal ? "w-full max-w-md mx-auto border-0 shadow-2xl" : "mx-4 mt-2"
+        "bg-white/95 dark:bg-slate-900/95 rounded-[2rem] p-5 sm:p-6 relative overflow-hidden text-slate-900 dark:text-white",
+        isModal
+          ? "w-full max-w-md mx-auto border-0"
+          : "mx-4 mt-2 border border-slate-200/70 dark:border-white/[0.08] shadow-[0_10px_28px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.6)]"
       )}
     >
-      <button 
+      <button
         onClick={() => handleDismiss(latestUnlinked.id)}
-        className="absolute top-4 right-4 z-20 text-white/70 hover:text-white transition-colors p-1.5 bg-black/20 hover:bg-black/40 rounded-full cursor-pointer"
+        className="absolute top-4 right-4 z-20 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors p-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full cursor-pointer"
         title={t('auto.unlinked_skip_title', { defaultValue: "Pomiń ten posiłek" })}
       >
         <X size={16} strokeWidth={2.5} />
       </button>
-      <div className="absolute -top-4 -right-4 p-4 opacity-10 rotate-12 pointer-events-none">
-        <Merge size={120} />
-      </div>
-      
-      <div className="relative z-10 flex flex-col items-start gap-4">
+
+      <div className="relative z-10 flex flex-col items-start gap-3.5">
         <div className="flex flex-col gap-1 w-full">
           <div className="flex items-center gap-2">
-            <AlertCircle size={14} className="text-amber-300" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-indigo-200">
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-xl bg-accent-500/12 text-accent-600 dark:text-accent-400 shrink-0">
+              <Merge size={13} />
+            </span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-accent-600 dark:text-accent-400">
               {t('auto.oczekujący_posiłek', { defaultValue: i18n.t('auto.oczekujacy_posilek', { defaultValue: "Oczekujący Posiłek" }) })}
             </span>
           </div>
-          
-          <h3 className="text-lg font-black text-white leading-tight mt-1">
+
+          <h3 className="text-lg font-black text-slate-900 dark:text-white leading-tight mt-1 pr-8">
             {t('auto.podano', { defaultValue: 'Podano' })} {carbs} {t('auto.g_węglowodanów_o', { defaultValue: i18n.t('auto.g_weglowodanow_o', { defaultValue: "g węglowodanów o" }) })} {timeStr}
           </h3>
-          
-          <p className="text-[11px] font-bold text-indigo-100 pr-4 leading-relaxed mt-1 mb-2">
-            {t('auto.ten_wpis_z_pompy_nie_zawiera_inform', { defaultValue: i18n.t('auto.ten_wpis_z_pompy_nie_zawi', { defaultValue: "Wpis z pompy nie zawiera składników. Wpisz nazwę posiłku lub kliknij propozycję AI:" }) })}
+
+          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 pr-4 leading-relaxed mt-0.5 mb-2">
+            {t('auto.ten_wpis_z_pompy_nie_zawiera_inform', { defaultValue: i18n.t('auto.ten_wpis_z_pompy_nie_zawi', { defaultValue: "Wpis z pompy nie zawiera składników. Wpisz nazwę posiłku lub wybierz ostatni produkt:" }) })}
           </p>
-          
+
           {/* Search / AI Input */}
           <div className="relative w-full mb-2">
-            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-300" />
+            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
@@ -253,13 +266,13 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
                 }
               }}
               placeholder={t('auto.co_zjadles', { defaultValue: "Wpisz co zjadłeś (np. pizza, jabłko)..." })}
-              className="w-full bg-indigo-950/60 text-white placeholder-indigo-300/60 rounded-xl py-3 pl-10 pr-12 text-[12px] font-bold outline-none focus:ring-2 focus:ring-emerald-400/50 transition-all border border-indigo-400/30"
+              className="w-full bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 rounded-2xl py-3 pl-10 pr-12 text-[12px] font-bold outline-none focus:ring-2 focus:ring-accent-500/40 transition-all border border-slate-200/80 dark:border-slate-700/70"
             />
             {searchQuery.trim().length > 0 && (
               <button
                 onClick={() => handleAiEstimate(searchQuery.trim())}
                 disabled={isAiEstimating || isSaving}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-emerald-500 hover:bg-emerald-400 text-white p-1.5 rounded-lg shadow-md transition-transform active:scale-90 flex items-center justify-center cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-accent-500 hover:bg-accent-600 text-white p-1.5 rounded-xl shadow-sm transition-transform active:scale-90 flex items-center justify-center cursor-pointer"
                 title={t('auto.unlinked_est_ai', { defaultValue: "Oszacuj z AI" })}
               >
                 {isAiEstimating ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
@@ -267,34 +280,53 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
             )}
           </div>
 
-          {/* Quick AI Suggestions when input is empty */}
+          {/* Real Recent Products (fallback to starter AI chips when empty) */}
           {searchQuery.trim().length === 0 && (
-            <div className="flex flex-col gap-1.5 w-full mb-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-200 flex items-center gap-1">
-                <Sparkles size={11} className="text-emerald-300" />
-                {t('auto.unlinked_quick_ai', { defaultValue: "Szybkie propozycje AI:" })}
+            <div className="flex flex-col gap-1.5 w-full mb-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                <Sparkles size={11} className="text-accent-500" />
+                {recentProducts.length > 0
+                  ? t('auto.unlinked_recent_label', { defaultValue: "Ostatnie produkty:" })
+                  : t('auto.unlinked_quick_ai', { defaultValue: "Szybkie propozycje AI:" })}
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {['Kanapka', 'Banan', 'Pizza', 'Jabłko', 'Makaron', 'Owsianka', 'Zupa'].map((item) => (
-                  <button
-                    key={item}
-                    onClick={() => {
-                      setSearchQuery(item);
-                      handleAiEstimate(item);
-                    }}
-                    className="text-[10px] font-bold bg-white/15 hover:bg-white/25 active:scale-95 px-2.5 py-1 rounded-lg text-white border border-white/10 transition-all cursor-pointer"
-                  >
-                    {item}
-                  </button>
-                ))}
+                {recentProducts.length > 0 ? (
+                  recentProducts.map((p) => {
+                    const label = i18n.language?.startsWith('en') ? (p.nameEn || p.name || p.namePl) : (p.namePl || p.name);
+                    return (
+                      <button
+                        key={p.id || label}
+                        disabled={isSaving || isAiEstimating}
+                        onClick={() => handleQuickAdd(p, carbs)}
+                        className="text-[10.5px] font-bold bg-slate-100 hover:bg-accent-500/12 dark:bg-slate-800 dark:hover:bg-accent-500/20 text-slate-700 dark:text-slate-200 hover:text-accent-700 dark:hover:text-accent-300 active:scale-95 px-2.5 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-700/60 transition-all cursor-pointer truncate max-w-[160px]"
+                      >
+                        {label}
+                      </button>
+                    );
+                  })
+                ) : (
+                  ['Kanapka', 'Banan', 'Pizza', 'Jabłko', 'Makaron', 'Owsianka'].map((item) => (
+                    <button
+                      key={item}
+                      disabled={isSaving || isAiEstimating}
+                      onClick={() => {
+                        setSearchQuery(item);
+                        handleAiEstimate(item);
+                      }}
+                      className="text-[10.5px] font-bold bg-slate-100 hover:bg-accent-500/12 dark:bg-slate-800 dark:hover:bg-accent-500/20 text-slate-700 dark:text-slate-200 hover:text-accent-700 dark:hover:text-accent-300 active:scale-95 px-2.5 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-700/60 transition-all cursor-pointer"
+                    >
+                      {item}
+                    </button>
+                  ))
+                )}
               </div>
             </div>
           )}
 
           {/* Search Results from Local Food Database */}
           {searchResults.length > 0 && (
-            <div className="flex flex-col gap-1 w-full mb-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-200">
+            <div className="flex flex-col gap-1.5 w-full mb-1">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 {t('auto.unlinked_from_db', { defaultValue: "Z bazy produktów:" })}
               </span>
               {searchResults.map(p => {
@@ -304,11 +336,11 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
                     key={p.id}
                     disabled={isSaving || isAiEstimating}
                     onClick={() => handleQuickAdd(p, carbs)}
-                    className="flex items-center justify-between bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl transition-colors text-left cursor-pointer"
+                    className="flex items-center justify-between bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 px-3 py-2.5 rounded-xl transition-colors text-left cursor-pointer border border-slate-200/60 dark:border-slate-700/50"
                   >
-                    <span className="text-[11px] font-bold text-white truncate max-w-[140px]">{p.name || p.namePl}</span>
-                    <span className="text-[10px] font-black text-indigo-200 bg-black/20 px-2 py-1 rounded-lg shrink-0">
-                      {amount}g <CheckCircle2 size={10} className="inline ml-1" />
+                    <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100 truncate max-w-[180px]">{p.name || p.namePl}</span>
+                    <span className="text-[10px] font-black text-accent-600 dark:text-accent-400 bg-accent-500/10 px-2 py-0.5 rounded-lg shrink-0 flex items-center gap-1 tabular-nums">
+                      {amount}g <CheckCircle2 size={10} />
                     </span>
                   </button>
                 );
@@ -318,11 +350,11 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
 
           {/* AI Loader */}
           {(isAiEstimating || isSaving) && (
-            <div className="flex items-center gap-3 bg-emerald-950/90 border-0 p-3 rounded-xl w-full mb-2 shadow-lg animate-pulse">
-              <Loader2 size={18} className="animate-spin text-emerald-400 shrink-0" />
+            <div className="flex items-center gap-3 bg-accent-500/10 border border-accent-500/20 p-3 rounded-2xl w-full mt-1">
+              <Loader2 size={18} className="animate-spin text-accent-500 shrink-0" />
               <div className="flex flex-col">
-                <span className="text-[12px] font-black text-white">{t('auto.unlinked_ai_loading', { defaultValue: "AI szuka i wylicza makroskładniki..." })}</span>
-                <span className="text-[10px] font-bold text-emerald-200">{t('auto.unlinked_ai_loading_sub', { defaultValue: "GlikoSense dopasowuje wartości odżywcze" })}</span>
+                <span className="text-[12px] font-black text-slate-900 dark:text-white">{t('auto.unlinked_ai_loading', { defaultValue: "AI szuka i wylicza makroskładniki..." })}</span>
+                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">{t('auto.unlinked_ai_loading_sub', { defaultValue: "GlikoSense dopasowuje wartości odżywcze" })}</span>
               </div>
             </div>
           )}
@@ -332,13 +364,13 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
             <button
               disabled={isSaving || isAiEstimating}
               onClick={() => handleAiEstimate(searchQuery.trim())}
-              className="flex items-center justify-between bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 px-3.5 py-2.5 rounded-xl transition-all text-left mt-1 border-0 w-full cursor-pointer shadow-sm"
+              className="flex items-center justify-between bg-accent-500/10 hover:bg-accent-500/18 active:scale-95 px-3.5 py-2.5 rounded-2xl transition-all text-left mt-1 border border-accent-500/25 w-full cursor-pointer"
             >
-              <span className="text-[11px] font-black text-emerald-100 truncate flex items-center gap-2">
-                <Sparkles size={14} className="text-emerald-300 animate-pulse" />
+              <span className="text-[11px] font-black text-accent-700 dark:text-accent-300 truncate flex items-center gap-2">
+                <Sparkles size={14} className="text-accent-500 shrink-0" />
                 {t('auto.wygeneruj_z_ai', { defaultValue: 'Wygeneruj makro (AI):' })} "{searchQuery.trim()}"
               </span>
-              <span className="text-[10px] font-black text-emerald-200 bg-emerald-900/50 px-2 py-1 rounded-lg shrink-0 border border-emerald-400/30">
+              <span className="text-[10px] font-black text-accent-700 dark:text-accent-300 bg-white/80 dark:bg-slate-900/70 px-2 py-0.5 rounded-lg shrink-0 tabular-nums">
                 {carbs}g W
               </span>
             </button>
@@ -348,14 +380,14 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
         <div className="flex items-center gap-2 w-full pt-1">
           <button
             onClick={onAddCarbs}
-            className="flex-1 bg-white text-indigo-600 hover:bg-slate-50 font-black text-[11px] uppercase tracking-widest py-3 px-4 rounded-2xl flex justify-center items-center gap-2 transition-all active:scale-95 shadow-md cursor-pointer"
+            className="flex-1 bg-accent-500 hover:bg-accent-600 text-white font-black text-[11px] uppercase tracking-widest py-3 px-4 rounded-2xl flex justify-center items-center gap-2 transition-all active:scale-95 shadow-sm cursor-pointer"
           >
             <Plus size={16} />
             {t('auto.ułóż_posiłek_na_talerzu', { defaultValue: i18n.t('auto.uloz_posilek_na_talerzu', { defaultValue: "Talerz (Ręcznie)" }) })}
           </button>
           <button
             onClick={() => handleDismiss(latestUnlinked.id)}
-            className="px-4 py-3 bg-white/10 hover:bg-white/20 text-white/80 font-bold text-[11px] uppercase tracking-wider rounded-2xl transition-all active:scale-95 cursor-pointer"
+            className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-[11px] uppercase tracking-wider rounded-2xl transition-all active:scale-95 cursor-pointer"
           >
             {t('auto.unlinked_skip', { defaultValue: "Pomiń" })}
           </button>
