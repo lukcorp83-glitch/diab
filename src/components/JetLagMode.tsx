@@ -81,7 +81,7 @@ Zasady formatowania:
                 type="button"
                 onClick={onClose}
                 className="w-9 h-9 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-                title="Wróć"
+                title={t('auto.jetlag_back', { defaultValue: 'Wróć' })}
               >
                 <ChevronLeft size={18} />
               </button>
@@ -123,7 +123,7 @@ Zasady formatowania:
         <div className="space-y-2 text-left">
           <label className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5 ml-1">
             <Compass size={14} className="text-accent-500" />
-            Szybkie szablony tras:
+            {t('auto.jetlag_presets', { defaultValue: 'Szybkie szablony tras:' })}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {presets.map((p, idx) => (
@@ -159,7 +159,7 @@ Zasady formatowania:
                 type="text"
                 value={fromLocation}
                 onChange={(e) => setFromLocation(e.target.value)}
-                placeholder="np. Warszawa (WAW)"
+                placeholder={t('auto.jetlag_from_ph', { defaultValue: 'np. Warszawa (WAW)' })}
                 className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               />
             </div>
@@ -172,7 +172,7 @@ Zasady formatowania:
                 type="text"
                 value={toLocation}
                 onChange={(e) => setToLocation(e.target.value)}
-                placeholder="np. Nowy Jork (JFK)"
+                placeholder={t('auto.jetlag_to_ph', { defaultValue: 'np. Nowy Jork (JFK)' })}
                 className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               />
             </div>
@@ -204,7 +204,7 @@ Zasady formatowania:
               {isGenerating ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  <span>Opracowywanie planu...</span>
+                  <span>{t('auto.jetlag_generating', { defaultValue: 'Opracowywanie planu...' })}</span>
                 </>
               ) : (
                 <>
@@ -238,7 +238,7 @@ Zasady formatowania:
               </h3>
               <span className="text-[9px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                 <CheckCircle2 size={11} />
-                Plan Gotowy
+                {t('auto.jetlag_ready', { defaultValue: 'Plan Gotowy' })}
               </span>
             </div>
 
@@ -254,7 +254,7 @@ Zasady formatowania:
             <div className="p-3.5 rounded-2xl bg-amber-500/15 border-0 text-amber-800 dark:text-amber-300 text-[10px] leading-relaxed flex items-start gap-2.5">
               <AlertCircle size={16} className="shrink-0 mt-0.5 text-amber-500" />
               <div>
-                <strong>Klauzula Informacyjno-Edukacyjna:</strong> Wygenerowany harmonogram ma charakter wyłącznie orientacyjny i edukacyjny. Zmiany stref czasowych wpływają na metabolizm każdego pacjenta w odmienny sposób. Wszelkie modyfikacje dawek insuliny bazowej i bolusów należy bezwzględnie skonsultować z lekarzem diabetologiem przed wylotem.
+                <strong>{t('auto.jetlag_disclaimer_title', { defaultValue: 'Klauzula Informacyjno-Edukacyjna:' })}</strong> {t('auto.jetlag_disclaimer_body', { defaultValue: 'Wygenerowany harmonogram ma charakter wyłącznie orientacyjny i edukacyjny. Zmiany stref czasowych wpływają na metabolizm każdego użytkownika w odmienny sposób. Wszelkie zmiany planu należy skonsultować z lekarzem przed wylotem.' })}
               </div>
             </div>
           </motion.div>

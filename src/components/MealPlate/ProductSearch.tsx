@@ -170,8 +170,8 @@ export const ProductSearch = ({
     Haptics.light();
     toast.success(
       isFav
-        ? `${getProductName(p, i18n.language)}: dodano do ulubionych ⭐`
-        : `${getProductName(p, i18n.language)}: usunięto z ulubionych`,
+        ? t('auto.ps_fav_added', { name: getProductName(p, i18n.language), defaultValue: `${getProductName(p, i18n.language)}: dodano do ulubionych ⭐` })
+        : t('auto.ps_fav_removed', { name: getProductName(p, i18n.language), defaultValue: `${getProductName(p, i18n.language)}: usunięto z ulubionych` }),
       { duration: 1800 }
     );
   };
@@ -202,7 +202,7 @@ export const ProductSearch = ({
         if (permStatus.speechRecognition !== 'granted') {
           const reqStatus = await CapSpeechRecognition.requestPermissions();
           if (reqStatus.speechRecognition !== 'granted') {
-            toast.error("Brak uprawnień do mikrofonu! Zezwól na nagrywanie w ustawieniach Androida.");
+            toast.error(t('auto.ps_mic_perm', { defaultValue: "Brak uprawnień do mikrofonu! Zezwól na nagrywanie w ustawieniach Androida." }));
             return;
           }
         }
@@ -226,13 +226,13 @@ export const ProductSearch = ({
       } catch (e) {
         console.error('Native speech recognition error:', e);
         setIsListening(false);
-        toast.error("Nie udało się uruchomić mikrofonu natywnego.");
+        toast.error(t('auto.ps_mic_native_err', { defaultValue: "Nie udało się uruchomić mikrofonu natywnego." }));
         return;
       }
     }
 
     if (!("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
-      toast.error("Przeglądarka nie obsługuje wprowadzania głosowego.");
+      toast.error(t('auto.ps_no_voice', { defaultValue: "Przeglądarka nie obsługuje wprowadzania głosowego." }));
       return;
     }
     const SpeechRecognition =
@@ -264,10 +264,10 @@ export const ProductSearch = ({
     try {
       const results = await geminiService.searchFood(term);
       setOnlineResults(results);
-      if (results.length > 0) toast.success(`Znaleziono ${results.length} wyników w sieci!`);
-      else toast.error("Brak wyników.");
+      if (results.length > 0) toast.success(t('auto.ps_online_found', { count: results.length, defaultValue: `Znaleziono ${results.length} wyników w sieci!` }));
+      else toast.error(t('auto.ps_no_results', { defaultValue: "Brak wyników." }));
     } catch {
-      toast.error("Błąd wyszukiwania.");
+      toast.error(t('auto.ps_search_err', { defaultValue: "Błąd wyszukiwania." }));
     } finally {
       setIsSearching(false);
     }
@@ -389,8 +389,8 @@ export const ProductSearch = ({
           <div className="flex items-center gap-3">
             <Loader2 size={20} className="animate-spin text-white shrink-0" />
             <div className="flex flex-col">
-              <span className="text-xs font-black uppercase tracking-wider">Aparat AI Analizuje Posiłek</span>
-              <span className="text-[11px] font-bold text-indigo-100">Rozpoznawanie produktów i przeliczanie węgli...</span>
+              <span className="text-xs font-black uppercase tracking-wider">{t('auto.ps_ai_analyzing', { defaultValue: 'Aparat AI Analizuje Posiłek' })}</span>
+              <span className="text-[11px] font-bold text-indigo-100">{t('auto.ps_ai_analyzing_sub', { defaultValue: 'Rozpoznawanie produktów i przeliczanie węgli...' })}</span>
             </div>
           </div>
         </div>
@@ -453,7 +453,7 @@ export const ProductSearch = ({
             type="button"
             onClick={() => scrollCategorySide('left')}
             className="hidden sm:flex absolute left-0 z-10 w-7 h-7 -ml-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
-            title="Przewiń kategorie w lewo"
+            title={t('auto.food_scroll_cat_left', { defaultValue: "Przewiń kategorie w lewo" })}
           >
             <ChevronLeft size={16} />
           </button>
@@ -523,7 +523,7 @@ export const ProductSearch = ({
             type="button"
             onClick={() => scrollCategorySide('right')}
             className="hidden sm:flex absolute right-0 z-10 w-7 h-7 -mr-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
-            title="Przewiń kategorie w prawo"
+            title={t('auto.food_scroll_cat_right', { defaultValue: "Przewiń kategorie w prawo" })}
           >
             <ChevronRight size={16} />
           </button>
@@ -535,7 +535,7 @@ export const ProductSearch = ({
             type="button"
             onClick={() => scrollNutrientSide('left')}
             className="hidden sm:flex absolute left-0 z-10 w-6 h-6 -ml-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
-            title="Przewiń filtry w lewo"
+            title={t('auto.food_scroll_filt_left', { defaultValue: "Przewiń filtry w lewo" })}
           >
             <ChevronLeft size={14} />
           </button>
@@ -558,7 +558,7 @@ export const ProductSearch = ({
           >
             {[
               { id: 'all', label: t('food.filter_all', { defaultValue: 'Wszystkie' }), icon: null },
-              ...(currentActiveDiet ? [{ id: 'diet_match', label: `Zgodne z dietą (${activeDietLabel})`, icon: '✨' }] : []),
+              ...(currentActiveDiet ? [{ id: 'diet_match', label: t('auto.food_diet_match', { diet: activeDietLabel, defaultValue: `Zgodne z dietą (${activeDietLabel})` }), icon: '✨' }] : []),
               { id: 'snack_free', label: t('food.filter_snack_free', { defaultValue: 'Lekkie (<5g W)' }), icon: '🌱' },
               { id: 'high_protein', label: t('food.filter_high_protein', { defaultValue: 'Wysokobiałkowe (≥15g B)' }), icon: '🍗' },
               { id: 'high_fiber', label: t('food.filter_high_fiber', { defaultValue: 'Bogate w błonnik (≥5g Bł)' }), icon: '🌾' },
@@ -589,7 +589,7 @@ export const ProductSearch = ({
             type="button"
             onClick={() => scrollNutrientSide('right')}
             className="hidden sm:flex absolute right-0 z-10 w-6 h-6 -mr-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
-            title="Przewiń filtry w prawo"
+            title={t('auto.food_scroll_filt_right', { defaultValue: "Przewiń filtry w prawo" })}
           >
             <ChevronRight size={14} />
           </button>
@@ -629,13 +629,13 @@ export const ProductSearch = ({
                               ((p.gi * (p.carbs || 0)) / 100) <= 10 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 ((p.gi * (p.carbs || 0)) / 100) <= 19 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
                                   "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400"
-                          )}>ŁG: {p.gi !== undefined && p.gi !== null ? ((p.gi * (p.carbs || 0)) / 100).toFixed(1) : '?'}</span>
+                          )}>{t('auto.ps_gl_short', { defaultValue: 'ŁG' })}: {p.gi !== undefined && p.gi !== null ? ((p.gi * (p.carbs || 0)) / 100).toFixed(1) : '?'}</span>
                         </div>
                       </div>
                       <div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                        <span>{p.carbs}g Węgle</span>
-                        <span>{p.protein}g Białko</span>
-                        <span>{p.fat}g Tłuszcz</span>
+                        <span>{p.carbs}g {t('auto.ps_carbs_short', { defaultValue: 'Węgle' })}</span>
+                        <span>{p.protein}g {t('auto.ps_protein_short', { defaultValue: 'Białko' })}</span>
+                        <span>{p.fat}g {t('auto.ps_fat_short', { defaultValue: 'Tłuszcz' })}</span>
                       </div>
                     </div>
                     <div className="flex flex-col gap-1 ml-2 shrink-0">
@@ -647,14 +647,14 @@ export const ProductSearch = ({
                             ? "text-amber-500 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100"
                             : "text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-amber-50/50 dark:hover:bg-slate-700/60"
                         )}
-                        title={isFav ? "Usuń z ulubionych" : "Dodaj do ulubionych ⭐"}
+                        title={isFav ? t('auto.ps_fav_remove_title', { defaultValue: "Usuń z ulubionych" }) : t('auto.ps_fav_add_title', { defaultValue: "Dodaj do ulubionych ⭐" })}
                       >
                         <Star size={14} className={isFav ? "fill-amber-400 text-amber-500" : ""} />
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); saveToCustomDb && saveToCustomDb(p); }} className="p-2 text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 rounded-lg hover:bg-indigo-100 transition-all" title="Zapisz do własnych">
+                      <button onClick={(e) => { e.stopPropagation(); saveToCustomDb && saveToCustomDb(p); }} className="p-2 text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 rounded-lg hover:bg-indigo-100 transition-all" title={t('auto.ps_save_custom', { defaultValue: "Zapisz do własnych" })}>
                         <BookMarked size={14} />
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-lg hover:bg-amber-100 transition-all" title="Skrót posiłku">
+                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-lg hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
                         <Plus size={14} />
                       </button>
                     </div>
@@ -719,7 +719,7 @@ export const ProductSearch = ({
                               ((p.gi * (p.carbs || 0)) / 100) <= 10 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 ((p.gi * (p.carbs || 0)) / 100) <= 19 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
                                   "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400"
-                          )}>ŁG: {p.gi !== undefined && p.gi !== null ? ((p.gi * (p.carbs || 0)) / 100).toFixed(1) : '?'}</span>
+                          )}>{t('auto.ps_gl_short', { defaultValue: 'ŁG' })}: {p.gi !== undefined && p.gi !== null ? ((p.gi * (p.carbs || 0)) / 100).toFixed(1) : '?'}</span>
                         </div>
                       </div>
                       <div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 flex items-center gap-2">
@@ -746,16 +746,16 @@ export const ProductSearch = ({
                             ? "text-amber-500 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100"
                             : "text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-amber-50/50 dark:hover:bg-slate-700/60"
                         )}
-                        title={isFav ? "Usuń z ulubionych" : "Dodaj do ulubionych ⭐"}
+                        title={isFav ? t('auto.ps_fav_remove_title', { defaultValue: "Usuń z ulubionych" }) : t('auto.ps_fav_add_title', { defaultValue: "Dodaj do ulubionych ⭐" })}
                       >
                         <Star size={14} className={isFav ? "fill-amber-400 text-amber-500" : ""} />
                       </button>
                       {p.isCustom && !p.isCommunity && (
-                        <button onClick={(e) => { e.stopPropagation(); publishToCommunity && publishToCommunity(p); }} className="p-2 text-teal-500 bg-teal-50 dark:bg-teal-500/10 rounded-lg hover:bg-teal-100 transition-all" title="Opublikuj">
+                        <button onClick={(e) => { e.stopPropagation(); publishToCommunity && publishToCommunity(p); }} className="p-2 text-teal-500 bg-teal-50 dark:bg-teal-500/10 rounded-lg hover:bg-teal-100 transition-all" title={t('auto.ps_publish', { defaultValue: "Opublikuj" })}>
                           <Globe size={14} />
                         </button>
                       )}
-                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-lg hover:bg-amber-100 transition-all" title="Skrót posiłku">
+                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-lg hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
                         <Plus size={14} />
                       </button>
                     </div>
@@ -773,7 +773,7 @@ export const ProductSearch = ({
                   }}
                   className="w-full py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
                 >
-                  {t('common.loadMore', { defaultValue: 'Pokaż więcej produktów' })} ({browseResults.length - visibleCount} pozostało)
+                  {t('common.loadMore', { defaultValue: 'Pokaż więcej produktów' })} ({browseResults.length - visibleCount} {t('auto.ps_left_suffix', { defaultValue: 'pozostało' })})
                 </button>
               </div>
             )}
@@ -783,21 +783,21 @@ export const ProductSearch = ({
             {activeCategory === 'favorites' ? (
               <div className="flex flex-col items-center">
                 <Star size={32} className="text-amber-400 mb-2 fill-amber-400/20" />
-                <h4 className="text-sm font-black text-slate-700 dark:text-slate-200 mb-1">Brak ulubionych produktów</h4>
+                <h4 className="text-sm font-black text-slate-700 dark:text-slate-200 mb-1">{t('auto.ps_no_favs_title', { defaultValue: 'Brak ulubionych produktów' })}</h4>
                 <p className="text-xs font-bold text-slate-400 max-w-xs">
-                  Kliknij gwiazdkę ⭐ przy dowolnym produkcie, aby dodać go do ulubionych i mieć zawsze pod ręką!
+                  {t('auto.ps_no_favs_desc', { defaultValue: 'Kliknij gwiazdkę ⭐ przy dowolnym produkcie, aby dodać go do ulubionych i mieć zawsze pod ręką!' })}
                 </p>
               </div>
             ) : activeCategory === 'recents' ? (
               <div className="flex flex-col items-center">
                 <Clock size={32} className="text-indigo-400 mb-2" />
-                <h4 className="text-sm font-black text-slate-700 dark:text-slate-200 mb-1">Brak ostatnio dodawanych produktów</h4>
+                <h4 className="text-sm font-black text-slate-700 dark:text-slate-200 mb-1">{t('auto.ps_no_recents_title', { defaultValue: 'Brak ostatnio dodawanych produktów' })}</h4>
                 <p className="text-xs font-bold text-slate-400 max-w-xs">
-                  Gdy dodasz produkt lub danie na Talerz, pojawi się ono tutaj automatycznie.
+                  {t('auto.ps_no_recents_desc', { defaultValue: 'Gdy dodasz produkt lub danie na Talerz, pojawi się ono tutaj automatycznie.' })}
                 </p>
               </div>
             ) : (
-              <p className="text-xs font-bold text-slate-400">Brak wyników lokalnych.</p>
+              <p className="text-xs font-bold text-slate-400">{t('auto.ps_no_local', { defaultValue: 'Brak wyników lokalnych.' })}</p>
             )}
           </div>
         )}

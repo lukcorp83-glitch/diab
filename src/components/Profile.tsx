@@ -287,7 +287,7 @@ export default function Profile({
   const [shortcutToDelete, setShortcutToDelete] = useState<any>(null);
   const [editingName, setEditingName] = useState(false);
   const [newName, setNewName] = useState("");
-  const updatePetName = async () => { if (!user || !newName.trim()) return; setEditingName(false); try { await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "pet"), { name: newName.trim() }, { merge: true }); toast.success("Zapisano"); } catch (e) { toast.error("Błąd"); } };
+  const updatePetName = async () => { if (!user || !newName.trim()) return; setEditingName(false); try { await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "pet"), { name: newName.trim() }, { merge: true }); toast.success(t('auto.prof_saved', { defaultValue: "Zapisano" })); } catch (e) { toast.error(t('auto.prof_error', { defaultValue: "Błąd" })); } };
  const [settings, setSettings] = useState<UserSettings>(() => ({ ...DEFAULT_SETTINGS, ...initialSettings }));
  useEffect(() => {
    if (initialSettings && Object.keys(initialSettings).length > 0) {
@@ -347,7 +347,11 @@ export default function Profile({
  }
  }
  toast.success(
- `Zapisano wymianę wkłucia (${insertionSite})${alsoReplaceReservoir ? ' i zbiorniczka' : ''}!`
+ t('auto.prof_site_saved', {
+   site: insertionSite,
+   reservoir: alsoReplaceReservoir ? t('auto.prof_and_reservoir', { defaultValue: ' i zbiorniczka' }) : '',
+   defaultValue: `Zapisano wymianę wkłucia (${insertionSite})${alsoReplaceReservoir ? ' i zbiorniczka' : ''}!`,
+ })
  );
  } finally {
  setIsProcessingReplacement(false);
@@ -440,21 +444,21 @@ export default function Profile({
        const modelLabel = result.model ? ` (${result.model})` : '';
        setGeminiTestDiag(
          result.fallbackReason
-           ? `Aktywny model: ${result.model || 'OK'}. Wcześniejsze modele odrzucone: ${result.fallbackReason}`
-           : `Aktywny model: ${result.model || result.message || 'OK'}`
+           ? t('auto.prof_active_model_fb', { model: result.model || 'OK', reason: result.fallbackReason, defaultValue: `Aktywny model: ${result.model || 'OK'}. Wcześniejsze modele odrzucone: ${result.fallbackReason}` })
+           : t('auto.prof_active_model', { model: result.model || result.message || 'OK', defaultValue: `Aktywny model: ${result.model || result.message || 'OK'}` })
        );
        toast.success(
          `${i18n.t('auto.polaczenie_udane', { defaultValue: "Połączenie z API Gemini udane!" })}${modelLabel}`,
          { icon: "✅", duration: 4500 }
        );
      } else {
-       setGeminiTestDiag(result.fallbackReason || result.error || 'Brak odpowiedzi z API Gemini');
+       setGeminiTestDiag(result.fallbackReason || result.error || t('auto.prof_no_api_resp', { defaultValue: 'Brak odpowiedzi z API Gemini' }));
        toast.error(result.error || i18n.t('auto.blad_klucza', { defaultValue: "Błąd klucza lub połączenia" }), { icon: "❌" });
      }
      const updatedStatus = await geminiService.getAiStatus();
      setAiStatus(updatedStatus);
    } catch (e: any) {
-     setGeminiTestDiag(String(e?.message || e || 'Błąd połączenia'));
+     setGeminiTestDiag(String(e?.message || e || t('auto.prof_conn_err', { defaultValue: 'Błąd połączenia' })));
      toast.error(i18n.t('auto.blad_klucza', { defaultValue: "Błąd klucza lub połączenia" }), { icon: "❌" });
    } finally {
      setIsTestingKey(false);
@@ -1015,7 +1019,7 @@ export default function Profile({
  };
   const saveShortcut = async () => {
     if (!newShortcut?.name?.trim()) {
-      toast.error("Podaj nazwę skrótu");
+      toast.error(t('auto.prof_sc_enter_name', { defaultValue: "Podaj nazwę skrótu" }));
       return;
     }
     try {
@@ -1032,7 +1036,7 @@ export default function Profile({
           ),
           data,
         );
-        toast.success("Zaktualizowano skrót!");
+        toast.success(t('auto.prof_sc_updated', { defaultValue: "Zaktualizowano skrót!" }));
       } else {
         // Add
         const { id, ...data } = newShortcut;
@@ -1045,14 +1049,14 @@ export default function Profile({
           ),
           data,
         );
-        toast.success("Dodano nowy skrót!");
+        toast.success(t('auto.prof_sc_added', { defaultValue: "Dodano nowy skrót!" }));
       }
       Haptics.success();
       queryClient.invalidateQueries({ queryKey: ['shortcuts', getEffectiveUid(user)] });
       setNewShortcut(null);
     } catch (e) {
       console.error("Błąd zapisu skrótu:", e);
-      toast.error("Nie udało się zapisać skrótu");
+      toast.error(t('auto.prof_sc_save_err', { defaultValue: "Nie udało się zapisać skrótu" }));
     }
   };
   const deleteShortcut = async (id: string) => {
@@ -1067,11 +1071,11 @@ export default function Profile({
         ),
       );
       Haptics.medium();
-      toast.success("Usunięto skrót");
+      toast.success(t('auto.prof_sc_deleted', { defaultValue: "Usunięto skrót" }));
       queryClient.invalidateQueries({ queryKey: ['shortcuts', getEffectiveUid(user)] });
     } catch (e) {
       console.error("Błąd usuwania skrótu:", e);
-      toast.error("Nie udało się usunąć skrótu");
+      toast.error(t('auto.prof_sc_delete_err', { defaultValue: "Nie udało się usunąć skrótu" }));
     }
   };
  const analyzeDrug = async () => {
@@ -1450,7 +1454,7 @@ export default function Profile({
                     ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm"
                     : "text-slate-400 hover:text-slate-600"
                 )}
-                title="Widok kafelków (4 kierunki)"
+                title={t('auto.prof_grid_view', { defaultValue: "Widok kafelków (4 kierunki)" })}
               >
                 <LayoutGrid size={13} />
               </button>
@@ -1466,7 +1470,7 @@ export default function Profile({
                     ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm"
                     : "text-slate-400 hover:text-slate-600"
                 )}
-                title="Płynna lista do przeciągania góra-dół"
+                title={t('auto.prof_list_view', { defaultValue: "Płynna lista do przeciągania góra-dół" })}
               >
                 <ListOrdered size={13} />
               </button>
@@ -1476,10 +1480,10 @@ export default function Profile({
               type="button"
               onClick={resetCategoryOrder}
               className="text-xs font-bold text-slate-500 hover:text-slate-700 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2.5 py-1.5 rounded-full flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
-              title="Przywróć domyślny układ"
+              title={t('auto.prof_reset_layout', { defaultValue: "Przywróć domyślny układ" })}
             >
               <RotateCcw size={12} />
-              <span className="hidden sm:inline">Domyślne</span>
+              <span className="hidden sm:inline">{t('auto.prof_default', { defaultValue: "Domyślne" })}</span>
             </button>
           </>
         )}
@@ -1510,14 +1514,14 @@ export default function Profile({
     {isEditingTiles && selectedTileForMove && (
       <div className="bg-amber-500/10 border-0 rounded-2xl px-3 py-2 flex items-center justify-between text-xs text-amber-700 dark:text-amber-300 animate-fadeIn">
         <span className="font-bold">
-          📍 Wybrano kafelek. Kliknij dowolny inny kafelek, aby go tam przenieść!
+          {t('auto.prof_tile_selected', { defaultValue: "📍 Wybrano kafelek. Kliknij dowolny inny kafelek, aby go tam przenieść!" })}
         </span>
         <button
           type="button"
           onClick={() => setSelectedTileForMove(null)}
           className="text-amber-800 dark:text-amber-200 underline text-[11px] font-black cursor-pointer ml-2"
         >
-          Anuluj
+          {t('auto.prof_cancel', { defaultValue: "Anuluj" })}
         </button>
       </div>
     )}
@@ -1588,7 +1592,7 @@ export default function Profile({
                     ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                     : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
                 )}
-                title="W górę"
+                title={t('auto.prof_move_up', { defaultValue: "W górę" })}
               >
                 <ArrowUp size={14} />
               </button>
@@ -1602,7 +1606,7 @@ export default function Profile({
                     ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                     : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
                 )}
-                title="W dół"
+                title={t('auto.prof_move_down', { defaultValue: "W dół" })}
               >
                 <ArrowDown size={14} />
               </button>
@@ -1706,7 +1710,7 @@ export default function Profile({
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
                       )}
-                      title="W lewo"
+                      title={t('auto.prof_move_left', { defaultValue: "W lewo" })}
                     >
                       <ArrowLeft size={12} />
                     </button>
@@ -1722,7 +1726,7 @@ export default function Profile({
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
                       )}
-                      title="W górę (wiersz wyżej)"
+                      title={t('auto.prof_move_up_row', { defaultValue: "W górę (wiersz wyżej)" })}
                     >
                       <ArrowUp size={12} />
                     </button>
@@ -1742,7 +1746,7 @@ export default function Profile({
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
                       )}
-                      title="W dół (wiersz niżej)"
+                      title={t('auto.prof_move_down_row', { defaultValue: "W dół (wiersz niżej)" })}
                     >
                       <ArrowDown size={12} />
                     </button>
@@ -2672,7 +2676,7 @@ export default function Profile({
                     {t('auto.czas_insuliny_dia', { defaultValue: 'Czas Insuliny (DIA)' })}
                   </span>
                   <span className="text-[8.5px] font-bold text-slate-400">
-                    Długość krzywej IOB
+                    {t('auto.prof_iob_curve_len', { defaultValue: 'Długość krzywej IOB' })}
                   </span>
                 </div>
 
@@ -3874,7 +3878,7 @@ export default function Profile({
  })
  }
  className="p-2.5 rounded-xl text-slate-400 hover:text-accent-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 active:scale-90 transition-all cursor-pointer"
- title="Edytuj skrót"
+ title={t('auto.prof_sc_edit', { defaultValue: "Edytuj skrót" })}
  >
  <Settings size={16} />
  </button>
@@ -3885,7 +3889,7 @@ export default function Profile({
    setShortcutToDelete(s);
  }}
  className="p-2.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-90 transition-all cursor-pointer"
- title="Usuń skrót"
+ title={t('auto.prof_sc_delete', { defaultValue: "Usuń skrót" })}
  >
  <Trash2 size={16} />
  </button>
@@ -4004,10 +4008,10 @@ export default function Profile({
           setShortcutToDelete(newShortcut);
         }}
         className="px-5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-        title="Usuń ten skrót"
+        title={t('auto.prof_sc_delete_this', { defaultValue: "Usuń ten skrót" })}
       >
         <Trash2 size={16} />
-        <span>Usuń</span>
+        <span>{t('auto.prof_delete', { defaultValue: "Usuń" })}</span>
       </button>
     )}
     <button
@@ -4015,7 +4019,7 @@ export default function Profile({
       onClick={saveShortcut}
       className="flex-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-xl cursor-pointer"
     >
-      {newShortcut.id ? "Zapisz zmiany" : i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: "Zatwierdź i dodaj" }) })}
+      {newShortcut.id ? t('auto.prof_save_changes', { defaultValue: "Zapisz zmiany" }) : i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: "Zatwierdź i dodaj" }) })}
     </button>
   </div>
   </motion.div>
@@ -4037,13 +4041,13 @@ export default function Profile({
         
         <div className="space-y-1.5">
           <h3 className="text-lg font-black text-slate-800 dark:text-white">
-            Usunąć skrót?
+            {t('auto.prof_sc_del_title', { defaultValue: "Usunąć skrót?" })}
           </h3>
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Czy na pewno chcesz usunąć <strong className="text-slate-800 dark:text-slate-200">"{shortcutToDelete.name}"</strong>?
+            {t('auto.prof_sc_del_confirm', { defaultValue: "Czy na pewno chcesz usunąć" })} <strong className="text-slate-800 dark:text-slate-200">"{shortcutToDelete.name}"</strong>?
           </p>
           <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">
-            Tej operacji nie można cofnąć
+            {t('auto.prof_sc_del_irreversible', { defaultValue: "Tej operacji nie można cofnąć" })}
           </p>
         </div>
 
@@ -4056,7 +4060,7 @@ export default function Profile({
             }}
             className="flex-1 py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-black text-[11px] uppercase tracking-wider text-slate-700 dark:text-slate-300 transition-all active:scale-95 cursor-pointer"
           >
-            Anuluj
+            {t('auto.prof_cancel', { defaultValue: "Anuluj" })}
           </button>
           <button
             type="button"
@@ -4071,7 +4075,7 @@ export default function Profile({
             className="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-black text-[11px] uppercase tracking-wider shadow-lg shadow-rose-500/25 transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Trash2 size={15} />
-            <span>Usuń</span>
+            <span>{t('auto.prof_delete', { defaultValue: "Usuń" })}</span>
           </button>
         </div>
       </motion.div>
@@ -4634,7 +4638,7 @@ export default function Profile({
  await SecureStoragePlugin.set({ key: "gemini_api_key", value: val });
  setGeminiSaveStatus(i18n.t('auto.zapisano_pomyslnie', { defaultValue: i18n.t('auto.zapisano_pomyslnie', { defaultValue: "Zapisano pomyślnie ✓" }) }));
  } catch(e) {
- setGeminiSaveStatus("Błąd zapisu");
+ setGeminiSaveStatus(t('auto.prof_save_err', { defaultValue: "Błąd zapisu" }));
  }
  } else {
  try {
@@ -4796,10 +4800,10 @@ export default function Profile({
     </p>
     <ul className="list-disc pl-4 text-[10.5px] text-amber-900/90 dark:text-amber-300/90 font-medium leading-relaxed space-y-1">
       <li>
-        Chrome wyświetli na dole ekranu lub w powiadomieniach: <b>„Plik może być szkodliwy”</b>. Kliknij <b>„Pobierz mimo to”</b> lub <b>„Zachowaj”</b> (bez tego Android nie zapisze pliku).
+        {t('auto.prof_apk_tip_1', { defaultValue: 'Chrome wyświetli na dole ekranu lub w powiadomieniach: „Plik może być szkodliwy”. Kliknij „Pobierz mimo to” lub „Zachowaj” (bez tego Android nie zapisze pliku).' })}
       </li>
       <li>
-        Jeśli pobieranie zatrzyma się na 99% lub brak pliku w Pobranych: ściągnij górną belkę powiadomień lub otwórz aplikację <b>„Pliki” ➔ folder „Pobrane”</b> i kliknij pobrany plik APK.
+        {t('auto.prof_apk_tip_2', { defaultValue: 'Jeśli pobieranie zatrzyma się na 99% lub brak pliku w Pobranych: ściągnij górną belkę powiadomień lub otwórz aplikację „Pliki” ➔ folder „Pobrane” i kliknij pobrany plik APK.' })}
       </li>
     </ul>
     <div className="pt-0.5">
@@ -4810,7 +4814,7 @@ export default function Profile({
         className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
       >
         <ExternalLink size={13} />
-        Otwórz oficjalną stronę pobierania (glikocontrol.pl/pobierz)
+        {t('auto.prof_apk_open_site', { defaultValue: 'Otwórz oficjalną stronę pobierania (glikocontrol.pl/pobierz)' })}
       </a>
     </div>
   </div>

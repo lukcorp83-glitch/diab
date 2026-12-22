@@ -146,9 +146,9 @@ export default function ProfileInventory({ user, settings, setSettings }: any) {
    const newSettings = { ...settings, medications: cleanMeds };
  setSettings(newSettings);
  await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { medications: JSON.parse(JSON.stringify(updatedMeds)) }, { merge: true });
- toast.success("Lek usunięty");
+ toast.success(t('auto.inv_med_deleted', { defaultValue: "Lek usunięty" }));
  } catch (e) {
- toast.error("Błąd usuwania leku");
+ toast.error(t('auto.inv_med_delete_err', { defaultValue: "Błąd usuwania leku" }));
  }
  };
 
@@ -160,9 +160,9 @@ export default function ProfileInventory({ user, settings, setSettings }: any) {
  setSettings(newSettings);
  await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { inventory: updatedInv }, { merge: true });
  queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
- toast.success("Zapas usunięty");
+ toast.success(t('auto.inv_stock_deleted', { defaultValue: "Zapas usunięty" }));
  } catch (e) {
- toast.error("Błąd usuwania zapasu");
+ toast.error(t('auto.inv_stock_delete_err', { defaultValue: "Błąd usuwania zapasu" }));
  }
  };
 
@@ -411,7 +411,7 @@ const saveInventoryItem = async () => {
      ...(newInventoryItem.barcode ? { barcode: newInventoryItem.barcode } : {}),
      ...(newInventoryItem.expiryDate ? { expiryDate: newInventoryItem.expiryDate } : {}),
    };
-   toast.success(`Połączono ze stanem (+${newInventoryItem.quantity} → łącznie ${mergedQty} ${updatedInventory[matchIdx].unit || 'szt.'})`);
+   toast.success(t('auto.inv_merged_stock', { qty: newInventoryItem.quantity, total: mergedQty, unit: updatedInventory[matchIdx].unit || 'szt.', defaultValue: `Połączono ze stanem (+${newInventoryItem.quantity} → łącznie ${mergedQty} ${updatedInventory[matchIdx].unit || 'szt.'})` }));
  } else {
    updatedInventory.push({
      ...newInventoryItem,
@@ -1099,7 +1099,7 @@ const saveInventoryItem = async () => {
              window.open(gcalUrl, '_blank');
              toast.success(t('inventory.calendar_opened', { defaultValue: 'Otwarto Kalendarz!' }));
            } catch (err) {
-             toast.error('Błąd eksportu do kalendarza');
+             toast.error(t('auto.inv_cal_export_err', { defaultValue: 'Błąd eksportu do kalendarza' }));
            }
          }}
          className="flex items-center gap-1 text-[9px] font-black px-2.5 py-1 rounded-lg bg-white/10 dark:bg-slate-900/40 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 transition-all cursor-pointer"
@@ -1184,10 +1184,10 @@ const saveInventoryItem = async () => {
        {(!settings.treatmentMode || settings.treatmentMode === 'pump') && (
          <button
            type="button"
-           onClick={() => quickAddCategoryStock('infusion_sets', parsedQuickQty, 'Wkłucia')}
+           onClick={() => quickAddCategoryStock('infusion_sets', parsedQuickQty, t('auto.inv_cat_sites', { defaultValue: 'Wkłucia' }))}
            className="px-3 py-2 rounded-2xl bg-teal-500/12 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
          >
-           <Plus size={12} /> +{parsedQuickQty} Wkłuć
+           <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_sites_gen', { defaultValue: 'Wkłuć' })}
          </button>
        )}
        <button
@@ -1195,7 +1195,7 @@ const saveInventoryItem = async () => {
          onClick={() => quickAddCategoryStock('sensors', parsedQuickQty, 'Sensory CGM')}
          className="px-3 py-2 rounded-2xl bg-sky-500/12 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
        >
-         <Plus size={12} /> +{parsedQuickQty} Sensorów
+         <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_sensors_gen', { defaultValue: 'Sensorów' })}
        </button>
        {(!settings.treatmentMode || settings.treatmentMode === 'pump') && (
          <button
@@ -1203,7 +1203,7 @@ const saveInventoryItem = async () => {
            onClick={() => quickAddCategoryStock('reservoirs', parsedQuickQty, 'Zbiorniczki')}
            className="px-3 py-2 rounded-2xl bg-purple-500/12 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
          >
-           <Plus size={12} /> +{parsedQuickQty} Zbiorniczków
+           <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_reservoirs_gen', { defaultValue: 'Zbiorniczków' })}
          </button>
        )}
      </div>
@@ -1512,7 +1512,7 @@ const saveInventoryItem = async () => {
        setCustomRestockId(item.id);
      }
    }}
-   title="Dodaj inną liczbę sztuk"
+   title={t('auto.inv_add_custom_qty', { defaultValue: "Dodaj inną liczbę sztuk" })}
    className={cn(
      "h-8 px-2.5 rounded-full text-[10px] font-black active:scale-95 transition-all cursor-pointer",
      customRestockId === item.id
@@ -1535,7 +1535,7 @@ const saveInventoryItem = async () => {
      ? "bg-rose-500 text-white border-rose-600 shadow-rose-500/20"
      : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700"
  )}
- title={newInventoryItem?.id === item.id ? "Zwiń edycję" : "Edytuj sprzęt"}
+ title={newInventoryItem?.id === item.id ? t('auto.inv_collapse_edit', { defaultValue: "Zwiń edycję" }) : t('auto.inv_edit_item', { defaultValue: "Edytuj sprzęt" })}
  >
  <Edit3 size={14} />
  </button>
@@ -1586,7 +1586,7 @@ const saveInventoryItem = async () => {
            }}
            className="flex-1 py-1.5 px-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
          >
-           Połącz ze stanem
+           {t('auto.inv_merge_btn', { defaultValue: 'Połącz ze stanem' })}
          </button>
        </div>
      </motion.div>

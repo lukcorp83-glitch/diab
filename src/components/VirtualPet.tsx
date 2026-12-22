@@ -346,7 +346,7 @@ export default function VirtualPet({
           xp: (petData.xp || 0) + 10,
           happiness: Math.min(100, (petData.happiness || 50) + 5),
         });
-        toast.success(`${petData.name} pije wodę razem z Tobą! (+10 XP)`, { icon: '💧', duration: 2200 });
+        toast.success(t('auto.pet_drink_water', { name: petData.name, defaultValue: `${petData.name} pije wodę razem z Tobą! (+10 XP)` }), { icon: '💧', duration: 2200 });
       } else {
         lastWater = currentWater;
       }
@@ -563,7 +563,7 @@ export default function VirtualPet({
     }
     unlockSticker('garden_basket');
     await safeUpdateDoc({ gardenFood: nextFood });
-    toast.success(`Zebrano ${plantName}! +${amount} przekąsek z ogrodu`, { icon });
+    toast.success(t('auto.pet_harvested', { plant: plantName, amount, defaultValue: `Zebrano ${plantName}! +${amount} przekąsek z ogrodu` }), { icon });
   };
 
   // Wyprawy (uwzględniają 1 wyekwipowany przedmiot ułatwiający wyprawę!)
@@ -571,7 +571,7 @@ export default function VirtualPet({
     if (activeExpedition) return;
     if (!isExpeditionUnlocked(exp, petData?.level || 1)) {
       Haptics.error();
-      toast.error(`Wymagany poziom ${exp.minLevel}, aby wyruszyć na tę wyprawę!`);
+      toast.error(t('auto.pet_exp_req_lvl', { level: exp.minLevel, defaultValue: `Wymagany poziom ${exp.minLevel}, aby wyruszyć na tę wyprawę!` }));
       return;
     }
     Haptics.medium();
@@ -1088,7 +1088,7 @@ export default function VirtualPet({
               <>
                 <img
                   src="/pet/garden-hub.jpg"
-                  alt="Leśny Ogród Gliko"
+                  alt={t('auto.pet_garden_alt', { defaultValue: "Leśny Ogród Gliko" })}
                   className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10 dark:from-slate-950/55 dark:via-slate-950/15 dark:to-slate-950/35 pointer-events-none" />

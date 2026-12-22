@@ -93,8 +93,8 @@ export default function DevicePairing({
     // Jeśli to telefon Mastera i ustawiony jest PIN rodzica, zmiana roli na Admin wymaga PINu
     if (localRole === 'master' && (settings?.parentalPin || localStorage.getItem('parental_pin_code'))) {
       requireParentalAuth(settings, 'canEditTherapySettings', {
-        title: 'Zmiana Roli Urządzenia 🛡️',
-        description: 'Przełączenie roli na tym urządzeniu wymaga autoryzacji Kodem PIN Rodzica.',
+        title: i18n.t('auto.pair_role_title', { defaultValue: 'Zmiana Roli Urządzenia 🛡️' }),
+        description: i18n.t('auto.pair_role_desc', { defaultValue: 'Przełączenie roli na tym urządzeniu wymaga autoryzacji Kodem PIN Rodzica.' }),
         onSuccess: () => {
           executeRoleChange(newRole);
         }
@@ -291,7 +291,7 @@ export default function DevicePairing({
  i18n.t('auto.zbyt_wiele_nieudanych_prob_moz', { defaultValue: i18n.t('auto.zbyt_wiele_nieudanych_pro', { defaultValue: "Zbyt wiele nieudanych prób. Możliwość parowania zablokowana na 5 minut." }) }),
  );
  } else {
- toast.error(`Nieprawidłowy kod. Pozostało prób: ${5 - newCount}`);
+ toast.error(i18n.t('auto.pair_wrong_pin', { left: 5 - newCount, defaultValue: `Nieprawidłowy kod. Pozostało prób: ${5 - newCount}` }));
  }
  }
  };
@@ -369,9 +369,9 @@ export default function DevicePairing({
       </button>
     </div>
     <p className="text-[9.5px] text-slate-400 text-center px-2 py-1 leading-tight font-medium">
-      {localRole === 'master' && '👑 Telefon Główny (Master): Źródło danych, kroków, CGM i pompy. Generuje kod do parowania.'}
-      {localRole === 'admin' && '🛡️ Opiekun / Admin: Skanuje kod Mastera. Może zdalnie edytować ustawienia i pomagać.'}
-      {localRole === 'follower' && '👁️ Obserwator: Skanuje kod Mastera. Tryb bezpieczny tylko do podglądu (np. dla szkoły/dziadków).'}
+      {localRole === 'master' && i18n.t('auto.pair_role_master_hint', { defaultValue: '👑 Telefon Główny (Master): Źródło danych, kroków, CGM i pompy. Generuje kod do parowania.' })}
+      {localRole === 'admin' && i18n.t('auto.pair_role_admin_hint', { defaultValue: '🛡️ Opiekun / Admin: Skanuje kod Mastera. Może zdalnie edytować ustawienia i pomagać.' })}
+      {localRole === 'follower' && i18n.t('auto.pair_role_follower_hint', { defaultValue: '👁️ Obserwator: Skanuje kod Mastera. Tryb bezpieczny tylko do podglądu (np. dla szkoły/dziadków).' })}
     </p>
   </div>
 
@@ -626,8 +626,8 @@ export default function DevicePairing({
           onClick={() => {
             if (localRole === 'master' && (settings.parentalPin || localStorage.getItem('parental_pin_code'))) {
               requireParentalAuth(settings, 'canEditTherapySettings', {
-                title: 'Zarządzanie Kodem PIN 🔒',
-                description: 'Podaj dotychczasowy PIN rodzica, aby ustawić nowy kod.',
+                title: i18n.t('auto.pair_pin_title', { defaultValue: 'Zarządzanie Kodem PIN 🔒' }),
+                description: i18n.t('auto.pair_pin_desc', { defaultValue: 'Podaj dotychczasowy PIN rodzica, aby ustawić nowy kod.' }),
                 onSuccess: () => setIsSettingPin(true)
               });
             } else {

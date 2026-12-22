@@ -289,8 +289,8 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
       },
       {
         id: 'level_10',
-        title: 'Opiekun Gliko',
-        description: 'Rozwiń swojego zwierzaka do 10 poziomu.',
+        title: t('auto.ach_level_10_title', { defaultValue: 'Opiekun Gliko' }),
+        description: t('auto.ach_level_10_desc', { defaultValue: 'Rozwiń swojego zwierzaka do 10 poziomu.' }),
         icon: <Trophy className="w-7 h-7 text-emerald-500" />,
         barColor: 'bg-emerald-500',
         iconBg: 'bg-emerald-500/10',
@@ -301,8 +301,8 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
       },
       {
         id: 'level_15',
-        title: 'Strażnik Gliko',
-        description: 'Rozwiń swojego zwierzaka do 15 poziomu (skrzydła!).',
+        title: t('auto.ach_level_15_title', { defaultValue: 'Strażnik Gliko' }),
+        description: t('auto.ach_level_15_desc', { defaultValue: 'Rozwiń swojego zwierzaka do 15 poziomu (skrzydła!).' }),
         icon: <Shield className="w-7 h-7 text-accent-500" />,
         barColor: 'bg-accent-500',
         iconBg: 'bg-accent-500/10',
@@ -313,8 +313,8 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
       },
       {
         id: 'water_hero',
-        title: 'Mistrz Nawodnienia',
-        description: 'Zarejestruj 8 szklanek wody (2000 ml) w ciągu dnia.',
+        title: t('auto.ach_water_hero_title', { defaultValue: 'Mistrz Nawodnienia' }),
+        description: t('auto.ach_water_hero_desc', { defaultValue: 'Zarejestruj 8 szklanek wody (2000 ml) w ciągu dnia.' }),
         icon: <Droplet className="w-7 h-7 text-sky-500" />,
         barColor: 'bg-sky-500',
         iconBg: 'bg-sky-500/10',
@@ -324,8 +324,8 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
       },
       {
         id: 'quiz_starter',
-        title: 'Młody Odkrywca',
-        description: 'Ukończ swój pierwszy Quiz wiedzy Gliko.',
+        title: t('auto.ach_quiz_starter_title', { defaultValue: 'Młody Odkrywca' }),
+        description: t('auto.ach_quiz_starter_desc', { defaultValue: 'Ukończ swój pierwszy Quiz wiedzy Gliko.' }),
         icon: <HelpCircle className="w-7 h-7 text-amber-500" />,
         barColor: 'bg-amber-500',
         iconBg: 'bg-amber-500/10',
@@ -335,8 +335,8 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
       },
       {
         id: 'quiz_master',
-        title: 'Profesor Gliko',
-        description: 'Ukończ 5 Quizów wiedzy Gliko.',
+        title: t('auto.ach_quiz_master_title', { defaultValue: 'Profesor Gliko' }),
+        description: t('auto.ach_quiz_master_desc', { defaultValue: 'Ukończ 5 Quizów wiedzy Gliko.' }),
         icon: <Award className="w-7 h-7 text-rose-500" />,
         barColor: 'bg-rose-500',
         iconBg: 'bg-rose-500/10',
@@ -347,8 +347,8 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
       },
       {
         id: 'garden_keeper',
-        title: 'Ogrodnik Gliko',
-        description: 'Zbierz przynajmniej 3 przekąski z Ogrodu TIR.',
+        title: t('auto.ach_garden_keeper_title', { defaultValue: 'Ogrodnik Gliko' }),
+        description: t('auto.ach_garden_keeper_desc', { defaultValue: 'Zbierz przynajmniej 3 przekąski z Ogrodu TIR.' }),
         icon: <Sprout className="w-7 h-7 text-emerald-500" />,
         barColor: 'bg-emerald-500',
         iconBg: 'bg-emerald-500/10',
@@ -359,8 +359,8 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
       },
       {
         id: 'garden_pro',
-        title: 'Mistrz Ogrodu',
-        description: 'Zbierz łącznie 10 przekąsek z Ogrodu TIR.',
+        title: t('auto.ach_garden_pro_title', { defaultValue: 'Mistrz Ogrodu' }),
+        description: t('auto.ach_garden_pro_desc', { defaultValue: 'Zbierz łącznie 10 przekąsek z Ogrodu TIR.' }),
         icon: <Sprout className="w-7 h-7 text-teal-500" />,
         barColor: 'bg-teal-500',
         iconBg: 'bg-teal-500/10',
@@ -423,7 +423,7 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
       const matchingSkin = SKINS.find((s) => s.unlockedBy === ach.id);
       if (matchingSkin && !newSkins.includes(matchingSkin.id)) {
         newSkins.push(matchingSkin.id);
-        toast.success(`🎉 Odblokowano nową skórkę zwierzaka: ${matchingSkin.name}!`, {
+        toast.success(t('auto.ach_skin_unlocked', { name: matchingSkin.name, defaultValue: `🎉 Odblokowano nową skórkę zwierzaka: ${matchingSkin.name}!` }), {
           icon: matchingSkin.icon || '🏆',
           duration: 5000,
         });
@@ -455,7 +455,7 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
 
     Haptics.impact();
     for (const ach of newlyUnlocked) {
-      toast.success(`🏆 Nowe osiągnięcie: ${ach.title}!`, { duration: 4000 });
+      toast.success(t('auto.ach_unlocked', { title: ach.title, defaultValue: `🏆 Nowe osiągnięcie: ${ach.title}!` }), { duration: 4000 });
     }
   }, [achievements, persistedUnlocked, petData, user, queryClient]);
 

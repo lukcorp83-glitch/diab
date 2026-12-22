@@ -76,13 +76,13 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
      const results = await geminiService.searchFood(searchTerm);
      if (results && results.length > 0) {
        setAiSearchResults(results);
-       toast.success(`Znaleziono ${results.length} produktów w internecie!`);
+       toast.success(t('auto.food_found_online', { count: results.length, defaultValue: `Znaleziono ${results.length} produktów w internecie!` }));
      } else {
-       toast.error("Nie znaleziono produktów w chmurze AI.");
+       toast.error(t('auto.food_not_found_ai', { defaultValue: "Nie znaleziono produktów w chmurze AI." }));
      }
    } catch(e) {
      console.error(e);
-     toast.error("Błąd wyszukiwania AI.");
+     toast.error(t('auto.food_ai_err', { defaultValue: "Błąd wyszukiwania AI." }));
    } finally {
      setIsSearchingOnline(false);
    }
@@ -101,7 +101,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
        const { matches } = await CapSpeechRecognition.start({
          language: 'pl-PL',
          maxResults: 1,
-         prompt: 'Mów nazwę produktu...',
+         prompt: t('auto.food_voice_prompt', { defaultValue: 'Mów nazwę produktu...' }),
          popup: true
        });
        if (matches && matches.length > 0) {
@@ -115,7 +115,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
      return;
    }
    if (!("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
-     toast.error("Brak obsługi rozpoznawania głosu.");
+     toast.error(t('auto.food_no_voice', { defaultValue: "Brak obsługi rozpoznawania głosu." }));
      return;
    }
    const SpeechRecAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -146,7 +146,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
        try {
          const result = await geminiService.analyzeMeal(image.dataUrl);
          if (result.ingredients && result.ingredients.length > 0) {
-           toast.success(`AI zidentyfikowało: ${result.ingredients.map((i: any) => i.name).join(', ')}`);
+           toast.success(t('auto.food_ai_identified', { items: result.ingredients.map((i: any) => i.name).join(', '), defaultValue: `AI zidentyfikowało: ${result.ingredients.map((i: any) => i.name).join(', ')}` }));
            setSearchTerm(result.ingredients[0].name || "");
          }
        } catch(err) {
@@ -415,17 +415,17 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   onChange={e => setSortBy(e.target.value as any)}
   className="bg-transparent text-slate-900 dark:text-white text-xs font-bold focus:outline-none cursor-pointer"
   >
-  <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold" value="date_desc">📅 Najnowsze</option>
-  <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold" value="name_asc">🔤 Nazwa (A-Z)</option>
-  <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold" value="carbs_desc">📈 Węglowodany (Najwięcej)</option>
-  <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold" value="carbs_asc">📉 Węglowodany (Najmniej)</option>
+  <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold" value="date_desc">{t('auto.food_sort_newest', { defaultValue: '📅 Najnowsze' })}</option>
+  <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold" value="name_asc">{t('auto.food_sort_name', { defaultValue: '🔤 Nazwa (A-Z)' })}</option>
+  <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold" value="carbs_desc">{t('auto.food_sort_carbs_desc', { defaultValue: '📈 Węglowodany (Najwięcej)' })}</option>
+  <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold" value="carbs_asc">{t('auto.food_sort_carbs_asc', { defaultValue: '📉 Węglowodany (Najmniej)' })}</option>
   </select>
   </div>
 
   <button
   onClick={() => setIsModalOpen(true)}
   className="bg-accent-600 text-white p-5 rounded-[1.5rem] shadow-lg active:scale-95 transition-all shrink-0"
-  title="Dodaj nowy produkt"
+  title={t('auto.food_add_product', { defaultValue: "Dodaj nowy produkt" })}
   >
   <Plus size={24} />
   </button>
@@ -434,12 +434,12 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   {/* Szybkie pigułki kategorii w stylu Pixel Search Chips */}
   <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none select-none">
     {[
-      { label: '🍎 Owoce', q: 'jabłko' },
-      { label: '🍞 Pieczywo', q: 'chleb' },
-      { label: '🥛 Nabiał', q: 'mleko' },
-      { label: '🥩 Mięso', q: 'kurczak' },
-      { label: '🍚 Ryż / Kasze', q: 'ryż' },
-      { label: '🍫 Przekąski', q: 'czekolada' }
+      { label: t('auto.food_chip_fruits', { defaultValue: '🍎 Owoce' }), q: 'jabłko' },
+      { label: t('auto.food_chip_bread', { defaultValue: '🍞 Pieczywo' }), q: 'chleb' },
+      { label: t('auto.food_chip_dairy', { defaultValue: '🥛 Nabiał' }), q: 'mleko' },
+      { label: t('auto.food_chip_meat', { defaultValue: '🥩 Mięso' }), q: 'kurczak' },
+      { label: t('auto.food_chip_rice', { defaultValue: '🍚 Ryż / Kasze' }), q: 'ryż' },
+      { label: t('auto.food_chip_snacks', { defaultValue: '🍫 Przekąski' }), q: 'czekolada' }
     ].map((chip) => (
       <button
         key={chip.q}
@@ -469,7 +469,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border-0 hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   <Barcode size={18} strokeWidth={2.5} className="text-accent-500" />
-  <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">Kody</span>
+  <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('auto.food_codes', { defaultValue: 'Kody' })}</span>
   </button>
 
   <button
@@ -477,7 +477,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border-0 hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   {isAnalyzingPhoto ? <Loader2 size={18} className="animate-spin text-rose-500" /> : <Camera size={18} strokeWidth={2.5} className="text-accent-500" />}
-  <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">Aparat AI</span>
+  <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('auto.food_cam_ai', { defaultValue: 'Aparat AI' })}</span>
   </button>
 
   <button
@@ -485,7 +485,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border-0 hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   <Mic size={18} strokeWidth={2.5} className={isListening ? "text-rose-500 animate-pulse" : "text-accent-500"} />
-  <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">Głosowe</span>
+  <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('auto.food_voice', { defaultValue: 'Głosowe' })}</span>
   </button>
 
   <button
@@ -691,7 +691,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
      type="button"
      onClick={() => scrollCategorySide('left')}
      className="hidden sm:flex absolute left-0 z-10 w-7 h-7 -ml-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
-     title="Przewiń kategorie w lewo"
+     title={t('auto.food_scroll_cat_left', { defaultValue: "Przewiń kategorie w lewo" })}
    >
      <ChevronLeft size={16} />
    </button>
@@ -738,7 +738,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
      type="button"
      onClick={() => scrollCategorySide('right')}
      className="hidden sm:flex absolute right-0 z-10 w-7 h-7 -mr-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
-     title="Przewiń kategorie w prawo"
+     title={t('auto.food_scroll_cat_right', { defaultValue: "Przewiń kategorie w prawo" })}
    >
      <ChevronRight size={16} />
    </button>
@@ -750,7 +750,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
      type="button"
      onClick={() => scrollNutrientSide('left')}
      className="hidden sm:flex absolute left-0 z-10 w-6 h-6 -ml-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
-     title="Przewiń filtry w lewo"
+     title={t('auto.food_scroll_filt_left', { defaultValue: "Przewiń filtry w lewo" })}
    >
      <ChevronLeft size={14} />
    </button>
@@ -773,7 +773,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
    >
      {[
        { id: 'all', label: t('food.filter_all', { defaultValue: 'Wszystkie' }), icon: null },
-       ...(activeDiet ? [{ id: 'diet_match', label: `Zgodne z dietą (${getDietName(activeDiet)})`, icon: '✨' }] : []),
+       ...(activeDiet ? [{ id: 'diet_match', label: t('auto.food_diet_match', { diet: getDietName(activeDiet), defaultValue: `Zgodne z dietą (${getDietName(activeDiet)})` }), icon: '✨' }] : []),
        { id: 'snack_free', label: t('food.filter_snack_free', { defaultValue: 'Lekkie (<5g W)' }), icon: '🌱' },
        { id: 'high_protein', label: t('food.filter_high_protein', { defaultValue: 'Wysokobiałkowe (≥15g B)' }), icon: '🍗' },
        { id: 'high_fiber', label: t('food.filter_high_fiber', { defaultValue: 'Bogate w błonnik (≥5g Bł)' }), icon: '🌾' },
@@ -804,7 +804,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
      type="button"
      onClick={() => scrollNutrientSide('right')}
      className="hidden sm:flex absolute right-0 z-10 w-6 h-6 -mr-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
-     title="Przewiń filtry w prawo"
+     title={t('auto.food_scroll_filt_right', { defaultValue: "Przewiń filtry w prawo" })}
    >
      <ChevronRight size={14} />
    </button>

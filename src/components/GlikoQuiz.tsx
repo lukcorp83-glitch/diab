@@ -370,7 +370,7 @@ export default function GlikoQuiz({
      {showHint ? (
        <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-[11px] font-bold text-amber-700 dark:text-amber-300 flex items-start gap-2">
          <Lightbulb size={14} className="shrink-0 mt-0.5 text-amber-500" />
-         <span>{quiz.hint || 'Pomyśl spokojnie, jak zachowuje się krzywa na wykresie po takim posiłku lub ruchu!'}</span>
+         <span>{quiz.hint || t('auto.quiz_default_hint', { defaultValue: 'Pomyśl spokojnie, jak zachowuje się krzywa na wykresie po takim posiłku lub ruchu!' })}</span>
        </div>
      ) : (
        <button
@@ -388,7 +388,7 @@ export default function GlikoQuiz({
              : 'bg-slate-100 text-slate-400 dark:bg-slate-800 cursor-not-allowed'
          )}
        >
-         <Lightbulb size={12} /> Podpowiedź Gliko ({hintsLeft}/2)
+         <Lightbulb size={12} /> {t('auto.quiz_hint_btn', { left: hintsLeft, defaultValue: `Podpowiedź Gliko (${hintsLeft}/2)` })}
        </button>
      )}
    </div>

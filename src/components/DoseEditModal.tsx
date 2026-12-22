@@ -89,10 +89,10 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
       }
       if (log.type === "site_change") {
         updates.site = site;
-        updates.notes = notes || `Wymiana wkłucia - ${site}`;
+        updates.notes = notes || t('auto.dose_site_change_note', { site, defaultValue: `Wymiana wkłucia - ${site}` });
       }
       if (log.type === "sensor_change") {
-        updates.notes = notes || "Wymiana sensora";
+        updates.notes = notes || t('auto.dose_sensor_change_note', { defaultValue: "Wymiana sensora" });
       }
 
       if (uid && log.id) {
@@ -122,7 +122,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
       toast.success(t('auto.zaktualizowano_wpis', { defaultValue: "Zaktualizowano wpis!" }), { id: "dose-save" });
       onClose();
     } catch (e) {
-      toast.error("Błąd aktualizacji", { id: "dose-save" });
+      toast.error(t('auto.dose_update_err', { defaultValue: "Błąd aktualizacji" }), { id: "dose-save" });
     } finally {
       setLoading(false);
     }
@@ -205,7 +205,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
       toast.success(t('auto.usunieto', { defaultValue: "Usunięto!" }), { id: "dose-delete" });
       onClose();
     } catch (e) {
-      toast.error("Błąd usuwania", { id: "dose-delete" });
+      toast.error(t('auto.dose_delete_err', { defaultValue: "Błąd usuwania" }), { id: "dose-delete" });
     } finally {
       setLoading(false);
     }
@@ -237,8 +237,8 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
  </div>
  <div>
  <h3 className="font-black text-lg text-slate-800 dark:text-white leading-none mb-1">
- {log.type === "site_change" ? "Wymiana wkłucia" :
-  log.type === "sensor_change" ? "Wymiana sensora" :
+ {log.type === "site_change" ? t('auto.dose_site_change_title', { defaultValue: "Wymiana wkłucia" }) :
+  log.type === "sensor_change" ? t('auto.dose_sensor_change_title', { defaultValue: "Wymiana sensora" }) :
   t('auto.edycja_wpisu', { defaultValue: "Edycja wpisu" })}
  </h3>
  <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">
@@ -256,7 +256,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
  {/* Data i Godzina wpisu */}
  <div>
  <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1 flex items-center gap-1.5">
- <Calendar size={12} className="text-indigo-500" /> Data i godzina
+ <Calendar size={12} className="text-indigo-500" /> {t('auto.dose_datetime', { defaultValue: 'Data i godzina' })}
  </label>
  <input
  type="datetime-local"
@@ -269,7 +269,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
  {log.type === "site_change" && (
  <div>
  <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1 flex items-center gap-1.5">
- <MapPin size={12} className="text-teal-500" /> Miejsce wkłucia
+ <MapPin size={12} className="text-teal-500" /> {t('auto.dose_site_label', { defaultValue: 'Miejsce wkłucia' })}
  </label>
  <select
  value={site}
@@ -286,7 +286,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
  {log.type === "glucose" && (
  <div>
  <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1">
- Wartość (mg/dL)
+ {t('auto.dose_value_mgdl', { defaultValue: 'Wartość (mg/dL)' })}
  </label>
  <input
  type="number"
@@ -300,14 +300,14 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
  {(log.type === "carbs" || log.type === "bolus" || (log.type as any) === "insulin") && (
  <div>
  <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1">
- Węglowodany (g W)
+ {t('auto.dose_carbs_gw', { defaultValue: 'Węglowodany (g W)' })}
  </label>
  <input
  type="number"
  step="0.1"
  value={carbs}
  onChange={e => setCarbs(e.target.value)}
- placeholder="Np. 15.5"
+ placeholder={t('auto.dose_carbs_ph', { defaultValue: 'Np. 15.5' })}
  className="w-full bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-2xl px-4 py-3 text-lg font-black dark:text-white focus:outline-none focus:border-accent-500 transition-colors"
  />
  </div>
@@ -336,7 +336,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
  value={notes}
  onChange={e => setNotes(e.target.value)}
  className="w-full bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm font-medium dark:text-white focus:outline-none focus:border-accent-500 transition-colors min-h-[90px]"
- placeholder="Własna notatka..."
+ placeholder={t('auto.dose_note_ph', { defaultValue: 'Własna notatka...' })}
  />
  </div>
  </div>
@@ -350,7 +350,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
         disabled={loading}
         className="flex-1 py-3.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs uppercase tracking-wider hover:bg-slate-300 transition-colors"
       >
-        Anuluj
+        {t('auto.dose_cancel', { defaultValue: 'Anuluj' })}
       </button>
       <button
         onClick={handleDelete}
@@ -358,7 +358,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
         className="flex-1 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-rose-600/30 transition-colors flex items-center justify-center gap-1.5"
       >
         {loading ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
-        Potwierdź usunięcie
+        {t('auto.dose_confirm_delete', { defaultValue: 'Potwierdź usunięcie' })}
       </button>
     </div>
   ) : (
@@ -367,7 +367,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
         onClick={() => setConfirmDelete(true)}
         disabled={loading}
         className="p-4 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 rounded-2xl transition-colors disabled:opacity-50"
-        title="Usuń wpis"
+        title={t('auto.dose_delete_title', { defaultValue: 'Usuń wpis' })}
       >
         <Trash2 size={24} />
       </button>

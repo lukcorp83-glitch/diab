@@ -361,7 +361,7 @@ export default function MealPlate({
  createdAt: serverTimestamp(),
  },
  );
- toast.success(`Dodano ${getProductName(product, i18n.language)} (${weight}g) do skrótów!`);
+ toast.success(t('auto.plate_added_shortcut', { name: getProductName(product, i18n.language), weight, defaultValue: `Dodano ${getProductName(product, i18n.language)} (${weight}g) do skrótów!` }));
  } catch (e) {
  console.error("Error saving shortcut:", e);
  toast.error(i18n.t('auto.nie_udalo_sie_zapisac_skrotu', { defaultValue: i18n.t('auto.nie_udalo_sie_zapisac_skr', { defaultValue: "Nie udało się zapisać skrótu." }) }));
@@ -415,7 +415,7 @@ export default function MealPlate({
  );
  queryClient.invalidateQueries({ queryKey: ["communityProducts"] });
  toast.success(
- `Udostępniono "${getProductName(product, i18n.language)}" społeczności GlikoControl!`,
+ t('auto.plate_published', { name: getProductName(product, i18n.language), defaultValue: `Udostępniono "${getProductName(product, i18n.language)}" społeczności GlikoControl!` }),
  );
  Haptics.success();
  } catch (e) {
@@ -869,8 +869,8 @@ export default function MealPlate({
     }
 
     requireParentalAuth(settings, 'canAddMeals', {
-      title: 'Dodawanie Posiłku 🍲',
-      description: 'Zapisywanie posiłków zostało zablokowane przez Opiekuna. Podaj PIN rodzica, aby zatwierdzić.',
+      title: t('auto.plate_meal_auth_title', { defaultValue: 'Dodawanie Posiłku 🍲' }),
+      description: t('auto.plate_meal_auth_desc', { defaultValue: 'Zapisywanie posiłków zostało zablokowane przez Opiekuna. Podaj PIN rodzica, aby zatwierdzić.' }),
       onSuccess: () => {
         const entryTimestamp = new Date(entryTime).getTime();
         const timeLimit = 3 * 60 * 60 * 1000;
@@ -1239,7 +1239,7 @@ export default function MealPlate({
         const fat100 = ing.fatPer100g !== undefined ? ing.fatPer100g : (ing.fat ? ((ing.fat / ingWeight) * 100) : 0);
         return {
           id: `ai_ing_${Date.now()}_${idx}`,
-          name: ing.name || `Składnik ${idx + 1}`,
+          name: ing.name || t('auto.plate_ingredient_n', { n: idx + 1, defaultValue: `Składnik ${idx + 1}` }),
           carbs: Number(Number(carbs100).toFixed(1)),
           protein: Number(Number(prot100).toFixed(1)),
           fat: Number(Number(fat100).toFixed(1)),
@@ -1253,8 +1253,8 @@ export default function MealPlate({
       setPlate((prev) => [...prev, ...itemsToAdd]);
       toast.success(
         finalResult.mealName 
-          ? `Dodano na talerz: ${finalResult.mealName} (${itemsToAdd.length} składników)`
-          : `Wykryto i dodano ${itemsToAdd.length} składników posiłku!`,
+          ? t('auto.plate_ai_added_named', { name: finalResult.mealName, count: itemsToAdd.length, defaultValue: `Dodano na talerz: ${finalResult.mealName} (${itemsToAdd.length} składników)` })
+          : t('auto.plate_ai_added_count', { count: itemsToAdd.length, defaultValue: `Wykryto i dodano ${itemsToAdd.length} składników posiłku!` }),
         { icon: '🍽️', duration: 4000 }
       );
     } else {

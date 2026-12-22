@@ -275,7 +275,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
           }
         }
 
-        toast.success(targetState ? 'Włączono informacje o cukrach na pasku powiadomień' : 'Wyłączono informacje o cukrach na pasku powiadomień');
+        toast.success(targetState ? t('auto.notif_bar_on', { defaultValue: 'Włączono informacje o cukrach na pasku powiadomień' }) : t('auto.notif_bar_off', { defaultValue: 'Wyłączono informacje o cukrach na pasku powiadomień' }));
       }}
     />
   </div>
@@ -285,17 +285,17 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
       <Volume2 className="text-indigo-500" size={18} />
       <div>
         <p className="text-xs font-black dark:text-white leading-tight">
-          Test Dźwięku MP3
+          {t('auto.notif_mp3_title', { defaultValue: 'Test Dźwięku MP3' })}
         </p>
         <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
-          Odtwórz dźwięk status_clear.mp3
+          {t('auto.notif_mp3_desc', { defaultValue: 'Odtwórz dźwięk status_clear.mp3' })}
         </p>
       </div>
     </div>
     <button
       onClick={() => {
         playLowGlucoseSound();
-        toast.success('Odtwarzam testowy dźwięk MP3!', { icon: '🔊' });
+        toast.success(t('auto.notif_mp3_playing', { defaultValue: 'Odtwarzam testowy dźwięk MP3!' }), { icon: '🔊' });
       }}
       className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all active:scale-95 shrink-0"
     >
@@ -505,7 +505,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <span className="text-slate-600 dark:text-slate-300 font-semibold">{t('notif.discreet_haptics_low')}</span>
         <button
           type="button"
-          onClick={() => { Haptics.discreetPattern('low'); toast('2× krótkie', { icon: '📳', duration: 1500 }); }}
+          onClick={() => { Haptics.discreetPattern('low'); toast(t('auto.notif_vibe_short', { defaultValue: '2× krótkie' }), { icon: '📳', duration: 1500 }); }}
           className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
         >
           Test 2×
@@ -515,7 +515,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <span className="text-slate-600 dark:text-slate-300 font-semibold">{t('notif.discreet_haptics_high')}</span>
         <button
           type="button"
-          onClick={() => { Haptics.discreetPattern('high'); toast('1× długie', { icon: '📳', duration: 1500 }); }}
+          onClick={() => { Haptics.discreetPattern('high'); toast(t('auto.notif_vibe_long', { defaultValue: '1× długie' }), { icon: '📳', duration: 1500 }); }}
           className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
         >
           Test 1×
@@ -550,12 +550,12 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         </div>
         <div>
           <p className="text-xs font-black dark:text-white leading-tight">
-            {isBatteryIgnored ? 'Praca w tle (Bateria: Bez ograniczeń)' : 'Optymalizacja baterii Androida'}
+            {isBatteryIgnored ? t('auto.notif_bat_ok_title', { defaultValue: 'Praca w tle (Bateria: Bez ograniczeń)' }) : t('auto.notif_bat_warn_title', { defaultValue: 'Optymalizacja baterii Androida' })}
           </p>
           <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
             {isBatteryIgnored 
-              ? 'Telefon nie usypia aplikacji w nocy. Alerty działają na bieżąco.' 
-              : 'Android może opóźniać alarmy w uśpieniu. Wyłącz optymalizację!'}
+              ? t('auto.notif_bat_ok_desc', { defaultValue: 'Telefon nie usypia aplikacji w nocy. Alerty działają na bieżąco.' })
+              : t('auto.notif_bat_warn_desc', { defaultValue: 'Android może opóźniać alarmy w uśpieniu. Wyłącz optymalizację!' })}
           </p>
         </div>
       </div>
@@ -573,7 +573,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
                 .catch(() => {});
             }, 1500);
           } catch (e: any) {
-            toast.error('Błąd otwierania ustawień baterii');
+            toast.error(t('auto.notif_bat_err', { defaultValue: 'Błąd otwierania ustawień baterii' }));
           }
         }}
         className={cn(
@@ -583,7 +583,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
             : "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-500/20"
         )}
       >
-        {isBatteryIgnored ? 'Sprawdź' : 'Wyłącz limit'}
+        {isBatteryIgnored ? t('auto.notif_bat_check', { defaultValue: 'Sprawdź' }) : t('auto.notif_bat_disable', { defaultValue: 'Wyłącz limit' })}
       </button>
     </div>
   )}
