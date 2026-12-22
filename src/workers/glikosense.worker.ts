@@ -389,6 +389,101 @@ const generateSyntheticPhysiologyLSTM = (steps: number = 6) => {
   return synthetic;
 };
 
+const REPLAY_DB_NAME = 'glikosense-replay-db';
+const REPLAY_STORE_NAME = 'buffers';
+const REPLAY_KEY_ULTRA = 'ultra_v2';
+
+type ReplaySample = { inputs: number[][]; output: number[]; dayKey?: string };
+
+const openReplayDb = (): Promise<IDBDatabase> => new Promise((resolve, reject) => {
+  if (typeof indexedDB === 'undefined') {
+    reject(new Error('IndexedDB unavailable'));
+    return;
+  }
+  const req = indexedDB.open(REPLAY_DB_NAME, 1);
+  req.onupgradeneeded = () => {
+    const db = req.result;
+    if (!db.objectStoreNames.contains(REPLAY_STORE_NAME)) {
+      db.createObjectStore(REPLAY_STORE_NAME);
+    }
+  };
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+});
+
+const loadReplayBuffer = async (key: string): Promise<ReplaySample[]> => {
+  try {
+    const db = await openReplayDb();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(REPLAY_STORE_NAME, 'readonly');
+      const req = tx.objectStore(REPLAY_STORE_NAME).get(key);
+      req.onsuccess = () => {
+        db.close();
+        resolve(Array.isArray(req.result) ? req.result : []);
+      };
+      req.onerror = () => {
+        db.close();
+        resolve([]);
+      };
+    });
+  } catch {
+    return [];
+  }
+};
+
+const saveReplayBuffer = async (key: string, items: ReplaySample[]): Promise<void> => {
+  try {
+    const db = await openReplayDb();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction(REPLAY_STORE_NAME, 'readwrite');
+      tx.objectStore(REPLAY_STORE_NAME).put(items, key);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); resolve(); };
+    });
+  } catch {}
+};
+
+const classifyUltraSample = (d: any): 'calm' | 'low' | 'high' => {
+  const lastInput = d?.inputs?.[d.inputs.length - 1];
+  const baseBg = (lastInput?.[0] ?? 0.3) * 400;
+  const out: number[] = Array.isArray(d?.output) ? d.output : [];
+  let minBg = baseBg;
+  let maxBg = baseBg;
+  for (let k = 0; k < out.length; k++) {
+    const projected = baseBg + out[k] * 200;
+    if (projected < minBg) minBg = projected;
+    if (projected > maxBg) maxBg = projected;
+  }
+  if (minBg < 80) return 'low';
+  if (maxBg > 175) return 'high';
+  return 'calm';
+};
+
+const pickStratified = (pool: ReplaySample[], cap: number): ReplaySample[] => {
+  if (pool.length <= cap) return pool;
+  const stride = pool.length / cap;
+  return Array.from({ length: cap }, (_, i) => pool[Math.floor(i * stride)]);
+};
+
+const updateStratifiedReplayBuffer = (prev: ReplaySample[], incoming: ReplaySample[]): ReplaySample[] => {
+  const limits: Record<'calm' | 'low' | 'high', number> = { calm: 14, low: 11, high: 11 };
+  const result: ReplaySample[] = [];
+  for (const stratum of ['calm', 'low', 'high'] as const) {
+    const cap = limits[stratum];
+    const oldItems = prev.filter((s) => classifyUltraSample(s) === stratum);
+    const newItems = incoming.filter((s) => classifyUltraSample(s) === stratum);
+    const keepOld = Math.min(oldItems.length, Math.floor(cap * 0.5));
+    const selectedOld = keepOld > 0 ? pickStratified(oldItems, keepOld) : [];
+    const selectedNew = pickStratified(newItems, cap - selectedOld.length);
+    result.push(...selectedOld, ...selectedNew);
+  }
+  return result.slice(0, 36).map((s) => ({
+    inputs: s.inputs,
+    output: s.output,
+    ...(s.dayKey ? { dayKey: s.dayKey } : {}),
+  }));
+};
+
 let _cachedModel: tf.LayersModel | null = null;
 let _cachedModelType: string | null = null;
 let isModelLoaded = false;
@@ -400,6 +495,9 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     if (resetUltraModel) {
       try {
         await tf.io.removeModel('indexeddb://glikosense-ultra-v2');
+      } catch {}
+      try {
+        await saveReplayBuffer(REPLAY_KEY_ULTRA, []);
       } catch {}
       if (_cachedModelType === 'v5_ultra') {
         _cachedModel = null;
@@ -1264,8 +1362,16 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         };
 
         const prevHoldoutMae = measureHoldoutMae();
-        const inputsTensor = tf.tensor3d(fitDataset.map(d => d.inputs), [fitDataset.length, sequenceLength, featureDim]);
-        const outputTensor = tf.tensor2d(fitDataset.map(d => d.output));
+        const replayBuffer = isUltra && mode === 'full'
+          ? (await loadReplayBuffer(REPLAY_KEY_ULTRA)).filter(
+              (s) => Array.isArray(s?.inputs) && s.inputs.length === sequenceLength &&
+                     Array.isArray(s.inputs[0]) && s.inputs[0].length === featureDim &&
+                     Array.isArray(s?.output) && s.output.length === 8
+            )
+          : [];
+        const combinedFitDataset = replayBuffer.length > 0 ? [...fitDataset, ...replayBuffer] : fitDataset;
+        const inputsTensor = tf.tensor3d(combinedFitDataset.map(d => d.inputs), [combinedFitDataset.length, sequenceLength, featureDim]);
+        const outputTensor = tf.tensor2d(combinedFitDataset.map(d => d.output));
         try {
             const ultraEpochs = 1;
             const trainEpochs = isUltra ? ultraEpochs : (mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8));
@@ -1303,6 +1409,12 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
           const shouldSaveWeights = prevHoldoutMae === null || nextHoldoutMae === null || nextHoldoutMae <= prevHoldoutMae;
           if (shouldSaveWeights) {
             try { await model.save(dbModelPath); } catch(err) {}
+            if (isUltra && fitDataset.length > 0) {
+              const nextReplay = updateStratifiedReplayBuffer(replayBuffer, fitDataset);
+              if (nextReplay.length > 0) {
+                await saveReplayBuffer(REPLAY_KEY_ULTRA, nextReplay);
+              }
+            }
           }
         }
     }
