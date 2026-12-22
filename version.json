@@ -1,10 +1,10 @@
 {
-    "version": "7.0.17",
+    "version": "7.0.18",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.17-beta_OTA.apk",
-    "buildNumber": 202,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.18-beta_OTA.apk",
+    "buildNumber": 203,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.17 (Beta): Odświeżono wykres w powiadomieniu Androida i dodano podgląd IOB/COB, wdrożono minimalizowany od dołu Cure Vision AI z drgającym paskiem po zakończeniu, własny wybór Aparatu/Galerii, sortowanie i grupowanie leków z akcją «Zażyj grupę», gest ściągania w dół w oknie czatu, pełne zasilenie GlikoSense Ultra danymi posiłków z bolusem i aktywności fizycznej, poprawki skalowania AGP oraz weryfikację pliku APK przed powiadomieniem o aktualizacji.",
-    "whatsNewEn": "Release 7.0.17 (Beta): Refreshed the Android notification chart with IOB/COB indicators, added a bottom-docked minimizable Cure Vision AI bar that nudges when results are ready, custom Camera/Gallery picker, medication sorting & hourly grouping with batch confirm, swipe-to-close chat sheet, full meal/activity feature feeding for GlikoSense Ultra, dynamic AGP scaling, and verified APK asset checks before update notifications.",
-    "otaRevision": 362
+    "whatsNew": "Wydanie 7.0.18 (Beta): Ulepszono logikę GlikoSense Ultra bez resetowania lokalnych wag (równomierne próbkowanie 192 okien zamiast ostatnich 2,5h, rozdzielona walidacja 80/20 i blokada zapisu gorszych wag, symetryczne wygładzanie krzywej oraz wygasająca korekta avgBias na żywo). Dodano 14-dniową świeżość i automatyczne wygasanie wzorców z kontekstowym wyświetlaniem w Cure oraz wymuszono min. 20-minutowy odstęp punktów prognozy na wykresie.",
+    "whatsNewEn": "Release 7.0.18 (Beta): Improved GlikoSense Ultra logic without resetting local weights (stratified 192-window sampling instead of the last 2.5h, leak-free 80/20 holdout validation with strict weight-save guard, symmetric curve smoothing, and damped live avgBias residual correction). Added 14-day pattern freshness with automatic expiry, contextual Cure pattern cards, and enforced 20-minute spacing for prediction dots on the chart.",
+    "otaRevision": 363
 }

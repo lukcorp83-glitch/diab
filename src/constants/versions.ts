@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.17';
+export const CURRENT_VERSION = '7.0.18';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.18",
+    date: "2026-12-22",
+    title: "Stabilniejsze GlikoSense Ultra, Korekta avgBias i Świeże Wzorce w Cure",
+    changes: [
+      "Rozszerzono okno douczania GlikoSense Ultra z ostatnich 2,5h (32 okna) do 192 równomiernie próbkowanych okien z całego dostępnego zakresu (~4–5 dni), bez resetowania dotychczasowych wag w telefonie",
+      "Rozdzielono trening (starsze 80%) i walidację (ostatnie 20%) oraz zaostrzono warunek zapisu wag (bez tolerancji pogorszenia błędu o +5%)",
+      "Dodano delikatną, wygasającą korektę avgBias na żywo bezpośrednio na krzywej prognozy oraz poprawiono symetryczne wygładzanie linii, licznik epok i parametry pkParams/pizzaEffectMultiplier",
+      "Dodano 14-dniowe śledzenie świeżości i automatyczne wygasanie wzorców GlikoSense wraz z ich kontekstowym pokazywaniem na żywo w Cure",
+      "Wymuszono min. 20-minutowy odstęp między punktami prognozy na wykresie (również dla trybu hindsight i historii już zapisanej w pamięci)"
+    ]
+  },
+  {
     version: "7.0.17",
     date: "2026-12-21",
     title: "Powiadomienie z IOB/COB, Minimalizowany Cure AI, Grupy Leków i Pełne Dane Ultra",
@@ -62,23 +74,24 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Dodano na wykresie ślad historycznych prognoz GlikoSense (trafienia i odchylenia względem rzeczywistych odczytów), podgląd w dymku oraz czynniki wpływu (IOB, COB, Trend)",
       "Przyspieszono i zabezpieczono silnik GlikoSense Ultra na telefonie, eliminując nadpisywanie wyniku pustym fallbackiem (-- mg/dL na kartach kierunku 2h i nocnej ochrony)",
       "Dostrojono sprężyste animacje kart oraz kaskadowe pojawianie pozycji w Strumieniu Dnia z zachowaniem pełnego wsparcia Eco Mode"
-    ]
-  },
-  {
-    version: "7.0.13",
-    date: "2026-12-21",
-    title: "Kalibracja GlikoSense Ultra, Pulpit 2.1, Aparat AI i Pełna Haptyka",
-    changes: [
-      "Odblokowano pełną kalibrację GlikoSense Ultra (300+ odczytów CGM), dopasowano żółtą linię prognozy do aktywnego silnika oraz usunięto skrajne wartości (0 / 999) na kartach prognozy 2h i nocnej",
-      "Odświeżono widżet pompy na Pulpicie 2.1, dodano czytelną pigułkę czasu odliczania przed posiłkiem, poprawiono start widoku od góry i płynne przewijanie nad wykresem",
-      "Poprawiono otwieranie aparatu AI z Pulpitu 2.1 i widżetu (brak zawieszeń), naprawiono scalanie posiłku z bolusem z pompy oraz błąd pustej listy w Talerzu",
-      "Rozszerzono aktywną haptykę (Haptics) na raport AGP, suwak osi czasu oraz przełącznik obserwacji ISF"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.18",
+    date: "2026-12-22",
+    title: "Stabilniejsze GlikoSense Ultra, Korekta avgBias i Świeże Wzorce w Cure",
+    changes: [
+      "Rozszerzono okno douczania GlikoSense Ultra z ostatnich 2,5h (32 okna) do 192 równomiernie próbkowanych okien z całego dostępnego zakresu (~4–5 dni), bez resetowania dotychczasowych wag w telefonie",
+      "Rozdzielono trening (starsze 80%) i walidację (ostatnie 20%) oraz zaostrzono warunek zapisu wag (bez tolerancji pogorszenia błędu o +5%)",
+      "Dodano delikatną, wygasającą korektę avgBias na żywo bezpośrednio na krzywej prognozy oraz poprawiono symetryczne wygładzanie linii, licznik epok i parametry pkParams/pizzaEffectMultiplier",
+      "Dodano 14-dniowe śledzenie świeżości i automatyczne wygasanie wzorców GlikoSense wraz z ich kontekstowym pokazywaniem na żywo w Cure",
+      "Wymuszono min. 20-minutowy odstęp między punktami prognozy na wykresie (również dla trybu hindsight i historii już zapisanej w pamięci)"
+    ]
+  },
+  {
     version: "7.0.17",
     date: "2026-12-21",
     title: "Powiadomienie z IOB/COB, Minimalizowany Cure AI, Grupy Leków i Pełne Dane Ultra",
@@ -120,17 +133,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Dodano na wykresie ślad historycznych prognoz GlikoSense (trafienia i odchylenia względem rzeczywistych odczytów), podgląd w dymku oraz czynniki wpływu (IOB, COB, Trend)",
       "Przyspieszono i zabezpieczono silnik GlikoSense Ultra na telefonie, eliminując nadpisywanie wyniku pustym fallbackiem (-- mg/dL na kartach kierunku 2h i nocnej ochrony)",
       "Dostrojono sprężyste animacje kart oraz kaskadowe pojawianie pozycji w Strumieniu Dnia z zachowaniem pełnego wsparcia Eco Mode"
-    ]
-  },
-  {
-    version: "7.0.13",
-    date: "2026-12-21",
-    title: "Kalibracja GlikoSense Ultra, Pulpit 2.1, Aparat AI i Pełna Haptyka",
-    changes: [
-      "Odblokowano pełną kalibrację GlikoSense Ultra (300+ odczytów CGM), dopasowano żółtą linię prognozy do aktywnego silnika oraz usunięto skrajne wartości (0 / 999) na kartach prognozy 2h i nocnej",
-      "Odświeżono widżet pompy na Pulpicie 2.1, dodano czytelną pigułkę czasu odliczania przed posiłkiem, poprawiono start widoku od góry i płynne przewijanie nad wykresem",
-      "Poprawiono otwieranie aparatu AI z Pulpitu 2.1 i widżetu (brak zawieszeń), naprawiono scalanie posiłku z bolusem z pompy oraz błąd pustej listy w Talerzu",
-      "Rozszerzono aktywną haptykę (Haptics) na raport AGP, suwak osi czasu oraz przełącznik obserwacji ISF"
     ]
   }
 ];

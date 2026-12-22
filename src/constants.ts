@@ -2,8 +2,8 @@ import { UserSettings } from "./types";
 ﻿import { Product } from './types';
 import i18n from "./i18n";
 
-export const APP_VERSION = '7.0.17';
-export const CURRENT_VERSION = '7.0.17';
+export const APP_VERSION = '7.0.18';
+export const CURRENT_VERSION = '7.0.18';
 
 import versionData from '../version.json';
 
