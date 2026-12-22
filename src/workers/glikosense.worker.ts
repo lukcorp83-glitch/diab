@@ -1590,15 +1590,42 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         maxSteps = isNightApproaching ? 72 : 36; // 6h w nocy, 3h w dzień dla silników Pro / Ultra
     }
 
+    // Kierunkowy błąd predykcji z ostatnich ~3h (avgBias) — służy zarówno do alertów, jak i delikatnej korekty na żywo
+    let avgBias = 0;
+    if (trainingDataset.length >= 10) {
+        let signedBiasSum = 0;
+        const biasScale = isUltra ? 200 : 400;
+        const recentEval = trainingDataset.slice(-36);
+        tf.tidy(() => {
+            const evalIn = tf.tensor3d(recentEval.map(d => d.inputs), [recentEval.length, sequenceLength, featureDim]);
+            const predRes = model.predict(evalIn) as tf.Tensor;
+            const predArr = predRes.dataSync();
+            for (let j = 0; j < recentEval.length; j++) {
+                signedBiasSum += ((recentEval[j].output[3] * biasScale) - (predArr[j * 8 + 3] * biasScale));
+            }
+        });
+        avgBias = signedBiasSum / recentEval.length;
+    }
+
+    const liveBiasBase = isTcnOrUltra && Math.abs(avgBias) > 6
+        ? Math.max(-25, Math.min(25, avgBias * 0.5))
+        : 0;
+
     for(let step = 1; step <= maxSteps; step++) {
+        const biasWeight = liveBiasBase !== 0
+            ? (step <= 6 ? step / 6 : Math.exp(-(step - 6) / 30))
+            : 0;
+        const liveBiasShift = liveBiasBase * biasWeight;
+        const weatherShift = weatherBgModifier * (step / 12);
+
         let nextBg = getInterpolatedValue(step, 'val');
-        nextBg += weatherBgModifier * (step / 12); 
+        nextBg += weatherShift + liveBiasShift;
         nextBg = Math.max(40, Math.min(600, nextBg));
         
         let nextMin = getInterpolatedValue(step, 'min');
         let nextMax = getInterpolatedValue(step, 'max');
-        nextMin += weatherBgModifier * (step / 12);
-        nextMax += weatherBgModifier * (step / 12);
+        nextMin += weatherShift + liveBiasShift;
+        nextMax += weatherShift + liveBiasShift;
         let pObj: any = { 
           timestamp: latestTimeMs + (step * 5 * 60 * 1000), 
           offsetMs: step * 5 * 60 * 1000, 
@@ -1645,23 +1672,6 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     if (countGlucose > 50) {
         const meanGlucose = sumGlucose / countGlucose;
         gmiPercentage = 3.31 + (0.02392 * meanGlucose);
-    }
-
-    let avgBias = 0;
-    // GlikoSense 4.1 / Ultra: Śledzenie kierunkowego błędu predykcji (Positive Bias Drift)
-    if (trainingDataset.length >= 10) {
-        let signedBiasSum = 0;
-        const biasScale = isUltra ? 200 : 400;
-        const recentEval = trainingDataset.slice(-36);
-        tf.tidy(() => {
-            const evalIn = tf.tensor3d(recentEval.map(d => d.inputs), [recentEval.length, sequenceLength, featureDim]);
-            const predRes = model.predict(evalIn) as tf.Tensor;
-            const predArr = predRes.dataSync();
-            for (let j = 0; j < recentEval.length; j++) {
-                signedBiasSum += ((recentEval[j].output[3] * biasScale) - (predArr[j * 8 + 3] * biasScale));
-            }
-        });
-        avgBias = signedBiasSum / recentEval.length;
     }
 
     // SENSITIVITY CALCULATION
