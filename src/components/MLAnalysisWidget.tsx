@@ -755,19 +755,18 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border-0 p-5 rounded-3xl shadow-sm"
+          className="relative bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl border-0 p-5 rounded-3xl shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)]"
         >
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center shrink-0">
-              <Bot size={22} className="text-indigo-600 dark:text-indigo-400" />
+            <div className="w-10 h-10 rounded-2xl bg-sky-500/10 dark:bg-sky-500/15 flex items-center justify-center shrink-0">
+              <Bot size={22} className="text-sky-600 dark:text-sky-400" />
             </div>
             <div className="flex flex-col gap-1.5 flex-1">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-black text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-sm font-black text-slate-800 dark:text-slate-100">
                   Obserwacja skuteczności bolusów ({autoTunerResult.timeBlock.start} - {autoTunerResult.timeBlock.end})
-                  <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
                 </h4>
-                <span className="text-[9px] font-black uppercase text-indigo-500 tracking-wider bg-indigo-500/10 px-2 py-0.5 rounded-full">
+                <span className="text-[9px] font-black uppercase text-sky-600 dark:text-sky-400 tracking-wider bg-sky-500/10 px-2 py-0.5 rounded-full shrink-0">
                   Statystyka
                 </span>
               </div>
@@ -1446,13 +1445,13 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <div className="bg-white/95 dark:bg-slate-900/85 border-0 rounded-3xl p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] space-y-3 w-full">
  <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-slate-800">
  <div className="flex items-center gap-2">
- <div className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+ <div className="w-2 h-2 rounded-full bg-emerald-500" />
  <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
  {t('auto.glikosense_extrema_range', { defaultValue: 'Ekstrema Prognozy (2h)' })}
  </span>
  </div>
- <span className="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded-full border border-indigo-500/20">
- ⚡ {glikoName}
+ <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
+ {glikoName}
  </span>
  </div>
 
