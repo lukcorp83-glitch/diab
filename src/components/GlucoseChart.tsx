@@ -652,7 +652,7 @@ export default function GlucoseChart({
  
  let currentTick = Math.ceil(start / interval) * interval;
  while (currentTick < end) {
- if (Math.abs(currentTick - now) > 20 * 60000) { 
+ if (Math.abs(currentTick - now) > Math.max(40 * 60000, rangeMs * 0.12)) { 
  xAxisTicks.push(currentTick);
  }
  currentTick += interval;

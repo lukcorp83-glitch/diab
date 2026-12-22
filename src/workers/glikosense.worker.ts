@@ -1684,13 +1684,16 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
           return v1 + t * (v2 - v1);
       }
       
-      // Catmull-Rom cubic spline for v4_tcn
-      return 0.5 * (
+      // Clamped Catmull-Rom cubic spline (cannot overshoot between keypoints)
+      const rawSpline = 0.5 * (
         (2 * v1) +
         (-v0 + v2) * t +
         (2 * v0 - 5 * v1 + 4 * v2 - v3) * t2 +
         (-v0 + 3 * v1 - 3 * v2 + v3) * t3
       );
+      const lo = Math.min(v1, v2);
+      const hi = Math.max(v1, v2);
+      return Math.max(lo, Math.min(hi, rawSpline));
     };
 
     const currentHour = new Date().getHours();
@@ -1732,6 +1735,14 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
 
         let nextBg = getInterpolatedValue(step, 'val');
         nextBg += weatherShift + liveBiasShift;
+        if (isTcnOrUltra) {
+          const stepFraction = Math.min(1, step / 24);
+          const activeDropPotential = currentIob * estimatedIsf * stepFraction;
+          const activeRisePotential = (currentCob + currentFastCob) * estimatedCs * stepFraction;
+          const physMin = Math.max(45, latestBg - activeDropPotential - 25);
+          const physMax = Math.min(450, latestBg + activeRisePotential + 45);
+          nextBg = Math.max(physMin, Math.min(physMax, nextBg));
+        }
         nextBg = Math.max(40, Math.min(600, nextBg));
         
         let nextMin = getInterpolatedValue(step, 'min');
@@ -1750,7 +1761,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
 
     if (isTcnOrUltra) {
         let currentCurve = predictionCurve.map(p => ({ ...p }));
-        for (let iter = 0; iter < 3; iter++) {
+        for (let iter = 0; iter < 5; iter++) {
             const nextCurve = currentCurve.map(p => ({ ...p }));
             for (let i = 1; i < currentCurve.length - 1; i++) {
                 nextCurve[i].value = (currentCurve[i - 1].value * 0.25) + (currentCurve[i].value * 0.5) + (currentCurve[i + 1].value * 0.25);
