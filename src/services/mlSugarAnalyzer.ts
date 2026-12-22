@@ -83,31 +83,47 @@ export const MLAnalyzer = {
     return bytes.buffer;
   },
 
-  async exportCurrentModel(): Promise<{ modelTopology: any, weightSpecs: any, weightDataB64: string, timestamp: number } | null> {
+  async exportCurrentModel(): Promise<{ modelTopology: any, weightSpecs: any, weightDataB64: string, timestamp: number, engineMode?: string, ultraSessions?: number } | null> {
     try {
-      let model;
-      try {
-        model = await tf.loadLayersModel('indexeddb://glikosense-lstm-v5');
-      } catch (e) {
-        return null;
-      }
-      
-      let exportedArtifacts: tf.io.ModelArtifacts | null = null;
-      await model.save({
-        save: async (artifacts) => {
-          exportedArtifacts = artifacts;
-          return { modelArtifactsInfo: { dateSaved: new Date(), modelTopologyType: 'JSON' } };
-        }
-      });
+      const preferredEngine = (typeof window !== 'undefined' ? localStorage.getItem('glikosense_engine_mode') || 'v5_ultra' : 'v5_ultra') === 'v3_lstm'
+        ? 'v3_lstm'
+        : 'v5_ultra';
+      const candidates: Array<{ engineMode: 'v5_ultra' | 'v3_lstm'; dbPath: string }> = preferredEngine === 'v5_ultra'
+        ? [
+            { engineMode: 'v5_ultra', dbPath: 'indexeddb://glikosense-ultra-v2' },
+            { engineMode: 'v3_lstm', dbPath: 'indexeddb://glikosense-lstm-v5-pro' },
+          ]
+        : [
+            { engineMode: 'v3_lstm', dbPath: 'indexeddb://glikosense-lstm-v5-pro' },
+            { engineMode: 'v5_ultra', dbPath: 'indexeddb://glikosense-ultra-v2' },
+          ];
 
+      const models = await tf.io.listModels();
+      const target = candidates.find(c => Boolean(models[c.dbPath]));
+      if (!target) return null;
+
+      const [loadHandler] = tf.io.getLoadHandlers(target.dbPath);
+      if (!loadHandler) return null;
+      const exportedArtifacts = await loadHandler.load();
       if (!exportedArtifacts) return null;
 
-      const weightDataB64 = exportedArtifacts.weightData ? this.arrayBufferToBase64(exportedArtifacts.weightData) : "";
+      const rawWeightData = exportedArtifacts.weightData
+        ? (Array.isArray(exportedArtifacts.weightData)
+            ? tf.io.concatenateArrayBuffers(exportedArtifacts.weightData)
+            : exportedArtifacts.weightData)
+        : null;
+      const weightDataB64 = rawWeightData ? this.arrayBufferToBase64(rawWeightData) : "";
+      const ultraSessions = target.engineMode === 'v5_ultra'
+        ? (parseInt(localStorage.getItem('glikosense_ultra_sessions') || '0', 10) || 0)
+        : undefined;
+
       return {
         modelTopology: exportedArtifacts.modelTopology || null,
         weightSpecs: exportedArtifacts.weightSpecs || null,
         weightDataB64,
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        engineMode: target.engineMode,
+        ...(ultraSessions !== undefined ? { ultraSessions } : {}),
       };
     } catch (err) {
       console.error("Failed to export GlikoSense model", err);
@@ -115,18 +131,35 @@ export const MLAnalyzer = {
     }
   },
 
-  async importModelFromBackup(backup: { modelTopology: any, weightSpecs: any, weightDataB64: string, datasetSize?: number }): Promise<boolean> {
+  async importModelFromBackup(backup: { modelTopology: any, weightSpecs: any, weightDataB64: string, datasetSize?: number, engineMode?: string, ultraSessions?: number }): Promise<boolean> {
     try {
       if (!backup || !backup.modelTopology || !backup.weightSpecs || !backup.weightDataB64) {
         throw new Error("Invalid backup data format.");
       }
-      
+
       const topoString = JSON.stringify(backup.modelTopology);
-      if (!topoString.includes('LSTM') && !topoString.includes('lstm')) {
-        console.error("Backup model is not an LSTM model. Refusing to restore to avoid shape mismatch.");
+      let engineMode: 'v5_ultra' | 'v3_lstm' | null = null;
+      if (backup.engineMode === 'v5_ultra' || backup.engineMode === 'v3_lstm') {
+        engineMode = backup.engineMode;
+      } else if (
+        topoString.includes('CausalConv1D') ||
+        topoString.includes('GruResetAfter') ||
+        topoString.includes('Conv1D') ||
+        topoString.includes('"GRU"')
+      ) {
+        engineMode = 'v5_ultra';
+      } else if (topoString.includes('LSTM') || topoString.includes('lstm')) {
+        engineMode = 'v3_lstm';
+      }
+
+      if (!engineMode) {
+        console.error("Backup model topology not recognized (expected GlikoSense Ultra or 3.0 LSTM).");
         return false;
       }
-      
+
+      const targetPath = engineMode === 'v5_ultra'
+        ? 'indexeddb://glikosense-ultra-v2'
+        : 'indexeddb://glikosense-lstm-v5-pro';
       const weightData = this.base64ToArrayBuffer(backup.weightDataB64);
       const artifacts: tf.io.ModelArtifacts = {
         modelTopology: backup.modelTopology,
@@ -134,16 +167,28 @@ export const MLAnalyzer = {
         weightData: weightData,
       };
 
-      const loadedModel = await tf.loadLayersModel({ load: async () => artifacts });
-      await loadedModel.save('indexeddb://glikosense-lstm-v5');
-      
+      const [saveHandler] = tf.io.getSaveHandlers(targetPath);
+      if (!saveHandler) {
+        throw new Error(`No IndexedDB save handler available for ${targetPath}`);
+      }
+      await saveHandler.save(artifacts);
+
       if (backup.datasetSize) localStorage.setItem('glikosense_dataset_size', backup.datasetSize.toString());
-      localStorage.setItem('glikosense_last_train_time', Date.now().toString());
-      
+      if (engineMode === 'v5_ultra' && typeof backup.ultraSessions === 'number') {
+        localStorage.setItem('glikosense_ultra_sessions', String(backup.ultraSessions));
+      }
+      const nowStr = Date.now().toString();
+      localStorage.setItem('glikosense_last_train_time', nowStr);
+      localStorage.setItem(`glikosense_last_train_time_${engineMode}`, nowStr);
+
       _cachedResult = null;
       _lastLogsFingerprint = null;
-      
-      console.log(i18n.t('auto.glikosense_pomyslnie_przywroco', { defaultValue: i18n.t('auto.glikosense_pomyslnie_przy', { defaultValue: "GlikoSense: Pomyślnie przywrócono model (LSTM) z kopii zapasowej." }) }));
+
+      console.log(
+        engineMode === 'v5_ultra'
+          ? 'GlikoSense: Pomyślnie przywrócono model Ultra z kopii zapasowej.'
+          : i18n.t('auto.glikosense_pomyslnie_przywroco', { defaultValue: i18n.t('auto.glikosense_pomyslnie_przy', { defaultValue: "GlikoSense: Pomyślnie przywrócono model (LSTM) z kopii zapasowej." }) })
+      );
       return true;
     } catch (err) {
       console.error("Failed to import GlikoSense model", err);
@@ -412,8 +457,8 @@ if (typeof window !== 'undefined') {
   };
   window.glikosenseHasModel = async () => {
     try {
-      const loaded = await tf.loadLayersModel('indexeddb://glikosense-lstm-v5');
-      return !!loaded;
+      const models = await tf.io.listModels();
+      return Boolean(models['indexeddb://glikosense-ultra-v2'] || models['indexeddb://glikosense-lstm-v5-pro']);
     } catch (e) { return false; }
   };
 }
