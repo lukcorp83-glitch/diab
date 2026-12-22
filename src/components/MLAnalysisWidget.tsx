@@ -1389,19 +1389,19 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  ) : null}
  </div>
 
- {/* Real-World Prediction Verification Box - FULL WIDTH */}
+ {/* Real-World Prediction Verification Box - FULL WIDTH (2.1 Style) */}
  {mlResult && (
- <div className="bg-gradient-to-br from-indigo-50/95 via-white to-purple-50/95 dark:from-indigo-900/80 dark:via-slate-900/90 dark:to-purple-900/80 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border-0 text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] w-full relative overflow-hidden">
- <div className="flex items-center justify-between mb-3 pb-2 border-b border-indigo-200/70 dark:border-indigo-500/20">
+ <div className="bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border-0 text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] w-full relative overflow-hidden">
+ <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
  <div className="flex items-center gap-2.5">
- <div className="bg-indigo-500/15 dark:bg-indigo-500/25 p-2 rounded-xl border border-indigo-500/25 dark:border-indigo-500/30 shrink-0">
- <Target size={16} className="text-indigo-600 dark:text-indigo-300 animate-pulse" />
+ <div className="bg-emerald-500/10 dark:bg-emerald-500/15 p-2 rounded-xl shrink-0">
+ <Target size={16} className="text-emerald-600 dark:text-emerald-400" />
  </div>
  <div>
- <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-indigo-100">
+ <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
  {t('auto.glikosense_real_accuracy', { defaultValue: 'Trafność Prognoz GlikoSense' })}
  </h4>
- <p className="text-[10px] text-indigo-600/80 dark:text-indigo-300/80 font-medium">
+ <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
  {t('auto.glikosense_evaluated_forecasts', { defaultValue: 'Zweryfikowano prognoz' })}: {realAccuracyStats.totalEvaluated}
  </p>
  </div>
@@ -1409,24 +1409,24 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {realAccuracyStats.totalEvaluated > 0 && (
  <div className="text-right shrink-0">
- <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">{realAccuracyStats.realAccuracyPercentage}%</span>
+ <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight tabular-nums">{realAccuracyStats.realAccuracyPercentage}%</span>
  </div>
  )}
  </div>
 
  {realAccuracyStats.totalEvaluated > 0 ? (
- <div className="grid grid-cols-2 gap-3 mt-2">
- <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border-0 shadow-xs flex items-center justify-between">
+ <div className="grid grid-cols-2 gap-2.5 mt-2">
+ <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border-0 flex items-center justify-between">
  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{t('auto.glikosense_avg_error', { defaultValue: 'Śr. błąd' })}</span>
- <span className="text-sm font-black text-amber-600 dark:text-amber-300">±{realAccuracyStats.avgErrorMgDl} mg/dL</span>
+ <span className="text-sm font-black text-amber-600 dark:text-amber-300 tabular-nums">±{realAccuracyStats.avgErrorMgDl} mg/dL</span>
  </div>
- <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border-0 shadow-xs flex items-center justify-between">
+ <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-2.5 border-0 flex items-center justify-between">
  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">{t('auto.glikosense_hit_rate', { defaultValue: 'Trafienia' })}</span>
- <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">🎯 {realAccuracyStats.exactHitRatePercentage}%</span>
+ <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{realAccuracyStats.exactHitRatePercentage}%</span>
  </div>
  </div>
  ) : (
- <p className="text-[10px] text-indigo-700/75 dark:text-indigo-200/70 italic mt-1">
+ <p className="text-[10px] text-slate-500 dark:text-slate-400 italic mt-1">
  {t('auto.glikosense_no_evaluated_yet', { defaultValue: 'Zbieram dane do weryfikacji (weryfikacja po 1-2 godzinach od pierwszej analizy)...' })}
  </p>
  )}
@@ -1442,11 +1442,11 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
    const unseenMae = typeof (mlResult as any)?.unseenMae === 'number' ? (mlResult as any).unseenMae : storedUnseen;
    if (unseenMae === null) return null;
    return (
-     <div className="bg-white/90 dark:bg-slate-950/50 rounded-2xl p-2.5 mt-2 border-0 shadow-xs flex items-center justify-between gap-2">
-       <span className="text-[10px] text-indigo-600/90 dark:text-indigo-300/90 font-bold uppercase">
+     <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-2.5 mt-2.5 border-0 flex items-center justify-between gap-2">
+       <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
          {t('auto.glikosense_unseen_mae', { defaultValue: 'Błąd na nowych danych (+1h)' })}
        </span>
-       <span className="text-sm font-black text-indigo-600 dark:text-indigo-300 shrink-0">
+       <span className="text-sm font-black text-sky-600 dark:text-sky-400 shrink-0 tabular-nums">
          ±{unseenMae} mg/dL
        </span>
      </div>
