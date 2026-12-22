@@ -2000,6 +2000,9 @@ export default function GlucoseChart({
        {matchedRec.errorMgDl !== undefined && (
          <span className="text-[9px] font-bold opacity-80">(±{matchedRec.errorMgDl})</span>
        )}
+       {matchedRec.source === 'hindsight' && (
+         <span className="text-[8px] font-black uppercase tracking-wider opacity-70" title="Test wsteczny">WST.</span>
+       )}
      </div>
    );
  })()}

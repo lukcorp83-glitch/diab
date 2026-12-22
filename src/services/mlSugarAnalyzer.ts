@@ -200,24 +200,42 @@ export const MLAnalyzer = {
       try {
         if (!logs || logs.length < 200) return;
         const now = Date.now();
-        const cutoffTime = now - 60 * 60 * 1000;
-        const pastLogs = logs.filter(l => {
-          const t = l.timestamp || new Date(l.createdAt).getTime();
-          return t < cutoffTime;
-        });
-        if (pastLogs.length < 200) return;
-        
-        // Ciche wywołanie w trybie 'quick' na danych sprzed 1h
-        const result = await this.analyzeData(pastLogs, true, 'quick');
-        if (result && result.predictedNextHour) {
-          PredictionAccuracyTracker.recordPrediction(
-            result.predictedNextHour,
-            now,
-            result.engineMode,
-            { predictedAtMs: cutoffTime, idPrefix: 'hindsight' }
-          );
-          PredictionAccuracyTracker.evaluateHistoryWithLogs(logs);
+        const lastRun = parseInt(localStorage.getItem('glikosense_hindsight_last_run') || '0', 10) || 0;
+        if (now - lastRun < 30 * 60 * 1000) return;
+        localStorage.setItem('glikosense_hindsight_last_run', String(now));
+
+        const history = PredictionAccuracyTracker.getHistory();
+        const missingTargets: number[] = [];
+        // Backfill up to 6 missing hourly targets over the last 6 hours (e.g. overnight)
+        for (let hoursAgo = 6; hoursAgo >= 1; hoursAgo--) {
+          const targetMs = now - hoursAgo * 60 * 60 * 1000;
+          const alreadyExists = history.some(rec => Math.abs((rec.targetTime || 0) - targetMs) < 25 * 60 * 1000);
+          if (!alreadyExists) missingTargets.push(targetMs);
         }
+        if (missingTargets.length === 0) return;
+
+        for (const targetMs of missingTargets) {
+          const cutoffTime = targetMs - 60 * 60 * 1000;
+          const pastLogs = logs.filter(l => {
+            const t = l.timestamp || new Date(l.createdAt).getTime();
+            return t < cutoffTime;
+          });
+          if (pastLogs.length < 200) continue;
+
+          // Ciche wywołanie w trybie 'quick' na danych sprzed 1h od targetMs
+          const result = await this.analyzeData(pastLogs, true, 'quick');
+          if (result && result.predictedNextHour) {
+            PredictionAccuracyTracker.recordPrediction(
+              result.predictedNextHour,
+              targetMs,
+              result.engineMode,
+              { predictedAtMs: cutoffTime, idPrefix: 'hindsight', source: 'hindsight' }
+            );
+          }
+          await new Promise(resolve => setTimeout(resolve, 150));
+        }
+
+        PredictionAccuracyTracker.evaluateHistoryWithLogs(logs);
       } catch (e) {
         // Cicha porażka
       }

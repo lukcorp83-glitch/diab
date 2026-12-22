@@ -7,6 +7,7 @@ export interface PredictionAuditRecord {
   errorMgDl?: number;      // absolute error in mg/dL
   isHit?: boolean;         // true if error <= 15 mg/dL or <= 15%
   engineMode?: string;     // engine version used for prediction
+  source?: 'live' | 'hindsight'; // live forecast vs retrospective backfill
 }
 
 export interface AccuracyStats {
@@ -32,13 +33,14 @@ export const PredictionAccuracyTracker = {
     predictedBg: number,
     targetTimeMs: number,
     engineMode?: string,
-    options?: { predictedAtMs?: number; idPrefix?: string }
+    options?: { predictedAtMs?: number; idPrefix?: string; source?: 'live' | 'hindsight' }
   ) {
     if (!predictedBg || predictedBg <= 0 || !targetTimeMs) return;
     const history = this.getHistory();
     const now = Date.now();
     const predictedAt = options?.predictedAtMs ?? now;
     const idPrefix = options?.idPrefix ?? 'pred';
+    const source = options?.source ?? (idPrefix === 'hindsight' ? 'hindsight' : 'live');
     const MIN_GAP_MS = 20 * 60000;
 
     // Avoid recording predictions with targetTime too close to any existing point (min 20 min gap)
@@ -52,6 +54,7 @@ export const PredictionAccuracyTracker = {
       predictedAt,
       targetTime: targetTimeMs,
       predictedBg: Math.round(predictedBg),
+      source,
       ...(engineMode ? { engineMode } : {}),
     };
 
@@ -100,7 +103,9 @@ export const PredictionAccuracyTracker = {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
     }
 
-    const evaluated = history.filter(r => r.actualBg !== undefined && r.errorMgDl !== undefined);
+    const evaluated = history.filter(
+      r => r.source !== 'hindsight' && r.actualBg !== undefined && r.errorMgDl !== undefined
+    );
     if (evaluated.length === 0) {
       return { totalEvaluated: 0, avgErrorMgDl: 0, realAccuracyPercentage: 0, exactHitRatePercentage: 0, recentRecords: [] };
     }
