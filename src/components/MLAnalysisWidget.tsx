@@ -2,7 +2,7 @@ import { PredictionAccuracyTracker, AccuracyStats } from '../lib/predictionAccur
 ﻿import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useLogsStore } from "../stores/useLogsStore";
 import { motion, AnimatePresence } from 'motion/react';
-import { Brain, Activity, AlertTriangle, TrendingUp, TrendingDown, Target, Loader2, RefreshCw, Zap, Sparkles, CalendarDays, Syringe, Cloud, CloudUpload, CloudDownload, Info, ShieldAlert, CheckSquare, Square, Trash2, Bot, Wind, ChevronDown, ChevronUp, Dna, Fingerprint } from 'lucide-react';
+import { Brain, Activity, AlertTriangle, TrendingUp, TrendingDown, Target, Loader2, RefreshCw, Zap, Sparkles, CalendarDays, Syringe, Cloud, CloudUpload, CloudDownload, Info, ShieldAlert, CheckSquare, Square, Trash2, Bot, ChevronDown, ChevronUp, Dna, Fingerprint } from 'lucide-react';
 import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 import { LogEntry, UserSettings } from '../types';
 import { MLAnalyzer } from '../services/mlSugarAnalyzer';
@@ -1283,35 +1283,21 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
   >
  {/* Top Cards Grid: 1 column if day, 2 columns if night */}
  <div className={`grid ${((engineMode === 'v4_tcn' || engineMode === 'v5_ultra') && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'} gap-3 md:gap-4 w-full`}>
- {/* 2h Direction Prediction Box */}
- <div className="bg-gradient-to-br from-slate-900 via-indigo-900 to-violet-900 dark:from-slate-950 dark:via-indigo-950 dark:to-violet-950 p-5 md:p-6 rounded-3xl text-white shadow-xl relative overflow-hidden group border-0 flex flex-col w-full">
- <div className="absolute -right-10 -bottom-10 opacity-10 group-hover:opacity-20 transition-all duration-700 group-hover:scale-110 transform-gpu">
- <Activity size={180} />
- </div>
- 
+ {/* 2h Direction Prediction Box (2.1 Style) */}
+ <div className="bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl p-5 md:p-6 rounded-3xl text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] relative overflow-hidden group border-0 flex flex-col w-full">
  <div className="flex justify-between items-start relative z-10">
  <div className="flex flex-col">
- <span className="text-[10px] font-black text-indigo-300/80 uppercase tracking-widest">{t('auto.kierunek_za_2h', { defaultValue: 'Kierunek za 2h' })}</span>
- <div className="flex items-center gap-1.5 mt-0.5">
- <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
- <span className="text-[8px] font-bold text-indigo-200/70 uppercase tracking-wider">{glikoName}</span>
+ <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('auto.kierunek_za_2h', { defaultValue: 'Kierunek za 2h' })}</span>
+ <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 mt-0.5">{glikoName}</span>
  </div>
- </div>
- <div className="p-2 bg-white/5 rounded-xl backdrop-blur-sm border border-white/10 shrink-0">
- <Wind size={16} className="text-indigo-300" />
+ <div className="p-2 bg-sky-500/10 dark:bg-sky-500/15 rounded-xl shrink-0">
+ <TrendingUp size={16} className="text-sky-600 dark:text-sky-400" />
  </div>
  </div>
  
  <div className="flex items-baseline gap-2 relative z-10 my-auto pt-4">
- <span className="text-5xl sm:text-6xl font-black tracking-tight leading-none">{mlResult.predictedNext2Hours > 0 ? mlResult.predictedNext2Hours : '--'}</span>
- <div className="flex flex-col">
-   <span className="text-xs font-bold text-indigo-300 tracking-widest">{t('auto.mg_dl', { defaultValue: 'mg/dL' })}</span>
-   {realAccuracyStats && realAccuracyStats.totalEvaluated > 0 && (
-     <span className="text-[9px] font-bold text-indigo-400/80 mt-1 uppercase tracking-widest">
-       BŁĄD: ±{realAccuracyStats.avgErrorMgDl} mg/dL
-     </span>
-   )}
- </div>
+ <span className="text-5xl sm:text-6xl font-black tracking-tight leading-none tabular-nums text-slate-900 dark:text-white">{mlResult.predictedNext2Hours > 0 ? mlResult.predictedNext2Hours : '--'}</span>
+ <span className="text-xs font-bold text-slate-400 dark:text-slate-500 tracking-widest">{t('auto.mg_dl', { defaultValue: 'mg/dL' })}</span>
  </div>
  
  {/* Mini sparkline visualization */}
@@ -1320,38 +1306,38 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <AreaChart data={chartData} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
  <defs>
  <linearGradient id="colorSparkline" x1="0" y1="0" x2="0" y2="1">
- <stop offset="5%" stopColor="#818cf8" stopOpacity={0.6}/>
- <stop offset="95%" stopColor="#818cf8" stopOpacity={0}/>
+ <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.35}/>
+ <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
  </linearGradient>
  </defs>
  <Area 
  type="monotone" 
  dataKey="value" 
- stroke="#a5b4fc" 
- strokeWidth={3} 
+ stroke="#0ea5e9" 
+ strokeWidth={2.5} 
  fill="url(#colorSparkline)" 
  isAnimationActive={true}
- animationDuration={1500}
+ animationDuration={1200}
  />
  </AreaChart>
  </ResponsiveContainer>
  </div>
  </div>
 
- {/* 6h Prediction Box for v4 TCN (Night Protect) */}
+ {/* 6h Prediction Box for Ultra (Night Protect - 2.1 Style) */}
  {( (engineMode === 'v4_tcn' || engineMode === 'v5_ultra') && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? (
- <div className="bg-gradient-to-br from-slate-900 via-cyan-950 to-indigo-950 dark:from-slate-950 dark:via-cyan-950 dark:to-indigo-950 p-5 md:p-6 rounded-3xl text-white shadow-xl relative overflow-hidden group border-0 flex flex-col w-full">
- <div className="absolute inset-0 z-0 opacity-40">
+ <div className="bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl p-5 md:p-6 rounded-3xl text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] relative overflow-hidden group border-0 flex flex-col w-full">
+ <div className="absolute inset-0 z-0 opacity-20 dark:opacity-25 pointer-events-none">
  {mlResult.predictionCurve && (
  <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 300, height: 120 }}>
  <AreaChart data={mlResult.predictionCurve} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
  <defs>
  <linearGradient id="nightProtect" x1="0" y1="0" x2="0" y2="1">
- <stop offset="5%" stopColor="#22d3ee" stopOpacity={0.8}/>
- <stop offset="95%" stopColor="#22d3ee" stopOpacity={0}/>
+ <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.55}/>
+ <stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/>
  </linearGradient>
  </defs>
- <Area type="monotone" dataKey="value" stroke="#06b6d4" strokeWidth={3} fill="url(#nightProtect)" />
+ <Area type="monotone" dataKey="value" stroke="#06b6d4" strokeWidth={2.5} fill="url(#nightProtect)" />
  </AreaChart>
  </ResponsiveContainer>
  )}
@@ -1359,14 +1345,14 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  
  <div className="flex items-center justify-between mb-3 relative z-10">
  <div className="flex items-center gap-2.5">
- <div className="bg-cyan-500/30 p-2 rounded-xl backdrop-blur-md">
- <ShieldAlert size={16} className="text-cyan-200" />
+ <div className="bg-cyan-500/10 dark:bg-cyan-500/15 p-2 rounded-xl shrink-0">
+ <ShieldAlert size={16} className="text-cyan-600 dark:text-cyan-400" />
  </div>
  <div className="flex flex-col">
- <span className="text-xs font-black text-cyan-100 uppercase tracking-wider">
+ <span className="text-xs font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider">
  {t('auto.nocna_ochrona', { defaultValue: 'Nocna Ochrona' })}
  </span>
- <span className="text-[10px] text-cyan-300/80 font-semibold tracking-tight">
+ <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold tracking-tight">
  {t('auto.prognozowane_minimum', { defaultValue: 'Prognozowane minimum' })}
  </span>
  </div>
@@ -1374,16 +1360,16 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </div>
  
  <div className="flex items-baseline gap-2 relative z-10 my-auto">
- <span className="text-5xl sm:text-6xl font-black tracking-tight leading-none">
+ <span className="text-5xl sm:text-6xl font-black tracking-tight leading-none tabular-nums text-slate-900 dark:text-white">
    {(() => {
      const validVals = (mlResult.predictionCurve || []).map((p: any) => Number(p?.value)).filter((v: number) => Number.isFinite(v) && v > 0);
      return validVals.length > 0 ? Math.round(Math.min(...validVals)) : '--';
    })()}
  </span>
- <span className="text-xs font-bold text-cyan-300 tracking-widest">{t('auto.mg_dl', { defaultValue: 'mg/dL' })}</span>
+ <span className="text-xs font-bold text-slate-400 dark:text-slate-500 tracking-widest">{t('auto.mg_dl', { defaultValue: 'mg/dL' })}</span>
  </div>
- <div className="mt-3 text-[10px] font-bold text-cyan-300/80 uppercase tracking-wider relative z-10">
- 🛸 {glikoName} • Horyzont Nocny
+ <div className="mt-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider relative z-10">
+ {glikoName} • Horyzont Nocny
  </div>
  </div>
  ) : null}
