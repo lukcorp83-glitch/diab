@@ -285,6 +285,7 @@ export default function Profile({
  const queryClient = useQueryClient();
   const [newShortcut, setNewShortcut] = useState<any>(null);
   const [shortcutToDelete, setShortcutToDelete] = useState<any>(null);
+  const [showSensorReplaceConfirm, setShowSensorReplaceConfirm] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [newName, setNewName] = useState("");
   const updatePetName = async () => { if (!user || !newName.trim()) return; setEditingName(false); try { await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "pet"), { name: newName.trim() }, { merge: true }); toast.success(t('auto.prof_saved', { defaultValue: "Zapisano" })); } catch (e) { toast.error(t('auto.prof_error', { defaultValue: "Błąd" })); } };
@@ -3154,53 +3155,12 @@ export default function Profile({
  </div>
  <div className="grid grid-cols-2 gap-3 mt-2">
  <button
- onClick={async () => {
- const now = Date.now();
- const currentInv = settings.inventory || [];
- const setIndex = currentInv.findIndex(i => i.category === "sensors" && i.quantity > 0);
- let updatedInv = currentInv;
- if (setIndex !== -1) {
- updatedInv = [...currentInv];
- updatedInv[setIndex] = { ...updatedInv[setIndex], quantity: Math.max(0, updatedInv[setIndex].quantity - 1) };
- }
- const updates = { sensorChangeDate: now, inventory: updatedInv };
- setSettings((prev) => ({ ...prev, ...updates }));
- if (user) {
- await setDoc(
- doc(
- db,
- "users",
- getEffectiveUid(user),
- "settings",
- "profile",
- ),
- updates,
- { merge: true },
- );
- const sensorLogPayload = {
- type: "sensor_change",
- value: 1,
- timestamp: now,
- createdAt: serverTimestamp(),
- notes: "Wymiana sensora - " + insertionSite,
- source: "system",
- };
- const docRef = await addDoc(
- collection(
- db,
- "users",
- getEffectiveUid(user),
- "logs",
- ),
- sensorLogPayload
- );
- const newLog = { ...sensorLogPayload, id: docRef.id, createdAt: new Date().toISOString() };
- await dbService.saveLog(newLog);
- window.dispatchEvent(new CustomEvent('localLogAdd', { detail: newLog }));
- }
- toast.success(i18n.t('auto.zapisano_wymiane_sensora_na_te', { defaultValue: i18n.t('auto.zapisano_wymiane_sensora', { defaultValue: "Zapisano wymianę sensora na teraz!" }) }));
+ type="button"
+ onClick={() => {
+   Haptics.light();
+   setShowSensorReplaceConfirm(true);
  }}
- className="bg-indigo-600 hover:bg-indigo-500 text-white p-3.5 rounded-2xl text-[9px] font-black uppercase tracking-wider active:scale-95 transition-all shadow-md shadow-indigo-600/20 flex items-center justify-center gap-1.5 group/btn"
+ className="bg-accent-600 hover:bg-accent-500 text-white p-3.5 rounded-2xl text-[9px] font-black uppercase tracking-wider active:scale-95 transition-all shadow-sm flex items-center justify-center gap-1.5 group/btn cursor-pointer"
  >
  <Signal size={13} className="group-hover:scale-110 group-hover:rotate-12 transition-all" />
  
@@ -4083,6 +4043,109 @@ export default function Profile({
   )}
   </motion.div>
  )}
+  {/* Okno dialogowe aplikacji potwierdzające wymianę sensora (Styl 2.1) */}
+  {showSensorReplaceConfirm && (() => {
+    const sensorStock = (settings.inventory || [])
+      .filter((i: any) => i.category === 'sensors')
+      .reduce((acc: number, i: any) => acc + Math.max(0, Number(i.quantity) || 0), 0);
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm animate-in fade-in duration-200"
+        onClick={() => setShowSensorReplaceConfirm(false)}
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.94, y: 16 }}
+          onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-sm bg-white/95 dark:bg-slate-900/95 rounded-[2rem] p-6 shadow-2xl border border-slate-200/70 dark:border-white/[0.08] space-y-5 text-center"
+        >
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-accent-500/12 text-accent-600 dark:text-accent-400 flex items-center justify-center">
+            <Signal size={26} />
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">
+              {t('auto.prof_sensor_confirm_title', { defaultValue: 'Potwierdzić wymianę sensora?' })}
+            </h3>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
+              {t('auto.prof_sensor_confirm_desc', { defaultValue: 'Zapisze nową datę założenia sensora na teraz i odejmie 1 szt. z apteczki (jeśli jest na stanie).' })}
+            </p>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-black text-slate-600 dark:text-slate-300 tabular-nums">
+              <span>{t('auto.prof_sensor_confirm_stock', { count: sensorStock, defaultValue: `Stan w apteczce: ${sensorStock} szt.` })}</span>
+            </div>
+          </div>
+
+          <div className="flex gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                Haptics.light();
+                setShowSensorReplaceConfirm(false);
+              }}
+              className="flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-black text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300 transition-all active:scale-95 cursor-pointer"
+            >
+              {t('auto.prof_cancel', { defaultValue: 'Anuluj' })}
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                setShowSensorReplaceConfirm(false);
+                Haptics.success();
+                const now = Date.now();
+                const currentInv = settings.inventory || [];
+                const setIndex = currentInv.findIndex((i: any) => i.category === "sensors" && i.quantity > 0);
+                let updatedInv = currentInv;
+                if (setIndex !== -1) {
+                  updatedInv = [...currentInv];
+                  updatedInv[setIndex] = { ...updatedInv[setIndex], quantity: Math.max(0, updatedInv[setIndex].quantity - 1) };
+                }
+                const updates = { sensorChangeDate: now, inventory: updatedInv };
+                setSettings((prev: any) => ({ ...prev, ...updates }));
+                if (user) {
+                  await setDoc(
+                    doc(
+                      db,
+                      "users",
+                      getEffectiveUid(user),
+                      "settings",
+                      "profile",
+                    ),
+                    updates,
+                    { merge: true },
+                  );
+                  const sensorLogPayload = {
+                    type: "sensor_change",
+                    value: 1,
+                    timestamp: now,
+                    createdAt: serverTimestamp(),
+                    notes: "Wymiana sensora - " + insertionSite,
+                    source: "system",
+                  };
+                  const docRef = await addDoc(
+                    collection(
+                      db,
+                      "users",
+                      getEffectiveUid(user),
+                      "logs",
+                    ),
+                    sensorLogPayload
+                  );
+                  const newLog = { ...sensorLogPayload, id: docRef.id, createdAt: new Date().toISOString() };
+                  await dbService.saveLog(newLog);
+                  window.dispatchEvent(new CustomEvent('localLogAdd', { detail: newLog }));
+                }
+                toast.success(i18n.t('auto.zapisano_wymiane_sensora_na_te', { defaultValue: i18n.t('auto.zapisano_wymiane_sensora', { defaultValue: "Zapisano wymianę sensora na teraz!" }) }));
+              }}
+              className="flex-1 py-3 px-4 rounded-2xl bg-accent-500 hover:bg-accent-600 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition-all active:scale-95 cursor-pointer"
+            >
+              {t('auto.prof_sensor_confirm_btn', { defaultValue: 'Potwierdź wymianę' })}
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  })()}
  {activeCategory === "meds" && <ProfileMedications user={user} settings={settings} setSettings={setSettings} />}
  {activeCategory === "simulator" && <React.Suspense fallback={null}><PumpSimulator settings={settings} /></React.Suspense>}
  {activeCategory === "tutorial" && (
