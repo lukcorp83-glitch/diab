@@ -946,6 +946,10 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       const stepMs = 5 * 60 * 1000;
       const clipVal = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
+      const pizzaMult = Math.min(1.3, Math.max(1.0, Number(discoveredRules.pizzaEffectMultiplier) || 1.0));
+      const diaMin = Math.max(180, Math.min(360, Number(rules.pkParams?.insulinDurationMinutes) || 240));
+      const diaSteps = Math.max(36, Math.round(diaMin / 5));
+
       for (const tr of treatmentLogs) {
         const ts = tr.timestamp || new Date(tr.createdAt || 0).getTime();
         if (!ts || isNaN(ts)) continue;
@@ -962,16 +966,16 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             const fastG = carbs * fastShare;
             const slowG = carbs * (1.0 - fastShare) + (fat * 0.35 + protein * 0.2);
             for (let k = 0; k < 24 && idx + k < nU; k++) fastCobArr[idx + k] += fastG * Math.max(0, 1.0 - k / 24.0);
-            const slowSteps = Math.max(1, Math.floor(42 * wbtFactor));
+            const slowSteps = Math.max(1, Math.floor(42 * wbtFactor * pizzaMult));
             for (let k = 0; k < slowSteps && idx + k < nU; k++) slowCobArr[idx + k] += slowG * Math.max(0, 1.0 - k / slowSteps);
           }
         }
         if (tr.type === 'bolus' || tr.type === 'insulin') {
           const units = Number(tr.value ?? tr.insulin ?? 0) || 0;
           if (units <= 0) continue;
-          for (let k = 0; k < 48 && idx + k < nU; k++) {
+          for (let k = 0; k < diaSteps && idx + k < nU; k++) {
             const tm = k * 5.0;
-            const act = Math.max(0, (1.0 - tm / 240.0) * (1.0 + 0.35 * Math.exp(-Math.pow((tm - 50.0) / 35.0, 2))));
+            const act = Math.max(0, (1.0 - tm / diaMin) * (1.0 + 0.35 * Math.exp(-Math.pow((tm - 50.0) / 35.0, 2))));
             iobArr[idx + k] += units * Math.min(1.0, act);
           }
         } else if (tr.type === 'training' || tr.type === 'exercise' || tr.type === 'activity') {
@@ -1219,13 +1223,22 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     const qualityFiltered = activeLoggedDays.size >= 3
       ? basePool.filter((d: any) => d.dayKey && activeLoggedDays.has(d.dayKey))
       : basePool;
-    const trainLimit = isUltra ? (mode === 'full' ? 32 : 16) : (mode === 'full' ? 600 : 200);
-    const trainingDataset = (qualityFiltered.length >= 30 ? qualityFiltered : basePool).slice(-trainLimit);
+    const trainLimit = isUltra ? (mode === 'full' ? 192 : 32) : (mode === 'full' ? 600 : 200);
+    const candidatePool = qualityFiltered.length >= 30 ? qualityFiltered : basePool;
+    let trainingDataset: any[];
+    if (isUltra && mode === 'full' && candidatePool.length > trainLimit) {
+      // Równomierne próbkowanie z całego okna (zamiast samych ostatnich 2,5h), żeby 1 zła noc nie zdominowała wag
+      const stride = candidatePool.length / trainLimit;
+      trainingDataset = Array.from({ length: trainLimit }, (_, idx) => candidatePool[Math.floor(idx * stride)]);
+    } else {
+      trainingDataset = candidatePool.slice(-trainLimit);
+    }
     // W trybie 'quick' (wykres na Pulpicie) nigdy nie blokujemy rysowania linii długim treningiem, jeśli model bazowy/lokalny już jest
     let shouldTrain = isUltra
       ? (mode === 'full' && (force || !lastTrainTime || (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000)))
       : (force || (mode === 'full' && (!isModelLoaded || (Date.now() - lastTrainTime > 2 * 60 * 60 * 1000))));
     let didTrain = false;
+    let actualEpochsTrained = 0;
 
     if (shouldTrain && trainingDataset.length > 0) {
         const outputScale = isUltra ? 200 : 400;
@@ -1257,6 +1270,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             const ultraEpochs = 1;
             const trainEpochs = isUltra ? ultraEpochs : (mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8));
             await model.fit(inputsTensor, outputTensor, { epochs: trainEpochs, batchSize: 32, shuffle: true, verbose: 0 });
+            actualEpochsTrained = trainEpochs;
         } catch (fitErr) {
             try {
                 if (isUltra) {
@@ -1269,7 +1283,9 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
                     (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
                     model.compile({ optimizer: tf.train.adam(0.005), loss: tf.losses.huberLoss });
                 }
-                await model.fit(inputsTensor, outputTensor, { epochs: mode === 'quick' ? 1 : 3, shuffle: true, verbose: 0 });
+                const retryEpochs = mode === 'quick' ? 1 : (isUltra ? 1 : 3);
+                await model.fit(inputsTensor, outputTensor, { epochs: retryEpochs, shuffle: true, verbose: 0 });
+                actualEpochsTrained = retryEpochs;
                 _cachedModel = model;
                 _cachedModelType = activeTopology;
             } catch (retryErr) {
@@ -1594,20 +1610,21 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     }
 
     if (isTcnOrUltra) {
-        const smoothedCurve = [...predictionCurve];
-        for(let iter = 0; iter < 3; iter++) {
-            for (let i = 1; i < predictionCurve.length - 1; i++) {
-                const prev = smoothedCurve[i - 1].value;
-                const curr = smoothedCurve[i].value;
-                const next = smoothedCurve[i + 1].value;
-                smoothedCurve[i].value = (prev * 0.25) + (curr * 0.5) + (next * 0.25);
-                
-                if(smoothedCurve[i].confidenceMin) {
-                   smoothedCurve[i].confidenceMin = (smoothedCurve[i-1].confidenceMin * 0.25) + (smoothedCurve[i].confidenceMin * 0.5) + (smoothedCurve[i+1].confidenceMin * 0.25);
-                   smoothedCurve[i].confidenceMax = (smoothedCurve[i-1].confidenceMax * 0.25) + (smoothedCurve[i].confidenceMax * 0.5) + (smoothedCurve[i+1].confidenceMax * 0.25);
+        let currentCurve = predictionCurve.map(p => ({ ...p }));
+        for (let iter = 0; iter < 3; iter++) {
+            const nextCurve = currentCurve.map(p => ({ ...p }));
+            for (let i = 1; i < currentCurve.length - 1; i++) {
+                nextCurve[i].value = (currentCurve[i - 1].value * 0.25) + (currentCurve[i].value * 0.5) + (currentCurve[i + 1].value * 0.25);
+                if (typeof currentCurve[i].confidenceMin === 'number') {
+                    nextCurve[i].confidenceMin = (currentCurve[i - 1].confidenceMin * 0.25) + (currentCurve[i].confidenceMin * 0.5) + (currentCurve[i + 1].confidenceMin * 0.25);
+                }
+                if (typeof currentCurve[i].confidenceMax === 'number') {
+                    nextCurve[i].confidenceMax = (currentCurve[i - 1].confidenceMax * 0.25) + (currentCurve[i].confidenceMax * 0.5) + (currentCurve[i + 1].confidenceMax * 0.25);
                 }
             }
+            currentCurve = nextCurve;
         }
+        predictionCurve.splice(0, predictionCurve.length, ...currentCurve);
     }
 
     const predictedNextHour = predictionCurve[Math.min(12, predictionCurve.length - 1)]?.value || latestBg;
@@ -1635,7 +1652,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     if (trainingDataset.length >= 10) {
         let signedBiasSum = 0;
         const biasScale = isUltra ? 200 : 400;
-        const recentEval = trainingDataset.slice(-15);
+        const recentEval = trainingDataset.slice(-36);
         tf.tidy(() => {
             const evalIn = tf.tensor3d(recentEval.map(d => d.inputs), [recentEval.length, sequenceLength, featureDim]);
             const predRes = model.predict(evalIn) as tf.Tensor;
@@ -1819,7 +1836,8 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     // 1. Jeśli cukier jest wysoki (>130 mg/dL) i IOB nie pokrywa drastycznego spadku do normy, to NIE MA hipo
     // 2. Jeśli cukier jest już < 70, to jest AKTYWNA hipoglikemia
     // 3. Alert jest włączany tylko gdy min. punkt trajektorii lub prognoza 1h/2h faktycznie zagraża spadkiem < 75 mg/dL
-    const isCurrentSugarHigh = latestBg > 130 && (latestBg - (currentIob * 35)) > 80 && lastTrendNum > -3;
+    const userIsf = Number(rules.isf || rules.insulinSensitivityFactor) > 0 ? Number(rules.isf || rules.insulinSensitivityFactor) : 35;
+    const isCurrentSugarHigh = latestBg > 130 && (latestBg - (currentIob * userIsf)) > 80 && lastTrendNum > -3;
     const isCurrentSugarLow = latestBg > 0 && latestBg < 70;
     const riskOfHypo = isCurrentSugarLow || (!isCurrentSugarHigh && (
       troughObj.value < 75 ||
@@ -1982,7 +2000,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         insights,
         accuracy: accuracyValue,
         datasetSize: datasetSizeFromStorage || dataset.length,
-        analyzedPeriod: mode === 'quick' ? 'Ostatnie 4h' : 'Ostatnie 14 dni',
+        analyzedPeriod: mode === 'quick' ? 'Ostatnie 36h' : 'Ostatnie ~4–5 dni',
         predictionCurve: predictionCurve.map(p => ({ ...p, value: Math.round(p.value) })),
         metrics: { iob: currentIob, cob: currentCob, carbSensitivity: Math.round(carbSensitivity), insulinSensitivity: Math.round(insulinSensitivity), gmiPercentage: gmiPercentage > 0 ? parseFloat(gmiPercentage.toFixed(2)) : undefined, avgBias: Math.round(avgBias) },
         learnedPkParams: rules.pkParams,
@@ -1993,7 +2011,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         glucoseCount: totalGlucoseCount,
         didTrain,
         modelParams: model ? model.countParams() : 0,
-        epochsTrained: mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8),
+        epochsTrained: actualEpochsTrained,
         avgError: Math.round(avgErrorInMgDl)
       } 
     });
