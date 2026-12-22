@@ -45,10 +45,12 @@ const getPluralForm = (count: number, one: string, few: string, many: string): s
   return `${count} ${many}`;
 };
 
-const formatMealDate = (timestamp?: number): string => {
+const formatMealDate = (timestamp?: number, isEn: boolean = false): string => {
   if (!timestamp) return '';
   const d = new Date(timestamp);
-  const days = ['ndz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
+  const days = isEn
+    ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    : ['ndz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
   const dayName = days[d.getDay()];
   const day = d.getDate().toString().padStart(2, '0');
   const month = (d.getMonth() + 1).toString().padStart(2, '0');
@@ -88,7 +90,8 @@ interface GlikoSenseNutriViewProps {
 }
 
 export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNutriViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isEn = Boolean(i18n.language?.startsWith('en'));
   const [profile, setProfile] = useState<NutriProfile | null>(() => {
     try {
       const saved = localStorage.getItem('glikosense_nutri_profile');
@@ -541,11 +544,11 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
             </h4>
             
             <div className="flex items-center gap-2 flex-wrap text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">
-              <span>Zjedzono {meal.count}×</span>
+              <span>{t('auto.nutri_eaten_count', { count: meal.count, defaultValue: `Zjedzono ${meal.count}×` })}</span>
               <span>•</span>
               <span className="flex items-center gap-1 text-slate-600 dark:text-slate-300 font-bold">
                 <Calendar size={12} className="text-slate-400" />
-                {formatMealDate(meal.lastTimestamp)}
+                {formatMealDate(meal.lastTimestamp, isEn)}
               </span>
             </div>
           </div>
@@ -561,7 +564,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
               "flex items-center gap-1",
               isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"
             )}>
-              <Zap size={13} className="shrink-0" /> Stabilność profilu glikemii
+              <Zap size={13} className="shrink-0" /> {t('auto.nutri_profile_stability', { defaultValue: 'Stabilność profilu glikemii' })}
             </span>
             <span className={cn(
               "font-black text-xs",
@@ -586,28 +589,28 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
         {/* Przestronne Kapsułki Metryk (Elastyczne 4 kolumny z truncate) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
           <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
-            <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">Śr. Szczyt</span>
+            <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">{t('auto.nutri_col_peak', { defaultValue: 'Śr. Szczyt' })}</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               {meal.avgMaxBg || 140} <span className="text-[9px] font-normal text-slate-400">mg/dL</span>
             </span>
           </div>
 
           <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
-            <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">Powrót</span>
+            <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">{t('auto.nutri_metric_return', { defaultValue: 'Powrót' })}</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               ~{meal.avgReturnTime || 90} <span className="text-[9px] font-normal text-slate-400">min</span>
             </span>
           </div>
 
           <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
-            <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">Korekty</span>
+            <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">{t('auto.nutri_metric_corrections', { defaultValue: 'Korekty' })}</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
-              {meal.avgCorrections || 0}× <span className="text-[9px] font-normal text-slate-400">/ posiłek</span>
+              {meal.avgCorrections || 0}× <span className="text-[9px] font-normal text-slate-400">{t('auto.nutri_per_meal', { defaultValue: '/ posiłek' })}</span>
             </span>
           </div>
 
           <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
-            <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">Powtarzalność</span>
+            <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">{t('auto.nutri_col_repeatability', { defaultValue: 'Powtarzalność' })}</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               {meal.consistencyIndex}%
             </span>
@@ -619,17 +622,17 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
           <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-bold">
             {meal.avgCarbs !== undefined && (
               <span className="px-2 py-0.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
-                W: {meal.avgCarbs}g
+                {isEn ? 'C' : 'W'}: {meal.avgCarbs}g
               </span>
             )}
             {meal.avgProtein !== undefined && meal.avgProtein > 0 && (
               <span className="px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                B: {meal.avgProtein}g
+                {isEn ? 'P' : 'B'}: {meal.avgProtein}g
               </span>
             )}
             {meal.avgFat !== undefined && meal.avgFat > 0 && (
               <span className="px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                T: {meal.avgFat}g
+                {isEn ? 'F' : 'T'}: {meal.avgFat}g
               </span>
             )}
           </div>
@@ -692,7 +695,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
                   </div>
                 </td>
                 <td className="py-3 px-3 text-center font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap text-[11px]">
-                  {formatMealDate(meal.lastTimestamp)}
+                  {formatMealDate(meal.lastTimestamp, isEn)}
                 </td>
                 <td className="py-3 px-3 text-center font-bold text-slate-600 dark:text-slate-300">
                   {meal.count}×
@@ -715,9 +718,9 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
                 </td>
                 <td className="py-3 px-3 text-center">
                   <div className="flex items-center justify-center gap-1 text-[10px] font-bold">
-                    {meal.avgCarbs !== undefined && <span className="text-sky-600">W:{meal.avgCarbs}</span>}
-                    {meal.avgProtein !== undefined && meal.avgProtein > 0 && <span className="text-indigo-600">B:{meal.avgProtein}</span>}
-                    {meal.avgFat !== undefined && meal.avgFat > 0 && <span className="text-amber-600">T:{meal.avgFat}</span>}
+                    {meal.avgCarbs !== undefined && <span className="text-sky-600">{isEn ? 'C' : 'W'}:{meal.avgCarbs}</span>}
+                    {meal.avgProtein !== undefined && meal.avgProtein > 0 && <span className="text-indigo-600">{isEn ? 'P' : 'B'}:{meal.avgProtein}</span>}
+                    {meal.avgFat !== undefined && meal.avgFat > 0 && <span className="text-amber-600">{isEn ? 'F' : 'T'}:{meal.avgFat}</span>}
                   </div>
                 </td>
                 {onAddToPlate && (

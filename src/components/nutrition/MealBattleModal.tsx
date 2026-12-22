@@ -274,10 +274,10 @@ export default function MealBattleModal({
               </div>
               <div>
                 <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">
-                  Pojedynek Posiłków (A vs B)
+                  {t('auto.nutri_battle_btn', { defaultValue: 'Pojedynek Posiłków (A vs B)' })}
                 </h3>
                 <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                  Porównaj reakcję i dynamikę wchłaniania dwóch dań
+                  {t('auto.nutri_battle_subtitle', { defaultValue: 'Porównaj reakcję i dynamikę wchłaniania dwóch dań' })}
                 </p>
               </div>
             </div>
@@ -640,7 +640,7 @@ export default function MealBattleModal({
             {/* 4. METRYKI BEZPOŚREDNIE (HEAD-TO-HEAD STATS) */}
             <div className="grid grid-cols-3 gap-2">
               <div className="p-3 rounded-2xl bg-slate-100/85 dark:bg-slate-800/55 border-0 shadow-xs flex flex-col items-center text-center">
-                <span className="text-[8.5px] font-black text-slate-400 uppercase tracking-tight">Szczyt (Peak)</span>
+                <span className="text-[8.5px] font-black text-slate-400 uppercase tracking-tight">{t('auto.nutri_battle_peak', { defaultValue: 'Szczyt (Peak)' })}</span>
                 <div className="flex items-center gap-1.5 my-0.5">
                   <span className="text-xs font-black text-violet-600">{peakA}</span>
                   <span className="text-[10px] text-slate-300">vs</span>
@@ -652,7 +652,7 @@ export default function MealBattleModal({
               </div>
 
               <div className="p-3 rounded-2xl bg-slate-100/85 dark:bg-slate-800/55 border-0 shadow-xs flex flex-col items-center text-center">
-                <span className="text-[8.5px] font-black text-slate-400 uppercase tracking-tight">Czas do szczytu</span>
+                <span className="text-[8.5px] font-black text-slate-400 uppercase tracking-tight">{t('auto.nutri_battle_time_to_peak', { defaultValue: 'Czas do szczytu' })}</span>
                 <div className="flex items-center gap-1.5 my-0.5">
                   <span className="text-xs font-black text-violet-600">{peakTimeA}</span>
                   <span className="text-[10px] text-slate-300">vs</span>
@@ -664,7 +664,7 @@ export default function MealBattleModal({
               </div>
 
               <div className="p-3 rounded-2xl bg-slate-100/85 dark:bg-slate-800/55 border-0 shadow-xs flex flex-col items-center text-center">
-                <span className="text-[8.5px] font-black text-slate-400 uppercase tracking-tight">Stabilność</span>
+                <span className="text-[8.5px] font-black text-slate-400 uppercase tracking-tight">{t('auto.nutri_col_stability', { defaultValue: 'Stabilność' })}</span>
                 <div className="flex items-center gap-1.5 my-0.5">
                   <span className="text-xs font-black text-violet-600">{mealA.toleranceScore}%</span>
                   <span className="text-[10px] text-slate-300">vs</span>
@@ -697,10 +697,10 @@ export default function MealBattleModal({
                 </p>
                 <p className="text-[10px] leading-relaxed opacity-90">
                   {winnerMeal && winnerMeal.avgFat && winnerMeal.avgFat > 12 && winnerMeal.avgProtein && winnerMeal.avgProtein > 15
-                    ? "Danie wykazuje spłaszczoną krzywą poposiłkową dzięki wyższej zawartości tłuszczu i białka, które fizjologicznie spowalniają opróżnianie żołądka i wydłużają czas wchłaniania węglowodanów."
+                    ? t('auto.nutri_battle_fat_note', { defaultValue: 'Danie wykazuje spłaszczoną krzywą poposiłkową dzięki wyższej zawartości tłuszczu i białka, które fizjologicznie spowalniają opróżnianie żołądka i wydłużają czas wchłaniania węglowodanów.' })
                     : winnerMeal && winnerMeal.toleranceScore >= 80
-                    ? "Posiłek cechuje się przewidywalnym profilem poposiłkowym oraz łagodniejszym szczytem glikemii w oknie 3 godzin."
-                    : "Oba dania generują zbliżoną odpowiedź glikemiczną. Warto zwrócić uwagę na kolejność spożywania składników (błonnik na start) dla spłaszczenia szczytu."}
+                    ? t('auto.nutri_battle_winner_note', { defaultValue: 'Posiłek cechuje się przewidywalnym profilem poposiłkowym oraz łagodniejszym szczytem glikemii w oknie 3 godzin.' })
+                    : t('auto.nutri_battle_tie_note', { defaultValue: 'Oba dania generują zbliżoną odpowiedź glikemiczną. Warto zwrócić uwagę na kolejność spożywania składników (błonnik na start) dla spłaszczenia szczytu.' })}
                 </p>
               </div>
             </div>
@@ -714,7 +714,7 @@ export default function MealBattleModal({
               onClick={onClose}
               className="px-4 py-2.5 rounded-2xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-black uppercase tracking-wider transition-all active:scale-95"
             >
-              Zamknij
+              {t('auto.nutri_battle_close', { defaultValue: 'Zamknij' })}
             </button>
 
             {onAddToPlate && winnerMeal && (
@@ -724,7 +724,7 @@ export default function MealBattleModal({
                 className="flex-1 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black tracking-tight flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer"
               >
                 <Plus size={15} strokeWidth={3} />
-                <span>Wrzuć zwycięzcę na Talerz</span>
+                <span>{t('auto.nutri_battle_add_winner', { defaultValue: 'Wrzuć zwycięzcę na Talerz' })}</span>
               </button>
             )}
           </div>
