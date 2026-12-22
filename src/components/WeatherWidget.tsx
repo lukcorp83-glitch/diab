@@ -64,6 +64,7 @@ export default function WeatherWidget({ compact = false, pill = false, tipsOnly 
 
  if (isMorning) {
  const todayMax = weather.todayMax !== undefined ? weather.todayMax : weather.temp;
+ const todayMin = weather.todayMin !== undefined ? weather.todayMin : weather.temp;
  alertTitle = i18n.t('auto.prognoza_na_dzis_rano_mak', { defaultValue: "Prognoza na dziś (Rano) • maks. {{var0}}°C", var0: todayMax });
  
  if (todayMax >= 30) {
@@ -71,40 +72,41 @@ export default function WeatherWidget({ compact = false, pill = false, tipsOnly 
  alertBg = "bg-rose-50/90 dark:bg-rose-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.dzis_zapowiadany_jest_upa', { defaultValue: "Dziś zapowiadany jest upał do {{var0}}°C! Uważaj rano i w południe – insulina może wchłaniać się znacznie szybciej, gwałtownie zwiększając ryzyko nagłej hipoglikemii i odwodnienia. Zabezpiecz peny/pompy przed słońcem!", var0: todayMax });
  alertIcon = <AlertTriangle size={14} className="text-rose-500 shrink-0" />;
+ } else if (todayMin <= 0 || weather.temp <= 0) {
+ alertColor = "text-sky-600 dark:text-sky-400";
+ alertBg = "bg-sky-50/90 dark:bg-sky-500/15 border-0 shadow-xs";
+ alertText = t('auto.weather_frost_morning', { min: Math.round(todayMin), temp: Math.round(weather.temp), defaultValue: `Mróz (min. ${Math.round(todayMin)}°C, teraz ${Math.round(weather.temp)}°C). Nie zostawiaj insuliny ani zapasów w aucie czy nieocieplonej torbie — poniżej 0°C może zamarznąć i utracić właściwości. Chroń sprzęt i częściej kontroluj odczyty.` });
+ alertIcon = <Snowflake size={14} className="text-sky-500 shrink-0" />;
  } else if (todayMax >= 25) {
  alertColor = "text-orange-600 dark:text-orange-400";
  alertBg = "bg-orange-50/90 dark:bg-orange-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.dzis_cieply_dzien_do_var0', { defaultValue: "Dziś ciepły dzień (do {{var0}}°C). Wyższa temperatura może przyspieszyć działanie bolusów posiłkowych. Pamiętaj o piciu wody i miej przy sobie szybkie węglowodany.", var0: todayMax });
  alertIcon = <Thermometer size={14} className="text-orange-500 shrink-0" />;
- } else if (todayMax <= 0) {
- alertColor = "text-sky-600 dark:text-sky-400";
- alertBg = "bg-sky-50/90 dark:bg-sky-500/15 border-0 shadow-xs";
- alertText = i18n.t('auto.dzis_prognozowany_jest_mr', { defaultValue: "Dziś prognozowany jest mróz (maks. {{var0}}°C). Kurczenie naczyń krwionośnych w zimnie może opóźnić wchłanianie insuliny, a nagłe wejście do ciepłego pokoju wywoła spadek. Chroń glukometr i insulinę!", var0: todayMax });
- alertIcon = <AlertTriangle size={14} className="text-sky-500 shrink-0" />;
  } else {
  alertText = i18n.t('auto.temperatura_umiarkowana_stabil', { defaultValue: i18n.t('auto.temperatura_umiarkowana_s', { defaultValue: "Temperatura umiarkowana, stabilne warunki pogodowe dla Twojej insuliny na resztę dnia." }) });
  alertIcon = <Sun size={14} className="text-indigo-400 shrink-0" />;
  }
  } else if (isEvening) {
  const tomorrowMax = weather.tomorrowMax !== undefined ? weather.tomorrowMax : weather.temp;
+ const tomorrowMin = weather.tomorrowMin !== undefined ? weather.tomorrowMin : weather.temp;
  const tomorrowCond = weather.tomorrowCondition ? ` (${weather.tomorrowCondition.toLowerCase()})` : '';
  alertTitle = i18n.t('auto.prognoza_na_jutro_wieczor', { defaultValue: "Prognoza na jutro (Wieczór) • maks. {{var0}}°C", var0: tomorrowMax });
 
  if (tomorrowMax >= 30) {
  alertColor = "text-rose-600 dark:text-rose-400";
  alertBg = "bg-rose-50/90 dark:bg-rose-500/15 border-0 shadow-xs";
- alertText = i18n.t('auto.jutro_szykuje_sie_bardzo', { defaultValue: "Jutro szykuje się bardzo upalny dzień, aż do {{var0}}°C{{var1}}. Zaplanuj schronienie dla zapasu insuliny i przygotuj się na ewentualną redukcję dawek na jutrzejszą aktywność w ciągu dnia.", var0: tomorrowMax, var1: tomorrowCond });
+ alertText = t('auto.weather_heat_tomorrow_30', { max: tomorrowMax, cond: tomorrowCond, defaultValue: `Jutro prognozowany upał do ${tomorrowMax}°C${tomorrowCond}. Zabezpiecz zapas insuliny przed przegrzaniem i słońcem oraz zadbaj o nawodnienie.` });
  alertIcon = <AlertTriangle size={14} className="text-rose-500 shrink-0" />;
+ } else if (tomorrowMin <= 0 || tomorrowMax <= 0) {
+ alertColor = "text-sky-600 dark:text-sky-400";
+ alertBg = "bg-sky-50/90 dark:bg-sky-500/15 border-0 shadow-xs";
+ alertText = t('auto.weather_frost_evening', { min: Math.round(tomorrowMin), cond: tomorrowCond, defaultValue: `Jutro możliwy mróz (min. ${Math.round(tomorrowMin)}°C${tomorrowCond}). Nie zostawiaj zapasowych penów ani fiolek na zewnątrz, w aucie czy przy oknie — zamarznięta insulina traci skuteczność (sprawdź ją zgodnie z ulotką producenta).` });
+ alertIcon = <Snowflake size={14} className="text-sky-500 shrink-0" />;
  } else if (tomorrowMax >= 25) {
  alertColor = "text-orange-600 dark:text-orange-400";
  alertBg = "bg-orange-50/90 dark:bg-orange-500/15 border-0 shadow-xs";
- alertText = i18n.t('auto.jutro_cieplejszy_dzien_do', { defaultValue: "Jutro cieplejszy dzień (do {{var0}}°C){{var1}}. Rozważ przygotowanie dodatkowych zapasów lub delikatną korektę bazy w pompie podczas dłuższego przebywania na słońcu.", var0: tomorrowMax, var1: tomorrowCond });
+ alertText = t('auto.weather_heat_tomorrow_25', { max: tomorrowMax, cond: tomorrowCond, defaultValue: `Jutro cieplejszy dzień (do ${tomorrowMax}°C)${tomorrowCond}. Chroń sprzęt i insulinę przed słońcem podczas dłuższego przebywania na zewnątrz.` });
  alertIcon = <Thermometer size={14} className="text-orange-500 shrink-0" />;
- } else if (tomorrowMax <= 0) {
- alertColor = "text-sky-600 dark:text-sky-400";
- alertBg = "bg-sky-50/90 dark:bg-sky-500/15 border-0 shadow-xs";
- alertText = i18n.t('auto.jutro_prognozowany_mroz_m', { defaultValue: "Jutro prognozowany mróz (maks. {{var0}}°C){{var1}}. Organizm może rano zużywać więcej energii na ogrzanie, co podnosi wrażliwość na insulinę rano, a stres termiczny może dać chwilowy skok cukru.", var0: tomorrowMax, var1: tomorrowCond });
- alertIcon = <AlertTriangle size={14} className="text-sky-500 shrink-0" />;
  } else {
  alertText = i18n.t('auto.stabilne_warunki_na_jutro', { defaultValue: "Stabilne warunki na jutro (maks. {{var0}}°C){{var1}}. Brak przewidywanych anomalii wywołanych aurą pogodową.", var0: tomorrowMax, var1: tomorrowCond });
  alertIcon = <Cloud size={14} className="text-slate-400 shrink-0" />;
@@ -117,6 +119,11 @@ export default function WeatherWidget({ compact = false, pill = false, tipsOnly 
  alertBg = "bg-rose-50/90 dark:bg-rose-500/15 border-0 shadow-xs";
  alertText = i18n.t('auto.upal_trwa_var0_c_chron_wk', { defaultValue: "Upał trwa ({{var0}}°C). Chroń wkłucie i pompę przed słońcem. Przegrzany analog insuliny powyżej 30°C traci swoją aktywność biologiczną!", var0: weather.temp });
  alertIcon = <AlertTriangle size={14} className="text-rose-500 shrink-0" />;
+ } else if (weather.temp <= 0) {
+ alertColor = "text-sky-600 dark:text-sky-400";
+ alertBg = "bg-sky-50/90 dark:bg-sky-500/15 border-0 shadow-xs";
+ alertText = t('auto.weather_frost_afternoon', { temp: Math.round(weather.temp), defaultValue: `Temperatura wynosi ${Math.round(weather.temp)}°C (ryzyko zamarznięcia). Nie zostawiaj insuliny w aucie ani w torbie na mrozie — noś ją blisko ciała i chroń glukometr przed zimnem.` });
+ alertIcon = <Snowflake size={14} className="text-sky-500 shrink-0" />;
  } else if (weather.temp >= 25) {
  alertColor = "text-orange-600 dark:text-orange-400";
  alertBg = "bg-orange-50/90 dark:bg-orange-500/15 border-0 shadow-xs";
