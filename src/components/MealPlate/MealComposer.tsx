@@ -1,5 +1,5 @@
 import { useLogsStore } from "../../stores/useLogsStore";
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
@@ -48,6 +48,53 @@ export const MealComposer = ({
  const safePlate = Array.isArray(plate) ? plate : [];
  const [manualAcidicBuffer, setManualAcidicBuffer] = useState(false);
  const [isAlDente, setIsAlDente] = useState(true);
+
+ const isReadyMealItem = (item: any): boolean => {
+   if (!item) return false;
+   const id = String(item.id || '');
+   const cat = String(item.category || '').toLowerCase();
+   return (
+     id.startsWith('ai_') ||
+     id.startsWith('rest_') ||
+     id.startsWith('meal_set_') ||
+     cat.includes('ai wizja') ||
+     cat.includes('gotowe') ||
+     cat.includes('zestaw') ||
+     cat.includes('restaurac') ||
+     !!item.isSavedMeal ||
+     !!item.isAiDish
+   );
+ };
+
+ const hasReadyItems = safePlate.some(isReadyMealItem);
+ const [mealSourceMode, setMealSourceMode] = useState<'ready' | 'custom'>(() =>
+   hasReadyItems ? 'ready' : 'custom'
+ );
+ const lastPlateSigRef = useRef<string>('');
+ const userOverrodeModeRef = useRef<boolean>(false);
+
+ useEffect(() => {
+   const sig = safePlate.map((item: any) => String(item?.id || item?.plateItemId || item?.name || '')).join('|');
+   if (sig === lastPlateSigRef.current) return;
+   lastPlateSigRef.current = sig;
+
+   if (safePlate.length === 0) {
+     userOverrodeModeRef.current = false;
+     setMealSourceMode('custom');
+     return;
+   }
+
+   if (!userOverrodeModeRef.current) {
+     if (safePlate.some(isReadyMealItem)) {
+       setMealSourceMode('ready');
+       if (cookingMethod && cookingMethod !== 'raw') {
+         setCookingMethod('raw');
+       }
+     } else {
+       setMealSourceMode('custom');
+     }
+   }
+ }, [safePlate, cookingMethod, setCookingMethod]);
 
  const totalCalsFromMacros = totalCarbs * 4 + totalProtein * 4 + totalFat * 9;
  const carbsPct = totalCalsFromMacros > 0 ? ((totalCarbs * 4) / totalCalsFromMacros) * 100 : 0;
@@ -373,61 +420,114 @@ export const MealComposer = ({
    />
  )}
 
- <div className="mb-6 p-4 bg-slate-100/75 dark:bg-white/[0.05] rounded-2xl border-0 glass-target">
- <h5 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
- {t('meal.thermal_processing', { defaultValue: i18n.t('auto.obrobka_termiczna_posilku', { defaultValue: "Obróbka Termiczna Posiłku" }) })}
- </h5>
- <div className="flex flex-wrap gap-2">
- {[
- { id: "raw", label: t('meal.method_raw', { defaultValue: 'Brak / Surowe' }) },
- { id: "boiled", label: t('meal.method_boiled', { defaultValue: 'Gotowane' }) },
- { id: "baked", label: t('meal.method_baked', { defaultValue: 'Pieczone' }) },
- { id: "fried", label: t('meal.method_fried', { defaultValue: i18n.t('auto.smazone_na_tluszczu', { defaultValue: "Smażone na tłuszczu" }) }) },
- { id: "blended", label: t('meal.method_blended', { defaultValue: 'Zblendowane' }) },
- { id: "chilled_starch", label: t('meal.method_chilled_starch', { defaultValue: '❄️ Schłodzone (Skrobia oporna)' }) },
- ].map((method) => (
- <button
- key={method.id}
- onClick={() => {
- Haptics.selection();
- setCookingMethod(method.id as any);
- }}
- className={cn(
- "text-[10px] font-bold px-3 py-1.5 rounded-xl uppercase tracking-wider transition-all",
- cookingMethod === method.id
- ? "bg-accent-500 text-white"
- : "bg-white/90 dark:bg-white/[0.07] text-slate-600 dark:text-slate-400 border-0 shadow-xs hover:bg-slate-200/70 dark:hover:bg-white/10",
- )}
- >
- {method.label}
- </button>
- ))}
- </div>
- {cookingMethod === "fried" && (
- <p className="text-[9px] text-amber-400 font-bold mt-2 uppercase tracking-tight">
- {t('meal.alert_fried', { defaultValue: i18n.t('auto.uwaga_smazenie_automatycz', { defaultValue: "Uwaga: Smażenie automatycznie dodaje ~10g tłuszczu na 100g składników. Obniża IG, ale podbija WBT i Kcal." }) })}
- </p>
- )}
- {cookingMethod === "boiled" && (
- <p className="text-[9px] text-amber-400 font-bold mt-2 uppercase tracking-tight">
- {t('meal.alert_boiled', { defaultValue: i18n.t('auto.gotowanie_moze_mocno_podn', { defaultValue: "Gotowanie może mocno podnieść IG węglowodanów (np. stają się szybciej przyswajalne)." }) })}
- </p>
- )}
- {cookingMethod === "baked" && (
- <p className="text-[9px] text-amber-400 font-bold mt-2 uppercase tracking-tight">
- {t('meal.alert_baked', { defaultValue: 'Pieczenie podnosi Indeks Glikemiczny potrawy.' })}
- </p>
- )}
- {cookingMethod === "blended" && (
- <p className="text-[9px] text-amber-400 font-bold mt-2 uppercase tracking-tight">
- {t('meal.alert_blended', { defaultValue: i18n.t('auto.rozdrabnianie_blendowanie', { defaultValue: "Rozdrabnianie (blendowanie) ułatwia trawienie i podnosi IG." }) })}
- </p>
- )}
- {cookingMethod === "chilled_starch" && (
- <p className="text-[9px] text-teal-400 font-bold mt-2 uppercase tracking-tight">
- {t('meal.alert_chilled_starch', { defaultValue: 'Schłodzenie ugotowanego ryżu, ziemniaków lub makaronu tworzy skrobię oporną (retrogradacja), która spowalnia tempo wchłaniania i działa jak naturalny błonnik.' })}
- </p>
- )}
+ <div className="mb-6 p-4 bg-slate-100/75 dark:bg-white/[0.05] rounded-2xl border-0 glass-target space-y-3">
+   <div className="flex items-center justify-between gap-2">
+     <div className="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-900/70 gap-1">
+       <button
+         type="button"
+         onClick={() => {
+           Haptics.selection();
+           userOverrodeModeRef.current = true;
+           setMealSourceMode('ready');
+           if (cookingMethod !== 'raw') {
+             setCookingMethod('raw');
+           }
+         }}
+         className={cn(
+           "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer",
+           mealSourceMode === 'ready'
+             ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
+             : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+         )}
+       >
+         <span>{t('auto.mc_mode_ready', { defaultValue: 'Gotowe' })}</span>
+         {hasReadyItems && !userOverrodeModeRef.current && mealSourceMode === 'ready' && (
+           <span className="text-[8px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-black">
+             {t('auto.mc_mode_auto_badge', { defaultValue: 'Auto' })}
+           </span>
+         )}
+       </button>
+       <button
+         type="button"
+         onClick={() => {
+           Haptics.selection();
+           userOverrodeModeRef.current = true;
+           setMealSourceMode('custom');
+         }}
+         className={cn(
+           "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer",
+           mealSourceMode === 'custom'
+             ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
+             : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+         )}
+       >
+         {t('auto.mc_mode_custom', { defaultValue: 'Własne' })}
+       </button>
+     </div>
+   </div>
+
+   {mealSourceMode === 'ready' ? (
+     <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+       {t('auto.mc_mode_ready_hint', { defaultValue: 'Danie gotowe, z aparatu AI lub zestawu — bez dodatkowej obróbki termicznej.' })}
+     </p>
+   ) : (
+   <div>
+   <h5 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
+   {t('meal.thermal_processing', { defaultValue: i18n.t('auto.obrobka_termiczna_posilku', { defaultValue: "Obróbka Termiczna Posiłku" }) })}
+   </h5>
+   <div className="flex flex-wrap gap-2">
+   {[
+   { id: "raw", label: t('meal.method_raw', { defaultValue: 'Brak / Surowe' }) },
+   { id: "boiled", label: t('meal.method_boiled', { defaultValue: 'Gotowane' }) },
+   { id: "baked", label: t('meal.method_baked', { defaultValue: 'Pieczone' }) },
+   { id: "fried", label: t('meal.method_fried', { defaultValue: i18n.t('auto.smazone_na_tluszczu', { defaultValue: "Smażone na tłuszczu" }) }) },
+   { id: "blended", label: t('meal.method_blended', { defaultValue: 'Zblendowane' }) },
+   { id: "chilled_starch", label: t('meal.method_chilled_starch', { defaultValue: '❄️ Schłodzone (Skrobia oporna)' }) },
+   ].map((method) => (
+   <button
+   key={method.id}
+   onClick={() => {
+   Haptics.selection();
+   setCookingMethod(method.id as any);
+   }}
+   className={cn(
+   "text-[10px] font-bold px-3 py-1.5 rounded-xl uppercase tracking-wider transition-all",
+   cookingMethod === method.id
+   ? "bg-accent-500 text-white"
+   : "bg-white/90 dark:bg-white/[0.07] text-slate-600 dark:text-slate-400 border-0 shadow-xs hover:bg-slate-200/70 dark:hover:bg-white/10",
+   )}
+   >
+   {method.label}
+   </button>
+   ))}
+   </div>
+   {cookingMethod === "fried" && (
+   <p className="text-[9px] text-amber-400 font-bold mt-2 uppercase tracking-tight">
+   {t('meal.alert_fried', { defaultValue: i18n.t('auto.uwaga_smazenie_automatycz', { defaultValue: "Uwaga: Smażenie automatycznie dodaje ~10g tłuszczu na 100g składników. Obniża IG, ale podbija WBT i Kcal." }) })}
+   </p>
+   )}
+   {cookingMethod === "boiled" && (
+   <p className="text-[9px] text-amber-400 font-bold mt-2 uppercase tracking-tight">
+   {t('meal.alert_boiled', { defaultValue: i18n.t('auto.gotowanie_moze_mocno_podn', { defaultValue: "Gotowanie może mocno podnieść IG węglowodanów (np. stają się szybciej przyswajalne)." }) })}
+   </p>
+   )}
+   {cookingMethod === "baked" && (
+   <p className="text-[9px] text-amber-400 font-bold mt-2 uppercase tracking-tight">
+   {t('meal.alert_baked', { defaultValue: 'Pieczenie podnosi Indeks Glikemiczny potrawy.' })}
+   </p>
+   )}
+   {cookingMethod === "blended" && (
+   <p className="text-[9px] text-amber-400 font-bold mt-2 uppercase tracking-tight">
+   {t('meal.alert_blended', { defaultValue: i18n.t('auto.rozdrabnianie_blendowanie', { defaultValue: "Rozdrabnianie (blendowanie) ułatwia trawienie i podnosi IG." }) })}
+   </p>
+   )}
+   {cookingMethod === "chilled_starch" && (
+   <p className="text-[9px] text-teal-400 font-bold mt-2 uppercase tracking-tight">
+   {t('meal.alert_chilled_starch', { defaultValue: 'Schłodzenie ugotowanego ryżu, ziemniaków lub makaronu tworzy skrobię oporną (retrogradacja), która spowalnia tempo wchłaniania i działa jak naturalny błonnik.' })}
+   </p>
+   )}
+   </div>
+   )}
  </div>
 
  {(() => {
