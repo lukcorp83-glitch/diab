@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.glikocontrol.app',
   appName: 'GlikoControl',
   webDir: 'dist',
-  backgroundColor: '#00000000',
+  backgroundColor: '#020617',
   plugins: {
     PushNotifications: {
       presentationOptions: [

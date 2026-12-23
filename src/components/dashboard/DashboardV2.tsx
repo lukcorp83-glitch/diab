@@ -1389,6 +1389,10 @@ export default function DashboardV2({
                 setTab('profile');
                 return;
               }
+              if (actionTab === 'agp') {
+                setTab('ai');
+                return;
+              }
               if (actionTab === 'meal-plate') {
                 setTab('meal');
                 return;

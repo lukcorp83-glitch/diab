@@ -22,6 +22,20 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ApkInstallerPlugin.class);
         super.onCreate(savedInstanceState);
 
+        // Eliminacja białego błysku przy starcie aplikacji w trybie ciemnym
+        try {
+            int nightModeFlags = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+            int bgColor = (nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+                    ? android.graphics.Color.parseColor("#020617")
+                    : android.graphics.Color.parseColor("#f4f5f7");
+            getWindow().getDecorView().setBackgroundColor(bgColor);
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().setBackgroundColor(bgColor);
+            }
+        } catch (Exception e) {
+            android.util.Log.w("GlikoControl", "Nie udalo sie ustawic koloru tla startu: " + e.getMessage());
+        }
+
         // Odblokowanie wysokiego odświeżania 90Hz / 120Hz (Google Pixel Smooth Display) oraz akceleracji okna
         try {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {

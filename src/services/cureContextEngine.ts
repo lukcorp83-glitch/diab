@@ -2224,8 +2224,8 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
           { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'amber' },
           { label: isEn ? 'Window' : 'Okno', value: '05–09', tone: 'neutral' },
         ],
-        actionLabel: isEn ? 'Open Statistics' : 'Statystyki',
-        actionTab: 'statistics',
+        actionLabel: isEn ? 'Open AGP' : 'Krzywa AGP',
+        actionTab: 'agp',
       },
     });
   } else if (gsPatterns.weekend && isWeekendNow && !weekendRhythm.available) {
