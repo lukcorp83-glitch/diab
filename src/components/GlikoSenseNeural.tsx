@@ -233,7 +233,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="p-2 rounded-2xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-slate-800/40 backdrop-blur-sm space-y-1">
+                <div className="p-2 rounded-2xl bg-white/85 dark:bg-slate-900/75 border border-white/60 dark:border-slate-800/40 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="text-[8px] font-black text-slate-400 dark:text-slate-500 uppercase">{t('auto.predykcja', { defaultValue: 'Predykcja:' })}</span>
                     <span className="text-xs font-black dark:text-white">
@@ -307,7 +307,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
         {isChildMode ? (
           <div className="space-y-4">
             {children}
-            <div className="p-4 rounded-3xl bg-white/40 dark:bg-slate-900/30 border border-white/60 dark:border-slate-800/40 backdrop-blur-sm glass-target">
+            <div className="p-4 rounded-3xl bg-white/85 dark:bg-slate-900/75 border border-white/60 dark:border-slate-800/40 glass-target">
                <div className="flex items-start gap-3">
                  <div className="mt-1">
                    <Heart className="text-rose-500 fill-rose-500" size={16} />
@@ -359,7 +359,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
                 return (
                   <div 
                     key={card.id}
-                    className="p-2.5 sm:p-3 md:p-3.5 rounded-xl sm:rounded-2xl md:rounded-[1.4rem] bg-white/50 dark:bg-slate-900/40 border border-white/70 dark:border-slate-800/60 backdrop-blur-sm shadow-xs flex flex-col justify-between transition-all hover:bg-white/70 dark:hover:bg-slate-900/60 min-h-[58px] sm:min-h-auto"
+                    className="p-2.5 sm:p-3 md:p-3.5 rounded-xl sm:rounded-2xl md:rounded-[1.4rem] bg-white/90 dark:bg-slate-900/80 border border-white/70 dark:border-slate-800/60 shadow-xs flex flex-col justify-between transition-all hover:bg-white dark:hover:bg-slate-900/90 min-h-[58px] sm:min-h-auto"
                   >
                     <div className="flex flex-col gap-1.5 w-full min-w-0">
                       <div className="flex items-center gap-1.5 min-w-0 w-full">

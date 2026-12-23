@@ -510,7 +510,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </SwipeableItem>
  ))}
  {reports.length === 0 && !loading && (
- <div className="flex flex-col items-center justify-center py-16 bg-white/80 dark:bg-slate-900/55 rounded-[2rem] border-0 shadow-sm backdrop-blur-sm">
+ <div className="flex flex-col items-center justify-center py-16 bg-white/95 dark:bg-slate-900/75 rounded-[2rem] border-0 shadow-sm">
  <EmptyStateIllustration variant="reports" className="mb-4" />
  <p className="text-[11px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest text-center">
  

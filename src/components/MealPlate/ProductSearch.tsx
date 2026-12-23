@@ -452,7 +452,7 @@ export const ProductSearch = ({
           <button
             type="button"
             onClick={() => scrollCategorySide('left')}
-            className="hidden sm:flex absolute left-0 z-10 w-7 h-7 -ml-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+            className="hidden sm:flex absolute left-0 z-10 w-7 h-7 -ml-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer opacity-70 hover:opacity-100"
             title={t('auto.food_scroll_cat_left', { defaultValue: "Przewiń kategorie w lewo" })}
           >
             <ChevronLeft size={16} />
@@ -522,7 +522,7 @@ export const ProductSearch = ({
           <button
             type="button"
             onClick={() => scrollCategorySide('right')}
-            className="hidden sm:flex absolute right-0 z-10 w-7 h-7 -mr-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+            className="hidden sm:flex absolute right-0 z-10 w-7 h-7 -mr-2 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer opacity-70 hover:opacity-100"
             title={t('auto.food_scroll_cat_right', { defaultValue: "Przewiń kategorie w prawo" })}
           >
             <ChevronRight size={16} />
@@ -534,7 +534,7 @@ export const ProductSearch = ({
           <button
             type="button"
             onClick={() => scrollNutrientSide('left')}
-            className="hidden sm:flex absolute left-0 z-10 w-6 h-6 -ml-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+            className="hidden sm:flex absolute left-0 z-10 w-6 h-6 -ml-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer opacity-70 hover:opacity-100"
             title={t('auto.food_scroll_filt_left', { defaultValue: "Przewiń filtry w lewo" })}
           >
             <ChevronLeft size={14} />
@@ -588,7 +588,7 @@ export const ProductSearch = ({
           <button
             type="button"
             onClick={() => scrollNutrientSide('right')}
-            className="hidden sm:flex absolute right-0 z-10 w-6 h-6 -mr-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer backdrop-blur-xs opacity-70 hover:opacity-100"
+            className="hidden sm:flex absolute right-0 z-10 w-6 h-6 -mr-1 rounded-full bg-white/95 dark:bg-slate-900/95 shadow-md border border-slate-200 dark:border-slate-800 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 hover:scale-105 active:scale-95 transition-all cursor-pointer opacity-70 hover:opacity-100"
             title={t('auto.food_scroll_filt_right', { defaultValue: "Przewiń filtry w prawo" })}
           >
             <ChevronRight size={14} />

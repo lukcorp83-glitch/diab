@@ -203,7 +203,7 @@ export default function GlikoWidget({ setTab, iob, todayStats, trend, tir, hba1c
  <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">{t('auto.stan_glikemii', { defaultValue: 'Stan Glikemii' })}</span>
  </div>
  
- <div className="bg-slate-100/50 dark:bg-white/5 px-3 py-1.5 rounded-full flex items-center gap-1.5 backdrop-blur-md border border-slate-200/50 dark:border-white/5">
+ <div className="bg-slate-100/90 dark:bg-white/10 px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-slate-200/50 dark:border-white/5">
  <span className="text-[8px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{t('auto.est_hba1c', { defaultValue: 'EST. HbA1c' })}</span>
  <span className="text-[10px] font-black text-accent-600 dark:text-accent-400">{hba1c > 0 ? hba1c.toFixed(1) : '--'}%</span>
  </div>

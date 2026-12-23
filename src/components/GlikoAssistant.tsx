@@ -263,7 +263,7 @@ export default function GlikoAssistant({
  }
 
  const containerClasses = cn(
- "relative bg-white/40 dark:bg-[#121212]/50 rounded-full flex items-center justify-center overflow-hidden backdrop-blur-xl",
+ "relative bg-white/90 dark:bg-[#121212]/90 rounded-full flex items-center justify-center overflow-hidden",
  size === 'sm' ? "w-10 h-10" : size === 'md' ? "w-14 h-14" : "w-16 h-16"
  );
 
@@ -290,7 +290,7 @@ export default function GlikoAssistant({
  {/* Remove the dark forced backgrounds */}
 
  {/* Header */}
-        <div className="p-3 lg:p-4 flex items-center justify-between relative z-10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md rounded-2xl mb-2 shadow-sm">
+        <div className="p-3 lg:p-4 flex items-center justify-between relative z-10 bg-white/90 dark:bg-slate-900/90 rounded-2xl mb-2 shadow-sm">
           <div className="flex items-center gap-3">
             {renderAvatar('md') || (
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
@@ -510,7 +510,7 @@ export default function GlikoAssistant({
  onClick={() => handleSend(s)}
  className={cn(
  "whitespace-nowrap px-4 py-3 rounded-full text-[10px] uppercase tracking-wider flex items-center gap-2 shrink-0 transition-all",
- "bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-slate-700 dark:text-slate-200 font-black hover:bg-white dark:hover:bg-slate-800 "
+ "bg-white/95 dark:bg-slate-800/95 text-slate-700 dark:text-slate-200 font-black hover:bg-white dark:hover:bg-slate-800 "
  )}
  >
  {isChild ? <Lightbulb size={12} className="text-amber-500" /> : <Activity size={12} className="text-accent-400" />}
@@ -526,7 +526,7 @@ export default function GlikoAssistant({
  "w-14 h-14 rounded-full flex items-center justify-center transition-all shrink-0 border",
  isListening 
  ? "bg-rose-50 text-rose-500 animate-pulse border-rose-200" 
- : "bg-white/80 backdrop-blur-md dark:bg-slate-800/80 text-slate-500 active:scale-95 border-slate-100 dark:border-slate-800"
+ : "bg-white/95 dark:bg-slate-800/95 text-slate-500 active:scale-95 border-slate-100 dark:border-slate-800"
  )}
  title={t('auto.wybieranie_głosowe', { defaultValue: i18n.t('auto.wybieranie_glosowe', { defaultValue: "Wybieranie głosowe" }) })}
  >
@@ -541,7 +541,7 @@ export default function GlikoAssistant({
  placeholder={isListening ? i18n.t('auto.slucham_cie', { defaultValue: i18n.t('auto.slucham_cie', { defaultValue: "Słucham Cię..." }) }) : (isChild ? i18n.t('auto.napisz_cos', { defaultValue: i18n.t('auto.napisz_cos', { defaultValue: "Napisz coś..." }) }) : i18n.t('auto.wprowadz_polecenie', { defaultValue: i18n.t('auto.wprowadz_polecenie', { defaultValue: "Wprowadź polecenie..." }) }))}
  className={cn(
  "w-full rounded-full py-4 px-6 text-base md:text-lg transition-all outline-none border",
- "bg-white/80 dark:bg-slate-800/80 backdrop-blur-md focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white border-slate-100 dark:border-slate-800 focus:border-accent-500/50",
+ "bg-white/95 dark:bg-slate-800/95 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white border-slate-100 dark:border-slate-800 focus:border-accent-500/50",
  isListening && "bg-rose-50 border-rose-400 text-rose-600 placeholder:text-rose-400"
  )}
  />
@@ -553,7 +553,7 @@ export default function GlikoAssistant({
  "w-14 h-14 rounded-full flex items-center justify-center transition-all active:scale-95 shrink-0 border",
  input.trim() && !isTyping 
  ? "bg-accent-500 text-white shadow-accent-500/20 border-accent-500" 
- : "bg-white/80 backdrop-blur-md dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 border-slate-100 dark:border-slate-800"
+ : "bg-white/95 dark:bg-slate-800/95 text-slate-400 dark:text-slate-500 border-slate-100 dark:border-slate-800"
  )}
  >
  <Send size={20} />

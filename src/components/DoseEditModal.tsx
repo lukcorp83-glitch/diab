@@ -222,7 +222,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
    className="flex flex-col max-h-[90vh]"
  >
  {/* Header */}
- <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl shrink-0">
+ <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-white/95 dark:bg-slate-900/95 shrink-0">
  <div className="flex items-center gap-3">
  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-inner ${
  log.type === "glucose" ? "bg-indigo-500/10 text-indigo-500" :

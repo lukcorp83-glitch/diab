@@ -228,7 +228,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  const data = payload[0].payload;
  if (data.count === 0) return null;
  return (
- <div className="bg-slate-900/90 backdrop-blur-md text-white p-3 rounded-2xl shadow-xl border-0 text-xs font-medium space-y-1 z-50">
+ <div className="bg-slate-900/95 text-white p-3 rounded-2xl shadow-xl border-0 text-xs font-medium space-y-1 z-50">
  <p className="font-bold text-accent-400 mb-2">{label}</p>
  <div className="flex justify-between gap-4">
  <span className="opacity-70">10% - 90%:</span>
@@ -255,7 +255,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  return (
  <div className="fixed inset-0 pt-safe pb-safe z-[100] bg-[#f8fafc] dark:bg-[#020617] flex flex-col animation-fade-in">
  {/* Header 2.1 */}
- <div className="pt-safe px-4 pb-3 flex items-center justify-between bg-[#f8fafc]/90 dark:bg-[#020617]/90 backdrop-blur-xl">
+ <div className="pt-safe px-4 pb-3 flex items-center justify-between bg-[#f8fafc] dark:bg-[#020617]">
  <div className="flex items-center gap-3">
  <button
  onClick={() => { Haptics.light(); onClose(); }}

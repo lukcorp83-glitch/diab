@@ -814,7 +814,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl border-0 p-5 rounded-3xl shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)]"
+          className="relative bg-white/95 dark:bg-slate-900/85 border-0 p-5 rounded-3xl shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)]"
         >
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-2xl bg-sky-500/10 dark:bg-sky-500/15 flex items-center justify-center shrink-0">
@@ -1354,7 +1354,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {/* Top Cards Grid: 1 column if day, 2 columns if night */}
  <div className={`grid ${((engineMode === 'v4_tcn' || engineMode === 'v5_ultra') && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'} gap-3 md:gap-4 w-full`}>
  {/* 2h Direction Prediction Box (2.1 Style) */}
- <div className="bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl p-5 md:p-6 rounded-3xl text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] relative overflow-hidden group border-0 flex flex-col w-full">
+ <div className="bg-white/95 dark:bg-slate-900/85 p-5 md:p-6 rounded-3xl text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] relative overflow-hidden group border-0 flex flex-col w-full">
  <div className="flex justify-between items-start relative z-10">
  <div className="flex flex-col">
  <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('auto.kierunek_za_2h', { defaultValue: 'Kierunek za 2h' })}</span>
@@ -1396,7 +1396,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {/* 6h Prediction Box for Ultra (Night Protect - 2.1 Style) */}
  {( (engineMode === 'v4_tcn' || engineMode === 'v5_ultra') && (new Date().getHours() >= 21 || new Date().getHours() < 6)) ? (
- <div className="bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl p-5 md:p-6 rounded-3xl text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] relative overflow-hidden group border-0 flex flex-col w-full">
+ <div className="bg-white/95 dark:bg-slate-900/85 p-5 md:p-6 rounded-3xl text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] relative overflow-hidden group border-0 flex flex-col w-full">
  <div className="absolute inset-0 z-0 opacity-20 dark:opacity-25 pointer-events-none">
  {mlResult.predictionCurve && (
  <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 300, height: 120 }}>
@@ -1447,7 +1447,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {/* Real-World Prediction Verification Box - FULL WIDTH (2.1 Style) */}
  {mlResult && (
- <div className="bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border-0 text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] w-full relative overflow-hidden">
+ <div className="bg-white/95 dark:bg-slate-900/85 p-4 sm:p-5 rounded-3xl border-0 text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] w-full relative overflow-hidden">
  <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
  <div className="flex items-center gap-2.5">
  <div className="bg-emerald-500/10 dark:bg-emerald-500/15 p-2 rounded-xl shrink-0">

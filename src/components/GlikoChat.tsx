@@ -506,7 +506,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  />
 
  {/* Input */}
- <div className="p-3 landscape:py-2 md:p-5 border-t border-slate-200/60 dark:border-white/[0.07] bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shrink-0">
+ <div className="p-3 landscape:py-2 md:p-5 border-t border-slate-200/60 dark:border-white/[0.07] bg-white dark:bg-slate-950 shrink-0">
  {/* Quick Suggestions container */}
  <div className="flex gap-2 overflow-x-auto pb-4 mb-2 landscape:pb-2 landscape:mb-0 no-scrollbar">
  {suggestions.map((s, i) => (

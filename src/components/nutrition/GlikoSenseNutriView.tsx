@@ -588,28 +588,28 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
         {/* Przestronne Kapsułki Metryk (Elastyczne 4 kolumny z truncate) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
-          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
+          <div className="px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-slate-800/90 flex flex-col justify-center min-w-0">
             <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">{t('auto.nutri_col_peak', { defaultValue: 'Śr. Szczyt' })}</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               {meal.avgMaxBg || 140} <span className="text-[9px] font-normal text-slate-400">mg/dL</span>
             </span>
           </div>
 
-          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
+          <div className="px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-slate-800/90 flex flex-col justify-center min-w-0">
             <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">{t('auto.nutri_metric_return', { defaultValue: 'Powrót' })}</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               ~{meal.avgReturnTime || 90} <span className="text-[9px] font-normal text-slate-400">min</span>
             </span>
           </div>
 
-          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
+          <div className="px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-slate-800/90 flex flex-col justify-center min-w-0">
             <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">{t('auto.nutri_metric_corrections', { defaultValue: 'Korekty' })}</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               {meal.avgCorrections || 0}× <span className="text-[9px] font-normal text-slate-400">{t('auto.nutri_per_meal', { defaultValue: '/ posiłek' })}</span>
             </span>
           </div>
 
-          <div className="px-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm flex flex-col justify-center min-w-0">
+          <div className="px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-slate-800/90 flex flex-col justify-center min-w-0">
             <span className="text-[8.5px] font-bold text-slate-400 uppercase tracking-tight truncate">{t('auto.nutri_col_repeatability', { defaultValue: 'Powtarzalność' })}</span>
             <span className={cn("text-xs font-black truncate", isGolden ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300")}>
               {meal.consistencyIndex}%
@@ -671,7 +671,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
   const renderTableView = (meals: NutriMealEntry[], isGolden: boolean) => {
     return (
-      <div className="w-full overflow-x-auto rounded-2xl bg-white/80 dark:bg-slate-900/90 shadow-sm backdrop-blur-md">
+      <div className="w-full overflow-x-auto rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-sm">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -849,7 +849,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
       {/* OGÓLNE WNIOSKI ZE WSZYSTKICH POSIŁKÓW (30 DNI, STYL 2.1) */}
       {spikeSummary && (spikeSummary.highestSlot || spikeSummary.carbsInsight || spikeSummary.wbtInsight) && (
-        <div className="bg-white/95 dark:bg-slate-900/85 backdrop-blur-xl rounded-3xl p-4 sm:p-5 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] space-y-3">
+        <div className="bg-white/95 dark:bg-slate-900/85 rounded-3xl p-4 sm:p-5 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] space-y-3">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 shrink-0">
@@ -943,7 +943,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
       )}
 
       {/* PASEK FILTRÓW, WYSZUKIWARKI I WIDOKÓW */}
-      <div className="flex items-center justify-between gap-2.5 flex-wrap bg-white/95 dark:bg-slate-900/75 p-3 rounded-2xl border-0 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55)] backdrop-blur-md">
+      <div className="flex items-center justify-between gap-2.5 flex-wrap bg-white/95 dark:bg-slate-900/85 p-3 rounded-2xl border-0 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55)]">
         {/* Wyszukiwarka */}
         <div className="flex-1 min-w-[200px] relative flex items-center">
           <Search size={14} className="absolute left-3 text-slate-400" />
