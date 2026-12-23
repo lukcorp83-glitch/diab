@@ -99,13 +99,14 @@
 }
 
 /* Background options overrides */
+:root.dark {
+  --app-bg-dark: #0f172a; /* Slate - wyraźnie odróżniony od OLED true-black */
+}
 :root[data-bg="true-black"].dark {
   --app-bg-dark: #000000;
-  --color-slate-900: #000000;
-  --color-slate-800: #0a0a0a;
-}
-:root.dark {
-  --app-bg-dark: #0f172a; /* Slate */
+  --color-slate-950: #000000;
+  --color-slate-900: #0d0d10; /* Karty delikatnie podniesione nad #000000 dla czytelności */
+  --color-slate-800: #18181b; /* Pola, przyciski i oddzielenia o wysokim kontraście */
 }
 
 html {
@@ -119,7 +120,7 @@ html {
 }
 
 html.dark {
-  background-color: #020617;
+  background-color: var(--app-bg-dark, #0f172a);
 }
 
 body {

@@ -302,7 +302,7 @@ export function AppLayout({
             : (userSettings?.glassmorphismEnabled
                 ? "bg-transparent dark:bg-transparent"
                 : theme === "dark"
-                    ? "dark bg-[#020617]"
+                    ? "dark bg-[var(--app-bg-dark,#0f172a)]"
                     : "bg-slate-50"),
         )}
       >
@@ -339,7 +339,7 @@ export function AppLayout({
         )}
         {/* Header */}
         {!isShortcutMode && (
-          <header className="bg-white/40 dark:bg-[#020617]/40 backdrop-blur-lg p-4 sticky top-0 z-40 border-b border-black/5 dark:border-white/5 pt-12 transition-colors">
+          <header className="bg-white/40 dark:bg-slate-950/75 backdrop-blur-lg p-4 sticky top-0 z-40 border-b border-black/5 dark:border-white/5 pt-12 transition-colors">
             <div className="flex justify-between items-center max-w-md md:max-w-5xl lg:max-w-7xl mx-auto">
               <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
                 {isV2Nav && activeTab !== 'dashboard' ? (
