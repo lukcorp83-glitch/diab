@@ -1,10 +1,10 @@
 {
-    "version": "7.0.20",
+    "version": "7.0.21",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.20-beta_OTA.apk",
-    "buildNumber": 205,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.21-beta_OTA.apk",
+    "buildNumber": 206,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.20 (Beta): Pełna lokalizacja PL/EN interfejsu (ponad 330 nowych par kluczy w Profile, Parowaniu, Bazie Żywności, Talerzu, Historii, Statystykach, AGP, Osiągnięciach, GlikoQuiz, JetLag, GlikoGarden, Widżetach, UpdateModal, NotificationCenter i innych) oraz neutralne sformułowania w GlucoseAlarmModal. W Talerzu dodano przełącznik «Gotowe / Własne» z automatycznym wykrywaniem dań AI, restauracyjnych i zapisanych zestawów, naprawiono przeliczanie makroskładników na 100g w saveMealSet oraz odświeżanie listy savedMeals. Poprawiono też układ karty wpływu leków AI w Profilu na pełną szerokość karty. Dodatkowo GlikoSense Nutri otrzymał 30-dniowe podsumowanie wzorców ze wszystkich posiłków.",
-    "whatsNewEn": "Release 7.0.20 (Beta): Complete PL/EN UI localization (330+ new translation key pairs across Profile, Pairing, Food Database, Plate, History, Statistics, AGP, Achievements, GlikoQuiz, JetLag, GlikoGarden, Widgets, UpdateModal, NotificationCenter and more) with neutral wording in GlucoseAlarmModal. Added the «Ready / Custom» switcher in MealComposer with automatic detection for AI camera, restaurant and saved meals, fixed per-100g macro weighting in saveMealSet and savedMeals cache invalidation. Fixed the medication AI impact card in Profile to span the full card width. GlikoSense Nutri also gained a 30-day summary of patterns across all meals.",
-    "otaRevision": 365
+    "whatsNew": "Wydanie 7.0.21 (Beta): Wyeliminowano biały błysk przy zimnym starcie aplikacji na Androidzie w trybie ciemnym (nowy motyw values-night/styles.xml, tło #020617 w capacitor.config.ts i MainActivity.java). Poprawiono alerty mrozowe w widżecie pogody (rano/wieczorem/po południu na min./aktualnej temperaturze wraz z przypomnieniem o niezostawianiu insuliny na mrozie). Naprawiono natychmiastowe zamykanie chmurki na wykresie przy szybkim stuknięciu na telefonie. Ujednolicono okno wpisywania dań do AI z pigułki talerza pod styl 2.1 i podpięto prawdziwe ostatnie produkty. Dodano okno potwierdzenia wymiany sensora (styl 2.1), unikatowe ikony wektorowe SVG dla GlikoSense Ultra i 3.0 oraz przekierowanie karty porannej krzywej w Cure bezpośrednio do AGP.",
+    "whatsNewEn": "Release 7.0.21 (Beta): Eliminated the white flash on cold start in dark mode on Android (new values-night/styles.xml, #020617 background in capacitor.config.ts and MainActivity.java). Improved frost alerts in WeatherWidget (morning/evening/afternoon based on min/current temperatures with a reminder not to leave insulin in freezing weather). Fixed crosshair tooltip closing immediately on quick mobile taps. Restyled the AI meal entry popup from the plate pill to 2.1 and wired real recent products. Added a 2.1 sensor replacement confirmation dialog, unique SVG vector icons for GlikoSense Ultra and 3.0, and routed the morning curve Cure card directly to AGP.",
+    "otaRevision": 366
 }
