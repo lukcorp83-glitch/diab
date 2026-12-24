@@ -8,25 +8,42 @@ import { cn } from "../../lib/utils";
 import { useMealPlateStore } from "../../stores/useMealPlateStore";
 import { LocalErrorBoundary } from "../LocalErrorBoundary";
 import { DEFAULT_SETTINGS } from "../../constants";
+import { TAB_LOADERS, recordTabVisit, scheduleSmartPrefetch } from "../../lib/tabPrefetch";
 
 import Dashboard from "../Dashboard";
 import ChartFullView from "../ChartFullView";
 import FloatingChatCapsule from "../common/FloatingChatCapsule";
 
-const BolusCalculator = React.lazy(() => import("../BolusCalculator"));
-const MealPlate = React.lazy(() => import("../MealPlate"));
-const FoodDatabase = React.lazy(() => import("../FoodDatabase"));
-const NutritionHub = React.lazy(() => import("../nutrition/NutritionHub"));
-const AiReports = React.lazy(() => import("../AiReports"));
-const Profile = React.lazy(() => import("../Profile"));
-const Achievements = React.lazy(() => import("../Achievements"));
-const HistoryView = React.lazy(() => import("../HistoryView"));
-const GlikoGames = React.lazy(() => import("../GlikoGames"));
-const GlikoChat = React.lazy(() => import("../GlikoChat"));
-const GlikoAssistant = React.lazy(() => import("../GlikoAssistant"));
-const InsulinDetective = React.lazy(() => import("../InsulinDetective"));
-const Diets = React.lazy(() => import("../Diets").then((m) => ({ default: m.Diets })));
-const JetLagMode = React.lazy(() => import("../JetLagMode"));
+const BolusCalculator = React.lazy(TAB_LOADERS.bolus);
+const MealPlate = React.lazy(TAB_LOADERS.meal);
+const NutritionHub = React.lazy(TAB_LOADERS.nutrition);
+const AiReports = React.lazy(TAB_LOADERS.ai);
+const Profile = React.lazy(TAB_LOADERS.profile);
+const Achievements = React.lazy(TAB_LOADERS.achievements);
+const HistoryView = React.lazy(TAB_LOADERS.history);
+const GlikoGames = React.lazy(TAB_LOADERS.games);
+const GlikoChat = React.lazy(TAB_LOADERS.chat);
+const GlikoAssistant = React.lazy(TAB_LOADERS.assistant);
+const InsulinDetective = React.lazy(TAB_LOADERS.insulin_detective);
+const Diets = React.lazy(TAB_LOADERS.diets);
+const JetLagMode = React.lazy(TAB_LOADERS.travel);
+
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = React.useState<boolean>(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : false
+  );
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return isDesktop;
+}
 
 const TabLoadingFallback = () => (
   <div className="w-full min-h-[240px] flex items-center justify-center">
@@ -71,123 +88,138 @@ export const AppContent = (props: any) => {
   const rawSharedPlate = useMealPlateStore((state) => state.plate);
   const sharedPlate = Array.isArray(rawSharedPlate) ? rawSharedPlate : [];
   const setSharedPlate = useMealPlateStore((state) => state.setPlate);
+  const isDesktop = useIsDesktop();
+  const [hasMountedDashboard, setHasMountedDashboard] = React.useState(
+    () => activeTab === "dashboard" || activeTab === "chart"
+  );
+
+  React.useEffect(() => {
+    if (activeTab === "dashboard" || activeTab === "chart") {
+      setHasMountedDashboard(true);
+    }
+    recordTabVisit(activeTab);
+  }, [activeTab]);
+
+  React.useEffect(() => {
+    return scheduleSmartPrefetch(2500);
+  }, []);
+
+  const isDashboardGroupActive = activeTab === "dashboard" || activeTab === "chart";
 
   const content = (
     <LocalErrorBoundary>
       <React.Suspense fallback={<TabLoadingFallback />}>
       <div className="flex-1 w-full relative z-0">
-        {/* 1. Grupa 1: Wykres i Pulpit */}
-        {["dashboard", "chart"].includes(activeTab) && (
-          <>
-            <div className="block lg:hidden w-full">
-              {activeTab === "dashboard" && (
-                <Dashboard
-                  setTab={changeTab}
-                  theme={theme}
-                  initialAction={initialAction}
-                  onClearInitialAction={() => setInitialAction(null)}
-                  onAction={(action) => setInitialAction(action)}
-                  pumpStatus={pumpStatus}
-                  nsUrl={nsUrl}
-                  nsSecret={nsSecret}
-                  petData={petData}
-                  syncStatus={syncStatus}
-                  settings={userSettings || DEFAULT_SETTINGS}
-                  isShortcutMode={isShortcutMode}
-                />
-              )}
-              {activeTab === "chart" && (
-                <ChartFullView
-                  settings={userSettings || DEFAULT_SETTINGS}
-                  theme={theme}
-                  setTab={changeTab}
-                  pumpStatus={pumpStatus}
-                />
-              )}
-            </div>
-            <div className="hidden lg:grid lg:grid-cols-12 lg:gap-6 w-full items-start">
-              <div className="lg:col-span-12 xl:col-span-8">
-                <ChartFullView
-                  settings={userSettings || DEFAULT_SETTINGS}
-                  theme={theme}
-                  setTab={changeTab}
-                  pumpStatus={pumpStatus}
-                />
+        {/* 1. Grupa 1: Wykres i Pulpit (utrzymujemy Pulpit w pamięci, by powrót był natychmiastowy) */}
+        {hasMountedDashboard && (
+          <div className={cn("w-full", !isDashboardGroupActive && "hidden")}>
+            {!isDesktop ? (
+              <div className="w-full">
+                <div className={cn("w-full", activeTab !== "dashboard" && "hidden")}>
+                  <Dashboard
+                    setTab={changeTab}
+                    theme={theme}
+                    initialAction={initialAction}
+                    onClearInitialAction={() => setInitialAction(null)}
+                    onAction={(action) => setInitialAction(action)}
+                    pumpStatus={pumpStatus}
+                    nsUrl={nsUrl}
+                    nsSecret={nsSecret}
+                    petData={petData}
+                    syncStatus={syncStatus}
+                    settings={userSettings || DEFAULT_SETTINGS}
+                    isShortcutMode={isShortcutMode}
+                  />
+                </div>
+                {activeTab === "chart" && (
+                  <ChartFullView
+                    settings={userSettings || DEFAULT_SETTINGS}
+                    theme={theme}
+                    setTab={changeTab}
+                    pumpStatus={pumpStatus}
+                  />
+                )}
               </div>
-              <div className="lg:col-span-12 xl:col-span-4">
-                <Dashboard
-                  setTab={changeTab}
-                  theme={theme}
-                  initialAction={initialAction}
-                  onClearInitialAction={() => setInitialAction(null)}
-                  onAction={(action) => setInitialAction(action)}
-                  pumpStatus={pumpStatus}
-                  nsUrl={nsUrl}
-                  nsSecret={nsSecret}
-                  petData={petData}
-                  syncStatus={syncStatus}
-                  settings={userSettings || DEFAULT_SETTINGS}
-                  isShortcutMode={isShortcutMode}
-                />
+            ) : (
+              <div className="grid grid-cols-12 gap-6 w-full items-start">
+                <div className="col-span-12 xl:col-span-8">
+                  <ChartFullView
+                    settings={userSettings || DEFAULT_SETTINGS}
+                    theme={theme}
+                    setTab={changeTab}
+                    pumpStatus={pumpStatus}
+                  />
+                </div>
+                <div className="col-span-12 xl:col-span-4">
+                  <Dashboard
+                    setTab={changeTab}
+                    theme={theme}
+                    initialAction={initialAction}
+                    onClearInitialAction={() => setInitialAction(null)}
+                    onAction={(action) => setInitialAction(action)}
+                    pumpStatus={pumpStatus}
+                    nsUrl={nsUrl}
+                    nsSecret={nsSecret}
+                    petData={petData}
+                    syncStatus={syncStatus}
+                    settings={userSettings || DEFAULT_SETTINGS}
+                    isShortcutMode={isShortcutMode}
+                  />
+                </div>
               </div>
-            </div>
-          </>
+            )}
+          </div>
         )}
 
         {/* 2. Grupa 2: Baza i Talerz (Centrum Żywienia) */}
-        {["database", "meal"].includes(activeTab) && (
-          <>
-            <div className="block lg:hidden w-full">
-              {(activeTab === "database" || activeTab === "meal") && !userSettings?.followerMode && (
+        {["database", "meal"].includes(activeTab) && !userSettings?.followerMode && (
+          !isDesktop ? (
+            <div className="w-full">
+              <NutritionHub
+                key="nutrition-hub"
+                user={user}
+                setTab={changeTab}
+                sharedPlate={sharedPlate}
+                setSharedPlate={setSharedPlate}
+                settings={userSettings || undefined}
+                logs={logs}
+                initialSubTab={activeTab === "database" ? "database" : "creator"}
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-6 w-full items-start">
+              <div>
+                <MealPlate
+                  key="db-plate-desktop"
+                  setTab={changeTab}
+                  sharedPlate={sharedPlate}
+                  setSharedPlate={setSharedPlate}
+                  mode="search"
+                  openHistory={() => changeTab("history")}
+                  settings={userSettings || undefined}
+                />
+              </div>
+              <div>
                 <NutritionHub
-                  key="nutrition-hub"
+                  key="nutrition-hub-desktop"
                   user={user}
                   setTab={changeTab}
                   sharedPlate={sharedPlate}
                   setSharedPlate={setSharedPlate}
                   settings={userSettings || undefined}
                   logs={logs}
-                  initialSubTab={activeTab === "database" ? "database" : "creator"}
                 />
-              )}
+              </div>
             </div>
-            <div className="hidden lg:grid lg:grid-cols-2 lg:gap-6 w-full items-start">
-              {!userSettings?.followerMode && (
-                <>
-                  <div>
-                    <MealPlate
-                      key="db-plate-desktop"
-                      setTab={changeTab}
-                      sharedPlate={sharedPlate}
-                      setSharedPlate={setSharedPlate}
-                      mode="search"
-                      openHistory={() => changeTab("history")}
-                      settings={userSettings || undefined}
-                    />
-                  </div>
-                  <div>
-                    <NutritionHub
-                      key="nutrition-hub-desktop"
-                      user={user}
-                      setTab={changeTab}
-                      sharedPlate={sharedPlate}
-                      setSharedPlate={setSharedPlate}
-                      settings={userSettings || undefined}
-                      logs={logs}
-                    />
-                  </div>
-                </>
-              )}
-            </div>
-          </>
+          )
         )}
 
         {/* 3. Grupa 3: Czat i GlikoSense */}
         {["chat", "assistant", "ai"].includes(activeTab) && !userSettings?.followerMode && (
-          <>
+          !isDesktop ? (
             <div
               className={cn(
-                "block lg:hidden w-full",
+                "w-full",
                 (activeTab === "chat" || activeTab === "assistant") && "flex-1 flex flex-col h-full",
               )}
             >
@@ -215,7 +247,8 @@ export const AppContent = (props: any) => {
                 <AiReports settings={userSettings} setTab={changeTab} />
               )}
             </div>
-            <div className="hidden lg:grid lg:grid-cols-2 lg:gap-6 w-full items-start">
+          ) : (
+            <div className="grid grid-cols-2 gap-6 w-full items-start">
               <div>
                 <GlikoAssistant
                   settings={userSettings || undefined}
@@ -239,7 +272,7 @@ export const AppContent = (props: any) => {
                 <AiReports settings={userSettings} setTab={changeTab} />
               </div>
             </div>
-          </>
+          )
         )}
 
         {/* 4. Inne zakładki */}

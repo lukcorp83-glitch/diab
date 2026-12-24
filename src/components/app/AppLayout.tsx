@@ -67,6 +67,7 @@ import { NavButton } from "./NavButton";
 import { DynamicActionCapsule } from "./DynamicActionCapsule";
 import { useMealPlateStore } from "../../stores/useMealPlateStore";
 import { resolveNavSlot, getNavSlotIcon } from "../../constants/navSlots";
+import { prefetchTab } from "../../lib/tabPrefetch";
 
 export function AppLayout({
   children,
@@ -517,6 +518,7 @@ export function AppLayout({
                   {!userSettings?.followerMode && (
                     <NavButton
                       active={activeTab === "database"}
+                      onPointerDown={() => prefetchTab("database")}
                       onClick={() => handleNavClick("database")}
                       icon={<Database />}
                       label={t("sidebar.sections.database", { defaultValue: "Baza" })}
@@ -550,6 +552,7 @@ export function AppLayout({
                   {!userSettings?.followerMode && (
                     <NavButton
                       active={activeTab === "ai"}
+                      onPointerDown={() => prefetchTab("ai")}
                       onClick={() => handleNavClick("ai")}
                       icon={<GlikoSenseIcon size={24} isAnalyzing={activeTab === 'ai'} />}
                       label={"GlikoSense"}
@@ -559,6 +562,11 @@ export function AppLayout({
                   {!userSettings?.followerMode && (
                     <NavButton
                       active={isCustomSlotActive}
+                      onPointerDown={() => {
+                        if (currentNavSlot.id !== 'bedside_clock') {
+                          prefetchTab(currentNavSlot.category ? 'profile' : currentNavSlot.tab);
+                        }
+                      }}
                       onClick={handleCustomSlotClick}
                       icon={getNavSlotIcon(currentNavSlot.iconName, 22)}
                       label={t(currentNavSlot.labelKey, { defaultValue: currentNavSlot.defaultLabel })}
@@ -567,6 +575,7 @@ export function AppLayout({
                   )}
                   <NavButton
                     active={isProfileTabActive}
+                    onPointerDown={() => prefetchTab("profile")}
                     onClick={() => {
                       setProfileCategory(null);
                       handleNavClick("profile");

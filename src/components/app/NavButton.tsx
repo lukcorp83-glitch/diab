@@ -6,12 +6,14 @@ import { Haptics } from "../../lib/haptics";
 export function NavButton({
   active,
   onClick,
+  onPointerDown,
   icon,
   label,
   ecoMode,
 }: {
   active: boolean;
   onClick: () => void;
+  onPointerDown?: () => void;
   icon: any;
   label: string;
   ecoMode?: boolean;
@@ -20,6 +22,7 @@ export function NavButton({
     <motion.button
       whileTap={ecoMode ? undefined : { scale: 0.9 }}
       transition={{ type: "spring", stiffness: 500, damping: 30 }}
+      onPointerDown={onPointerDown}
       onClick={() => {
         Haptics.light();
         onClick();
