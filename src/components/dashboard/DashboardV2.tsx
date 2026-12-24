@@ -912,7 +912,10 @@ export default function DashboardV2({
               <p className="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">
                 {scrubPct < 98 && scrubPoint
                   ? `${new Date(scrubPoint.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • ${Math.round(scrubPoint.val)} mg/dL${nearestScrubEvent ? ` • ${formatEventLabel(nearestScrubEvent)}` : ''}`
-                  : `Ostatnie ${rangeHours}h + prognoza`}
+                  : t(showMLPrediction ? 'auto.v2_chart_range_forecast' : 'auto.v2_chart_range', {
+                      hours: rangeHours,
+                      defaultValue: showMLPrediction ? `${rangeHours}h + prog.` : `${rangeHours}h`,
+                    })}
               </p>
             </div>
 
@@ -1037,31 +1040,6 @@ export default function DashboardV2({
               </button>
             )}
           </div>
-
-          {/* CZYNNIKI WPŁYWU GLIKOSENSE POD WYKRESEM */}
-          {showMLPrediction && glucosePoints.length > 0 && (
-            <div className="px-1 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-300 text-[10px] font-black">
-                <GlikoSenseIcon size={11} isAnalyzing={false} />
-                {glikoNextHour ? `+1h: ~${glikoNextHour} mg/dL` : 'GlikoSense'}
-              </span>
-              {isInsulinMode && iob > 0.05 && (
-                <span className="px-2 py-0.5 rounded-full bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold tabular-nums">
-                  IOB: {iob.toFixed(1)}j
-                </span>
-              )}
-              {cob > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10px] font-bold tabular-nums">
-                  COB: {Math.round(cob)}g
-                </span>
-              )}
-              {trend?.deltaText && (
-                <span className="px-2 py-0.5 rounded-full bg-slate-200/75 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 text-[10px] font-bold tabular-nums">
-                  Trend: {trend.deltaText}
-                </span>
-              )}
-            </div>
-          )}
 
           {/* ROZWIJANY STRUMIEŃ DNIA POD WYKRESEM */}
           <div className="px-1 pt-0.5 space-y-2">

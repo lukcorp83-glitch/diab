@@ -891,6 +891,8 @@
     "v2_just_now": "Just now",
     "v2_hide_ml": "Hide GlikoSense forecast on chart",
     "v2_show_ml": "Show GlikoSense forecast on chart",
+    "v2_chart_range": "{{hours}}h",
+    "v2_chart_range_forecast": "{{hours}}h + fcst.",
     "v2_open_full_chart": "Open full-screen chart",
     "v2_timeline_scrub": "Scrub timeline",
     "v2_day_stream": "Day Stream",
