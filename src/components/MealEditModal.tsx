@@ -224,6 +224,11 @@ export default function MealEditModal({
       updates.value = Math.round((parseFloat(insulin) || 0) * 10) / 10;
       if (removeMeal) {
         updates.linkedMeal = null;
+        updates.carbs = 0;
+        updates.polyols = null;
+        updates.protein = null;
+        updates.fat = null;
+        updates.items = [];
       } else if (parseFloat(carbs) > 0) {
         updates.linkedMeal = {
           carbs: Math.round((parseFloat(carbs) || 0) * 10) / 10,
@@ -237,10 +242,20 @@ export default function MealEditModal({
         updates.linkedMeal = null;
       }
     } else if (log.type === "meal") {
-      updates.carbs = Math.round((parseFloat(carbs) || 0) * 10) / 10;
-      updates.polyols = Math.round((parseFloat(polyols) || 0) * 10) / 10 || null;
-      updates.protein = Math.round((parseFloat(protein) || 0) * 10) / 10 || null;
-      updates.fat = Math.round((parseFloat(fat) || 0) * 10) / 10 || null;
+      if (removeMeal) {
+        updates.value = 0;
+        updates.carbs = 0;
+        updates.polyols = null;
+        updates.protein = null;
+        updates.fat = null;
+        updates.items = [];
+        updates.linkedMeal = null;
+      } else {
+        updates.carbs = Math.round((parseFloat(carbs) || 0) * 10) / 10;
+        updates.polyols = Math.round((parseFloat(polyols) || 0) * 10) / 10 || null;
+        updates.protein = Math.round((parseFloat(protein) || 0) * 10) / 10 || null;
+        updates.fat = Math.round((parseFloat(fat) || 0) * 10) / 10 || null;
+      }
     } else {
       if (removeMeal) {
         updates.value = 0;
@@ -248,6 +263,7 @@ export default function MealEditModal({
         updates.polyols = null;
         updates.protein = null;
         updates.fat = null;
+        updates.items = [];
         updates.notes = (updates.notes || "") + i18n.t('auto.posilek_usuniety', { defaultValue: i18n.t('auto.posilek_usuniety', { defaultValue: "(Posiłek usunięty)" }) });
       } else {
         const netCarbs = Math.max(
