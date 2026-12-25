@@ -211,6 +211,18 @@ public class NotificationBridgePlugin extends Plugin {
             expandedViews.setTextColor(R.id.notif_glucose_arrow, color);
             expandedViews.setTextViewText(R.id.notif_glucose_delta, deltaStr);
             expandedViews.setTextViewText(R.id.notif_glucose_time, time);
+
+            String rawIob = prefs.getString("widget_iob", "0");
+            String fmtIob = "0.0";
+            try {
+                fmtIob = String.format(java.util.Locale.US, "%.1f", Double.parseDouble(rawIob.replace(",", ".")));
+            } catch (Exception ignored) {}
+            String rawCob = prefs.getString("widget_cob", "0");
+            if (rawCob == null || rawCob.trim().isEmpty()) rawCob = "0";
+            notifViews.setTextViewText(R.id.notif_iob_pill, "IOB: " + fmtIob + "j");
+            notifViews.setTextViewText(R.id.notif_cob_pill, "COB: " + rawCob + "g");
+            expandedViews.setTextViewText(R.id.notif_iob_pill, "IOB: " + fmtIob + "j");
+            expandedViews.setTextViewText(R.id.notif_cob_pill, "COB: " + rawCob + "g");
             
             androidx.core.app.NotificationCompat.Builder builder = new androidx.core.app.NotificationCompat.Builder(getContext(), "gliko_foreground_service_v3")
                     .setSmallIcon(R.drawable.ic_stat_name)

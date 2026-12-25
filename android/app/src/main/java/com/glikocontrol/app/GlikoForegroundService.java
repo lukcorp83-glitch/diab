@@ -383,6 +383,8 @@ public class GlikoForegroundService extends Service implements SensorEventListen
             } catch (Exception ignored) {}
             String rawCob = prefs.getString("widget_cob", "0");
             if (rawCob == null || rawCob.trim().isEmpty()) rawCob = "0";
+            notifViews.setTextViewText(R.id.notif_iob_pill, "IOB: " + fmtIob + "j");
+            notifViews.setTextViewText(R.id.notif_cob_pill, "COB: " + rawCob + "g");
             expandedViews.setTextViewText(R.id.notif_iob_pill, "IOB: " + fmtIob + "j");
             expandedViews.setTextViewText(R.id.notif_cob_pill, "COB: " + rawCob + "g");
             

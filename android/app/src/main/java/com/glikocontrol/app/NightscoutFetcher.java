@@ -1515,6 +1515,8 @@ public class NightscoutFetcher {
                 } catch (Exception ignored) {}
                 String cobStr = prefs.getString("widget_cob", "0");
                 if (cobStr == null || cobStr.trim().isEmpty()) cobStr = "0";
+                notifViews.setTextViewText(R.id.notif_iob_pill, "IOB: " + formattedIob + "j");
+                notifViews.setTextViewText(R.id.notif_cob_pill, "COB: " + cobStr + "g");
                 expandedViews.setTextViewText(R.id.notif_iob_pill, "IOB: " + formattedIob + "j");
                 expandedViews.setTextViewText(R.id.notif_cob_pill, "COB: " + cobStr + "g");
 
