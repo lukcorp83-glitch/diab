@@ -128,10 +128,41 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
     });
 
     // Grupowanie osobnego bolusa i posiłku z tej samej minuty (< 60s) w jeden czytelny wiersz
+    const normalizeMealName = (entry: any): string =>
+      String(entry?.linkedMeal?.name || entry?.name || entry?.description || entry?.notes || "")
+        .trim()
+        .toLowerCase();
+
     const consumedMealIds = new Set<string>();
     const mealCandidates = baseFiltered.filter(
       (l) => (l.type === "meal" || (l.type as any) === "carbs") && Number(l.value || (l as any).carbs || 0) > 0
     );
+
+    // Najpierw oznaczamy posiłki już scalone z bolusem (również historyczne duplikaty z tą samą nazwą w tej samej minucie)
+    const bolusEntries = baseFiltered.filter(
+      (l) => l.type === "bolus" || (l.type as any) === "insulin"
+    );
+    for (const m of mealCandidates) {
+      const mKey = String(m.id || m.timestamp);
+      const mergedTargetId = (m as any).mergedIntoBolusId;
+      if (mergedTargetId && bolusEntries.some((b) => String(b.id || b.nsId || (b as any)._id) === String(mergedTargetId))) {
+        consumedMealIds.add(mKey);
+        continue;
+      }
+      const mTs = new Date(m.timestamp).getTime();
+      const mName = normalizeMealName(m);
+      if (mName) {
+        const duplicateBolus = bolusEntries.find((b) => {
+          if (!b.linkedMeal) return false;
+          const bTs = new Date(b.timestamp).getTime();
+          const bName = normalizeMealName(b);
+          return Number.isFinite(bTs) && Number.isFinite(mTs) && Math.abs(bTs - mTs) < 60_000 && bName && bName === mName;
+        });
+        if (duplicateBolus) {
+          consumedMealIds.add(mKey);
+        }
+      }
+    }
 
     const pairedResult: LogEntry[] = [];
     for (const item of baseFiltered) {

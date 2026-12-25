@@ -389,22 +389,38 @@ export default function DashboardV2({
     }
   }, [logs?.length, now]);
 
-  // Szacowanie aktywnych węglowodanów (COB) z posiłków z ostatnich 3.5h
+  // Szacowanie aktywnych węglowodanów (COB) z posiłków z ostatnich 3.5h (z deduplikacją pary bolus+posiłek w tej samej minucie)
   const cob = useMemo(() => {
     const cobWindowMs = 3.5 * 60 * 60 * 1000;
+    const seenMinutes = new Set<number>();
     let total = 0;
-    (logs || []).forEach((l) => {
-      if (l.type === 'meal' || (l.type === 'bolus' && l.linkedMeal?.carbs)) {
+    const sorted = (logs || [])
+      .filter((l) => {
+        if ((l as any).mergedIntoBolusId) return false;
+        if (l.type !== 'meal' && !(l.type === 'bolus' && l.linkedMeal?.carbs)) return false;
         const ts = getTs(l.timestamp);
         const age = now - ts;
-        if (age >= 0 && age < cobWindowMs) {
-          const grams = l.type === 'meal' ? Number(l.value || 0) : Number(l.linkedMeal?.carbs || 0);
-          if (grams > 0) {
-            total += grams * (1 - age / cobWindowMs);
-          }
-        }
+        return age >= 0 && age < cobWindowMs;
+      })
+      .sort((a, b) => {
+        // Preferujemy bolus z linkedMeal nad osobnym wpisem meal z tej samej minuty
+        const aPri = a.type === 'bolus' ? 0 : 1;
+        const bPri = b.type === 'bolus' ? 0 : 1;
+        if (aPri !== bPri) return aPri - bPri;
+        return getTs(b.timestamp) - getTs(a.timestamp);
+      });
+
+    for (const l of sorted) {
+      const ts = getTs(l.timestamp);
+      const minKey = Math.floor(ts / 60_000);
+      if (seenMinutes.has(minKey)) continue;
+      const grams = l.type === 'meal' ? Number(l.value || 0) : Number(l.linkedMeal?.carbs || 0);
+      if (grams > 0) {
+        seenMinutes.add(minKey);
+        const age = now - ts;
+        total += grams * (1 - age / cobWindowMs);
       }
-    });
+    }
     return Math.round(total);
   }, [logs, now]);
 
@@ -453,14 +469,23 @@ export default function DashboardV2({
         seenDeviceKeys.add(devKey);
       }
 
+      const normMealName = (entry: any): string =>
+        String(entry?.linkedMeal?.name || entry?.name || entry?.description || entry?.notes || '')
+          .trim()
+          .toLowerCase();
+
       if (ev.type === 'bolus') {
         const linkedCarbs = Number(ev.linkedMeal?.carbs || 0);
+        const bName = normMealName(ev);
         const matchMeal = raw.find((m, j) => {
           if (j === i || usedIds.has(m.id) || m.type !== 'meal') return false;
+          if ((m as any).mergedIntoBolusId === ev.id) return true;
           const mMin = Math.floor(getTs(m.timestamp) / 60_000);
           if (linkedCarbs > 0) {
             const mCarbs = Number(m.value || 0);
-            return Math.abs(mMin - evMin) <= 1 && Math.abs(mCarbs - linkedCarbs) <= Math.max(3, linkedCarbs * 0.15);
+            const mName = normMealName(m);
+            const sameName = Boolean(bName && mName && bName === mName);
+            return Math.abs(mMin - evMin) <= 1 && (sameName || Math.abs(mCarbs - linkedCarbs) <= Math.max(3, linkedCarbs * 0.15));
           }
           return mMin === evMin;
         });
@@ -470,13 +495,24 @@ export default function DashboardV2({
         grouped.push(totalCarbs > 0 ? { ...ev, pairedCarbs: totalCarbs, pairedBolus: Number(ev.value || 0), mealLabel } : ev);
         usedIds.add(ev.id);
       } else if (ev.type === 'meal') {
+        if ((ev as any).mergedIntoBolusId) {
+          const parentExists = raw.some((b) => b.id === (ev as any).mergedIntoBolusId);
+          if (parentExists) {
+            usedIds.add(ev.id);
+            continue;
+          }
+        }
         const evCarbs = Number(ev.value || 0);
+        const mName = normMealName(ev);
         const matchBolus = raw.find((b, j) => {
           if (j === i || usedIds.has(b.id) || b.type !== 'bolus') return false;
+          if ((ev as any).mergedIntoBolusId === b.id) return true;
           const bMin = Math.floor(getTs(b.timestamp) / 60_000);
           const bLinkedCarbs = Number(b.linkedMeal?.carbs || 0);
           if (bLinkedCarbs > 0) {
-            return Math.abs(bMin - evMin) <= 1 && Math.abs(bLinkedCarbs - evCarbs) <= Math.max(3, bLinkedCarbs * 0.15);
+            const bName = normMealName(b);
+            const sameName = Boolean(bName && mName && bName === mName);
+            return Math.abs(bMin - evMin) <= 1 && (sameName || Math.abs(bLinkedCarbs - evCarbs) <= Math.max(3, bLinkedCarbs * 0.15));
           }
           return bMin === evMin;
         });

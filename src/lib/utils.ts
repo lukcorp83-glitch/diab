@@ -136,6 +136,7 @@ export function getCumulativeAbsorption(logs: LogEntry[], currentTime = Date.now
     .filter((l) => {
       const ts = getTs(l.eatenAt || l.timestamp);
       if (!ts || currentTime - ts > windowMs || currentTime < ts - 60000) return false;
+      if ((l as any).mergedIntoBolusId) return false;
       return l.type === 'meal' || l.type === 'carbs' || !!l.linkedMeal;
     })
     .sort((a, b) => {
@@ -307,6 +308,7 @@ export function calculateCOB(logs: LogEntry[], absorptionMinutes: number = 180) 
 
   return logs
     .filter(l => {
+      if ((l as any).mergedIntoBolusId) return false;
       const ts = getTs(l.eatenAt || l.timestamp);
       return (l.type === 'meal' || l.type === 'carbs' || !!l.linkedMeal) && now - ts < maxWindowMs && now >= ts - 60000;
     })

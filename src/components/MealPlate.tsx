@@ -1010,6 +1010,16 @@ export default function MealPlate({
         timestamp: logToMerge.timestamp || new Date(entryTime).getTime(),
       };
       
+      const candidateObj = (mergeCandidates || []).find((c: any) => (c.id || c.nsId || c._id) === logIdOrNsId) as any;
+      const targetMin = Math.floor(Number(logToMerge.timestamp || 0) / 60_000);
+      const pairedMeal = candidateObj?.pairedMealId
+        ? (logs || []).find(l => (l.id || l.nsId || (l as any)._id) === candidateObj.pairedMealId)
+        : (isBolus ? (logs || []).find(l =>
+            (l.type === "meal" || (l.type as string) === "carbs") &&
+            Math.floor(Number(l.timestamp || 0) / 60_000) === targetMin &&
+            !(l.items && l.items.length > 0)
+          ) : undefined);
+
       if (isBolus) {
         updates.linkedMeal = {
           ...(logToMerge.linkedMeal || {}),
@@ -1020,8 +1030,11 @@ export default function MealPlate({
           items: plate,
           calories: Math.round(totalCalsFromMacros),
         };
-        // Preserve pump carbs if available, otherwise use plate carbs
-        updates.linkedMeal.carbs = logToMerge.linkedMeal?.carbs || totalCarbs;
+        // Preserve pump carbs (including from paired same-minute meal entry) if available, otherwise use plate carbs
+        updates.linkedMeal.carbs =
+          logToMerge.linkedMeal?.carbs ||
+          Number(pairedMeal?.value || (pairedMeal as any)?.carbs || 0) ||
+          totalCarbs;
       } else {
         updates.value = logToMerge.value || totalCarbs;
         updates.polyols = rawPolyols;
@@ -1050,31 +1063,15 @@ export default function MealPlate({
         });
       }
 
-      // Jeśli w tej samej minucie istniał osobny wpis posiłku (z pary bolus + posiłek), również go uzupełniamy
-      const candidateObj = (mergeCandidates || []).find((c: any) => (c.id || c.nsId || c._id) === logIdOrNsId) as any;
-      const targetMin = Math.floor(Number(logToMerge.timestamp || 0) / 60_000);
-      const pairedMeal = candidateObj?.pairedMealId
-        ? (logs || []).find(l => (l.id || l.nsId || (l as any)._id) === candidateObj.pairedMealId)
-        : (isBolus ? (logs || []).find(l =>
-            (l.type === "meal" || (l.type as string) === "carbs") &&
-            Math.floor(Number(l.timestamp || 0) / 60_000) === targetMin &&
-            !(l.items && l.items.length > 0)
-          ) : undefined);
-
+      // Jeśli w tej samej minucie istniał osobny wpis posiłku (z pary bolus + posiłek), oznaczamy go jako scalony z bolusem,
+      // aby nie tworzył duplikatu w Historii, Strumieniu Dnia ani w obliczeniach COB (także po resync z Nightscout)
       if (pairedMeal) {
         const pairedId = pairedMeal.id || pairedMeal.nsId || (pairedMeal as any)._id;
         if (pairedId && pairedId !== effectiveLogId) {
           const pairedUpdates = {
             ...pairedMeal,
             id: pairedId,
-            name: plateLabel,
-            description: plateLabel,
-            items: plate,
-            polyols: rawPolyols,
-            protein: totalProtein,
-            fat: totalFat,
-            calories: Math.round(totalCalsFromMacros),
-            value: pairedMeal.value || totalCarbs,
+            mergedIntoBolusId: effectiveLogId,
             userModified: true,
           };
           useLogsStore.getState().updateLog(pairedId, pairedUpdates);

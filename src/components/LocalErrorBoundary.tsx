@@ -33,6 +33,11 @@ export class LocalErrorBoundary extends Component<Props, State> {
  {this.state.componentStack.trim().split('\n').slice(0, 4).join('\n')}
  </pre>
  )}
+ {this.state.error?.stack && (
+ <pre className="mt-2 text-[9px] leading-snug opacity-70 bg-black/20 p-3 rounded-xl max-w-full max-h-32 overflow-auto whitespace-pre-wrap">
+ {this.state.error.stack.trim().split('\n').slice(0, 4).join('\n')}
+ </pre>
+ )}
  <button 
  onClick={() => window.location.reload()}
  className="mt-6 px-6 py-3 bg-white text-rose-600 rounded-full font-black uppercase"
