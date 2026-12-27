@@ -48,7 +48,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  },
  {
  title: i18n.t('auto.bezpieczenstwo_i_prywatnos', { defaultValue: "Bezpieczeństwo i RODO" }),
- description: i18n.t('auto.glikocontrol_nie_jest_wyrobem', { defaultValue: "Twoje dane z dziennika są zapisywane lokalnie. Synchronizacja z chmurą oraz funkcje AI przesyłają dane wyłącznie wtedy, gdy sam się zalogujesz lub z nich korzystasz. Pamiętaj: GlikoControl NIE JEST certyfikowanym wyrobem medycznym i ma charakter wyłącznie informacyjny." }),
+ description: i18n.t('auto.glikocontrol_nie_jest_wyrobem', { defaultValue: "Twoje dane z dziennika są zapisywane lokalnie (na telefonie dodatkowo szyfrowane), a przesyłanie do chmury i funkcji AI działa tylko wtedy, gdy sam się zalogujesz lub z nich korzystasz — zawsze przez szyfrowane połączenie. W każdej chwili możesz trwale usunąć konto i wszystkie dane w Profilu. Pamiętaj: GlikoControl NIE JEST certyfikowanym wyrobem medycznym i ma charakter wyłącznie informacyjny." }),
  icon: <ShieldCheck className="w-16 h-16 text-emerald-500" />
  }
  ];

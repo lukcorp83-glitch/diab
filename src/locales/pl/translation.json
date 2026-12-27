@@ -1665,7 +1665,7 @@
   "auto.to_projekt_fanowski_tworzony_z": "To projekt fanowski, tworzony z myślą o nas – diabetykach. Bez zbędnego patosu, po prostu potężne narzędzie, które ma ułatwić nam życie z cukrzycą.",
   "auto.zarzadzaj_posilkami_latwiej_ni": "Zarządzaj posiłkami łatwiej niż kiedykolwiek. Użyj Talerza Posiłków, by automatycznie zsumować węglowodany, a algorytmy wyliczą Twoją Aktywną Insulinę (IOB).",
   "auto.dla_najmlodszych_i_tych_starsz": "Dbaj o swoje cukry, a Twój wirtualny zwierzak będzie rósł, zdobywał poziomy i odblokowywał nowe, epickie przebrania w zakładce Osiągnięć.",
-  "auto.glikocontrol_nie_jest_wyrobem": "Twoje dane z dziennika są zapisywane lokalnie. Synchronizacja z chmurą oraz funkcje AI przesyłają dane wyłącznie wtedy, gdy sam się zalogujesz lub z nich korzystasz. Pamiętaj: GlikoControl NIE JEST certyfikowanym wyrobem medycznym i ma charakter wyłącznie informacyjny.",
+  "auto.glikocontrol_nie_jest_wyrobem": "Twoje dane z dziennika są zapisywane lokalnie (na telefonie dodatkowo szyfrowane), a przesyłanie do chmury i funkcji AI działa tylko wtedy, gdy sam się zalogujesz lub z nich korzystasz — zawsze przez szyfrowane połączenie. W każdej chwili możesz trwale usunąć konto i wszystkie dane w Profilu. Pamiętaj: GlikoControl NIE JEST certyfikowanym wyrobem medycznym i ma charakter wyłącznie informacyjny.",
   "auto.pelna_blonnika_ale_platki_owsi": "Pełna błonnika, ale płatki owsiane mają sporo węgli.",
   "auto.warzywa_maja_malo_wegli_glowni": "Warzywa mają mało węgli, głównie z fety i oliwek.",
   "auto.makaron_to_energetyczna_bomba": "Makaron to energetyczna bomba węglowodanowa.",
