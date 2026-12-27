@@ -207,7 +207,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
           {/* Header */}
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-1.5">
-              <div className={`p-1 rounded-lg ${statusColor} bg-opacity-20`}>
+              <div className={`p-1 rounded-full ${statusColor} bg-opacity-20`}>
                 <GlikoSenseIcon size={14} isAnalyzing={true} />
               </div>
               <span className="text-[10px] font-black dark:text-white leading-none">{t('auto.glikosense', { defaultValue: 'GlikoSense' })}</span>
@@ -281,7 +281,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
       <div className="relative z-10">
         <div className="flex items-center justify-between gap-2 mb-3 md:mb-4 min-w-0">
           <div className="flex items-center gap-2 min-w-0 shrink-0">
-            <div className={`p-1.5 md:p-2 rounded-xl ${statusColor} bg-opacity-20 shrink-0`}>
+            <div className={`p-1.5 md:p-2 rounded-full ${statusColor} bg-opacity-20 shrink-0`}>
               <GlikoSenseIcon size={18} isAnalyzing={true} />
             </div>
             <div className="min-w-0">
@@ -359,11 +359,11 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
                 return (
                   <div 
                     key={card.id}
-                    className="p-2.5 sm:p-3 md:p-3.5 rounded-xl sm:rounded-2xl md:rounded-[1.4rem] bg-white/90 dark:bg-slate-900/80 border border-white/70 dark:border-slate-800/60 shadow-xs flex flex-col justify-between transition-all hover:bg-white dark:hover:bg-slate-900/90 min-h-[58px] sm:min-h-auto"
+                    className="p-2.5 sm:p-3 md:p-3.5 rounded-2xl md:rounded-[1.4rem] bg-white/90 dark:bg-slate-900/80 border border-white/70 dark:border-slate-800/60 shadow-xs flex flex-col justify-between transition-all hover:bg-white dark:hover:bg-slate-900/90 min-h-[58px] sm:min-h-auto"
                   >
                     <div className="flex flex-col gap-1.5 w-full min-w-0">
                       <div className="flex items-center gap-1.5 min-w-0 w-full">
-                        <div className={cn("p-1 rounded-lg border shrink-0", colorClasses)}>
+                        <div className={cn("p-1 rounded-full border shrink-0", colorClasses)}>
                           {card.icon}
                         </div>
                         <span className="text-[10px] md:text-[11px] font-black text-slate-800 dark:text-slate-100 uppercase tracking-tight truncate flex-1 min-w-0">

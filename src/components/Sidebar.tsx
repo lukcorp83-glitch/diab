@@ -262,7 +262,7 @@ export default function Sidebar({
               </div>
               <button
                 onClick={onClose}
-                className="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-accent-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-90 cursor-pointer"
+                className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-accent-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-90 flex items-center justify-center cursor-pointer"
               >
                 <X size={18} strokeWidth={2.5} />
               </button>

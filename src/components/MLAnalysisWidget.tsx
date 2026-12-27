@@ -24,7 +24,7 @@ const EngineBadgeIcon: React.FC<{ mode: string; size?: number; active?: boolean 
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center rounded-xl shrink-0 transition-colors',
+        'inline-flex items-center justify-center rounded-full shrink-0 transition-colors',
         size >= 18 ? 'w-9 h-9' : 'w-8 h-8',
         isUltra
           ? active
@@ -890,7 +890,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <button 
  onClick={() => runML(true)} 
  disabled={isAnalyzing}
- className="p-3 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-accent-500 dark:text-slate-400 rounded-xl transition-all hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 disabled:opacity-50"
+ className="p-3 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-accent-500 dark:text-slate-400 rounded-full transition-all hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 disabled:opacity-50"
  title={t('', { glikoName, defaultValue: i18n.t('auto.odswiez_analize', { glikoName, defaultValue: "Odśwież analizę" }) })}
  >
  <RefreshCw size={18} className={isAnalyzing ? 'animate-spin' : ''} />
@@ -984,7 +984,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                    setTimeout(() => runML(true), 50);
                  }}
                  className={cn(
-                   "w-full text-left p-3 rounded-xl transition-all border",
+                   "w-full text-left p-3 rounded-2xl transition-all border",
                    isSelected
                      ? "bg-white dark:bg-slate-900 border-accent-500/60 shadow-sm"
                      : "bg-white/50 dark:bg-slate-900/40 border-transparent hover:border-slate-300 dark:hover:border-slate-700"
@@ -1146,7 +1146,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </div>
  <button
  onClick={() => setShowBackupPanel(!showBackupPanel)}
- className="px-3 py-1.5 text-xs font-bold text-indigo-500 hover:text-indigo-600 bg-indigo-500/5 hover:bg-indigo-500/10 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/15 rounded-xl transition-all"
+ className="px-3.5 py-1.5 text-xs font-bold text-indigo-500 hover:text-indigo-600 bg-indigo-500/5 hover:bg-indigo-500/10 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/15 rounded-full transition-all"
  >
  {showBackupPanel ? i18n.t('', { glikoName, defaultValue: i18n.t('auto.zwin', { glikoName, defaultValue: "Zwiń" }) }) : i18n.t('', { glikoName, defaultValue: i18n.t('auto.zarzadzaj', { glikoName, defaultValue: "Zarządzaj" }) })}
  </button>
@@ -1211,7 +1211,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  ) : (
  <div className="space-y-3">
  {/* Last backup info */}
- <div className="flex items-center justify-between text-xs p-3 bg-slate-100/85 dark:bg-slate-800/65 rounded-xl border-0">
+ <div className="flex items-center justify-between text-xs p-3 bg-slate-100/85 dark:bg-slate-800/65 rounded-2xl border-0">
  <span className="font-black uppercase text-slate-400 tracking-wider text-[9px]">{t('auto.stan_kopii_chmury', { defaultValue: 'Stan kopii chmury' })}</span>
  {loadingBackup ? (
  <div className="flex items-center gap-1.5 text-slate-400">
@@ -1235,7 +1235,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <button
  onClick={handleBackupToCloud}
  disabled={isBackupActionRunning || !hasBackupConsent}
- className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-black text-white bg-indigo-500 hover:bg-indigo-600 disabled:bg-indigo-500/30 disabled:text-indigo-500/50 rounded-xl transition-all shadow-md shadow-indigo-500/10 hover:shadow-indigo-500/20 active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+ className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-black text-white bg-indigo-500 hover:bg-indigo-600 disabled:bg-indigo-500/30 disabled:text-indigo-500/50 rounded-full transition-all shadow-md shadow-indigo-500/10 hover:shadow-indigo-500/20 active:scale-95 cursor-pointer disabled:cursor-not-allowed"
  >
  <CloudUpload size={14} /> {t('auto.eksportuj_do_chmury', { defaultValue: 'EKSPORTUJ DO CHMURY' })}
  </button>
@@ -1243,7 +1243,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <button
  onClick={handleRestoreFromCloud}
  disabled={isBackupActionRunning || !hasBackupConsent || !backupInfo}
- className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-black text-white bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-500/30 disabled:text-emerald-500/50 rounded-xl transition-all shadow-md shadow-emerald-500/10 hover:shadow-emerald-500/20 active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+ className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-black text-white bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-500/30 disabled:text-emerald-500/50 rounded-full transition-all shadow-md shadow-emerald-500/10 hover:shadow-emerald-500/20 active:scale-95 cursor-pointer disabled:cursor-not-allowed"
  >
  <CloudDownload size={14} /> {t('', { glikoName, defaultValue: i18n.t('auto.przywroc_z_chmury', { glikoName, defaultValue: "PRZYWRÓĆ Z CHMURY" }) })}
  </button>
@@ -1252,7 +1252,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <button
  onClick={handleDeleteBackup}
  disabled={isBackupActionRunning}
- className="p-2.5 text-red-500 hover:text-red-600 bg-red-500/5 hover:bg-red-500/10 rounded-xl transition-all shrink-0 cursor-pointer disabled:opacity-50"
+ className="p-2.5 text-red-500 hover:text-red-600 bg-red-500/5 hover:bg-red-500/10 rounded-full transition-all shrink-0 cursor-pointer disabled:opacity-50"
  title={t('', { glikoName, defaultValue: i18n.t('auto.usun_kopie_zapasowa_z_chm', { glikoName, defaultValue: "Usuń kopię zapasową z chmury" }) })}
  >
  <Trash2 size={14} />
@@ -1274,12 +1274,12 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <div className="flex flex-wrap gap-2">
  <button
  onClick={handleExportToFile}
- className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700 rounded-xl transition-all cursor-pointer"
+ className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700 rounded-full transition-all cursor-pointer"
  >
  
  {t('auto.pobierz_plik_modelu_json', { defaultValue: '📥 Pobierz plik modelu (.json)' })}
  </button>
- <label className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700 rounded-xl transition-all cursor-pointer text-center">
+ <label className="flex-1 min-w-[120px] flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700 rounded-full transition-all cursor-pointer text-center">
  
  {t('auto.wgraj_plik_modelu_json', { defaultValue: '📤 Wgraj plik modelu (.json)' })}
  <input
@@ -1360,7 +1360,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('auto.kierunek_za_2h', { defaultValue: 'Kierunek za 2h' })}</span>
  <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 mt-0.5">{glikoName}</span>
  </div>
- <div className="p-2 bg-sky-500/10 dark:bg-sky-500/15 rounded-xl shrink-0">
+ <div className="p-2 bg-sky-500/10 dark:bg-sky-500/15 rounded-full shrink-0">
  <TrendingUp size={16} className="text-sky-600 dark:text-sky-400" />
  </div>
  </div>
@@ -1415,7 +1415,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  
  <div className="flex items-center justify-between mb-3 relative z-10">
  <div className="flex items-center gap-2.5">
- <div className="bg-cyan-500/10 dark:bg-cyan-500/15 p-2 rounded-xl shrink-0">
+ <div className="bg-cyan-500/10 dark:bg-cyan-500/15 p-2 rounded-full shrink-0">
  <ShieldAlert size={16} className="text-cyan-600 dark:text-cyan-400" />
  </div>
  <div className="flex flex-col">
@@ -1450,7 +1450,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <div className="bg-white/95 dark:bg-slate-900/85 p-4 sm:p-5 rounded-3xl border-0 text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] w-full relative overflow-hidden">
  <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
  <div className="flex items-center gap-2.5">
- <div className="bg-emerald-500/10 dark:bg-emerald-500/15 p-2 rounded-xl shrink-0">
+ <div className="bg-emerald-500/10 dark:bg-emerald-500/15 p-2 rounded-full shrink-0">
  <Target size={16} className="text-emerald-600 dark:text-emerald-400" />
  </div>
  <div>
@@ -1530,7 +1530,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {/* Peak Row */}
  <div className="bg-rose-500/10 dark:bg-rose-950/40 border-0 rounded-2xl p-3 flex items-center justify-between">
  <div className="flex items-center gap-2.5">
- <div className="p-2 bg-rose-500/20 rounded-xl text-rose-500 shrink-0">
+ <div className="p-2 bg-rose-500/20 rounded-full text-rose-500 shrink-0">
  <TrendingUp size={18} />
  </div>
  <div>
@@ -1551,7 +1551,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {/* Trough Row */}
  <div className="bg-emerald-500/10 dark:bg-emerald-950/40 border-0 rounded-2xl p-3 flex items-center justify-between">
  <div className="flex items-center gap-2.5">
- <div className="p-2 bg-emerald-500/20 rounded-xl text-emerald-500 shrink-0">
+ <div className="p-2 bg-emerald-500/20 rounded-full text-emerald-500 shrink-0">
  <TrendingDown size={18} />
  </div>
  <div>
@@ -1682,9 +1682,9 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  const bgClass = delta <= 40 ? 'bg-emerald-500/10' : delta <= 70 ? 'bg-amber-500/10' : 'bg-rose-500/10';
  
  return (
- <div key={idx} className="bg-white/95 dark:bg-slate-950/60 p-2 rounded-xl border-0 shadow-xs flex items-center justify-between">
+ <div key={idx} className="bg-white/95 dark:bg-slate-950/60 p-2 rounded-2xl border-0 shadow-xs flex items-center justify-between">
  <div className="flex items-center gap-1.5">
- <div className={`p-1.5 rounded-lg ${bgClass}`}>
+ <div className={`p-1.5 rounded-full ${bgClass}`}>
  <span className="text-sm">{meal.icon}</span>
  </div>
  <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase">{meal.name}</span>
@@ -1708,7 +1708,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                 className="w-full flex items-center justify-between text-left group focus:outline-none"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 bg-amber-500/10 dark:bg-amber-500/20 text-amber-500 rounded-xl">
+                  <div className="p-1.5 bg-amber-500/10 dark:bg-amber-500/20 text-amber-500 rounded-full">
                     <Dna size={16} />
                   </div>
                   <div className="flex items-center gap-2">
@@ -1725,7 +1725,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-xl group-hover:bg-amber-100 dark:group-hover:bg-amber-900/50 transition-colors">
+                <div className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-full group-hover:bg-amber-100 dark:group-hover:bg-amber-900/50 transition-colors">
                   <span>{isPatternsExpanded ? (t('auto.zwin', { defaultValue: 'Zwiń' })) : (t('auto.pokaz_wzorce', { defaultValue: 'Pokaż wzorce' }))}</span>
                   {isPatternsExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 </div>
@@ -1748,7 +1748,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                             <div className="flex-1">
                               <div className="flex items-center justify-between gap-2 mb-1">
                                 <h4 className="text-xs font-black dark:text-white leading-tight">{pat.title}</h4>
-                                <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                                   {pat.tag}
                                 </span>
                               </div>
@@ -1793,7 +1793,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  className="w-full flex items-center justify-between text-left group focus:outline-none"
  >
  <div className="flex items-center gap-2.5">
- <div className="p-1.5 bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-500 rounded-xl">
+ <div className="p-1.5 bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-500 rounded-full">
  <Sparkles size={16} />
  </div>
  <div className="flex items-center gap-2">
@@ -1805,7 +1805,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  </span>
  </div>
  </div>
- <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-xl group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 transition-colors">
+ <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-full group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 transition-colors">
  <span>{isInsightsExpanded ? (t('auto.zwin', { defaultValue: 'Zwiń' })) : (t('auto.pokaz_wnioski', { defaultValue: 'Pokaż wnioski' }))}</span>
  {isInsightsExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
  </div>

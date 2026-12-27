@@ -649,7 +649,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
     </div>
 
     <div className="flex items-center gap-2 shrink-0">
-      <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-[10px] font-black text-slate-600 dark:text-slate-300 tabular-nums">
+      <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-[10px] font-black text-slate-600 dark:text-slate-300 tabular-nums">
         {!isNaN(new Date(log.timestamp).getTime())
           ? new Date(log.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           : "—"}
@@ -746,7 +746,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
     if (settings?.followerMode) return;
     setEditingLog(log);
   }}
-  className="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 rounded-xl transition-colors"
+  className="p-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 rounded-full transition-colors"
   title="Edytuj"
   >
   <Edit2 size={12} />
@@ -757,7 +757,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
     e.stopPropagation();
     handleDeleteItem();
   }}
-  className="p-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-500 rounded-xl transition-colors"
+  className="p-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-500 rounded-full transition-colors"
   title="Usuń"
   >
   <Trash2 size={12} />
