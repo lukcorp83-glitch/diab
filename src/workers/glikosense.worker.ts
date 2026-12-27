@@ -1984,7 +1984,7 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     ));
 
     if (isCurrentSugarLow) {
-        insights.push(`🚨 Aktywny niski poziom cukru (${Math.round(latestBg)} mg/dL)! Przyjmij 15-20g szybkich węglowodanów (glukoza, sok).`);
+        insights.push(i18n.t('auto.odczyt_ponizej_progu', { bg: Math.round(latestBg), defaultValue: `⚠️ Odczyt poniżej dolnego progu docelowego (${Math.round(latestBg)} mg/dL). Sprawdź bieżący pomiar.` }));
     } else if (riskOfHypo) {
         const hypoPhrases = [
             i18n.t('auto.prognoza_spadku_glikemii', { defaultValue: "⚠️ Przewidywany spadek w kierunku dolnej granicy zakresu docelowego. Zwróć uwagę na odczyty CGM." }),

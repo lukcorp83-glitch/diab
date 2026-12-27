@@ -57,8 +57,8 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  a: t('faq_v2.a6', { defaultValue: "W zakładce Osprzęt masz osobne karty z dużym licznikiem czasu dla sensora, zestawu infuzyjnego i zbiorniczka. Przy wymianie wkłucia możesz wskazać nowe miejsce na schemacie rotacji i od razu zaznaczyć, czy zmieniasz też zbiorniczek. W Apteczce zarządzasz zapasami, a przyciski szybkiego dodawania zawsze proszą o potwierdzenie." })
  },
  {
- q: t('faq_v2.q7', { defaultValue: "Gdzie zmienić zakresy docelowe i przeliczniki?" }),
- a: t('faq_v2.a7', { defaultValue: "Otwórz menu boczne i wybierz „Cele i przeliczniki”. Znajdziesz tam ustawienia zakresów docelowych, przeliczników oraz parametrów wyświetlania wykresu i dziennika." })
+ q: t('faq_v2.q7', { defaultValue: "Gdzie zmienić zakres docelowy i czas insuliny (DIA)?" }),
+ a: t('faq_v2.a7', { defaultValue: "Otwórz menu boczne i wybierz „Profil i Zakresy”. Znajdziesz tam ustawienia trybu sprzętu, zakresu docelowego (TIR) oraz długości krzywej IOB (DIA)." })
  },
  {
  q: t('faq_v2.q8', { defaultValue: "Jak podłączyć automatyczne pobieranie odczytów (Nightscout)?" }),
@@ -267,7 +267,7 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  <ul className="text-xs font-medium text-slate-600 dark:text-slate-400 space-y-4">
  <li className="flex items-start gap-3">
  <span className="bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">1</span>
- <div>{t('faq_v2.tip1', { defaultValue: "Zacznij od uzupełnienia swoich zakresów docelowych i przeliczników w menu bocznym → Cele i przeliczniki." })}</div>
+ <div>{t('faq_v2.tip1', { defaultValue: "Zacznij od uzupełnienia zakresu docelowego (TIR) i czasu insuliny (DIA) w menu bocznym → Profil i Zakresy." })}</div>
  </li>
  <li className="flex items-start gap-3">
  <span className="bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">2</span>

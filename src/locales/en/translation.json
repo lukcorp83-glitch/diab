@@ -3369,6 +3369,8 @@
   "auto.dziennik_tab": "Log",
   "auto.leki": "Medications",
   "auto.parowanie": "Pairing",
+  "auto.polaczenia_i_parowanie": "Connections & Pairing",
+  "auto.odczyt_ponizej_progu": "⚠️ Reading below the lower target threshold ({{bg}} mg/dL). Check the current reading.",
   "auto.aplikacja": "App",
   "auto.system": "System",
   "auto.czy_jestes_w_100_pewny_to": "Are you 100% sure? This will permanently delete your account and sign you out of the app.",

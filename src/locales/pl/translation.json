@@ -2753,6 +2753,8 @@
   "auto.dziennik_tab": "Dziennik",
   "auto.leki": "Leki",
   "auto.parowanie": "Parowanie",
+  "auto.polaczenia_i_parowanie": "Połączenia i Parowanie",
+  "auto.odczyt_ponizej_progu": "⚠️ Odczyt poniżej dolnego progu docelowego ({{bg}} mg/dL). Sprawdź bieżący pomiar.",
   "auto.aplikacja": "Aplikacja",
   "auto.system": "System",
   "auto.czy_jestes_w_100_pewny_to": "Czy jesteś w 100% pewny? To spowoduje bezpowrotne usunięcie konta i wylogowanie z aplikacji.",

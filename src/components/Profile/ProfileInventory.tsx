@@ -912,261 +912,6 @@ const saveInventoryItem = async () => {
  </div>
  </div>
 
- {/* Globalne zlecenie na zaopatrzenie / refundacja NFZ */}
- <div className="p-4 sm:p-5 rounded-[2rem] bg-indigo-500/10 border-0 shadow-xs space-y-3">
-   <div className="flex items-center justify-between">
-     <div className="flex items-center gap-2.5">
-       <div className="w-9 h-9 bg-indigo-500/20 text-indigo-400 rounded-full flex items-center justify-center shrink-0">
-         <FileText size={16} />
-       </div>
-       <div>
-         <h4 className="text-xs font-black dark:text-white uppercase tracking-wider">
-           {t('inventory.reimbursement_global_title', { defaultValue: 'Zlecenie na zaopatrzenie (Refundacja)' })}
-         </h4>
-         <p className="text-[10px] text-slate-400 font-medium">
-           {t('inventory.reimbursement_global_desc', { defaultValue: 'Wcześniejsze przypomnienie w pasku «W skrócie» o końcu okresu' })}
-         </p>
-       </div>
-     </div>
-     <div className="flex items-center gap-1.5 flex-wrap justify-end">
-       {settings.reimbursementEndDate && (() => {
-         const daysLeft = Math.ceil((new Date(settings.reimbursementEndDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-         return (
-           <span className={cn(
-             "text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border",
-             daysLeft <= 30
-               ? "bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse"
-               : "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
-           )}>
-             {daysLeft > 0 
-               ? (daysLeft === 1 
-                   ? (i18n.language?.startsWith('en') ? '1 day' : '1 dzień') 
-                   : `${daysLeft} dni`) 
-               : t('inventory.reimbursement_expired', { defaultValue: 'Wygasło' })}
-           </span>
-         );
-       })()}
-       {(settings.reimbursementEndDate || settings.reimbursementNotes) && (
-         <button
-           type="button"
-           onClick={() => {
-             Haptics.medium();
-             const confirmMsg = i18n.language?.startsWith('en') 
-               ? 'Are you sure you want to remove and clear this supply prescription?' 
-               : 'Czy na pewno chcesz usunąć i wyczyścić to zlecenie na zaopatrzenie?';
-             setConfirmDialog({
-               title: t('inventory.clear_reimbursement_title', { defaultValue: 'Usuń zlecenie' }),
-               description: confirmMsg,
-               onConfirm: async () => {
-                 const newSettings = { 
-                   ...settings, 
-                   reimbursementEndDate: "", 
-                   reimbursementNotes: "",
-                   reimbursementTotalTranches: null,
-                   reimbursementClaimedTranches: null
-                 };
-                 setSettings(newSettings);
-                 if (user) {
-                   await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), {
-                     reimbursementEndDate: null,
-                     reimbursementNotes: "",
-                     reimbursementTotalTranches: null,
-                     reimbursementClaimedTranches: null
-                   }, { merge: true });
-                   queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
-                 }
-                 try {
-                   const todayStr = new Date().toISOString().split('T')[0];
-                   localStorage.removeItem(`reimbursement_pill_dismissed_${todayStr}`);
-                 } catch (e) {}
-                 toast.success(t('inventory.reimbursement_cleared', { defaultValue: 'Usunięto zlecenie refundacji' }));
-               }
-             });
-           }}
-           title={t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}
-           className="flex items-center gap-1 text-[9px] font-bold text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 rounded-full border border-rose-500/20 transition-all cursor-pointer active:scale-95"
-         >
-           <Trash size={11} />
-           <span>{t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}</span>
-         </button>
-       )}
-     </div>
-   </div>
-
-   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-indigo-500/10">
-     <div>
-       <label className="text-[8px] font-black uppercase tracking-wider text-indigo-300 block mb-1">
-         {t('inventory.reimbursement_end_date_label', { defaultValue: 'Koniec okresu refundacji:' })}
-       </label>
-       <label className="relative w-full h-10 bg-white dark:bg-slate-900 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-indigo-500/30 transition-all">
-         <Calendar size={13} className="text-indigo-400 shrink-0" />
-         <span className={cn("font-bold text-xs truncate tabular-nums", settings.reimbursementEndDate ? "text-slate-800 dark:text-white" : "text-slate-400")}>
-           {settings.reimbursementEndDate
-             ? new Date(settings.reimbursementEndDate).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL')
-             : t('auto.wybierz_date', { defaultValue: 'Wybierz datę' })}
-         </span>
-         <input
-           type="date"
-           value={settings.reimbursementEndDate || ""}
-           onChange={async (e) => {
-             const val = e.target.value;
-             const newSettings = { ...settings, reimbursementEndDate: val };
-             setSettings(newSettings);
-             if (user) {
-               await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { reimbursementEndDate: val }, { merge: true });
-               queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
-             }
-           }}
-           onClick={(e) => {
-             try {
-               (e.currentTarget as HTMLInputElement).showPicker?.();
-             } catch {}
-           }}
-           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-         />
-       </label>
-     </div>
-
-     <div>
-       <label className="text-[8px] font-black uppercase tracking-wider text-indigo-300 block mb-1">
-         {t('inventory.reimbursement_notes_label', { defaultValue: 'Notatka / Nr zlecenia:' })}
-       </label>
-       <input
-         type="text"
-         placeholder={t('inventory.reimbursement_notes_ph', { defaultValue: 'np. Sensory CGM, Zlecenie do 12.2026' })}
-         value={settings.reimbursementNotes || ""}
-         onChange={async (e) => {
-           const val = e.target.value;
-           const newSettings = { ...settings, reimbursementNotes: val };
-           setSettings(newSettings);
-           if (user) {
-             await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { reimbursementNotes: val }, { merge: true });
-             queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
-           }
-         }}
-         className="w-full h-10 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-indigo-500/30 transition-all"
-       />
-     </div>
-   </div>
-
-   {/* Szybki wybór cyklu: 1 mies., 3 mies., 6 mies. & Dodaj do kalendarza */}
-   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-500/10">
-     <div className="flex items-center gap-1.5 flex-wrap">
-       <span className="text-[8px] font-black uppercase tracking-wider text-indigo-300">
-         {t('inventory.reimbursement_quick_add', { defaultValue: 'Cykl zlecenia:' })}
-       </span>
-       {[1, 3, 6].map((months) => (
-         <button
-           key={months}
-           type="button"
-           onClick={async () => {
-             Haptics.light();
-             const targetDate = new Date();
-             targetDate.setMonth(targetDate.getMonth() + months);
-             const dateStr = targetDate.toISOString().split('T')[0];
-             const newSettings = { 
-               ...settings, 
-               reimbursementEndDate: dateStr,
-               reimbursementTotalTranches: months,
-               reimbursementClaimedTranches: 1
-             };
-             setSettings(newSettings);
-             if (user) {
-               await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { 
-                 reimbursementEndDate: dateStr,
-                 reimbursementTotalTranches: months,
-                 reimbursementClaimedTranches: 1
-               }, { merge: true });
-               queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
-             }
-             toast.success(t('inventory.reimbursement_set_toast', { defaultValue: `Ustawiono zlecenie na +${months} mies. (do ${dateStr})`, months, date: dateStr }));
-           }}
-           className="text-[9px] font-black px-3 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-600 dark:text-indigo-300 transition-all cursor-pointer"
-         >
-           +{months} {months === 1 ? 'mies.' : 'mies.'}
-         </button>
-       ))}
-     </div>
-
-     {/* Przycisk eksportu do kalendarza systemowego */}
-     {settings.reimbursementEndDate && (
-       <button
-         type="button"
-         onClick={() => {
-           Haptics.light();
-           try {
-             const endDate = new Date(settings.reimbursementEndDate);
-             const startStr = endDate.toISOString().replace(/-|:|\.\d\d\d/g, "").slice(0, 8);
-             const title = encodeURIComponent(t('inventory.calendar_event_title', { defaultValue: 'Wizyta / Nowe Zlecenie NFZ (Koniec Refundacji)' }));
-             const details = encodeURIComponent(settings.reimbursementNotes 
-               ? `${settings.reimbursementNotes} • ${t('inventory.calendar_event_desc', { defaultValue: 'Koniec okresu ważności zlecenia refundacyjnego na wyroby medyczne.' })}`
-               : t('inventory.calendar_event_desc', { defaultValue: 'Koniec okresu ważności zlecenia refundacyjnego na wyroby medyczne. Zgłoś się do lekarza po nowe zlecenie.' }));
-             
-             const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startStr}/${startStr}&details=${details}`;
-             window.open(gcalUrl, '_blank');
-             toast.success(t('inventory.calendar_opened', { defaultValue: 'Otwarto Kalendarz!' }));
-           } catch (err) {
-             toast.error(t('auto.inv_cal_export_err', { defaultValue: 'Błąd eksportu do kalendarza' }));
-           }
-         }}
-         className="flex items-center gap-1.5 text-[9px] font-black px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/60 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-200 transition-all cursor-pointer"
-       >
-         <CalendarPlus size={11} className="text-indigo-400" />
-         {t('inventory.add_to_calendar', { defaultValue: 'Dodaj do Kalendarza' })}
-       </button>
-     )}
-   </div>
-
-   {/* Licznik pobranych transz w aptece */}
-   <div className="pt-2 border-t border-indigo-500/10 flex flex-wrap items-center justify-between gap-2">
-     <div>
-       <p className="text-[8px] font-black uppercase tracking-wider text-indigo-300">
-         {t('inventory.reimbursement_tranches_title', { defaultValue: 'Odebrane transze w aptece:' })}
-       </p>
-       <p className="text-[9px] text-slate-400 font-medium">
-         {t('inventory.reimbursement_tranches_desc', { 
-           defaultValue: 'Odebrano {{claimed}} z {{total}} miesięcy zlecenia',
-           claimed: settings.reimbursementClaimedTranches || 1,
-           total: settings.reimbursementTotalTranches || 3
-         })}
-       </p>
-     </div>
-
-     <div className="flex items-center gap-1.5">
-       {Array.from({ length: settings.reimbursementTotalTranches || 3 }).map((_, idx) => {
-         const trancheNum = idx + 1;
-         const isClaimed = trancheNum <= (settings.reimbursementClaimedTranches || 1);
-         return (
-           <button
-             key={trancheNum}
-             type="button"
-             onClick={async () => {
-               Haptics.light();
-               const newClaimed = isClaimed && trancheNum === (settings.reimbursementClaimedTranches || 1)
-                 ? trancheNum - 1
-                 : trancheNum;
-               const newSettings = { ...settings, reimbursementClaimedTranches: newClaimed };
-               setSettings(newSettings);
-               if (user) {
-                 await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { reimbursementClaimedTranches: newClaimed }, { merge: true });
-                 queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
-               }
-             }}
-             className={cn(
-               "w-8 h-8 rounded-full font-black text-[10px] flex items-center justify-center transition-all active:scale-95 cursor-pointer",
-               isClaimed
-                 ? "bg-indigo-500 text-white border-indigo-400 shadow-sm shadow-indigo-500/20"
-                 : "bg-white/5 text-slate-400 border-white/10 hover:border-indigo-500/40"
-             )}
-           >
-             {isClaimed ? <Check size={12} strokeWidth={3} /> : trancheNum}
-           </button>
-         );
-       })}
-     </div>
-   </div>
- </div>
-
  <div className="space-y-4">
  {/* Szybkie uzupełnianie stanu (domyślnie 10 lub własna liczba) łączące się z aktualnym stanem */}
  {(() => {
@@ -1676,6 +1421,261 @@ const saveInventoryItem = async () => {
  </AnimatePresence>
  </div>
  
+ {/* Globalne zlecenie na zaopatrzenie / refundacja NFZ */}
+ <div className="p-4 sm:p-5 rounded-[2rem] bg-indigo-500/10 border-0 shadow-xs space-y-3">
+   <div className="flex items-center justify-between">
+     <div className="flex items-center gap-2.5">
+       <div className="w-9 h-9 bg-indigo-500/20 text-indigo-400 rounded-full flex items-center justify-center shrink-0">
+         <FileText size={16} />
+       </div>
+       <div>
+         <h4 className="text-xs font-black dark:text-white uppercase tracking-wider">
+           {t('inventory.reimbursement_global_title', { defaultValue: 'Zlecenie na zaopatrzenie (Refundacja)' })}
+         </h4>
+         <p className="text-[10px] text-slate-400 font-medium">
+           {t('inventory.reimbursement_global_desc', { defaultValue: 'Wcześniejsze przypomnienie w pasku «W skrócie» o końcu okresu' })}
+         </p>
+       </div>
+     </div>
+     <div className="flex items-center gap-1.5 flex-wrap justify-end">
+       {settings.reimbursementEndDate && (() => {
+         const daysLeft = Math.ceil((new Date(settings.reimbursementEndDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+         return (
+           <span className={cn(
+             "text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border",
+             daysLeft <= 30
+               ? "bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse"
+               : "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
+           )}>
+             {daysLeft > 0 
+               ? (daysLeft === 1 
+                   ? (i18n.language?.startsWith('en') ? '1 day' : '1 dzień') 
+                   : `${daysLeft} dni`) 
+               : t('inventory.reimbursement_expired', { defaultValue: 'Wygasło' })}
+           </span>
+         );
+       })()}
+       {(settings.reimbursementEndDate || settings.reimbursementNotes) && (
+         <button
+           type="button"
+           onClick={() => {
+             Haptics.medium();
+             const confirmMsg = i18n.language?.startsWith('en') 
+               ? 'Are you sure you want to remove and clear this supply prescription?' 
+               : 'Czy na pewno chcesz usunąć i wyczyścić to zlecenie na zaopatrzenie?';
+             setConfirmDialog({
+               title: t('inventory.clear_reimbursement_title', { defaultValue: 'Usuń zlecenie' }),
+               description: confirmMsg,
+               onConfirm: async () => {
+                 const newSettings = { 
+                   ...settings, 
+                   reimbursementEndDate: "", 
+                   reimbursementNotes: "",
+                   reimbursementTotalTranches: null,
+                   reimbursementClaimedTranches: null
+                 };
+                 setSettings(newSettings);
+                 if (user) {
+                   await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), {
+                     reimbursementEndDate: null,
+                     reimbursementNotes: "",
+                     reimbursementTotalTranches: null,
+                     reimbursementClaimedTranches: null
+                   }, { merge: true });
+                   queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+                 }
+                 try {
+                   const todayStr = new Date().toISOString().split('T')[0];
+                   localStorage.removeItem(`reimbursement_pill_dismissed_${todayStr}`);
+                 } catch (e) {}
+                 toast.success(t('inventory.reimbursement_cleared', { defaultValue: 'Usunięto zlecenie refundacji' }));
+               }
+             });
+           }}
+           title={t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}
+           className="flex items-center gap-1 text-[9px] font-bold text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 rounded-full border border-rose-500/20 transition-all cursor-pointer active:scale-95"
+         >
+           <Trash size={11} />
+           <span>{t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}</span>
+         </button>
+       )}
+     </div>
+   </div>
+
+   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-indigo-500/10">
+     <div>
+       <label className="text-[8px] font-black uppercase tracking-wider text-indigo-300 block mb-1">
+         {t('inventory.reimbursement_end_date_label', { defaultValue: 'Koniec okresu refundacji:' })}
+       </label>
+       <label className="relative w-full h-10 bg-white dark:bg-slate-900 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-indigo-500/30 transition-all">
+         <Calendar size={13} className="text-indigo-400 shrink-0" />
+         <span className={cn("font-bold text-xs truncate tabular-nums", settings.reimbursementEndDate ? "text-slate-800 dark:text-white" : "text-slate-400")}>
+           {settings.reimbursementEndDate
+             ? new Date(settings.reimbursementEndDate).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL')
+             : t('auto.wybierz_date', { defaultValue: 'Wybierz datę' })}
+         </span>
+         <input
+           type="date"
+           value={settings.reimbursementEndDate || ""}
+           onChange={async (e) => {
+             const val = e.target.value;
+             const newSettings = { ...settings, reimbursementEndDate: val };
+             setSettings(newSettings);
+             if (user) {
+               await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { reimbursementEndDate: val }, { merge: true });
+               queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+             }
+           }}
+           onClick={(e) => {
+             try {
+               (e.currentTarget as HTMLInputElement).showPicker?.();
+             } catch {}
+           }}
+           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+         />
+       </label>
+     </div>
+
+     <div>
+       <label className="text-[8px] font-black uppercase tracking-wider text-indigo-300 block mb-1">
+         {t('inventory.reimbursement_notes_label', { defaultValue: 'Notatka / Nr zlecenia:' })}
+       </label>
+       <input
+         type="text"
+         placeholder={t('inventory.reimbursement_notes_ph', { defaultValue: 'np. Sensory CGM, Zlecenie do 12.2026' })}
+         value={settings.reimbursementNotes || ""}
+         onChange={async (e) => {
+           const val = e.target.value;
+           const newSettings = { ...settings, reimbursementNotes: val };
+           setSettings(newSettings);
+           if (user) {
+             await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { reimbursementNotes: val }, { merge: true });
+             queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+           }
+         }}
+         className="w-full h-10 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-indigo-500/30 transition-all"
+       />
+     </div>
+   </div>
+
+   {/* Szybki wybór cyklu: 1 mies., 3 mies., 6 mies. & Dodaj do kalendarza */}
+   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-500/10">
+     <div className="flex items-center gap-1.5 flex-wrap">
+       <span className="text-[8px] font-black uppercase tracking-wider text-indigo-300">
+         {t('inventory.reimbursement_quick_add', { defaultValue: 'Cykl zlecenia:' })}
+       </span>
+       {[1, 3, 6].map((months) => (
+         <button
+           key={months}
+           type="button"
+           onClick={async () => {
+             Haptics.light();
+             const targetDate = new Date();
+             targetDate.setMonth(targetDate.getMonth() + months);
+             const dateStr = targetDate.toISOString().split('T')[0];
+             const newSettings = { 
+               ...settings, 
+               reimbursementEndDate: dateStr,
+               reimbursementTotalTranches: months,
+               reimbursementClaimedTranches: 1
+             };
+             setSettings(newSettings);
+             if (user) {
+               await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { 
+                 reimbursementEndDate: dateStr,
+                 reimbursementTotalTranches: months,
+                 reimbursementClaimedTranches: 1
+               }, { merge: true });
+               queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+             }
+             toast.success(t('inventory.reimbursement_set_toast', { defaultValue: `Ustawiono zlecenie na +${months} mies. (do ${dateStr})`, months, date: dateStr }));
+           }}
+           className="text-[9px] font-black px-3 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-600 dark:text-indigo-300 transition-all cursor-pointer"
+         >
+           +{months} {months === 1 ? 'mies.' : 'mies.'}
+         </button>
+       ))}
+     </div>
+
+     {/* Przycisk eksportu do kalendarza systemowego */}
+     {settings.reimbursementEndDate && (
+       <button
+         type="button"
+         onClick={() => {
+           Haptics.light();
+           try {
+             const endDate = new Date(settings.reimbursementEndDate);
+             const startStr = endDate.toISOString().replace(/-|:|\.\d\d\d/g, "").slice(0, 8);
+             const title = encodeURIComponent(t('inventory.calendar_event_title', { defaultValue: 'Wizyta / Nowe Zlecenie NFZ (Koniec Refundacji)' }));
+             const details = encodeURIComponent(settings.reimbursementNotes 
+               ? `${settings.reimbursementNotes} • ${t('inventory.calendar_event_desc', { defaultValue: 'Koniec okresu ważności zlecenia refundacyjnego na wyroby medyczne.' })}`
+               : t('inventory.calendar_event_desc', { defaultValue: 'Koniec okresu ważności zlecenia refundacyjnego na wyroby medyczne. Zgłoś się do lekarza po nowe zlecenie.' }));
+             
+             const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startStr}/${startStr}&details=${details}`;
+             window.open(gcalUrl, '_blank');
+             toast.success(t('inventory.calendar_opened', { defaultValue: 'Otwarto Kalendarz!' }));
+           } catch (err) {
+             toast.error(t('auto.inv_cal_export_err', { defaultValue: 'Błąd eksportu do kalendarza' }));
+           }
+         }}
+         className="flex items-center gap-1.5 text-[9px] font-black px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/60 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-200 transition-all cursor-pointer"
+       >
+         <CalendarPlus size={11} className="text-indigo-400" />
+         {t('inventory.add_to_calendar', { defaultValue: 'Dodaj do Kalendarza' })}
+       </button>
+     )}
+   </div>
+
+   {/* Licznik pobranych transz w aptece */}
+   <div className="pt-2 border-t border-indigo-500/10 flex flex-wrap items-center justify-between gap-2">
+     <div>
+       <p className="text-[8px] font-black uppercase tracking-wider text-indigo-300">
+         {t('inventory.reimbursement_tranches_title', { defaultValue: 'Odebrane transze w aptece:' })}
+       </p>
+       <p className="text-[9px] text-slate-400 font-medium">
+         {t('inventory.reimbursement_tranches_desc', { 
+           defaultValue: 'Odebrano {{claimed}} z {{total}} miesięcy zlecenia',
+           claimed: settings.reimbursementClaimedTranches || 1,
+           total: settings.reimbursementTotalTranches || 3
+         })}
+       </p>
+     </div>
+
+     <div className="flex items-center gap-1.5">
+       {Array.from({ length: settings.reimbursementTotalTranches || 3 }).map((_, idx) => {
+         const trancheNum = idx + 1;
+         const isClaimed = trancheNum <= (settings.reimbursementClaimedTranches || 1);
+         return (
+           <button
+             key={trancheNum}
+             type="button"
+             onClick={async () => {
+               Haptics.light();
+               const newClaimed = isClaimed && trancheNum === (settings.reimbursementClaimedTranches || 1)
+                 ? trancheNum - 1
+                 : trancheNum;
+               const newSettings = { ...settings, reimbursementClaimedTranches: newClaimed };
+               setSettings(newSettings);
+               if (user) {
+                 await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { reimbursementClaimedTranches: newClaimed }, { merge: true });
+                 queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
+               }
+             }}
+             className={cn(
+               "w-8 h-8 rounded-full font-black text-[10px] flex items-center justify-center transition-all active:scale-95 cursor-pointer",
+               isClaimed
+                 ? "bg-indigo-500 text-white border-indigo-400 shadow-sm shadow-indigo-500/20"
+                 : "bg-white/5 text-slate-400 border-white/10 hover:border-indigo-500/40"
+             )}
+           >
+             {isClaimed ? <Check size={12} strokeWidth={3} /> : trancheNum}
+           </button>
+         );
+       })}
+     </div>
+   </div>
+ </div>
+
  {showBarcodeScanner && (
  <BarcodeScannerModal
  onClose={() => setShowBarcodeScanner(false)}

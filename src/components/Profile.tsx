@@ -522,7 +522,7 @@ export default function Profile({
  const [cleaning, setCleaning] = useState(false);
  const [cleaningResult, setCleaningResult] = useState<string | null>(null);
   const [tdiInputValue, setTdiInputValue] = useState<string>("");
-  const [apiSubTab, setApiSubTab] = useState<"cloud" | "local" | "server">("cloud");
+  const [apiSubTab, setApiSubTab] = useState<"cloud" | "local" | "server" | "pairing">("cloud");
   const [devicesSubTab, setDevicesSubTab] = useState<"changes" | "inventory">(() => {
     try {
       return sessionStorage.getItem("gliko_devices_subtab") === "inventory" ? "inventory" : "changes";
@@ -744,17 +744,10 @@ export default function Profile({
  },
  {
  id: "api",
- label: t('profile.tab_api', { defaultValue: 'Połączenia' }),
+ label: t('auto.polaczenia_i_parowanie', { defaultValue: 'Połączenia i Parowanie' }),
  sub: i18n.t('auto.nightscout_xdrip_health', { defaultValue: "Nightscout, xDrip & API" }),
  icon: <Globe size={24} />,
  color: "bg-sky-500",
- },
- {
- id: "pairing",
- label: i18n.t('auto.parowanie', { defaultValue: 'Parowanie' }),
- sub: i18n.t('auto.zarzadzaj_urzadzeniami', { defaultValue: i18n.t('auto.zarzadzaj_urzadzeniami', { defaultValue: "Zarządzaj urządzeniami" }) }),
- icon: <Share2 size={24} />,
- color: "bg-blue-500",
  },
  {
  id: "android",
@@ -843,9 +836,13 @@ export default function Profile({
    } else if (cat === 'history') {
      setStatsSubTab('history');
      setActiveCategory('stats');
+   } else if (cat === 'pairing') {
+     setApiSubTab('pairing');
+     setActiveCategory('api');
    } else {
      if (cat === 'tutorial') setTutorialInitialTab(undefined);
      if (cat === 'stats') setStatsSubTab('stats');
+     if (cat === 'api') setApiSubTab('cloud');
      setActiveCategory(cat);
    }
  };
@@ -859,6 +856,9 @@ export default function Profile({
    } else if (activeCategory === 'history') {
      setStatsSubTab('history');
      setActiveCategory('stats');
+   } else if (activeCategory === 'pairing') {
+     setApiSubTab('pairing');
+     setActiveCategory('api');
    }
  }, [activeCategory]);
 
@@ -1931,8 +1931,7 @@ export default function Profile({
  },
  { id: "food", label: i18n.t('auto.skróty', { defaultValue: i18n.t('auto.skroty', { defaultValue: "Skróty" }) }), icon: <Utensils size={14} />, color: "text-amber-500 bg-amber-500/10" },
  { id: "meds", label: i18n.t('auto.leki', { defaultValue: 'Leki' }), icon: <Pill size={14} />, color: "text-teal-500 bg-teal-500/10" },
- { id: "api", label: t('profile.tab_api', { defaultValue: 'Połączenia' }), icon: <Globe size={14} />, color: "text-sky-500 bg-sky-500/10" },
- { id: "pairing", label: i18n.t('auto.parowanie', { defaultValue: 'Parowanie' }), icon: <Share2 size={14} />, color: "text-blue-500 bg-blue-500/10" },
+ { id: "api", label: t('auto.polaczenia_i_parowanie', { defaultValue: 'Połączenia i Parowanie' }), icon: <Globe size={14} />, color: "text-sky-500 bg-sky-500/10" },
  {
  id: "android",
  label: i18n.t('auto.aplikacja', { defaultValue: 'Aplikacja' }),
@@ -2214,51 +2213,6 @@ export default function Profile({
  {t('auto.usuń_konto_i_dane', { defaultValue: i18n.t('auto.usun_konto_i_dane', { defaultValue: "Usuń Konto i Dane" }) })}
  </button>
  </div>
- </motion.div>
- )}
- {activeCategory === "pairing" && (
- <motion.div
- initial={{ opacity: 0, y: 20 }}
- animate={{ opacity: 1, y: 0 }}
- className="pb-20 space-y-4"
- >
- <DevicePairing 
- user={user}
- settings={settings}
- setSettings={setSettings}
- wsDevices={wsDevices}
- kickDevice={kickDevice}
- onImport={(s) => {
- setSettings((prev) => ({ ...prev, ...s }));
- setDoc(
- doc(
- db,
- "users",
- getEffectiveUid(user),
- "settings",
- "settings",
- ),
- { ...settings, ...s, updatedAt: serverTimestamp() },
- { merge: true },
- );
- }}
- onUpdateSettings={(partial) => {
- const newSettings = { ...settings, ...partial };
- setSettings(newSettings);
- setDoc(
- doc(
- db,
- "users",
- getEffectiveUid(user),
- "settings",
- "settings",
- ),
- { ...newSettings, updatedAt: serverTimestamp() },
- { merge: true },
- );
- }}
- />
- <RemoteAlertSender />
  </motion.div>
  )}
  {/* Shop Tab Content Padding */}
@@ -3887,7 +3841,7 @@ export default function Profile({
  >
  <SegmentedButton
    value={apiSubTab}
-   onChange={(val) => setApiSubTab(val as "cloud" | "local" | "server")}
+   onChange={(val) => setApiSubTab(val as "cloud" | "local" | "server" | "pairing")}
    options={[
      {
        value: "cloud",
@@ -3903,6 +3857,11 @@ export default function Profile({
        value: "server",
        label: t('auto.polaczenia_serwer', { defaultValue: 'Serwer i AI' }),
        icon: <Network size={14} />,
+     },
+     {
+       value: "pairing",
+       label: t('auto.parowanie', { defaultValue: 'Parowanie' }),
+       icon: <Share2 size={14} />,
      },
    ]}
  />
@@ -4464,6 +4423,54 @@ export default function Profile({
  </details>
  </div>
  </div>
+ </motion.div>
+ )}
+ {apiSubTab === "pairing" && (
+ <motion.div
+   key="api-pairing"
+   initial={{ opacity: 0, y: 8 }}
+   animate={{ opacity: 1, y: 0 }}
+   exit={{ opacity: 0, y: -8 }}
+   transition={{ duration: 0.16 }}
+   className="space-y-4"
+ >
+ <DevicePairing 
+ user={user}
+ settings={settings}
+ setSettings={setSettings}
+ wsDevices={wsDevices}
+ kickDevice={kickDevice}
+ onImport={(s) => {
+ setSettings((prev) => ({ ...prev, ...s }));
+ setDoc(
+ doc(
+ db,
+ "users",
+ getEffectiveUid(user),
+ "settings",
+ "settings",
+ ),
+ { ...settings, ...s, updatedAt: serverTimestamp() },
+ { merge: true },
+ );
+ }}
+ onUpdateSettings={(partial) => {
+ const newSettings = { ...settings, ...partial };
+ setSettings(newSettings);
+ setDoc(
+ doc(
+ db,
+ "users",
+ getEffectiveUid(user),
+ "settings",
+ "settings",
+ ),
+ { ...newSettings, updatedAt: serverTimestamp() },
+ { merge: true },
+ );
+ }}
+ />
+ <RemoteAlertSender />
  </motion.div>
  )}
  </AnimatePresence>

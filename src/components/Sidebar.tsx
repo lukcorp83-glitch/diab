@@ -17,7 +17,6 @@ import {
   Facebook,
   BarChart2,
   Dumbbell,
-  Share2,
   User,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -146,19 +145,11 @@ export default function Sidebar({
     },
     {
       id: 'api',
-      label: t('profile.tab_api', { defaultValue: 'Połączenia' }),
+      label: t('auto.polaczenia_i_parowanie', { defaultValue: 'Połączenia i Parowanie' }),
       tab: 'profile',
       action: 'api',
       icon: <Globe size={16} />,
       accentClass: 'bg-sky-500/12 text-sky-500',
-    },
-    {
-      id: 'pairing',
-      label: t('auto.parowanie', { defaultValue: 'Parowanie' }),
-      tab: 'profile',
-      action: 'pairing',
-      icon: <Share2 size={16} />,
-      accentClass: 'bg-blue-500/12 text-blue-500',
     },
     {
       id: 'android',
