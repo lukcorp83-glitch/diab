@@ -22,13 +22,14 @@ export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 const ENTRY_7024: VersionEntry = {
   version: "7.0.24",
   date: "2026-12-27",
-  title: "Nowe karty wymiany, zaokrąglona Apteczka i czystsza czerń OLED",
+  title: "Wielka aktualizacja GlikoControl 7.0 (wydanie główne)",
   changes: [
-    "Odświeżyliśmy wygląd kart wymiany sensora, wkłucia i zbiorniczka — z dużym licznikiem czasu i wygodnymi przyciskami",
-    "Apteczka i okna potwierdzeń zyskały miękkie, zaokrąglone przyciski bez zbędnych pasków postępu",
-    "Pola daty i edycji są teraz w pełni zaokrąglone na telefonie, również w stylu Material 3",
-    "Prawdziwa czerń OLED usuwa teraz niechcianą poświatę koloru tapety z kart na Pulpicie i w Talerzu",
-    "Uprościliśmy komunikaty o trendzie odczytów i poprawiliśmy zdublowaną nazwę GlikoSense Ultra"
+    "Nowy Pulpit i Strumień dnia z czytelniejszym wykresem, podglądem dnia i znacznie szybszym przełączaniem zakładek",
+    "GlikoSense Ultra — nowy lokalny silnik prognozowania działający od pierwszego uruchomienia i dopasowujący się do Twoich wzorców",
+    "Odświeżony Talerz z podziałem na posiłki gotowe i własne, wygodnym skanowaniem, podpowiedziami ostatnich produktów oraz porządkiem w historii",
+    "Nowe karty wymiany osprzętu z dużym licznikiem czasu, rotacją miejsc wkłucia i zaokrągloną Apteczką (również w stylu Material 3)",
+    "Prawdziwa czerń OLED bez poświaty koloru tapety na kartach, poprawiony tryb automatyczny i ciemny start bez białego błysku",
+    "Więcej informacji na zwiniętym pasku powiadomień, pełne tłumaczenia PL/EN oraz prostsze komunikaty o trendzie odczytów"
   ]
 };
 
