@@ -91,6 +91,52 @@ export class InfusionAnalysisService {
     const getCarbsVal = (l: any): number => Number(l.carbs || l.linkedMeal?.carbs || (l.type === 'meal' ? l.value : 0) || 0);
     const hasCarbs = (l: any): boolean => getCarbsVal(l) > 0 || l.type === 'meal';
 
+    // 2b. Wewnętrzny punkt odniesienia z ostatnich 30 dni historii (mediana czystych korekt sprzed bieżącego wkłucia).
+    // Dzięki temu wydajność wkłucia jest oceniana względem własnej historii użytkownika, nawet bez ręcznego ISF w profilu.
+    const histStart = latestSiteChange - 30 * 24 * 60 * 60 * 1000;
+    const histLogs = logs.filter(l => {
+      const ts = Number(l.timestamp);
+      return ts >= histStart && ts < latestSiteChange;
+    });
+    const histGlucoses = histLogs
+      .filter(l => (l.type === 'glucose' || (l.type as any) === 'cgm' || (l.type as any) === 'sgv') && getGlucoseVal(l) > 0)
+      .sort((a, b) => Number(a.timestamp) - Number(b.timestamp));
+    const histMeals = histLogs
+      .filter(l => hasCarbs(l))
+      .sort((a, b) => Number(a.timestamp) - Number(b.timestamp));
+    const histBoluses = histLogs
+      .filter(l => (l.type === 'bolus' || (l.type as any) === 'insulin') && getInsulinVal(l) > 0 && getCarbsVal(l) === 0);
+    const observedRatios: number[] = [];
+    for (const hb of histBoluses) {
+      const bTime = Number(hb.timestamp);
+      const bDose = getInsulinVal(hb);
+      if (bDose < 0.3) continue;
+      const hasNearbyMeal = histMeals.some(m => {
+        const mt = Number(m.timestamp);
+        return mt >= bTime - 30 * 60 * 1000 && mt <= bTime + 75 * 60 * 1000;
+      });
+      if (hasNearbyMeal) continue;
+      const gStart = histGlucoses.find(g => Math.abs(Number(g.timestamp) - bTime) <= 20 * 60 * 1000);
+      const gEnd = histGlucoses.find(g => Number(g.timestamp) >= bTime + 110 * 60 * 1000 && Number(g.timestamp) <= bTime + 185 * 60 * 1000);
+      if (!gStart || !gEnd) continue;
+      const drop = getGlucoseVal(gStart) - getGlucoseVal(gEnd);
+      if (drop <= 5) continue;
+      const durMin = (Number(gEnd.timestamp) - bTime) / 60000;
+      const frac = durMin < 140 ? 0.9 : 1.0;
+      const ratio = drop / (bDose * frac);
+      if (Number.isFinite(ratio) && ratio >= 15 && ratio <= 180) {
+        observedRatios.push(ratio);
+      }
+    }
+    let effectiveIsf = isf;
+    if (observedRatios.length >= 3) {
+      observedRatios.sort((a, b) => a - b);
+      const mid = Math.floor(observedRatios.length / 2);
+      effectiveIsf = observedRatios.length % 2 === 0
+        ? (observedRatios[mid - 1] + observedRatios[mid]) / 2
+        : observedRatios[mid];
+    }
+
     const currentSiteLogs = logs.filter(l => Number(l.timestamp) >= latestSiteChange && Number(l.timestamp) <= now);
     const currentSiteBoluses = currentSiteLogs
       .filter(l => (l.type === 'bolus' || (l.type as any) === 'insulin') && getInsulinVal(l) > 0)
@@ -173,7 +219,7 @@ export class InfusionAnalysisService {
         else if (durationMin < 110) timeFraction = 0.80;
         else if (durationMin < 140) timeFraction = 0.90;
 
-        const expectedDrop = bDose * isf * timeFraction;
+        const expectedDrop = bDose * effectiveIsf * timeFraction;
         const actualDrop = startG - evalG;
 
         if (expectedDrop > 10) {
@@ -211,7 +257,7 @@ export class InfusionAnalysisService {
           const evalG = getGlucoseVal(evalGlucose);
           const durationMin = (Number(evalGlucose.timestamp) - bTime) / 60000;
           const actualDrop = startG - evalG;
-          const expectedExcessDrop = correctionExcess * isf;
+          const expectedExcessDrop = correctionExcess * effectiveIsf;
 
           // Jeśli cukier po posiłku spadł lub wrócił w okolice normy, kaniula zadziałała
           if (expectedExcessDrop > 10 && actualDrop > 0) {
