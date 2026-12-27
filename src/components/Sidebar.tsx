@@ -87,7 +87,7 @@ export default function Sidebar({
     },
     {
       id: 'therapy',
-      label: t('auto.terapia', { defaultValue: 'Cele i przeliczniki' }),
+      label: t('auto.terapia', { defaultValue: 'Zakresy i DIA' }),
       tab: 'profile',
       action: 'therapy',
       icon: <Activity size={16} />,

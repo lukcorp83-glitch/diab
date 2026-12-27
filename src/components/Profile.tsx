@@ -698,7 +698,7 @@ export default function Profile({
  },
  {
  id: "therapy",
- label: i18n.t('auto.terapia', { defaultValue: 'Cele i przeliczniki' }),
+ label: i18n.t('auto.terapia', { defaultValue: 'Zakresy i DIA' }),
  sub: i18n.t('auto.cele_i_isf', { defaultValue: 'Cele & ISF' }),
  icon: <Activity size={24} />,
  color: "bg-emerald-500",
@@ -1905,7 +1905,7 @@ export default function Profile({
  { id: "account", label: i18n.t('auto.profil', { defaultValue: 'Profil' }), icon: <User size={14} />, color: "text-blue-500 bg-blue-500/10" },
  {
  id: "therapy",
- label: i18n.t('auto.terapia', { defaultValue: 'Cele i przeliczniki' }),
+ label: i18n.t('auto.terapia', { defaultValue: 'Zakresy i DIA' }),
  icon: <Activity size={14} />,
  color: "text-emerald-500 bg-emerald-500/10",
  },
