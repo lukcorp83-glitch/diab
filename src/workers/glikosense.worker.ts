@@ -1234,6 +1234,29 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
       ? 'indexeddb://glikosense-ultra-v2'
       : 'indexeddb://glikosense-lstm-v5-pro';
     const compileLr = isUltra ? 0.0003 : 0.005;
+    const loadPretrainedUltraModel = async (): Promise<tf.LayersModel | null> => {
+        try {
+            const rawOrigin = typeof self !== 'undefined' && self.location ? self.location.origin : '';
+            const baseOrigin = rawOrigin && rawOrigin !== 'null' ? rawOrigin : '';
+            const [jsonResp, binResp] = await Promise.race([
+                Promise.all([
+                    fetch(`${baseOrigin}/models/glikosense-ultra/model.json`),
+                    fetch(`${baseOrigin}/models/glikosense-ultra/group1-shard1of1.bin`),
+                ]),
+                new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Timeout loading pretrained ultra")), 8000))
+            ]);
+            if (!jsonResp.ok || !binResp.ok) throw new Error(`HTTP error loading ultra model: ${jsonResp.status}/${binResp.status}`);
+            const modelJson = await jsonResp.json();
+            const binBuffer = await binResp.arrayBuffer();
+            const weightsMap = tf.io.decodeWeights(binBuffer, modelJson.weightsManifest[0].weights);
+            const loaded = buildUltraModel(weightsMap);
+            Object.values(weightsMap).forEach((t) => { try { t.dispose(); } catch {} });
+            loaded.compile({ optimizer: tf.train.adam(0.0003), loss: tf.losses.huberLoss });
+            return loaded;
+        } catch {
+            return null;
+        }
+    };
     try {
         if (_cachedModel && _cachedModelType === activeTopology) {
             model = _cachedModel;
@@ -1251,31 +1274,15 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
     } catch(e) {
         let loadedPretrainedUltra = false;
         if (isUltra) {
-            try {
-                const rawOrigin = typeof self !== 'undefined' && self.location ? self.location.origin : '';
-                const baseOrigin = rawOrigin && rawOrigin !== 'null' ? rawOrigin : '';
-                const [jsonResp, binResp] = await Promise.race([
-                    Promise.all([
-                        fetch(`${baseOrigin}/models/glikosense-ultra/model.json`),
-                        fetch(`${baseOrigin}/models/glikosense-ultra/group1-shard1of1.bin`),
-                    ]),
-                    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Timeout loading pretrained ultra")), 8000))
-                ]);
-                if (!jsonResp.ok || !binResp.ok) throw new Error(`HTTP error loading ultra model: ${jsonResp.status}/${binResp.status}`);
-                const modelJson = await jsonResp.json();
-                const binBuffer = await binResp.arrayBuffer();
-                const weightsMap = tf.io.decodeWeights(binBuffer, modelJson.weightsManifest[0].weights);
-                model = buildUltraModel(weightsMap);
-                Object.values(weightsMap).forEach((t) => { try { t.dispose(); } catch {} });
-                model.compile({ optimizer: tf.train.adam(0.0003), loss: tf.losses.huberLoss });
+            const pretrained = await loadPretrainedUltraModel();
+            if (pretrained) {
+                model = pretrained;
                 _cachedModel = model;
                 _cachedModelType = activeTopology;
                 loadedPretrainedUltra = true;
                 // Zapisz bazowe wagi od razu do IndexedDB, aby wykres (quick) działał błyskawicznie, a douczanie ruszało w trybie full
                 try { await model.save(dbModelPath); } catch {}
                 isModelLoaded = true;
-            } catch (ultraLoadErr) {
-                loadedPretrainedUltra = false;
             }
         }
         if (!loadedPretrainedUltra) {
@@ -1374,6 +1381,14 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
             )
           : [];
         const combinedFitDataset = replayBuffer.length > 0 ? [...fitDataset, ...replayBuffer] : fitDataset;
+        const backupWeights = mode === 'full' && prevHoldoutMae !== null
+          ? model.getWeights().map((w) => w.clone())
+          : null;
+        const disposeBackupWeights = () => {
+          if (!backupWeights) return;
+          backupWeights.forEach((w) => { try { w.dispose(); } catch {} });
+        };
+        let usedErrorFallbackModel = false;
         const inputsTensor = tf.tensor3d(combinedFitDataset.map(d => d.inputs), [combinedFitDataset.length, sequenceLength, featureDim]);
         const outputTensor = tf.tensor2d(combinedFitDataset.map(d => d.output));
         try {
@@ -1384,8 +1399,13 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
         } catch (fitErr) {
             try {
                 if (isUltra) {
-                    model = buildUltraModel();
-                    model.compile({ optimizer: tf.train.adam(0.0005), loss: tf.losses.huberLoss });
+                    const pretrained = await loadPretrainedUltraModel();
+                    if (pretrained) {
+                        model = pretrained;
+                    } else {
+                        model = buildUltraModel();
+                        model.compile({ optimizer: tf.train.adam(0.0005), loss: tf.losses.huberLoss });
+                    }
                 } else {
                     model = tf.sequential();
                     (model as tf.Sequential).add(tf.layers.lstm({ units: 32, inputShape: [6, 20], returnSequences: false }));
@@ -1393,12 +1413,15 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
                     (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
                     model.compile({ optimizer: tf.train.adam(0.005), loss: tf.losses.huberLoss });
                 }
+                usedErrorFallbackModel = true;
                 const retryEpochs = mode === 'quick' ? 1 : (isUltra ? 1 : 3);
                 await model.fit(inputsTensor, outputTensor, { epochs: retryEpochs, shuffle: true, verbose: 0 });
                 actualEpochsTrained = retryEpochs;
                 _cachedModel = model;
                 _cachedModelType = activeTopology;
             } catch (retryErr) {
+                disposeBackupWeights();
+                inputsTensor.dispose(); outputTensor.dispose();
                 self.postMessage({ type: 'error', error: `Błąd treningu na realnych danych: ${retryErr}` });
                 return;
             }
@@ -1419,8 +1442,12 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
                 await saveReplayBuffer(REPLAY_KEY_ULTRA, nextReplay);
               }
             }
+          } else if (backupWeights && !usedErrorFallbackModel) {
+            // Przywróć poprzednie wagi również w pamięci RAM, aby bieżąca sesja nie używała odrzuconego modelu
+            try { model.setWeights(backupWeights); } catch {}
           }
         }
+        disposeBackupWeights();
     }
 
 
