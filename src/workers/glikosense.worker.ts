@@ -1388,63 +1388,60 @@ self.onmessage = async (e: MessageEvent<GlikoWorkerInput>) => {
           if (!backupWeights) return;
           backupWeights.forEach((w) => { try { w.dispose(); } catch {} });
         };
-        let usedErrorFallbackModel = false;
-        const inputsTensor = tf.tensor3d(combinedFitDataset.map(d => d.inputs), [combinedFitDataset.length, sequenceLength, featureDim]);
-        const outputTensor = tf.tensor2d(combinedFitDataset.map(d => d.output));
-        try {
-            const ultraEpochs = 1;
-            const trainEpochs = isUltra ? ultraEpochs : (mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8));
-            await model.fit(inputsTensor, outputTensor, { epochs: trainEpochs, batchSize: 32, shuffle: true, verbose: 0 });
-            actualEpochsTrained = trainEpochs;
-        } catch (fitErr) {
-            try {
-                if (isUltra) {
-                    const pretrained = await loadPretrainedUltraModel();
-                    if (pretrained) {
-                        model = pretrained;
-                    } else {
-                        model = buildUltraModel();
-                        model.compile({ optimizer: tf.train.adam(0.0005), loss: tf.losses.huberLoss });
-                    }
-                } else {
-                    model = tf.sequential();
-                    (model as tf.Sequential).add(tf.layers.lstm({ units: 32, inputShape: [6, 20], returnSequences: false }));
-                    (model as tf.Sequential).add(tf.layers.dense({ units: 24, activation: 'relu' })); 
-                    (model as tf.Sequential).add(tf.layers.dense({ units: 8, activation: 'linear' }));
-                    model.compile({ optimizer: tf.train.adam(0.005), loss: tf.losses.huberLoss });
-                }
-                usedErrorFallbackModel = true;
-                const retryEpochs = mode === 'quick' ? 1 : (isUltra ? 1 : 3);
-                await model.fit(inputsTensor, outputTensor, { epochs: retryEpochs, shuffle: true, verbose: 0 });
-                actualEpochsTrained = retryEpochs;
-                _cachedModel = model;
-                _cachedModelType = activeTopology;
-            } catch (retryErr) {
-                disposeBackupWeights();
-                inputsTensor.dispose(); outputTensor.dispose();
-                self.postMessage({ type: 'error', error: `Błąd treningu na realnych danych: ${retryErr}` });
-                return;
+        const sanitizeSample = (s: any): boolean => {
+          if (!Array.isArray(s?.inputs) || !Array.isArray(s?.output)) return false;
+          if (s.inputs.length !== sequenceLength || s.output.length !== 8) return false;
+          for (const row of s.inputs) {
+            if (!Array.isArray(row) || row.length !== featureDim) return false;
+            for (const v of row) {
+              if (typeof v !== 'number' || !Number.isFinite(v)) return false;
             }
-        }
-        inputsTensor.dispose(); outputTensor.dispose();
-        didTrain = true;
-        
-        self.postMessage({ type: 'storage_update', key: `glikosense_last_train_time_${engineMode}`, value: Date.now().toString() });
-        self.postMessage({ type: 'storage_update', key: 'glikosense_last_train_time', value: Date.now().toString() });
-        if (mode === 'full') {
-          const nextHoldoutMae = measureHoldoutMae();
-          const shouldSaveWeights = prevHoldoutMae === null || nextHoldoutMae === null || nextHoldoutMae <= prevHoldoutMae;
-          if (shouldSaveWeights) {
-            try { await model.save(dbModelPath); } catch(err) {}
-            if (isUltra && fitDataset.length > 0) {
-              const nextReplay = updateStratifiedReplayBuffer(replayBuffer, fitDataset);
-              if (nextReplay.length > 0) {
-                await saveReplayBuffer(REPLAY_KEY_ULTRA, nextReplay);
+          }
+          for (const v of s.output) {
+            if (typeof v !== 'number' || !Number.isFinite(v)) return false;
+          }
+          return true;
+        };
+        const cleanFitDataset = combinedFitDataset.filter(sanitizeSample);
+        if (cleanFitDataset.length > 0) {
+          const inputsTensor = tf.tensor3d(cleanFitDataset.map(d => d.inputs), [cleanFitDataset.length, sequenceLength, featureDim]);
+          const outputTensor = tf.tensor2d(cleanFitDataset.map(d => d.output));
+          let fitSucceeded = false;
+          try {
+              const ultraEpochs = 1;
+              const trainEpochs = isUltra ? ultraEpochs : (mode === 'quick' ? (isModelLoaded ? 1 : 2) : (isModelLoaded ? 3 : 8));
+              await model.fit(inputsTensor, outputTensor, { epochs: trainEpochs, batchSize: 32, shuffle: true, verbose: 0 });
+              actualEpochsTrained = trainEpochs;
+              fitSucceeded = true;
+          } catch (fitErr) {
+              // Nie resetuj wyuczonego modelu przy chwilowym błędzie (np. RAM/WebGL) — przywróć wagi i spróbuj w kolejnym cyklu
+              if (backupWeights) {
+                try { model.setWeights(backupWeights); } catch {}
+              }
+              fitSucceeded = false;
+          }
+          inputsTensor.dispose(); outputTensor.dispose();
+
+          if (fitSucceeded) {
+            didTrain = true;
+            self.postMessage({ type: 'storage_update', key: `glikosense_last_train_time_${engineMode}`, value: Date.now().toString() });
+            self.postMessage({ type: 'storage_update', key: 'glikosense_last_train_time', value: Date.now().toString() });
+            if (mode === 'full') {
+              const nextHoldoutMae = measureHoldoutMae();
+              const shouldSaveWeights = prevHoldoutMae === null || nextHoldoutMae === null || nextHoldoutMae <= prevHoldoutMae;
+              if (shouldSaveWeights) {
+                try { await model.save(dbModelPath); } catch(err) {}
+                if (isUltra && fitDataset.length > 0) {
+                  const nextReplay = updateStratifiedReplayBuffer(replayBuffer, fitDataset.filter(sanitizeSample));
+                  if (nextReplay.length > 0) {
+                    await saveReplayBuffer(REPLAY_KEY_ULTRA, nextReplay);
+                  }
+                }
+              } else if (backupWeights) {
+                // Przywróć poprzednie wagi również w pamięci RAM, aby bieżąca sesja nie używała odrzuconego modelu
+                try { model.setWeights(backupWeights); } catch {}
               }
             }
-          } else if (backupWeights && !usedErrorFallbackModel) {
-            // Przywróć poprzednie wagi również w pamięci RAM, aby bieżąca sesja nie używała odrzuconego modelu
-            try { model.setWeights(backupWeights); } catch {}
           }
         }
         disposeBackupWeights();
