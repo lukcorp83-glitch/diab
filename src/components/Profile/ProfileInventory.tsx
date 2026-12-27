@@ -180,7 +180,7 @@ const [medLoading, setMedLoading] = useState(false);
   const [newInventoryItem, setNewInventoryItem] =
     useState<InventoryItem | null>(null);
   const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
-  const [confirmDialog, setConfirmDialog] = useState<{ title: string; description: string; onConfirm: () => void | Promise<void> } | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{ title: string; description: string; variant?: 'danger' | 'primary'; onConfirm: () => void | Promise<void> } | null>(null);
 
   const handleBarcodeScan = async (scannedBarcodeRaw: string) => {
     setShowBarcodeScanner(false);
@@ -1171,6 +1171,19 @@ const saveInventoryItem = async () => {
  {/* Szybkie uzupełnianie stanu (domyślnie 10 lub własna liczba) łączące się z aktualnym stanem */}
  {(() => {
    const parsedQuickQty = Math.max(1, parseInt(quickAddQty, 10) || 10);
+   const askQuickAdd = (category: 'infusion_sets' | 'sensors' | 'reservoirs', defaultName: string) => {
+     Haptics.light();
+     setConfirmDialog({
+       title: i18n.language?.startsWith('en')
+         ? `Add +${parsedQuickQty} pcs?`
+         : `Dodać +${parsedQuickQty} szt.?`,
+       description: i18n.language?.startsWith('en')
+         ? `This will add ${parsedQuickQty} pcs to ${defaultName} in your supply cabinet.`
+         : `Do stanu „${defaultName}” w Apteczce zostanie dodane ${parsedQuickQty} szt.`,
+       variant: 'primary',
+       onConfirm: () => quickAddCategoryStock(category, parsedQuickQty, defaultName),
+     });
+   };
    return (
      <div className="flex flex-wrap items-center gap-2">
        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 pl-3 pr-1.5 py-1.5 rounded-full">
@@ -1191,7 +1204,7 @@ const saveInventoryItem = async () => {
        {(!settings.treatmentMode || settings.treatmentMode === 'pump') && (
          <button
            type="button"
-           onClick={() => quickAddCategoryStock('infusion_sets', parsedQuickQty, t('auto.inv_cat_sites', { defaultValue: 'Wkłucia' }))}
+           onClick={() => askQuickAdd('infusion_sets', t('auto.inv_cat_sites', { defaultValue: 'Wkłucia' }))}
            className="px-3.5 py-2.5 rounded-full bg-teal-500/12 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
          >
            <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_sites_gen', { defaultValue: 'Wkłuć' })}
@@ -1199,7 +1212,7 @@ const saveInventoryItem = async () => {
        )}
        <button
          type="button"
-         onClick={() => quickAddCategoryStock('sensors', parsedQuickQty, 'Sensory CGM')}
+         onClick={() => askQuickAdd('sensors', 'Sensory CGM')}
          className="px-3.5 py-2.5 rounded-full bg-sky-500/12 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
        >
          <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_sensors_gen', { defaultValue: 'Sensorów' })}
@@ -1207,7 +1220,7 @@ const saveInventoryItem = async () => {
        {(!settings.treatmentMode || settings.treatmentMode === 'pump') && (
          <button
            type="button"
-           onClick={() => quickAddCategoryStock('reservoirs', parsedQuickQty, 'Zbiorniczki')}
+           onClick={() => askQuickAdd('reservoirs', 'Zbiorniczki')}
            className="px-3.5 py-2.5 rounded-full bg-purple-500/12 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
          >
            <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_reservoirs_gen', { defaultValue: 'Zbiorniczków' })}
@@ -1680,7 +1693,7 @@ const saveInventoryItem = async () => {
    }}
    title={confirmDialog?.title || ''}
    description={confirmDialog?.description}
-   variant="danger"
+   variant={confirmDialog?.variant || 'danger'}
    confirmLabel={t('common.confirm', { defaultValue: 'Potwierdź' })}
    cancelLabel={t('common.cancel', { defaultValue: 'Anuluj' })}
  />
