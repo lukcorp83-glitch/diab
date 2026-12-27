@@ -302,9 +302,7 @@ export function AppLayout({
             ? "bg-transparent dark:bg-transparent"
             : (userSettings?.glassmorphismEnabled
                 ? "bg-transparent dark:bg-transparent"
-                : theme === "dark"
-                    ? "dark bg-[var(--app-bg-dark,#0f172a)]"
-                    : "bg-slate-50"),
+                : "bg-slate-50 dark:bg-[var(--app-bg-dark,#0f172a)]"),
         )}
       >
         <NotificationListenerSync user={user} />
