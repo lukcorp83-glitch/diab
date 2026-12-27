@@ -18,6 +18,7 @@ import { motion, Reorder, AnimatePresence } from "motion/react";
 import { useBackButton } from "../hooks/useBackButton";
 import {
  Settings,
+ MapPin,
  LogOut,
  Moon,
  Sun,
@@ -135,6 +136,7 @@ import ProfileNotifications from "./Profile/ProfileNotifications";
 import ProfileSystem from "./Profile/ProfileSystem";
 import TreatmentModeSelector from "./Profile/TreatmentModeSelector";
 import SiteRotationWidget from './SiteRotationWidget';
+import SiteRotationModal from './SiteRotationModal';
 import StatisticsView from "./StatisticsView";
 import HistoryView from "./HistoryView";
 import Diets from "./Diets";
@@ -303,6 +305,7 @@ export default function Profile({
  }
  });
  const [confirmReservoirModalOpen, setConfirmReservoirModalOpen] = useState(false);
+ const [isSiteRotationModalOpen, setIsSiteRotationModalOpen] = useState(false);
  const [isProcessingReplacement, setIsProcessingReplacement] = useState(false);
  const handleInfusionReplacement = async (alsoReplaceReservoir: boolean) => {
  setIsProcessingReplacement(true);
@@ -310,7 +313,7 @@ export default function Profile({
  try {
  const now = Date.now();
  const currentInv = settings.inventory || [];
- const setIndex = currentInv.findIndex(i => i.category === "infusion_sets" && i.quantity > 0);
+ const setIndex = currentInv.findIndex(i => (i.category === "infusion_sets" || (i.category as string) === "cannulas") && i.quantity > 0);
  let updatedInv = [...currentInv];
  if (setIndex !== -1) {
  updatedInv[setIndex] = { ...updatedInv[setIndex], quantity: Math.max(0, updatedInv[setIndex].quantity - 1) };
@@ -3360,26 +3363,41 @@ export default function Profile({
  )}
  >
  <label className="text-[8px] font-black uppercase text-slate-400 tracking-widest ml-1 mb-1.5 block">
- 
  {t('auto.miejsce_wkłucia', { defaultValue: i18n.t('auto.miejsce_wklucia', { defaultValue: "Miejsce wkłucia" }) })}
  </label>
- <select
- value={insertionSite}
- onChange={(e) => setSettings({...settings, infusionSetSite: e.target.value})}
- className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all cursor-pointer"
+ <button
+ type="button"
+ onClick={() => {
+ Haptics.light();
+ setIsSiteRotationModalOpen(true);
+ }}
+ className="w-full bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/70 dark:border-white/10 hover:border-accent-500/40 transition-all flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99]"
  >
- <option value="Lewy brzuch">{t('auto.lewy_brzuch', { defaultValue: 'Lewy brzuch' })}</option>
- <option value="Prawy brzuch">{t('auto.prawy_brzuch', { defaultValue: 'Prawy brzuch' })}</option>
- <option value="Lewy pośladek">{t('auto.lewy_pośladek', { defaultValue: 'Lewy pośladek' })}</option>
- <option value="Prawy pośladek">{t('auto.prawy_pośladek', { defaultValue: 'Prawy pośladek' })}</option>
- <option value="Lewy boczek / plecy">{t('auto.lewy_boczek_plecy', { defaultValue: 'Lewy boczek / plecy' })}</option>
- <option value="Prawy boczek / plecy">{t('auto.prawy_boczek_plecy', { defaultValue: 'Prawy boczek / plecy' })}</option>
- <option value="Lewe udo">{t('auto.lewe_udo', { defaultValue: 'Lewe udo' })}</option>
- <option value="Prawe udo">{t('auto.prawe_udo', { defaultValue: 'Prawe udo' })}</option>
- <option value="Lewe ramię">{t('auto.lewe_ramię', { defaultValue: 'Lewe ramię' })}</option>
- <option value="Prawe ramię">{t('auto.prawe_ramię', { defaultValue: 'Prawe ramię' })}</option>
- <option value="Inne">{t('auto.inne', { defaultValue: 'Inne' })}</option>
- </select>
+ <div className="flex items-center gap-2.5 min-w-0">
+ <div className="w-9 h-9 rounded-xl bg-accent-500/10 text-accent-600 dark:text-accent-400 flex items-center justify-center shrink-0">
+ <MapPin size={16} />
+ </div>
+ <div className="text-left min-w-0">
+ <span className="block text-xs font-black text-slate-800 dark:text-white truncate">
+ {insertionSite}
+ </span>
+ <span className="block text-[9px] font-bold text-slate-400 dark:text-slate-500">
+ {t('auto.prof_open_site_rotation', { defaultValue: 'Otwórz mapę rotacji i podpowiedź miejsca' })}
+ </span>
+ </div>
+ </div>
+ <span className="px-2.5 py-1 rounded-xl bg-accent-500/10 text-accent-600 dark:text-accent-400 text-[9px] font-black uppercase tracking-wider shrink-0">
+ {t('auto.zmien', { defaultValue: 'Zmień' })}
+ </span>
+ </button>
+ <SiteRotationModal
+ isOpen={isSiteRotationModalOpen}
+ onClose={() => setIsSiteRotationModalOpen(false)}
+ settings={settings}
+ setSettings={setSettings}
+ logs={logs}
+ user={user}
+ />
  </div>
  <div className="grid grid-cols-2 gap-3 mt-2">
  <button
@@ -3396,22 +3414,22 @@ export default function Profile({
  </button>
  {confirmReservoirModalOpen && (
  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in">
- <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-6 max-w-sm w-full shadow-2xl border-0 relative">
- <div className="w-16 h-16 bg-purple-100 dark:bg-purple-500/20 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
- <Cylinder size={32} />
+ <div className="bg-white/95 dark:bg-slate-900/95 rounded-[2rem] p-6 max-w-sm w-full shadow-2xl border border-slate-200/70 dark:border-white/10 relative">
+ <div className="w-16 h-16 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+ <Cylinder size={30} />
  </div>
  <h3 className="text-xl font-black text-center mb-2 dark:text-slate-100">
- {t('auto.wymiana_zbiorniczka_tytul', { defaultValue: 'Wymiana zbiorniczka' })}
+ {t('auto.wymiana_zbiorniczka_tytul', { defaultValue: 'Wymiana zbiorniczka i wkłucia' })}
  </h3>
  <p className="text-center text-slate-500 dark:text-slate-400 mb-6 text-sm font-medium">
  {t('auto.czy_wymieniasz_rowniez_zbiornicze', { defaultValue: 'Czy wymieniasz również zbiorniczek na insulinę?' })}
  </p>
  <div className="flex gap-3">
- <button onClick={() => handleInfusionReplacement(false)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-200 dark:hover:bg-600 transition-colors">
- {t('auto.nie', { defaultValue: 'Nie' })}
+ <button onClick={() => handleInfusionReplacement(false)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+ {t('auto.nie', { defaultValue: 'Tylko wkłucie' })}
  </button>
- <button onClick={() => handleInfusionReplacement(true)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-2xl bg-teal-600 text-white font-bold shadow-lg shadow-teal-600/30 hover:bg-teal-500 transition-colors">
- {t('auto.tak', { defaultValue: 'Tak' })}
+ <button onClick={() => handleInfusionReplacement(true)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-2xl bg-accent-600 text-white font-bold shadow-sm hover:bg-accent-500 transition-colors cursor-pointer">
+ {t('auto.tak', { defaultValue: 'Oba' })}
  </button>
  </div>
  </div>

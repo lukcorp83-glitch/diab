@@ -893,6 +893,7 @@
     "v2_show_ml": "Włącz prognozę GlikoSense na wykresie",
     "v2_chart_range": "{{hours}}h",
     "v2_chart_range_forecast": "{{hours}}h + prog.",
+    "prof_open_site_rotation": "Otwórz mapę rotacji i podpowiedź miejsca",
     "v2_open_full_chart": "Otwórz pełny wykres",
     "v2_timeline_scrub": "Przesuń po osi czasu",
     "v2_day_stream": "Strumień dnia",

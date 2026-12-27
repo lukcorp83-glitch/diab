@@ -87,7 +87,7 @@ export default function SiteRotationModal({
 
     // 1. Zaktualizuj stan magazynowy apteczki (zdejmij 1 wkłucie)
     let updatedInventory = [...(settings.inventory || [])];
-    const infusionSetIdx = updatedInventory.findIndex(i => i.category === 'infusion_sets' && i.quantity > 0);
+    const infusionSetIdx = updatedInventory.findIndex(i => (i.category === 'infusion_sets' || (i.category as string) === 'cannulas') && i.quantity > 0);
     if (infusionSetIdx !== -1) {
       updatedInventory[infusionSetIdx] = {
         ...updatedInventory[infusionSetIdx],

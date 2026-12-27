@@ -1339,7 +1339,7 @@ export default function App() {
           localStorage.setItem('infusionSite', selectedSite);
         }
 
-        const setIdx = updatedInv.findIndex(i => i.category === 'infusion_sets' && i.quantity > 0);
+        const setIdx = updatedInv.findIndex(i => (i.category === 'infusion_sets' || i.category === 'cannulas') && i.quantity > 0);
         if (setIdx !== -1) {
           updatedInv[setIdx] = { ...updatedInv[setIdx], quantity: Math.max(0, updatedInv[setIdx].quantity - 1) };
         }
@@ -1362,6 +1362,9 @@ export default function App() {
              notes: 'Wymiana zbiorniczka'
            }, currentSettings.nsUrl, currentSettings.nsSecret).catch(console.warn);
         }
+        // Po potwierdzeniu samego zbiorniczka przenosimy użytkownika do sekcji Osprzęt (wkłucie + mapa rotacji + apteczka)
+        useAppStore.getState().setProfileCategory('devices');
+        useAppStore.getState().setActiveTab('profile');
       }
 
       updates.inventory = updatedInv;
