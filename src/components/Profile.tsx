@@ -2718,7 +2718,7 @@ export default function Profile({
               saveSettings();
             }}
             disabled={settingsLoading || therapyLocked}
-            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-emerald-600/20 active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-sm active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {settingsLoading ? (
               <Loader2 className="animate-spin" size={16} />
@@ -3743,7 +3743,7 @@ export default function Profile({
  className="space-y-4 pb-20"
  >
  {/* Nowość: Auto GI Toggle */}
- <div className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-500/20 dark:to-orange-500/20 rounded-[2.5rem] p-6 border-0 shadow-xl backdrop-blur-sm">
+ <div className="bg-white/95 dark:bg-slate-900/85 rounded-[2.5rem] p-6 border border-slate-200/70 dark:border-white/10 shadow-sm">
  <div className="flex items-center justify-between gap-4">
  <div className="flex items-center gap-3">
  <div className="p-3 bg-amber-500 text-white rounded-2xl shadow-lg shadow-amber-500/20">
@@ -4032,7 +4032,7 @@ export default function Profile({
               }
               await deleteShortcut(id);
             }}
-            className="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-black text-[11px] uppercase tracking-wider shadow-lg shadow-rose-500/25 transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Trash2 size={15} />
             <span>{t('auto.prof_delete', { defaultValue: "Usuń" })}</span>

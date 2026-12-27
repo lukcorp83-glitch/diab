@@ -124,7 +124,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
           role="button"
           tabIndex={0}
           onClick={() => setShowEmergencyGuide(true)}
-          className="bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-rose-500/15 rounded-3xl p-3.5 sm:p-4 border-0 flex items-center justify-between gap-3 shadow-[0_6px_18px_-6px_rgba(245,158,11,0.2)] hover:shadow-md active:scale-[0.99] transition-all cursor-pointer group"
+          className="bg-amber-500/10 dark:bg-amber-500/15 rounded-3xl p-3.5 sm:p-4 border border-amber-500/20 flex items-center justify-between gap-3 shadow-xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer group"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">

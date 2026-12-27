@@ -1001,7 +1001,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  className={cn(
  "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-4 mt-4 transition-all relative overflow-hidden",
  settings.betaProgram
- ? "bg-gradient-to-br from-pink-500/10 via-rose-500/5 to-amber-500/10 border-pink-500/40 dark:border-pink-500/30 shadow-lg shadow-pink-500/5"
+ ? "bg-accent-500/10 dark:bg-accent-500/15 border-accent-500/30 shadow-sm"
  : settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700"
@@ -1011,7 +1011,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  <div className="flex items-start gap-3.5">
  <div className={cn(
  "p-3 rounded-2xl shrink-0 mt-0.5 transition-colors",
- settings.betaProgram ? "bg-pink-500 text-white shadow-md shadow-pink-500/30" : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300"
+ settings.betaProgram ? "bg-accent-600 text-white shadow-sm" : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300"
  )}>
  <FlaskConical size={22} />
  </div>

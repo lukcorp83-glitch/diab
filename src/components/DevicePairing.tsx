@@ -299,8 +299,8 @@ export default function DevicePairing({
  return (
  <div className="flex flex-col gap-4 animate-fade-in p-4 pb-24">
  <div className="flex items-center gap-3 px-2 mb-2">
- <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 flex items-center justify-center">
- <Network className="text-indigo-500" size={20} />
+ <div className="w-10 h-10 rounded-2xl bg-accent-500/10 flex items-center justify-center">
+ <Network className="text-accent-500" size={20} />
  </div>
  <div>
  <h2 className="text-xl font-black dark:text-white tracking-tight">{t('auto.zarządzanie_urządzeniami', { defaultValue: i18n.t('auto.zarzadzanie_urzadzeniami', { defaultValue: "Zarządzanie Urządzeniami" }) })}</h2>
@@ -319,7 +319,7 @@ export default function DevicePairing({
  </div>
  <div className="flex items-center gap-2">
  {wsDevices.length > 0 && (
- <span className="text-[10px] bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold px-2 py-1 rounded-full flex items-center gap-1">
+ <span className="text-[10px] bg-accent-500/10 text-accent-600 dark:text-accent-400 font-bold px-2 py-1 rounded-full flex items-center gap-1">
  👥 {wsDevices.length} {t('auto.aktywnych', { defaultValue: 'aktywnych' })}
  </span>
  )}
@@ -376,20 +376,20 @@ export default function DevicePairing({
   </div>
 
   {/* Przewodnik / Instrukcja Parowania */}
-  <div className="bg-sky-500/10 dark:bg-sky-500/15 border-0 rounded-2xl p-3 mb-4 flex flex-col gap-2">
+  <div className="bg-accent-500/10 dark:bg-accent-500/15 border-0 rounded-2xl p-3 mb-4 flex flex-col gap-2">
     <button
       onClick={() => setShowGuide(!showGuide)}
       className="flex items-center justify-between text-left w-full cursor-pointer"
     >
       <div className="flex items-center gap-2">
-        <div className="p-1.5 bg-sky-500/20 text-sky-600 dark:text-sky-400 rounded-xl">
+        <div className="p-1.5 bg-accent-500/20 text-accent-600 dark:text-accent-400 rounded-xl">
           <HelpCircle size={15} />
         </div>
         <span className="text-xs font-black text-slate-800 dark:text-slate-200">
           {t('auto.jak_skonfigurowac_parowanie', { defaultValue: 'Jak połączyć urządzenia? (Krótki Przewodnik)' })}
         </span>
       </div>
-      {showGuide ? <ChevronUp size={16} className="text-sky-500" /> : <ChevronDown size={16} className="text-sky-500" />}
+      {showGuide ? <ChevronUp size={16} className="text-accent-500" /> : <ChevronDown size={16} className="text-accent-500" />}
     </button>
 
     <AnimatePresence>
@@ -451,7 +451,7 @@ export default function DevicePairing({
  <div className="flex gap-2">
  <button
  onClick={() => setShowExport(true)}
- className="flex-1 bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold py-3 rounded-2xl transition-all shadow-md flex items-center justify-center gap-2"
+ className="flex-1 bg-accent-600 hover:bg-accent-500 text-white font-bold py-3 rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2"
  >
  <Share2 size={16} /> {t('auto.udostępnij_qr', { defaultValue: i18n.t('auto.udostepnij_qr', { defaultValue: "Udostępnij QR" }) })}
  </button>
@@ -478,7 +478,7 @@ export default function DevicePairing({
  {d.deviceName}
  {d.deviceId === localDeviceId && <span className="text-[10px] text-slate-400 font-normal">{t('auto.ty', { defaultValue: '(Ty)' })}</span>}
  {d.isAdmin && <span className="text-[9px] bg-rose-500/20 text-rose-500 px-1.5 py-0.5 rounded-md uppercase">{t('auto.admin', { defaultValue: 'Admin' })}</span>}
- {d.role === 'master' && <span className="text-[9px] bg-sky-500/20 text-sky-500 px-1.5 py-0.5 rounded-md uppercase">{t('auto.master', { defaultValue: 'Master' })}</span>}
+ {d.role === 'master' && <span className="text-[9px] bg-accent-500/15 text-accent-600 dark:text-accent-400 px-1.5 py-0.5 rounded-md uppercase">{t('auto.master', { defaultValue: 'Master' })}</span>}
  </span>
  <span className="text-[9px] text-slate-400 font-medium">{t('auto.id', { defaultValue: 'ID:' })} {d.deviceId.split('-').pop()}</span>
  </div>
@@ -528,7 +528,7 @@ export default function DevicePairing({
  <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800/50">
  <label className="flex items-center justify-between cursor-pointer group">
  <div className="flex items-center gap-3">
- <div className="p-2 bg-indigo-500/10 text-indigo-500 rounded-2xl group-hover:bg-indigo-500/20 transition-colors">
+ <div className="p-2 bg-accent-500/10 text-accent-500 rounded-2xl group-hover:bg-accent-500/20 transition-colors">
  <LinkIcon size={16} />
  </div>
  <div className="text-left">
@@ -634,7 +634,7 @@ export default function DevicePairing({
               setIsSettingPin(true);
             }
           }}
-          className="px-3 py-1.5 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/50 rounded-xl text-[10px] font-bold active:scale-95"
+          className="px-3 py-1.5 bg-accent-50 dark:bg-accent-500/10 text-accent-600 dark:text-accent-400 border border-accent-200/70 dark:border-accent-500/20 rounded-xl text-[10px] font-bold active:scale-95"
         >
           {settings.parentalPin ? t('auto.zmien_pin', { defaultValue: 'Zmień PIN' }) : t('auto.ustaw_pin', { defaultValue: 'Ustaw PIN' })}
         </button>
