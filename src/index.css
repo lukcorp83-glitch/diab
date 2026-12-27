@@ -605,16 +605,20 @@ body {
   background-color: #18181b !important;
 }
 
-/* M3 Input Fields (Outlined Variant) */
+/* M3 Expressive Input Fields (Soft Pill Variant, aligned with 2.1) */
 :root[data-material3="true"]:not(.dark) input[type="text"],
 :root[data-material3="true"]:not(.dark) input[type="number"],
 :root[data-material3="true"]:not(.dark) input[type="password"],
 :root[data-material3="true"]:not(.dark) input[type="datetime-local"],
-:root[data-material3="true"]:not(.dark) select,
+:root[data-material3="true"]:not(.dark) select {
+  border-radius: 9999px !important;
+  border: 1px solid var(--app-accent-200) !important;
+  box-shadow: none !important;
+}
+
 :root[data-material3="true"]:not(.dark) textarea {
-  border-radius: 0.25rem !important;
-  border: 1px solid var(--app-accent-300) !important;
-  background-color: transparent !important;
+  border-radius: 1.5rem !important;
+  border: 1px solid var(--app-accent-200) !important;
   box-shadow: none !important;
 }
 
@@ -622,11 +626,15 @@ body {
 :root[data-material3="true"].dark input[type="number"],
 :root[data-material3="true"].dark input[type="password"],
 :root[data-material3="true"].dark input[type="datetime-local"],
-:root[data-material3="true"].dark select,
+:root[data-material3="true"].dark select {
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+
 :root[data-material3="true"].dark textarea {
-  border-radius: 0.25rem !important;
-  border: 1px solid var(--app-accent-800) !important;
-  background-color: transparent !important;
+  border-radius: 1.5rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: none !important;
 }
 
@@ -637,19 +645,19 @@ body {
   outline-offset: -1px;
 }
 
-/* M3 Standard Container Radii (Reduce extreme rounded corners to 1.5rem / 24px) */
+/* M3 Expressive Container Radii */
 :root[data-material3="true"] .rounded-\[2\.5rem\],
 :root[data-material3="true"] .rounded-\[2\.6rem\],
 :root[data-material3="true"] .rounded-\[3rem\] {
-  border-radius: 1.5rem !important;
+  border-radius: 2rem !important;
 }
 
 :root[data-material3="true"] .rounded-\[2rem\] {
-  border-radius: 1rem !important;
+  border-radius: 1.75rem !important;
 }
 
 :root[data-material3="true"] .rounded-2xl {
-  border-radius: 1rem !important;
+  border-radius: 1.25rem !important;
 }
 
 /* M3 Pill Buttons - dotyczy wyłącznie małych przycisków akcji, wykluczając duże kafelki widżetowe i karty */
