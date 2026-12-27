@@ -677,31 +677,17 @@ export default function Profile({
  const ALL_CATEGORIES = [
  {
  id: "tutorial",
- label: i18n.t('auto.samouczek', { defaultValue: 'Samouczek' }),
- sub: i18n.t('auto.faq_pomoc', { defaultValue: "FAQ & Pomoc" }),
+ label: i18n.t('auto.baza_wiedzy', { defaultValue: 'Baza Wiedzy' }),
+ sub: i18n.t('sim_demo.tab_knowledge_sub', { defaultValue: "Samouczek, FAQ, Symulator" }),
  icon: <HelpCircle size={24} />,
  color: "bg-indigo-500",
  },
  {
- id: "simulator",
- label: i18n.t('auto.symulator', { defaultValue: 'Symulator' }),
- sub: i18n.t('auto.bolusa', { defaultValue: 'Bolusa' }),
- icon: <Calculator size={24} />,
- color: "bg-orange-500",
- },
- {
  id: "account",
- label: i18n.t('auto.profil', { defaultValue: 'Profil' }),
- sub: i18n.t('auto.zarzadzanie_kontem', { defaultValue: i18n.t('auto.zarzadzanie_kontem', { defaultValue: "Zarządzanie kontem" }) }),
+ label: i18n.t('sim_demo.tab_profile_ranges', { defaultValue: 'Profil i Zakresy' }),
+ sub: i18n.t('sim_demo.tab_profile_ranges_sub', { defaultValue: "Konto, TIR i DIA" }),
  icon: <User size={24} />,
  color: "bg-blue-500",
- },
- {
- id: "therapy",
- label: i18n.t('auto.terapia', { defaultValue: 'Zakresy i DIA' }),
- sub: i18n.t('auto.cele_i_isf', { defaultValue: 'Cele & ISF' }),
- icon: <Activity size={24} />,
- color: "bg-emerald-500",
  },
  {
  id: "training",
@@ -853,9 +839,31 @@ export default function Profile({
  });
  }
  };
+ const [tutorialInitialTab, setTutorialInitialTab] = useState<'faq' | 'compendium' | 'tutorial' | 'simulator' | undefined>(undefined);
+ const openProfileCat = (cat: string) => {
+   if (cat === 'therapy') {
+     setActiveCategory('account');
+   } else if (cat === 'simulator') {
+     setTutorialInitialTab('simulator');
+     setActiveCategory('tutorial');
+   } else {
+     if (cat === 'tutorial') setTutorialInitialTab(undefined);
+     setActiveCategory(cat);
+   }
+ };
+
+ useEffect(() => {
+   if (activeCategory === 'therapy') {
+     setActiveCategory('account');
+   } else if (activeCategory === 'simulator') {
+     setTutorialInitialTab('simulator');
+     setActiveCategory('tutorial');
+   }
+ }, [activeCategory]);
+
   useEffect(() => {
     if (initialAction) {
-      setActiveCategory(initialAction);
+      openProfileCat(initialAction);
       setTimeout(() => {
         onClearInitialAction && onClearInitialAction();
       }, 100);
@@ -865,7 +873,7 @@ export default function Profile({
   useEffect(() => {
     const handleOpenCat = (e: any) => {
       if (e.detail) {
-        setActiveCategory(e.detail);
+        openProfileCat(e.detail);
       }
     };
     window.addEventListener('openProfileCategory', handleOpenCat);
@@ -1892,23 +1900,11 @@ export default function Profile({
  {[
  {
  id: "tutorial",
- label: i18n.t('auto.samouczek', { defaultValue: 'Samouczek' }),
+ label: i18n.t('auto.baza_wiedzy', { defaultValue: 'Baza Wiedzy' }),
  icon: <HelpCircle size={14} />,
  color: "text-indigo-500 bg-indigo-500/10",
  },
- {
- id: "simulator",
- label: i18n.t('auto.symulator', { defaultValue: 'Symulator' }),
- icon: <Calculator size={14} />,
- color: "text-orange-500 bg-orange-500/10",
- },
- { id: "account", label: i18n.t('auto.profil', { defaultValue: 'Profil' }), icon: <User size={14} />, color: "text-blue-500 bg-blue-500/10" },
- {
- id: "therapy",
- label: i18n.t('auto.terapia', { defaultValue: 'Zakresy i DIA' }),
- icon: <Activity size={14} />,
- color: "text-emerald-500 bg-emerald-500/10",
- },
+ { id: "account", label: i18n.t('sim_demo.tab_profile_ranges', { defaultValue: 'Profil i Zakresy' }), icon: <User size={14} />, color: "text-blue-500 bg-blue-500/10" },
  {
  id: "training",
  label: i18n.t('auto.trening', { defaultValue: 'Trening' }),
@@ -2062,7 +2058,7 @@ export default function Profile({
  Haptics.medium();
  handleLogout();
  }}
- className="group relative bg-white dark:bg-slate-800 text-rose-500 font-black text-[8px] px-5 py-2.5 rounded-lg uppercase tracking-[0.2em] shadow-md hover:bg-rose-500 hover:text-white transition-all active:scale-95 border border-rose-500/20 overflow-hidden"
+ className="group relative bg-white dark:bg-slate-800 text-rose-500 font-black text-[8px] px-5 py-2.5 rounded-full uppercase tracking-[0.2em] shadow-md hover:bg-rose-500 hover:text-white transition-all active:scale-95 border border-rose-500/20 overflow-hidden cursor-pointer"
  >
  <span className="relative z-10 flex items-center gap-1">
  <LogOut size={10} /> {t('auto.wyloguj', { defaultValue: 'Wyloguj' })}
@@ -2070,6 +2066,128 @@ export default function Profile({
  </button>
  </div>
  </div>
+ </div>
+
+ <TreatmentModeSelector user={user} settings={settings} setSettings={setSettings} />
+
+ {/* Zakresy Docelowe & Czas Insuliny (DIA) — zintegrowane z Profilem */}
+ <div
+   className={cn(
+     "rounded-[2.25rem] p-5 sm:p-6 border shadow-xl space-y-5",
+     settings.glassmorphismEnabled
+       ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
+       : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+   )}
+ >
+   <div className="flex items-center gap-3">
+     <div className="w-11 h-11 rounded-full bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+       <Activity size={20} />
+     </div>
+     <div className="text-left">
+       <h3 className="text-base font-black dark:text-white leading-tight">
+         {t('auto.zakresy_docelowe', { defaultValue: 'Zakresy Docelowe & DIA' })}
+       </h3>
+       <p className="text-[10px] font-bold text-slate-400">
+         {t('auto.cele_i_przeliczniki_opis', { defaultValue: 'Parametry wykresu, podsumowań i obserwacji trendów' })}
+       </p>
+     </div>
+   </div>
+
+   <div className="space-y-3">
+     <div className="p-4 bg-slate-100/85 dark:bg-slate-800/70 rounded-[1.75rem] space-y-3">
+       <div className="flex items-center justify-between">
+         <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">
+           {t('auto.zakres_docelowy_tir', { defaultValue: 'Zakres Cukru w Normie (TIR)' })}
+         </span>
+         <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 tabular-nums">
+           {settings.targetMin || 70} – {settings.targetMax || 140} mg/dL
+         </span>
+       </div>
+
+       <div className="flex items-center gap-3">
+         <div className="flex-1 text-center">
+           <span className="text-[8px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Min</span>
+           <input
+             type="number"
+             disabled={therapyLocked}
+             min={50}
+             max={200}
+             value={settings.targetMin || 70}
+             onChange={(e) => setSettings({ ...settings, targetMin: parseFloat(e.target.value) || 70 })}
+             className="w-full h-11 bg-white dark:bg-slate-900 rounded-full text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/30 tabular-nums"
+           />
+         </div>
+         <div className="text-slate-300 dark:text-slate-600 font-bold pt-4">→</div>
+         <div className="flex-1 text-center">
+           <span className="text-[8px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Max</span>
+           <input
+             type="number"
+             disabled={therapyLocked}
+             min={100}
+             max={300}
+             value={settings.targetMax || 140}
+             onChange={(e) => setSettings({ ...settings, targetMax: parseFloat(e.target.value) || 140 })}
+             className="w-full h-11 bg-white dark:bg-slate-900 rounded-full text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/30 tabular-nums"
+           />
+         </div>
+       </div>
+     </div>
+
+     <div className="p-4 bg-slate-100/85 dark:bg-slate-800/70 rounded-[1.75rem] flex items-center justify-between gap-3">
+       <div className="text-left">
+         <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
+           {t('auto.czas_insuliny_dia', { defaultValue: 'Czas Insuliny (DIA)' })}
+         </span>
+         <span className="text-[9px] font-bold text-slate-400">
+           {t('auto.prof_iob_curve_len', { defaultValue: 'Długość krzywej IOB na wykresie' })}
+         </span>
+       </div>
+
+       <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/80 dark:bg-slate-900/90 shrink-0">
+         <button
+           type="button"
+           onClick={() => setSettings({ ...settings, dia: Math.max(2, (settings.dia || 4) - 0.5) })}
+           disabled={therapyLocked}
+           className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-sm active:scale-90 transition-transform flex items-center justify-center disabled:opacity-50 cursor-pointer"
+         >
+           −
+         </button>
+         <span className="text-sm font-black dark:text-white px-2 tabular-nums">
+           {settings.dia || 4}h
+         </span>
+         <button
+           type="button"
+           onClick={() => setSettings({ ...settings, dia: Math.min(8, (settings.dia || 4) + 0.5) })}
+           disabled={therapyLocked}
+           className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-sm active:scale-90 transition-transform flex items-center justify-center disabled:opacity-50 cursor-pointer"
+         >
+           +
+         </button>
+       </div>
+     </div>
+   </div>
+
+   {therapyLocked && (
+     <div className="bg-rose-500/10 text-rose-500 dark:text-rose-400 p-4 rounded-2xl flex items-center gap-3 text-xs font-bold ring-1 ring-rose-500/20">
+       <LucideLock size={20} /> {t('auto.urządzenie_główne_zablokowało_możli', { defaultValue: "Urządzenie główne zablokowało możliwość edycji tych ustawień." })}
+     </div>
+   )}
+
+   <button
+     onClick={() => {
+       Haptics.medium();
+       saveSettings();
+     }}
+     disabled={settingsLoading || therapyLocked}
+     className="w-full h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full font-black text-xs uppercase tracking-wider shadow-md shadow-accent-600/20 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+   >
+     {settingsLoading ? (
+       <Loader2 className="animate-spin" size={16} />
+     ) : (
+       <CheckCircle2 size={16} />
+     )}
+     {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz ustawienia' })}
+   </button>
  </div>
  <div className="bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2.5rem] p-6 space-y-4">
  <div className="flex items-center gap-3">
@@ -2090,7 +2208,7 @@ export default function Profile({
  <button
  onClick={() => setNukeConfirmStep(1)}
  disabled={nukeLoading}
- className="w-full bg-rose-600 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2"
+ className="w-full bg-rose-600 text-white py-4 rounded-full font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2 cursor-pointer"
  >
  {nukeLoading ? (
  <Loader2 className="animate-spin" size={14} />
@@ -2498,137 +2616,6 @@ export default function Profile({
  ))}
  </div>
  </div>
- </motion.div>
- )}
- {activeCategory === "therapy" && (
- <motion.div
- initial={{ opacity: 0, y: 20 }}
- animate={{ opacity: 1, y: 0 }}
- className="space-y-4 pb-20"
- >
-        <TreatmentModeSelector user={user} settings={settings} setSettings={setSettings} />
-
-        {/* Zakresy Docelowe & Czas Insuliny (DIA) — czysty, prosty układ 2.1 (MDR-safe) */}
-        <div
-          className={cn(
-            "rounded-[2.25rem] p-5 sm:p-6 border shadow-xl space-y-5",
-            settings.glassmorphismEnabled
-              ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
-              : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
-          )}
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Activity size={20} />
-            </div>
-            <div className="text-left">
-              <h3 className="text-base font-black dark:text-white leading-tight">
-                {t('auto.zakresy_docelowe', { defaultValue: 'Zakresy Docelowe & DIA' })}
-              </h3>
-              <p className="text-[10px] font-bold text-slate-400">
-                {t('auto.cele_i_przeliczniki_opis', { defaultValue: 'Parametry wykresu, podsumowań i obserwacji trendów' })}
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {/* Docelowy Zakres Cukru (TIR Target) */}
-            <div className="p-4 bg-slate-100/85 dark:bg-slate-800/70 rounded-[1.75rem] space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">
-                  {t('auto.zakres_docelowy_tir', { defaultValue: 'Zakres Cukru w Normie (TIR)' })}
-                </span>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 tabular-nums">
-                  {settings.targetMin || 70} – {settings.targetMax || 140} mg/dL
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="flex-1 text-center">
-                  <span className="text-[8px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Min</span>
-                  <input
-                    type="number"
-                    disabled={therapyLocked}
-                    min={50}
-                    max={200}
-                    value={settings.targetMin || 70}
-                    onChange={(e) => setSettings({ ...settings, targetMin: parseFloat(e.target.value) || 70 })}
-                    className="w-full h-11 bg-white dark:bg-slate-900 rounded-full text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/30 tabular-nums"
-                  />
-                </div>
-                <div className="text-slate-300 dark:text-slate-600 font-bold pt-4">→</div>
-                <div className="flex-1 text-center">
-                  <span className="text-[8px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Max</span>
-                  <input
-                    type="number"
-                    disabled={therapyLocked}
-                    min={100}
-                    max={300}
-                    value={settings.targetMax || 140}
-                    onChange={(e) => setSettings({ ...settings, targetMax: parseFloat(e.target.value) || 140 })}
-                    className="w-full h-11 bg-white dark:bg-slate-900 rounded-full text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/30 tabular-nums"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Czas Działania Insuliny (DIA) */}
-            <div className="p-4 bg-slate-100/85 dark:bg-slate-800/70 rounded-[1.75rem] flex items-center justify-between gap-3">
-              <div className="text-left">
-                <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                  {t('auto.czas_insuliny_dia', { defaultValue: 'Czas Insuliny (DIA)' })}
-                </span>
-                <span className="text-[9px] font-bold text-slate-400">
-                  {t('auto.prof_iob_curve_len', { defaultValue: 'Długość krzywej IOB na wykresie' })}
-                </span>
-              </div>
-
-              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/80 dark:bg-slate-900/90 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSettings({ ...settings, dia: Math.max(2, (settings.dia || 4) - 0.5) })}
-                  disabled={therapyLocked}
-                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-sm active:scale-90 transition-transform flex items-center justify-center disabled:opacity-50 cursor-pointer"
-                >
-                  −
-                </button>
-                <span className="text-sm font-black dark:text-white px-2 tabular-nums">
-                  {settings.dia || 4}h
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSettings({ ...settings, dia: Math.min(8, (settings.dia || 4) + 0.5) })}
-                  disabled={therapyLocked}
-                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-sm active:scale-90 transition-transform flex items-center justify-center disabled:opacity-50 cursor-pointer"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {therapyLocked && (
-            <div className="bg-rose-500/10 text-rose-500 dark:text-rose-400 p-4 rounded-2xl flex items-center gap-3 text-xs font-bold ring-1 ring-rose-500/20">
-              <LucideLock size={20} /> {t('auto.urządzenie_główne_zablokowało_możli', { defaultValue: "Urządzenie główne zablokowało możliwość edycji tych ustawień." })}
-            </div>
-          )}
-
-          <button
-            onClick={() => {
-              Haptics.medium();
-              saveSettings();
-            }}
-            disabled={settingsLoading || therapyLocked}
-            className="w-full h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full font-black text-xs uppercase tracking-wider shadow-md shadow-accent-600/20 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
-          >
-            {settingsLoading ? (
-              <Loader2 className="animate-spin" size={16} />
-            ) : (
-              <CheckCircle2 size={16} />
-            )}
-            {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz ustawienia' })}
-          </button>
-        </div>
  </motion.div>
  )}
  {activeCategory === "notifications" && <ProfileNotifications user={user} settings={settings} setSettings={setSettings} />}
@@ -3866,10 +3853,11 @@ export default function Profile({
     );
   })()}
  {activeCategory === "meds" && <ProfileMedications user={user} settings={settings} setSettings={setSettings} />}
- {activeCategory === "simulator" && <React.Suspense fallback={null}><PumpSimulator settings={settings} /></React.Suspense>}
  {activeCategory === "tutorial" && (
  <TutorialView 
  setTab={() => setActiveCategory(null)} 
+ settings={settings}
+ initialSubTab={tutorialInitialTab}
  onComplete={async (mode) => {
  const newVal = mode as 'diet_only' | 'insulin' | 'pump';
  setSettings((prev) => ({ ...prev, treatmentMode: newVal }));

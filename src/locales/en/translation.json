@@ -1,5 +1,8 @@
 {
   "sim_demo": {
+    "tab_profile_ranges": "Profile & Ranges",
+    "tab_profile_ranges_sub": "Account, TIR & DIA",
+    "tab_knowledge_sub": "Guide, FAQ, Simulator",
     "intro": "This simulator is for educational purposes only and uses fixed sample parameters (10g carbs / u., 100 kcal FPU / u., ISF 40) — it does not pull settings from your profile. It illustrates the general relationship between meal composition and timing over hours.",
     "demo_value": "Sample demo value:",
     "custom_label": "Enter any sample value (U) — leave blank to use the demo value",
@@ -24,14 +27,14 @@
     "q6": "How do equipment cards, site rotation, and the Supply Cabinet work?",
     "a6": "In Equipment you have separate cards with a large countdown for your sensor, infusion set, and reservoir. When replacing an infusion set, you can pick a new site on the rotation map and choose whether to change the reservoir too. In the Supply Cabinet, quick-add buttons always ask for confirmation.",
     "q7": "Where can I change target range and DIA?",
-    "a7": "Open the side menu and select \"Ranges & DIA\". There you will find your target range (TIR) and active insulin duration (DIA) settings.",
+    "a7": "Open the side menu and select \"Profile & Ranges\". There you will find your device mode, target range (TIR), and active insulin duration (DIA) settings.",
     "q8": "How do I connect automatic reading sync (Nightscout)?",
     "a8": "Open the side menu and go to \"Connections\". Enter your Nightscout server URL and read token (if your server requires auth) so the app can fetch new readings automatically in the background.",
     "q9": "How do the weather widget and temperature alerts work?",
     "a9": "You can enable the weather card in the side menu under System settings. The app shows local conditions and reminds you to protect spare insulin in extreme temperatures (such as frost or heat).",
     "q10": "Is my data safe and can I delete my account?",
     "a10": "Log data is stored locally (and encrypted on mobile devices). Cloud sync and AI features only send data when you sign in or choose to use them, always over an encrypted connection. You can permanently delete your account and all data anytime in Profile.",
-    "tip1": "Start by setting your target range (TIR) and active insulin duration (DIA) in the side menu → Ranges & DIA.",
+    "tip1": "Start by setting your target range (TIR) and active insulin duration (DIA) in the side menu → Profile & Ranges.",
     "tip2": "The entry log and active insulin (IOB) preview use your profile settings — the more complete they are, the clearer your summaries will be.",
     "tip3": "If you use Nightscout, enter your server URL and read token in the side menu → Connections to fetch new readings automatically."
   },

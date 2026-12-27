@@ -1,4 +1,4 @@
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
  BookOpen, 
@@ -7,19 +7,29 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
+import { UserSettings } from '../types';
 const OnboardingTutorial = React.lazy(() => import('./OnboardingTutorial'));
+const PumpSimulator = React.lazy(() => import('./PumpSimulator'));
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
 interface TutorialViewProps {
  setTab: (t: string) => void;
  onComplete?: (mode: string) => void;
+ settings?: UserSettings;
+ initialSubTab?: 'faq' | 'compendium' | 'tutorial' | 'simulator';
 }
 
-export default function TutorialView({ setTab, onComplete }: TutorialViewProps) {
+export default function TutorialView({ setTab, onComplete, settings, initialSubTab }: TutorialViewProps) {
  const { t } = useTranslation();
- const [activeList, setActiveList] = useState<'faq' | 'compendium' | 'tutorial'>('tutorial');
+ const [activeList, setActiveList] = useState<'faq' | 'compendium' | 'tutorial' | 'simulator'>(initialSubTab || 'tutorial');
  const [showTutorial, setShowTutorial] = useState(false);
+
+ useEffect(() => {
+   if (initialSubTab) {
+     setActiveList(initialSubTab);
+   }
+ }, [initialSubTab]);
 
  const faqs = [
  {
@@ -214,12 +224,21 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  <button 
  onClick={() => setActiveList('compendium')}
  className={cn(
- "flex-1 py-2 text-xs font-bold rounded-full transition-all text-center cursor-pointer",
+ "flex-1 py-2 text-[11px] font-bold rounded-full transition-all text-center cursor-pointer whitespace-nowrap px-2",
  activeList === 'compendium' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
  )}
  >
  
  {t('auto.kompendium', { defaultValue: 'Kompendium' })}
+ </button>
+ <button 
+ onClick={() => setActiveList('simulator')}
+ className={cn(
+ "flex-1 py-2 text-[11px] font-bold rounded-full transition-all text-center cursor-pointer whitespace-nowrap px-2",
+ activeList === 'simulator' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+ )}
+ >
+ {t('auto.symulator', { defaultValue: 'Symulator' })}
  </button>
  </div>
  </div>
@@ -305,6 +324,12 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  {t('auto.twój_prywatny_asystent_w_zakładce_g', { defaultValue: i18n.t('auto.twoj_prywatny_asystent_w', { defaultValue: "Twój prywatny Asystent w zakładce GlikoCzatu bardzo chętnie wszystko doprecyzuje i odciąży Cię w sprawach cukrzycowych!" }) })}
  </p>
  </div>
+ </motion.div>
+ ) : activeList === 'simulator' ? (
+ <motion.div key="simulator" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+   <Suspense fallback={null}>
+     <PumpSimulator settings={(settings || {}) as UserSettings} />
+   </Suspense>
  </motion.div>
  ) : (
  <motion.div key="compendium" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">

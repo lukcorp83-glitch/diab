@@ -63,35 +63,19 @@ export default function Sidebar({
   const allCategories: SidebarTileItem[] = [
     {
       id: 'tutorial',
-      label: t('auto.samouczek', { defaultValue: 'Samouczek' }),
+      label: t('auto.baza_wiedzy', { defaultValue: 'Baza Wiedzy' }),
       tab: 'profile',
       action: 'tutorial',
       icon: <HelpCircle size={16} />,
       accentClass: 'bg-indigo-500/12 text-indigo-500',
     },
     {
-      id: 'simulator',
-      label: t('auto.symulator', { defaultValue: 'Symulator' }),
-      tab: 'profile',
-      action: 'simulator',
-      icon: <Calculator size={16} />,
-      accentClass: 'bg-orange-500/12 text-orange-500',
-    },
-    {
       id: 'account',
-      label: t('auto.profil', { defaultValue: 'Profil' }),
+      label: t('auto.profil_i_zakresy', { defaultValue: 'Profil i Zakresy' }),
       tab: 'profile',
       action: 'account',
       icon: <User size={16} />,
       accentClass: 'bg-blue-500/12 text-blue-500',
-    },
-    {
-      id: 'therapy',
-      label: t('auto.terapia', { defaultValue: 'Zakresy i DIA' }),
-      tab: 'profile',
-      action: 'therapy',
-      icon: <Activity size={16} />,
-      accentClass: 'bg-emerald-500/12 text-emerald-500',
     },
     {
       id: 'training',

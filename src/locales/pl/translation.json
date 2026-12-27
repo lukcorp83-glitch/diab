@@ -1,5 +1,8 @@
 {
   "sim_demo": {
+    "tab_profile_ranges": "Profil i Zakresy",
+    "tab_profile_ranges_sub": "Konto, TIR i DIA",
+    "tab_knowledge_sub": "Samouczek, FAQ, Symulator",
     "intro": "Symulator ma charakter wyłącznie edukacyjny i działa na przykładowych, stałych parametrach (10g W / j., 100 kcal WBT / j., ISF 40) — nie pobiera ustawień z Twojego profilu. Pokazuje ogólną zależność między rodzajem posiłku a rozłożeniem insuliny w czasie.",
     "demo_value": "Przykładowa wartość demonstracyjna:",
     "custom_label": "Wpisz dowolną wartość demonstracyjną (J) — zostaw puste, aby użyć wartości przykładowej",
@@ -24,14 +27,14 @@
     "q6": "Jak działają karty wymiany osprzętu, rotacja miejsc i Apteczka?",
     "a6": "W zakładce Osprzęt masz osobne karty z dużym licznikiem czasu dla sensora, zestawu infuzyjnego i zbiorniczka. Przy wymianie wkłucia możesz wskazać nowe miejsce na schemacie rotacji i od razu zaznaczyć, czy zmieniasz też zbiorniczek. W Apteczce zarządzasz zapasami, a przyciski szybkiego dodawania zawsze proszą o potwierdzenie.",
     "q7": "Gdzie zmienić zakres docelowy i czas insuliny (DIA)?",
-    "a7": "Otwórz menu boczne i wybierz „Zakresy i DIA”. Znajdziesz tam ustawienia zakresu docelowego (TIR) oraz długości krzywej IOB (DIA).",
+    "a7": "Otwórz menu boczne i wybierz „Profil i Zakresy”. Znajdziesz tam ustawienia trybu sprzętu, zakresu docelowego (TIR) oraz długości krzywej IOB (DIA).",
     "q8": "Jak podłączyć automatyczne pobieranie odczytów (Nightscout)?",
     "a8": "Otwórz menu boczne i przejdź do sekcji „Połączenia”. Podaj adres swojego serwera Nightscout oraz token odczytu (jeśli serwer wymaga autoryzacji), aby aplikacja automatycznie pobierała nowe odczyty w tle.",
     "q9": "Jak działają widżet pogody i alerty temperaturowe?",
     "a9": "W menu bocznym w ustawieniach systemowych możesz włączyć kartę pogody. Aplikacja pokazuje lokalne warunki i przypomina o ochronie zapasu insuliny przy skrajnych temperaturach (np. podczas mrozu lub upałów).",
     "q10": "Czy moje dane są bezpieczne i czy mogę usunąć konto?",
     "a10": "Dane z dziennika zapisywane są lokalnie (na telefonie dodatkowo szyfrowane). Synchronizacja z chmurą oraz funkcje AI wysyłają dane wyłącznie wtedy, gdy sam się zalogujesz lub z nich korzystasz — zawsze przez szyfrowane połączenie. Konto i wszystkie dane możesz w każdej chwili trwale usunąć w zakładce Profil.",
-    "tip1": "Zacznij od uzupełnienia zakresu docelowego (TIR) i czasu insuliny (DIA) w menu bocznym → Zakresy i DIA.",
+    "tip1": "Zacznij od uzupełnienia zakresu docelowego (TIR) i czasu insuliny (DIA) w menu bocznym → Profil i Zakresy.",
     "tip2": "Rejestrator wpisów oraz podgląd aktywnej insuliny (IOB) korzystają z ustawień w profilu — im dokładniej je uzupełnisz, tym czytelniejsze będą podsumowania.",
     "tip3": "Jeśli używasz Nightscout, wpisz adres swojego serwera i token odczytu w menu bocznym → Połączenia, aby automatycznie pobierać nowe odczyty."
   },
