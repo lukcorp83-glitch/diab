@@ -132,22 +132,8 @@ export default function MedicationsWidget({ medications, size, borderless = fals
     queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
   };
 
-  const activeMeds = medications.filter(m => m.active);
+  const activeMeds = useMemo(() => medications.filter(m => m.active), [medications]);
   const isCompact = size === '1x1';
-
-  if (activeMeds.length === 0) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
-        <div className="w-10 h-10 rounded-2xl bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-2">
-          <Pill size={20} />
-        </div>
-        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-          {t('auto.brak_aktywnych_leków', { defaultValue: "Brak aktywnych leków" })}
-        </p>
-      </div>
-    );
-  }
-
   const todayStr = new Date().toISOString().split('T')[0];
 
   const { pendingEntries, takenEntries, hourCounts } = useMemo(() => {
@@ -201,6 +187,20 @@ export default function MedicationsWidget({ medications, size, borderless = fals
   }, [activeMeds, takenMeds, todayStr, currentTime]);
 
   const orderedEntries = useMemo(() => [...pendingEntries, ...takenEntries], [pendingEntries, takenEntries]);
+
+  if (activeMeds.length === 0) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
+        <div className="w-10 h-10 rounded-full bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-2">
+          <Pill size={20} />
+        </div>
+        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          {t('auto.brak_aktywnych_leków', { defaultValue: "Brak aktywnych leków" })}
+        </p>
+      </div>
+    );
+  }
+
   const COLLAPSE_LIMIT = 2;
   const canCollapse = orderedEntries.length > COLLAPSE_LIMIT;
   const visibleEntries = canCollapse && !isExpanded ? orderedEntries.slice(0, COLLAPSE_LIMIT) : orderedEntries;
