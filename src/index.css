@@ -582,6 +582,29 @@ body {
   box-shadow: 0 1px 3px 1px rgba(0, 0, 0, 0.12) !important;
 }
 
+/* True-Black OLED zawsze ma priorytet nad Material 3 (tło #000000 wyłącza piksele OLED, karty czytelne) */
+:root[data-bg="true-black"][data-material3="true"].dark {
+  --app-bg-dark: #000000;
+  --color-slate-950: #000000;
+  --color-slate-900: #0d0d10;
+  --color-slate-800: #18181b;
+  background-color: #000000 !important;
+}
+:root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-900,
+:root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-900\/75,
+:root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-900\/80,
+:root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-900\/85,
+:root[data-bg="true-black"][data-material3="true"].dark .bg-white:not([data-switch-thumb]),
+:root[data-bg="true-black"][data-material3="true"].dark .bg-white\/95:not([data-switch-thumb]),
+:root[data-bg="true-black"][data-material3="true"].dark .bg-white\/90:not([data-switch-thumb]) {
+  background-color: #0d0d10 !important;
+}
+:root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-800,
+:root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-800\/60,
+:root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-800\/80 {
+  background-color: #18181b !important;
+}
+
 /* M3 Input Fields (Outlined Variant) */
 :root[data-material3="true"]:not(.dark) input[type="text"],
 :root[data-material3="true"]:not(.dark) input[type="number"],
