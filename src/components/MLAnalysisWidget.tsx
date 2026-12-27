@@ -826,7 +826,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                   {t('auto.ml_bolus_observation_title', {
                     start: autoTunerResult.timeBlock.start,
                     end: autoTunerResult.timeBlock.end,
-                    defaultValue: `Obserwacja skuteczności bolusów (${autoTunerResult.timeBlock.start} - ${autoTunerResult.timeBlock.end})`
+                    defaultValue: `Trend odczytów (${autoTunerResult.timeBlock.start} – ${autoTunerResult.timeBlock.end})`
                   })}
                 </h4>
                 <span className="text-[9px] font-black uppercase text-sky-600 dark:text-sky-400 tracking-wider bg-sky-500/10 px-2 py-0.5 rounded-full shrink-0">
@@ -839,22 +839,22 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                       start: autoTunerResult.timeBlock.start,
                       end: autoTunerResult.timeBlock.end,
                       pct: 100 - autoTunerResult.efficiencyPercent,
-                      defaultValue: `W ostatnich 3 dniach wpisy w godzinach ${autoTunerResult.timeBlock.start} - ${autoTunerResult.timeBlock.end} pokrywały się ze średnio o ${100 - autoTunerResult.efficiencyPercent}% słabszym spadkiem niż model statystyczny. Możesz przejrzeć ten okres w dzienniku.`
+                      defaultValue: `W ostatnich 3 dniach między ${autoTunerResult.timeBlock.start} a ${autoTunerResult.timeBlock.end} wykres opadał wolniej niż zwykle (o ok. ${100 - autoTunerResult.efficiencyPercent}%). Warto zajrzeć do dziennika z tych godzin.`
                     })
                   : t('auto.ml_isf_stronger_note', {
                       start: autoTunerResult.timeBlock.start,
                       end: autoTunerResult.timeBlock.end,
                       pct: autoTunerResult.efficiencyPercent - 100,
-                      defaultValue: `W ostatnich 3 dniach wpisy w godzinach ${autoTunerResult.timeBlock.start} - ${autoTunerResult.timeBlock.end} pokrywały się z silniejszym spadkiem niż zwykle (+${autoTunerResult.efficiencyPercent - 100}%). Możesz przejrzeć ten okres w dzienniku.`
+                      defaultValue: `W ostatnich 3 dniach między ${autoTunerResult.timeBlock.start} a ${autoTunerResult.timeBlock.end} wykres opadał szybciej niż zwykle (o ok. ${autoTunerResult.efficiencyPercent - 100}%). Warto zajrzeć do dziennika z tych godzin.`
                     })}
               </p>
               
               <div className="flex items-center gap-2 mt-2">
                 <button
                   onClick={handleDismissAutoTune}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-colors"
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer"
                 >
-                  Rozumiem (Ukryj na 48h)
+                  {t('auto.ml_dismiss_48h', { defaultValue: 'Rozumiem (Ukryj na 48h)' })}
                 </button>
               </div>
             </div>
