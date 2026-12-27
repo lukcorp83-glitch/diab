@@ -456,9 +456,7 @@ export function AppLayout({
           activeTab={activeTab}
           changeTab={changeTab}
           onAction={(action) => {
-            if (action === "tutorial") {
-              setShowTutorial(true);
-            } else if (action === "bedside_clock" || action === "dash_bedside") {
+            if (action === "bedside_clock" || action === "dash_bedside") {
               setShowBedsideClock(true);
             } else {
               setInitialAction(action);

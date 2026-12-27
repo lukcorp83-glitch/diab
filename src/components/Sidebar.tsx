@@ -175,13 +175,9 @@ export default function Sidebar({
 
   const handleTileClick = (item: SidebarTileItem) => {
     Haptics.light();
-    if (item.action === 'tutorial') {
-      onAction && onAction('tutorial');
-    } else {
-      changeTab(item.tab);
-      if (item.action && onAction) {
-        onAction(item.action);
-      }
+    changeTab(item.tab);
+    if (item.action && onAction) {
+      onAction(item.action);
     }
     onClose();
   };
