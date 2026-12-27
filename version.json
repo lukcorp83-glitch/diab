@@ -1,10 +1,10 @@
 {
     "version": "7.0.23",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.23-beta_OTA.apk",
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_7.0.23_OTA.apk",
     "buildNumber": 208,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.23 (Beta): Naprawiliśmy biały ekran w trybie automatycznym w głównym widoku oraz w menu bocznym, a wykres główny i raport AGP lepiej dopasowują kolory do trybu ciemnego. Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta. Nazwy w menu bocznym zawijają się teraz czytelnie do dwóch linii zamiast ucinać się w połowie. Zaktualizowaliśmy też wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa.",
-    "whatsNewEn": "Release 7.0.23 (Beta): Fixed the white background in automatic dark mode across the main view and side menu, and made the main chart and AGP report follow dark mode properly. Fixed a crash that could happen on the Plate screen while account data was loading. Side menu labels now wrap neatly onto two lines instead of getting cut off. Also updated internal app dependencies for better security.",
+    "whatsNew": "Wydanie 7.0.23: Odświeżyliśmy wygląd kart wymiany osprzętu (sensor, wkłucie, zbiorniczek) oraz całej Apteczki — z dużym licznikiem czasu, miękkimi zaokrągleniami i wygodnymi przyciskami. Pola wyboru daty i edycji są teraz w pełni zaokrąglone również w stylu Material 3. Poprawiliśmy działanie prawdziwej czerni na ekranach OLED, usuwając niechcianą poświatę koloru tapety z kart. Uprościliśmy komunikaty o trendzie odczytów i naprawiliśmy zdublowaną nazwę modelu GlikoSense Ultra. Dodatkowo poprawiliśmy tryb ciemny w menu bocznym, wykresie głównym i raporcie AGP oraz błąd, który potrafił zawiesić ekran Talerza podczas ładowania.",
+    "whatsNewEn": "Release 7.0.23: Refreshed the equipment replacement cards (sensor, infusion set, reservoir) and the entire Supply Cabinet with a clearer countdown, softer rounded styling, and convenient pill buttons. Date pickers and edit fields are now fully rounded in Material 3 as well. Fixed true-black OLED mode so cards no longer pick up unwanted wallpaper tint. Simplified reading trend notices and fixed the duplicated GlikoSense Ultra label. Also fixed automatic dark mode in the side menu, main chart, and AGP report, plus a crash that could happen on the Plate screen while loading.",
     "otaRevision": 368
 }
