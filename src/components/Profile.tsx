@@ -127,7 +127,6 @@ import SettingsTransfer from "./SettingsTransfer";
 import LocalSync from "./LocalSync";
 
 import ApiIntegration from "./ApiIntegration";
-const PumpSimulator = React.lazy(() => import("./PumpSimulator"));
 import { dbService } from "../services/databaseService";
 import { purgeUserCloudAndLocalData } from "../lib/authCleanup";
 import ProfileMedications from "./Profile/ProfileMedications";
