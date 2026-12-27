@@ -1673,6 +1673,14 @@ export default function MealPlate({
  <ProductSearch openWeightModal={openWeightModal} openShortcutConfirmModal={openShortcutConfirmModal} startScanner={startScanner} startCameraAnalysis={startCameraAnalysis} isAnalyzing={isAnalyzing} searchError={searchError} setSearchError={setSearchError} allLocal={allLocal} activeDiet={settings?.activeDiet || null} mode={mode} publishToCommunity={publishToCommunity} saveToCustomDb={saveToCustomDb} handleScrollHaptics={handleScrollHaptics} addToPlate={addToPlate} addSavedMeal={addSavedMeal} settings={settings} isLoadingSavedMeals={isLoadingSavedMeals} savedMeals={savedMeals} plate={plate} setPlate={setPlate} cookingMethod={cookingMethod} db={db} getEffectiveUid={getEffectiveUid} />
  )}
 
+ <div className={cn(
+   "space-y-4",
+   (mode === "plate" || mode === "both") && activeMeal && "lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
+ )}>
+ <div className={cn(
+   "space-y-4 min-w-0",
+   (mode === "plate" || mode === "both") && activeMeal && "lg:col-span-7"
+ )}>
  {(mode === "plate" || mode === "both") && (!plate || plate.length === 0) && (
  <div className="space-y-2.5">
  <motion.div
@@ -1816,9 +1824,10 @@ export default function MealPlate({
       setTab={setTab}
     />
   )}
+ </div>
 
   {(mode === "plate" || mode === "both") && activeMeal && (
-  <div className="mt-6 mb-6 space-y-4">
+  <div className="mt-6 mb-6 space-y-4 lg:mt-0 lg:col-span-5 min-w-0">
   <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
   <div className="flex justify-between items-center mb-6">
   <div className="flex items-center gap-3">
@@ -2055,6 +2064,7 @@ export default function MealPlate({
   </div>
   </div>
   )}
+ </div>
   </motion.div>
   );
 }

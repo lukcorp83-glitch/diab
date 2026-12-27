@@ -521,7 +521,7 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
   })}
   </div>
 
-  <div className="space-y-1 will-change-transform">
+  <div className="space-y-1 will-change-transform md:grid md:grid-cols-2 md:gap-2.5 md:space-y-0">
   <AnimatePresence initial={false}>
   {displayedLogs.map((log, idx) => {
   const currentDayLabel = formatDayHeader(log.timestamp);
@@ -543,7 +543,7 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
   return (
   <React.Fragment key={`${log.id}-${idx}`}>
   {showDayHeader && (
-    <div className="flex items-center gap-2 px-2 pt-2.5 pb-1.5">
+    <div className="flex items-center gap-2 px-2 pt-2.5 pb-1.5 md:col-span-2">
       <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
         {currentDayLabel}
       </span>
