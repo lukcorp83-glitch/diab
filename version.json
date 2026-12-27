@@ -1,10 +1,10 @@
 {
-    "version": "7.0.25",
+    "version": "7.0.26",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.25-beta_OTA.apk",
-    "buildNumber": 210,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.26-beta_OTA.apk",
+    "buildNumber": 211,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.25 (Beta): Odświeżyliśmy wygląd kart wymiany osprzętu oraz całej Apteczki — z dużym licznikiem czasu i miękkimi zaokrągleniami bez zbędnych pasków postępu. Pola wyboru daty i edycji są teraz w pełni zaokrąglone również w stylu Material 3. Poprawiliśmy działanie prawdziwej czerni OLED, usuwając niechcianą poświatę koloru tapety z kart. Uprościliśmy opisy trendu odczytów i komunikat o prywatności oraz naprawiliśmy zdublowaną nazwę GlikoSense Ultra.",
-    "whatsNewEn": "Release 7.0.25 (Beta): Refreshed the equipment replacement cards and the Supply Cabinet with a clearer countdown and soft rounded controls without extra progress bars. Date pickers and edit fields are now fully rounded in Material 3 as well. Fixed true-black OLED mode so cards no longer pick up unwanted wallpaper tint. Simplified reading trend notices and the privacy message, and fixed the duplicated GlikoSense Ultra label.",
-    "otaRevision": 370
+    "whatsNew": "Wydanie 7.0.26 (Beta): Uprościliśmy menu boczne, łącząc powiązane sekcje w Profil i Zakresy, Bazę Wiedzy (razem z Symulatorem), Statystyki i Dziennik oraz Połączenia i Parowanie. Odświeżyliśmy układ kart w Talerzu (nowe podsumowanie składników, kompaktowy pusty talerz z rozwijaną historią zdjęć z aparatu i widżet wchłaniania) oraz w podsumowaniu miesiąca w Statystykach. W Statystykach dodaliśmy szybki dostęp do raportu AGP, oznaczenie dzisiejszego dnia i przejście jednym kliknięciem do wpisów z wybranego dnia. Sekcja refundacji w Apteczce trafiła na dół listy, poprawiliśmy ochronę wyuczonego modelu GlikoSense Ultra oraz dodaliśmy niedzielne i poniedziałkowe podsumowanie tygodnia.",
+    "whatsNewEn": "Release 7.0.26 (Beta): Simplified the side menu by merging related sections into Profile & Ranges, Knowledge Base (including Simulator), Stats & Log, and Connections & Pairing. Refreshed the Plate layout with a cleaner nutrition summary, a compact empty plate with expandable recent camera scans, and an updated absorption card, plus a new monthly summary layout in Statistics. Added a quick AGP Report button, highlighted today in the calendar, and added one-tap jump from any day summary to its log entries. Moved the reimbursement panel to the bottom of the Supply Cabinet, improved protection of the learned GlikoSense Ultra model, and added a Sunday evening / Monday morning weekly recap.",
+    "otaRevision": 371
 }

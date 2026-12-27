@@ -14,10 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.25';
+export const CURRENT_VERSION = '7.0.26';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7026: VersionEntry = {
+  version: "7.0.26",
+  date: "2026-12-27",
+  title: "Prostsze menu, nowy układ Talerza i Statystyk oraz stabilniejszy GlikoSense",
+  changes: [
+    "Połączyliśmy powiązane zakładki w Profil i Zakresy, Bazę Wiedzy (razem z Symulatorem), Statystyki i Dziennik oraz Połączenia i Parowanie",
+    "Odświeżyliśmy układ kart w Talerzu — nowe podsumowanie składników, kompaktowy pusty talerz z rozwijaną historią zdjęć z aparatu oraz wygodniejszy widżet wchłaniania",
+    "W Statystykach pojawił się asymetryczny widok miesiąca, wyróżnienie dzisiejszego dnia, szybki przycisk raportu AGP i przejście do wpisów z wybranego dnia",
+    "Sekcja refundacji w Apteczce znajduje się teraz na dole listy, a okna potwierdzeń i przyciski są spójnie zaokrąglone",
+    "Wzmocniliśmy ochronę wyuczonego modelu GlikoSense Ultra przy chwilowych błędach i dodaliśmy podsumowanie tygodnia w niedzielę wieczór oraz poniedziałek rano"
+  ]
+};
 
 const ENTRY_7025: VersionEntry = {
   version: "7.0.25",
@@ -33,6 +46,7 @@ const ENTRY_7025: VersionEntry = {
 };
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7026,
   ENTRY_7025,
   {
     version: "7.0.23",
@@ -68,23 +82,12 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Ujednoliciliśmy okno wpisywania dań z podpowiedziami ostatnich produktów",
       "Poprawiliśmy powiadomienia o mrozie przypominające o ochronie insuliny przed zamarznięciem",
       "Dodaliśmy potwierdzenie wymiany sensora, nowe ikony dla modeli GlikoSense oraz lepsze przekierowanie do raportu AGP"
-    ]
-  },
-  {
-    version: "7.0.20",
-    date: "2026-12-22",
-    title: "Pełna lokalizacja PL/EN, Talerz Gotowe/Własne i karta leków",
-    changes: [
-      "Uzupełniliśmy tłumaczenia polskie i angielskie w całej aplikacji",
-      "W Talerzu dodaliśmy wygodny podział na posiłki gotowe i własne",
-      "Poprawiliśmy przeliczanie wartości odżywczych w zapisanych zestawach oraz odświeżanie listy posiłków",
-      "Odświeżyliśmy kartę informacji o wpływie leków na pełną szerokość okna",
-      "Dodaliśmy 30-dniowe podsumowanie wzorców ze wszystkich posiłków"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7026,
   ENTRY_7025,
   {
     version: "7.0.23",
@@ -120,18 +123,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Ujednoliciliśmy okno wpisywania dań z podpowiedziami ostatnich produktów",
       "Poprawiliśmy powiadomienia o mrozie przypominające o ochronie insuliny przed zamarznięciem",
       "Dodaliśmy potwierdzenie wymiany sensora, nowe ikony dla modeli GlikoSense oraz lepsze przekierowanie do raportu AGP"
-    ]
-  },
-  {
-    version: "7.0.20",
-    date: "2026-12-22",
-    title: "Pełna lokalizacja PL/EN, Talerz Gotowe/Własne i karta leków",
-    changes: [
-      "Uzupełniliśmy tłumaczenia polskie i angielskie w całej aplikacji",
-      "W Talerzu dodaliśmy wygodny podział na posiłki gotowe i własne",
-      "Poprawiliśmy przeliczanie wartości odżywczych w zapisanych zestawach oraz odświeżanie listy posiłków",
-      "Odświeżyliśmy kartę informacji o wpływie leków na pełną szerokość okna",
-      "Dodaliśmy 30-dniowe podsumowanie wzorców ze wszystkich posiłków"
     ]
   }
 ];
