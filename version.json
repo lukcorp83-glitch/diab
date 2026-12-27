@@ -1,10 +1,10 @@
 {
-    "version": "7.0.23",
+    "version": "7.0.24",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_7.0.23_OTA.apk",
-    "buildNumber": 208,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja/GlikoControl_7.0.24_OTA.apk",
+    "buildNumber": 209,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.23: Odświeżyliśmy wygląd kart wymiany osprzętu (sensor, wkłucie, zbiorniczek) oraz całej Apteczki — z dużym licznikiem czasu, miękkimi zaokrągleniami i wygodnymi przyciskami. Pola wyboru daty i edycji są teraz w pełni zaokrąglone również w stylu Material 3. Poprawiliśmy działanie prawdziwej czerni na ekranach OLED, usuwając niechcianą poświatę koloru tapety z kart. Uprościliśmy komunikaty o trendzie odczytów i naprawiliśmy zdublowaną nazwę modelu GlikoSense Ultra. Dodatkowo poprawiliśmy tryb ciemny w menu bocznym, wykresie głównym i raporcie AGP oraz błąd, który potrafił zawiesić ekran Talerza podczas ładowania.",
-    "whatsNewEn": "Release 7.0.23: Refreshed the equipment replacement cards (sensor, infusion set, reservoir) and the entire Supply Cabinet with a clearer countdown, softer rounded styling, and convenient pill buttons. Date pickers and edit fields are now fully rounded in Material 3 as well. Fixed true-black OLED mode so cards no longer pick up unwanted wallpaper tint. Simplified reading trend notices and fixed the duplicated GlikoSense Ultra label. Also fixed automatic dark mode in the side menu, main chart, and AGP report, plus a crash that could happen on the Plate screen while loading.",
-    "otaRevision": 368
+    "whatsNew": "Wydanie 7.0.24: Odświeżyliśmy wygląd kart wymiany osprzętu (sensor, wkłucie, zbiorniczek) oraz całej Apteczki — z dużym licznikiem czasu, miękkimi zaokrągleniami i wygodnymi przyciskami. Pola wyboru daty i edycji są teraz w pełni zaokrąglone również w stylu Material 3. Poprawiliśmy działanie prawdziwej czerni na ekranach OLED, usuwając niechcianą poświatę koloru tapety z kart. Uprościliśmy komunikaty o trendzie odczytów i naprawiliśmy zdublowaną nazwę modelu GlikoSense Ultra.",
+    "whatsNewEn": "Release 7.0.24: Refreshed the equipment replacement cards (sensor, infusion set, reservoir) and the entire Supply Cabinet with a clearer countdown, softer rounded styling, and convenient pill buttons. Date pickers and edit fields are now fully rounded in Material 3 as well. Fixed true-black OLED mode so cards no longer pick up unwanted wallpaper tint. Simplified reading trend notices and fixed the duplicated GlikoSense Ultra label.",
+    "otaRevision": 369
 }
