@@ -354,7 +354,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
             )}
           >
             <div className="flex items-center gap-2">
-              <div className={cn("p-1.5 rounded-lg", powerBtnEnabled ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500")}>
+              <div className={cn("p-1.5 rounded-full", powerBtnEnabled ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500")}>
                 <Power size={14} />
               </div>
               <div>
@@ -394,7 +394,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
             )}
           >
             <div className="flex items-center gap-2">
-              <div className={cn("p-1.5 rounded-lg", earphoneBtnEnabled ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500")}>
+              <div className={cn("p-1.5 rounded-full", earphoneBtnEnabled ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500")}>
                 <Music size={14} />
               </div>
               <div>
@@ -506,7 +506,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <button
           type="button"
           onClick={() => { Haptics.discreetPattern('low'); toast(t('auto.notif_vibe_short', { defaultValue: '2× krótkie' }), { icon: '📳', duration: 1500 }); }}
-          className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
         >
           Test 2×
         </button>
@@ -516,7 +516,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <button
           type="button"
           onClick={() => { Haptics.discreetPattern('high'); toast(t('auto.notif_vibe_long', { defaultValue: '1× długie' }), { icon: '📳', duration: 1500 }); }}
-          className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
         >
           Test 1×
         </button>
@@ -526,7 +526,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <button
           type="button"
           onClick={() => { Haptics.discreetPattern('rapid_change'); toast('3× szybkie', { icon: '📳', duration: 1500 }); }}
-          className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
         >
           Test 3×
         </button>

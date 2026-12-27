@@ -858,7 +858,7 @@ const saveInventoryItem = async () => {
             onClick={analyzeDrug}
             disabled={isAnalyzingDrug}
             title={t('auto.ponow_analize_ai', { defaultValue: "Ponów analizę AI" })}
-            className="p-1 text-slate-400 hover:text-teal-500 transition-colors rounded-lg flex items-center gap-1 text-[9px] font-bold"
+            className="px-2 py-1 text-slate-400 hover:text-teal-500 transition-colors rounded-full flex items-center gap-1 text-[9px] font-bold"
           >
             {isAnalyzingDrug ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />}
             <span>{t('auto.ponow_analize_ai', { defaultValue: "Ponów" })}</span>
@@ -867,7 +867,7 @@ const saveInventoryItem = async () => {
             type="button"
             onClick={() => setNewMedication({ ...newMedication, aiData: null })}
             title={t('auto.usun_analize_ai', { defaultValue: "Usuń analizę AI" })}
-            className="p-1 text-slate-400 hover:text-rose-500 transition-colors rounded-lg flex items-center gap-1 text-[9px] font-bold ml-1"
+            className="px-2 py-1 text-slate-400 hover:text-rose-500 transition-colors rounded-full flex items-center gap-1 text-[9px] font-bold ml-1"
           >
             <X size={12} />
             <span>{t('auto.usun_analize_ai', { defaultValue: "Usuń" })}</span>
@@ -881,7 +881,7 @@ const saveInventoryItem = async () => {
         </div>
         <div>
           <strong className="text-slate-800 dark:text-slate-200">{t('auto.glikemia', { defaultValue: "Wpływ na glikemię:" })}</strong>{" "}
-          <span className={cn("font-black uppercase px-1.5 py-0.5 rounded-md text-[9px]", newMedication.aiData.sugarImpact === 'lowers' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400' : newMedication.aiData.sugarImpact === 'raises' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-slate-500/10 text-slate-600 dark:text-slate-400')}>
+          <span className={cn("font-black uppercase px-2 py-0.5 rounded-full text-[9px]", newMedication.aiData.sugarImpact === 'lowers' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400' : newMedication.aiData.sugarImpact === 'raises' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-slate-500/10 text-slate-600 dark:text-slate-400')}>
             {newMedication.aiData.sugarImpact === 'lowers' ? t('auto.obniza_cukier', { defaultValue: 'OBNIŻA CUKIER' }) : newMedication.aiData.sugarImpact === 'raises' ? t('auto.podnosi_cukier', { defaultValue: 'PODNOSI CUKIER' }) : t('auto.neutralny', { defaultValue: 'NEUTRALNY' })}
           </span>
         </div>
@@ -968,7 +968,7 @@ const saveInventoryItem = async () => {
  Haptics.selection();
  setNewMedication({ ...newMedication, reminders: sch.times });
  }}
- className="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-wider bg-slate-200/60 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-teal-500/20 hover:text-teal-600 dark:hover:text-teal-400 transition-all active:scale-95"
+ className="px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-wider bg-slate-200/60 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-teal-500/20 hover:text-teal-600 dark:hover:text-teal-400 transition-all active:scale-95"
  >
  ⚡ {sch.label}
  </button>
@@ -1013,7 +1013,7 @@ const saveInventoryItem = async () => {
  reminders: updatedRems,
  });
  }}
- className="p-1 text-slate-400 hover:text-rose-500 transition-colors rounded-lg"
+ className="p-1 text-slate-400 hover:text-rose-500 transition-colors rounded-full"
  >
  <X size={12} />
  </button>

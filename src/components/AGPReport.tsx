@@ -284,12 +284,12 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  <Calendar size={15} className="text-accent-500" />
  {t('auto.zakres_analizy', { defaultValue: 'Zakres analizy' })}
  </div>
- <div className="flex bg-slate-100 dark:bg-white/[0.05] p-1 rounded-xl gap-1">
+ <div className="flex bg-slate-100 dark:bg-white/[0.05] p-1 rounded-full gap-1">
  {availableDays.map(d => (
  <button
  key={d}
  onClick={() => { Haptics.selection(); setDaysBack(d); }}
- className={`px-3.5 py-1.5 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
+ className={`px-3.5 py-1.5 rounded-full text-[11px] font-black transition-all cursor-pointer ${
  daysBack === d 
  ? 'bg-accent-500 text-white shadow-sm' 
  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'

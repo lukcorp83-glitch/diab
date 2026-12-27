@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import QRCode from "react-qr-code";
 import ModernQRCard from "./ModernQRCard";
 import BottomSheet from "./common/BottomSheet";
+import PixelAlertDialog from "./common/PixelAlertDialog";
 import { Html5Qrcode } from "html5-qrcode";
 import {
  Share2,
@@ -63,6 +64,7 @@ export default function DevicePairing({
  const { t } = useTranslation();
  const [showExport, setShowExport] = useState(false);
  const [showImport, setShowImport] = useState(false);
+ const [showUnlinkConfirm, setShowUnlinkConfirm] = useState(false);
  const [showGuide, setShowGuide] = useState(false);
  const [copied, setCopied] = useState(false);
  const [importText, setImportText] = useState("");
@@ -188,15 +190,14 @@ export default function DevicePairing({
  };
 
  const handleUnlink = () => {
- if (
- confirm(
- i18n.t('auto.czy_na_pewno_chcesz_odlaczyc_s', { defaultValue: i18n.t('auto.czy_na_pewno_chcesz_odlac', { defaultValue: "Czy na pewno chcesz odłączyć swoje urządzenie i powrócić do swojego pustego profilu?" }) }),
- )
- ) {
+ setShowUnlinkConfirm(true);
+ };
+
+ const confirmUnlink = () => {
+ setShowUnlinkConfirm(false);
  localStorage.removeItem("diacontrol_linked_uid");
  onUpdateSettings({ linkedUid: "", isLinkedAdmin: false });
  window.location.reload();
- }
  };
 
  const handleImportText = async (textValue?: string) => {
@@ -339,11 +340,11 @@ export default function DevicePairing({
     <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">
       {t('auto.rola_tego_urządzenia', { defaultValue: "Rola tego urządzenia" })}
     </label>
-    <div className="flex bg-white dark:bg-slate-900 rounded-xl p-1 shadow-sm gap-1">
+    <div className="flex bg-white dark:bg-slate-900 rounded-full p-1 shadow-sm gap-1">
       <button
         onClick={() => handleRoleChange('master')}
         className={cn(
-          "flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all",
+          "flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-full transition-all",
           localRole === 'master' ? "bg-accent-500 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
         )}
       >
@@ -352,7 +353,7 @@ export default function DevicePairing({
       <button
         onClick={() => handleRoleChange('admin')}
         className={cn(
-          "flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all",
+          "flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-full transition-all",
           localRole === 'admin' ? "bg-rose-500 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
         )}
       >
@@ -361,7 +362,7 @@ export default function DevicePairing({
       <button
         onClick={() => handleRoleChange('follower')}
         className={cn(
-          "flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all",
+          "flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-full transition-all",
           localRole === 'follower' ? "bg-emerald-500 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
         )}
       >
@@ -477,8 +478,8 @@ export default function DevicePairing({
  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
  {d.deviceName}
  {d.deviceId === localDeviceId && <span className="text-[10px] text-slate-400 font-normal">{t('auto.ty', { defaultValue: '(Ty)' })}</span>}
- {d.isAdmin && <span className="text-[9px] bg-rose-500/20 text-rose-500 px-1.5 py-0.5 rounded-md uppercase">{t('auto.admin', { defaultValue: 'Admin' })}</span>}
- {d.role === 'master' && <span className="text-[9px] bg-accent-500/15 text-accent-600 dark:text-accent-400 px-1.5 py-0.5 rounded-md uppercase">{t('auto.master', { defaultValue: 'Master' })}</span>}
+ {d.isAdmin && <span className="text-[9px] bg-rose-500/20 text-rose-500 px-2 py-0.5 rounded-full uppercase">{t('auto.admin', { defaultValue: 'Admin' })}</span>}
+ {d.role === 'master' && <span className="text-[9px] bg-accent-500/15 text-accent-600 dark:text-accent-400 px-2 py-0.5 rounded-full uppercase">{t('auto.master', { defaultValue: 'Master' })}</span>}
  </span>
  <span className="text-[9px] text-slate-400 font-medium">{t('auto.id', { defaultValue: 'ID:' })} {d.deviceId.split('-').pop()}</span>
  </div>
@@ -501,7 +502,7 @@ export default function DevicePairing({
  <span className="text-xs font-bold dark:text-white flex items-center gap-1.5">
  <span className="w-2 h-2 rounded-full bg-slate-400" />
  {t('auto.telefon_glowny', { defaultValue: 'Telefon Główny' })}
- <span className="text-[9px] bg-slate-500/20 text-slate-500 px-1.5 py-0.5 rounded-md uppercase">Offline</span>
+ <span className="text-[9px] bg-slate-500/20 text-slate-500 px-2 py-0.5 rounded-full uppercase">Offline</span>
  </span>
  <span className="text-[9px] text-slate-400 font-medium">{t('auto.zapisane_urzadzenie', { defaultValue: 'Zapisane parowanie' })}</span>
  </div>
@@ -514,7 +515,7 @@ export default function DevicePairing({
  <span className="text-xs font-bold dark:text-white flex items-center gap-1.5">
  <span className="w-2 h-2 rounded-full bg-slate-400" />
  {t('auto.czlonkowie_gliko_family', { defaultValue: 'Członkowie Gliko Family' })}
- <span className="text-[9px] bg-slate-500/20 text-slate-500 px-1.5 py-0.5 rounded-md uppercase">Offline</span>
+ <span className="text-[9px] bg-slate-500/20 text-slate-500 px-2 py-0.5 rounded-full uppercase">Offline</span>
  </span>
  <span className="text-[9px] text-slate-400 font-medium">{t('auto.zapisane_urzadzenie', { defaultValue: 'Zapisane parowanie' })}</span>
  </div>
@@ -811,6 +812,17 @@ export default function DevicePairing({
  </div>
  </div>
  </BottomSheet>
+
+ <PixelAlertDialog
+   isOpen={showUnlinkConfirm}
+   onClose={() => setShowUnlinkConfirm(false)}
+   onConfirm={confirmUnlink}
+   title={t('auto.odłącz_to_urządzenie', { defaultValue: 'Odłącz urządzenie' })}
+   description={i18n.t('auto.czy_na_pewno_chcesz_odlaczyc_s', { defaultValue: 'Czy na pewno chcesz odłączyć swoje urządzenie i powrócić do swojego pustego profilu?' })}
+   variant="danger"
+   confirmLabel={t('common.confirm', { defaultValue: 'Potwierdź' })}
+   cancelLabel={t('common.cancel', { defaultValue: 'Anuluj' })}
+ />
  </div>
  );
 }
