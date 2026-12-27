@@ -1703,11 +1703,19 @@ export default function MealPlate({
    </div>
 
    {/* Prawy kafelek Bento: skaner zdjęć AI z okrągłym podglądem */}
-   <button
-     type="button"
+   <div
+     role="button"
+     tabIndex={0}
      onClick={() => {
        Haptics.medium();
        startCameraAnalysis();
+     }}
+     onKeyDown={(e) => {
+       if (e.key === 'Enter' || e.key === ' ') {
+         e.preventDefault();
+         Haptics.medium();
+         startCameraAnalysis();
+       }
      }}
      aria-label={t('meal.ai_photo_scan', { defaultValue: 'Skaner zdjęć AI' })}
      className="col-span-5 p-3.5 bg-accent-500/12 dark:bg-accent-500/15 hover:bg-accent-500/18 rounded-[2rem] active:scale-[0.97] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group"
@@ -1734,7 +1742,7 @@ export default function MealPlate({
        <Sparkles size={9} />
        {t('meal.ai_photo_short', { defaultValue: 'Skaner AI' })}
      </span>
-   </button>
+   </div>
  </motion.div>
  )}
 
