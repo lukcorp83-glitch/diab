@@ -1,4 +1,15 @@
 {
+  "sim_demo": {
+    "intro": "Symulator ma charakter wyłącznie edukacyjny i działa na przykładowych, stałych parametrach (10g W / j., 100 kcal WBT / j., ISF 40) — nie pobiera ustawień z Twojego profilu. Pokazuje ogólną zależność między rodzajem posiłku a rozłożeniem insuliny w czasie.",
+    "demo_value": "Przykładowa wartość demonstracyjna:",
+    "custom_label": "Wpisz dowolną wartość demonstracyjną (J) — zostaw puste, aby użyć wartości przykładowej",
+    "run_btn": "Uruchom Symulację Demonstracyjną",
+    "total_label": "Przykładowa wartość (demo):",
+    "li_dose_title": "Wartość edukacyjna:",
+    "li_dose_desc": "Wyliczona wyłącznie na stałych parametrach demonstracyjnych (10g W / j., 100 kcal WBT / j.). Nie korzysta z Twoich ustawień i nie stanowi zalecenia dawkowania.",
+    "li_isf_title": "Przykładowy ISF (40):",
+    "li_isf_desc": "Podręcznikowy parametr demonstracyjny pokazujący modelowy spadek odczytu po 1 jednostce."
+  },
   "faq_v2": {
     "q1": "Jak działa nowy Pulpit i Strumień dnia?",
     "a1": "Na Pulpicie widzisz główny wykres odczytów z prognozą, podgląd najważniejszych parametrów oraz Strumień dnia z ostatnimi wpisami. Powrót z pozostałych zakładek na Pulpit działa natychmiast, bez ponownego przeładowywania.",

@@ -82,7 +82,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">{t('auto.symulator_bolusa', { defaultValue: 'Symulator Bolusa' })}</h3>
  <p className="text-[10px] text-slate-500 leading-relaxed font-medium bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl">
  
- {t('auto.symulator_uczy_jak_działa_insulina_', { defaultValue: i18n.t('auto.symulator_uczy_jak_dziala', { defaultValue: "Symulator uczy, jak działa insulina przy różnych posiłkach. Wpisz co jesz, a kalkulator policzy proponowaną dawkę na podstawie Twoich ustawień (przeliczników WW/WBT). Dowiesz się, czy na tłusty obiad (np. schabowy) podać całą insulinę od razu, czy lepiej rozłożyć ją w czasie na kilka godzin, żeby uniknąć skoków i spadków cukru." }) })}
+ {t('sim_demo.intro', { defaultValue: "Symulator ma charakter wyłącznie edukacyjny i działa na przykładowych, stałych parametrach (10g W / j., 100 kcal WBT / j., ISF 40) — nie pobiera ustawień z Twojego profilu. Pokazuje ogólną zależność między rodzajem posiłku a rozłożeniem insuliny w czasie." })}
  </p>
  
  <div className="mb-2">
@@ -176,10 +176,10 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
 
  <div className="p-4 bg-accent-50 dark:bg-accent-900/10 rounded-2xl space-y-3">
  <div className="flex justify-between items-center text-xs font-bold text-accent-500">
- <span>{t('auto.początkowa_sugerowana_dawka', { defaultValue: i18n.t('auto.poczatkowa_sugerowana_daw', { defaultValue: "Początkowa sugerowana dawka:" }) })} {(simCarbs / Number(settings?.wwRatio || 10) + simFat / Number(settings?.wbtRatio || 10)).toFixed(2)} J</span>
+ <span>{t('sim_demo.demo_value', { defaultValue: "Przykładowa wartość demonstracyjna:" })} {((simCarbs / 10) + (simFat / 10)).toFixed(2)} J</span>
  </div>
  <div className="space-y-2">
- <label className="text-[8px] font-black uppercase text-accent-400 tracking-widest ml-2">{t('auto.wprowadź_własną_dawkę_do_testu_błęd', { defaultValue: i18n.t('auto.wprowadz_wlasna_dawke_do', { defaultValue: "Wprowadź własną dawkę do testu błędów (J) - Zostaw puste aby użyć sugerowanej" }) })}</label>
+ <label className="text-[8px] font-black uppercase text-accent-400 tracking-widest ml-2">{t('sim_demo.custom_label', { defaultValue: "Wpisz dowolną wartość demonstracyjną (J) — zostaw puste, aby użyć wartości przykładowej" })}</label>
  <input 
  type="number"
  placeholder={t('auto.wpisz_np_1_0_aby_zobaczyć_skutek_ni', { defaultValue: i18n.t('auto.wpisz_np_1_0_aby_zobaczyc', { defaultValue: "Wpisz np. 1.0 aby zobaczyć skutek niedoboru" }) })}
@@ -216,7 +216,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </div>
 
  <button 
- className="w-full bg-accent-600 text-white py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-accent-600/20 active:scale-95 transition-all mt-4"
+ className="w-full bg-accent-600 text-white py-4 rounded-full font-black text-xs uppercase tracking-widest shadow-xl shadow-accent-600/20 active:scale-95 transition-all mt-4 cursor-pointer"
  onClick={() => {
  setSimResult(false);
  setTimeout(() => {
@@ -226,22 +226,22 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  }}
  >
  
- {t('auto.symuluj_pokrycie_bolusem', { defaultValue: 'Symuluj Pokrycie Bolusem' })}
+ {t('sim_demo.run_btn', { defaultValue: 'Uruchom Symulację Demonstracyjną' })}
  </button>
 
  {simResult && (
  <div className="bg-slate-100/85 dark:bg-slate-800/70 p-6 rounded-[2rem] border-0 shadow-xs mt-4 space-y-4">
  <h4 className="text-xs font-bold text-accent-500">{t('auto.wynik_symulacji', { defaultValue: 'Wynik Symulacji:' })}</h4>
  <div className="text-[10px] text-slate-500 font-medium space-y-3">
- <p className="text-sm">{t('auto.razem_do_podania', { defaultValue: 'Razem do podania:' })} <strong className="text-accent-500 text-lg">{((simCarbs / Number(settings?.wwRatio || 10)) + (simFat / Number(settings?.wbtRatio || 10))).toFixed(2)} {t('auto.j', { defaultValue: 'j.' })}</strong></p>
+ <p className="text-sm">{t('sim_demo.total_label', { defaultValue: 'Przykładowa wartość (demo):' })} <strong className="text-accent-500 text-lg">{((simCarbs / 10) + (simFat / 10)).toFixed(2)} {t('auto.j', { defaultValue: 'j.' })}</strong></p>
  
  <div className="bg-white/95 dark:bg-slate-900/85 p-3 rounded-xl border-0 shadow-xs">
  <p className="font-bold text-slate-700 dark:text-slate-300 mb-1">{t('auto.co_widzisz_na_wykresie', { defaultValue: 'Co widzisz na wykresie?' })}</p>
  <p className="mb-2"><strong>{t('auto.kolorowe_słupki', { defaultValue: i18n.t('auto.kolorowe_slupki', { defaultValue: "Kolorowe słupki" }) })}</strong> {t('auto.pokazują_ile_insuliny_działa_w_dany', { defaultValue: i18n.t('auto.pokazuja_ile_insuliny_dzi', { defaultValue: "pokazują, ile insuliny działa w danym momencie." }) })} <strong>{t('auto.czerwona_linia', { defaultValue: 'Czerwona linia' })}</strong> {t('auto.to_prognozowany_poziom_twojego_cukr', { defaultValue: 'to prognozowany poziom Twojego cukru we krwi.' })}</p>
  
  <ul className="list-disc pl-4 space-y-1.5 text-[9px]">
- <li><strong>{t('auto.całkowita_dawka', { defaultValue: i18n.t('auto.calkowita_dawka', { defaultValue: "Całkowita dawka:" }) })}</strong> {t('auto.tyle_insuliny_potrzebujesz_na_zjedz', { defaultValue: i18n.t('auto.tyle_insuliny_potrzebujes', { defaultValue: "Tyle insuliny potrzebujesz na zjedzony posiłek bazując na Twoich przelicznikach z ustawień." }) })}</li>
- <li><strong>{t('auto.isf', { defaultValue: 'ISF (' })}{settings?.isf || 40}):</strong> {t('auto.wskaźnik_wrażliwości_pokazuje_o_ile', { defaultValue: i18n.t('auto.wskaznik_wrazliwosci_poka', { defaultValue: "Wskaźnik wrażliwości. Pokazuje, o ile mg/dL spadnie Twój cukier po podaniu 1 jednostki insuliny." }) })}</li>
+ <li><strong>{t('sim_demo.li_dose_title', { defaultValue: "Wartość edukacyjna:" })}</strong> {t('sim_demo.li_dose_desc', { defaultValue: "Wyliczona wyłącznie na stałych parametrach demonstracyjnych (10g W / j., 100 kcal WBT / j.). Nie korzysta z Twoich ustawień i nie stanowi zalecenia dawkowania." })}</li>
+ <li><strong>{t('sim_demo.li_isf_title', { defaultValue: "Przykładowy ISF (40):" })}</strong> {t('sim_demo.li_isf_desc', { defaultValue: "Podręcznikowy parametr demonstracyjny pokazujący modelowy spadek odczytu po 1 jednostce." })}</li>
  <li><strong>{t('auto.tłuszcze_opóźniają_trawienie', { defaultValue: i18n.t('auto.tluszcze_opozniaja_trawie', { defaultValue: "Tłuszcze opóźniają trawienie:" }) })}</strong> {t('auto.mięso_sery_czy_pizza_sprawiają_że_c', { defaultValue: i18n.t('auto.mieso_sery_czy_pizza_spra', { defaultValue: "Mięso, sery czy pizza sprawiają, że cukier może rosnąć nawet przez 5 godzin. Dlatego insulina rozłożona w czasie zadziała tu znacznie lepiej niż jeden strzał z pena!" }) })}</li>
  <li><strong>{t('auto.ruch_a_cukier', { defaultValue: 'Ruch a cukier:' })}</strong> {t('auto.zaznaczenie_treningu_sprawia_że_ins', { defaultValue: i18n.t('auto.zaznaczenie_treningu_spra', { defaultValue: "Zaznaczenie treningu sprawia, że insulina działa mocniej i szybciej spala węglowodany, przez co cukier ma naturalną tendencję do spadania." }) })}</li>
  </ul>
@@ -250,8 +250,8 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  
  <div className="h-64 w-full mt-10 bg-white dark:bg-slate-900/80 rounded-xl relative flex items-end justify-between px-4 pt-12 pb-6 border-b border-l border-slate-300 dark:border-slate-700 shadow-inner">
  {(() => {
- const wwRatio = Number(settings?.wwRatio || 10);
- const wbtRatio = Number(settings?.wbtRatio || 10);
+ const wwRatio = 10;
+ const wbtRatio = 10;
  const totalDoseAuto = (simCarbs / wwRatio) + (simFat / wbtRatio);
  const appliedDose = simManualDose !== '' ? Number(simManualDose) : totalDoseAuto;
  
@@ -259,7 +259,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  const hoursObj: {hour: number, label: string, dose1: number, dose2: number, autoDose: number, bg: number}[] = [];
  
  let cumulativeBg = simBg;
- const ISF = Number(settings?.isf || 40);
+ const ISF = 40;
  
  for (let i = 0; i <= hoursMax; i++) {
  let dose1 = 0;

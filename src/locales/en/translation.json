@@ -1,4 +1,15 @@
 {
+  "sim_demo": {
+    "intro": "This simulator is for educational purposes only and uses fixed sample parameters (10g carbs / u., 100 kcal FPU / u., ISF 40) — it does not pull settings from your profile. It illustrates the general relationship between meal composition and timing over hours.",
+    "demo_value": "Sample demo value:",
+    "custom_label": "Enter any sample value (U) — leave blank to use the demo value",
+    "run_btn": "Run Demo Simulation",
+    "total_label": "Sample value (demo):",
+    "li_dose_title": "Educational value:",
+    "li_dose_desc": "Calculated solely using fixed demo parameters (10g carbs / u., 100 kcal FPU / u.). It does not use your profile settings and is not dosing advice.",
+    "li_isf_title": "Sample ISF (40):",
+    "li_isf_desc": "Textbook demo parameter illustrating a model drop per 1 unit."
+  },
   "faq_v2": {
     "q1": "How do the new Dashboard and Day Stream work?",
     "a1": "The Dashboard shows the main reading chart with forecast, key metrics, and the Day Stream with your latest entries. Switching back from other tabs to the Dashboard is instant without reloading.",
