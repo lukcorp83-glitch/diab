@@ -465,7 +465,7 @@ const saveInventoryItem = async () => {
                  name: e.target.value,
                })
              }
-             className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+             className="w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
            />
          </div>
 
@@ -503,7 +503,7 @@ const saveInventoryItem = async () => {
                    quantity: Number(e.target.value),
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
              />
            </div>
            <div className="space-y-1">
@@ -520,7 +520,7 @@ const saveInventoryItem = async () => {
                    unit: e.target.value,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
              />
            </div>
          </div>
@@ -539,7 +539,7 @@ const saveInventoryItem = async () => {
                      category: e.target.value as any,
                    })
                  }
-                 className="w-full bg-white dark:bg-slate-900 py-3 pl-3 pr-10 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all appearance-none cursor-pointer"
+                 className="w-full h-11 bg-white dark:bg-slate-900 pl-4 pr-10 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all appearance-none cursor-pointer"
                >
                  <option value="sensors">{t('auto.sensory', { defaultValue: 'Sensory' })}</option>
                  <option value="insulin">{t('auto.insulina', { defaultValue: 'Insulina' })}</option>
@@ -569,7 +569,7 @@ const saveInventoryItem = async () => {
                    lowStockThreshold: Number(e.target.value),
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
              />
            </div>
          </div>
@@ -589,12 +589,12 @@ const saveInventoryItem = async () => {
                    barcode: e.target.value,
                  })
                }
-               className="flex-1 bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="flex-1 h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
              />
              <button
                type="button"
                onClick={() => setShowBarcodeScanner(true)}
-               className="p-3 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-2xl border border-indigo-200 dark:border-indigo-500/20 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-all flex items-center justify-center cursor-pointer"
+               className="w-11 h-11 bg-accent-500/12 text-accent-600 dark:text-accent-400 rounded-full hover:bg-accent-500/20 transition-all flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
              >
                <Camera size={16} />
              </button>
@@ -616,7 +616,7 @@ const saveInventoryItem = async () => {
                    dailyDose: e.target.value ? Number(e.target.value) : null,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
              />
            </div>
          )}
@@ -660,7 +660,7 @@ const saveInventoryItem = async () => {
                    reservoirCapacity: e.target.value ? Number(e.target.value) : null,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-purple-500/20 transition-all"
+               className="w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-purple-500/20 transition-all"
              />
            </div>
          )}
@@ -680,7 +680,7 @@ const saveInventoryItem = async () => {
                    penCapacity: e.target.value ? Number(e.target.value) : null,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               className="w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
              />
            </div>
          )}
@@ -689,11 +689,13 @@ const saveInventoryItem = async () => {
            <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
              {t('auto.krótka_data_ważności_opcjonalnie', { defaultValue: "Krótka data ważności (Opcjonalnie)" })}
            </label>
-           <div className="relative">
-             <Calendar
-               size={12}
-               className="absolute left-3 top-1/2 -translate-y-1/2 text-rose-500"
-             />
+           <label className="relative w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all">
+             <Calendar size={13} className="text-rose-500 shrink-0" />
+             <span className={cn("font-bold text-xs truncate tabular-nums", newInventoryItem.expiryDate ? "text-slate-800 dark:text-white" : "text-slate-400")}>
+               {newInventoryItem.expiryDate
+                 ? new Date(newInventoryItem.expiryDate).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL')
+                 : t('auto.wybierz_date', { defaultValue: 'Wybierz datę' })}
+             </span>
              <input
                type="date"
                value={newInventoryItem.expiryDate || ""}
@@ -703,12 +705,17 @@ const saveInventoryItem = async () => {
                    expiryDate: e.target.value,
                  })
                }
-               className="w-full bg-white dark:bg-slate-900 py-3 pl-9 pr-3 rounded-2xl font-bold text-[10px] outline-none dark:text-white focus:ring-2 ring-rose-500/20 transition-all"
+               onClick={(e) => {
+                 try {
+                   (e.currentTarget as HTMLInputElement).showPicker?.();
+                 } catch {}
+               }}
+               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
              />
-           </div>
+           </label>
          </div>
 
-         <div className="p-3.5 rounded-2xl bg-indigo-500/10 border-0 shadow-xs space-y-2.5">
+         <div className="p-4 rounded-[1.75rem] bg-indigo-500/10 border-0 shadow-xs space-y-2.5">
            <div className="flex items-center justify-between">
              <div className="flex items-center gap-2">
                <FileText size={14} className="text-indigo-400" />
@@ -741,8 +748,13 @@ const saveInventoryItem = async () => {
                  <label className="text-[7px] font-black text-indigo-300 uppercase tracking-widest ml-1">
                    {t('inventory.reimbursement_end_date', { defaultValue: 'Koniec ważności zlecenia / refundacji:' })}
                  </label>
-                 <div className="relative">
-                   <Calendar size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-indigo-400" />
+                 <label className="relative w-full h-10 bg-white dark:bg-slate-900 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-indigo-500/30 transition-all">
+                   <Calendar size={12} className="text-indigo-400 shrink-0" />
+                   <span className={cn("font-bold text-xs truncate tabular-nums", newInventoryItem.reimbursementEndDate ? "text-slate-800 dark:text-white" : "text-slate-400")}>
+                     {newInventoryItem.reimbursementEndDate
+                       ? new Date(newInventoryItem.reimbursementEndDate).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL')
+                       : t('auto.wybierz_date', { defaultValue: 'Wybierz datę' })}
+                   </span>
                    <input
                      type="date"
                      value={newInventoryItem.reimbursementEndDate || ""}
@@ -752,9 +764,14 @@ const saveInventoryItem = async () => {
                          reimbursementEndDate: e.target.value,
                        })
                      }
-                     className="w-full bg-white dark:bg-slate-900 border border-indigo-500/30 py-2.5 pl-9 pr-3 rounded-xl font-bold text-[10px] outline-none dark:text-white focus:ring-2 ring-indigo-500/20 transition-all"
+                     onClick={(e) => {
+                       try {
+                         (e.currentTarget as HTMLInputElement).showPicker?.();
+                       } catch {}
+                     }}
+                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                    />
-                 </div>
+                 </label>
                </div>
 
                {/* Szybki wybór cyklu: +1m, +3m, +6m dla konkretnego sprzętu */}
@@ -838,7 +855,7 @@ const saveInventoryItem = async () => {
        <button
          type="button"
          onClick={saveInventoryItem}
-         className="w-full bg-rose-600 hover:bg-rose-500 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-rose-600/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+         className="w-full h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full font-black text-[11px] uppercase tracking-wider shadow-md shadow-accent-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
        >
          <CheckCircle2 size={14} />
          {newInventoryItem.id
@@ -857,10 +874,10 @@ const saveInventoryItem = async () => {
       className="space-y-4"
     >
 
-      <div className="bg-slate-100/85 dark:bg-slate-900/75 rounded-2xl p-3.5 sm:p-4 border-0 shadow-xs">
+      <div className="bg-slate-100/85 dark:bg-slate-900/75 rounded-[2rem] p-4 sm:p-5 border-0 shadow-xs">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 bg-accent-500/15 text-accent-500 rounded-xl shrink-0">
+            <div className="w-10 h-10 bg-accent-500/15 text-accent-500 rounded-full flex items-center justify-center shrink-0">
               <Sparkles size={17} />
             </div>
             <div className="text-left min-w-0">
@@ -916,7 +933,7 @@ const saveInventoryItem = async () => {
  </div>
 
  {/* Globalne zlecenie na zaopatrzenie / refundacja NFZ */}
- <div className="p-4 rounded-2xl bg-indigo-500/10 border-0 shadow-xs space-y-3">
+ <div className="p-4 sm:p-5 rounded-[2rem] bg-indigo-500/10 border-0 shadow-xs space-y-3">
    <div className="flex items-center justify-between">
      <div className="flex items-center gap-2.5">
        <div className="p-2 bg-indigo-500/20 text-indigo-400 rounded-xl">
@@ -1001,8 +1018,13 @@ const saveInventoryItem = async () => {
        <label className="text-[8px] font-black uppercase tracking-wider text-indigo-300 block mb-1">
          {t('inventory.reimbursement_end_date_label', { defaultValue: 'Koniec okresu refundacji:' })}
        </label>
-       <div className="relative">
-         <Calendar size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-indigo-400" />
+       <label className="relative w-full h-10 bg-white dark:bg-slate-900 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-indigo-500/30 transition-all">
+         <Calendar size={13} className="text-indigo-400 shrink-0" />
+         <span className={cn("font-bold text-xs truncate tabular-nums", settings.reimbursementEndDate ? "text-slate-800 dark:text-white" : "text-slate-400")}>
+           {settings.reimbursementEndDate
+             ? new Date(settings.reimbursementEndDate).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL')
+             : t('auto.wybierz_date', { defaultValue: 'Wybierz datę' })}
+         </span>
          <input
            type="date"
            value={settings.reimbursementEndDate || ""}
@@ -1015,9 +1037,14 @@ const saveInventoryItem = async () => {
                queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
              }
            }}
-           className="w-full bg-white dark:bg-slate-900 border border-indigo-500/30 py-2 pl-9 pr-3 rounded-xl font-bold text-[10px] outline-none dark:text-white"
+           onClick={(e) => {
+             try {
+               (e.currentTarget as HTMLInputElement).showPicker?.();
+             } catch {}
+           }}
+           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
          />
-       </div>
+       </label>
      </div>
 
      <div>
@@ -1037,7 +1064,7 @@ const saveInventoryItem = async () => {
              queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
            }
          }}
-         className="w-full bg-white dark:bg-slate-900 border border-indigo-500/30 py-2 px-3 rounded-xl font-bold text-[10px] outline-none dark:text-white"
+         className="w-full h-10 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-indigo-500/30 transition-all"
        />
      </div>
    </div>
@@ -1074,7 +1101,7 @@ const saveInventoryItem = async () => {
              }
              toast.success(t('inventory.reimbursement_set_toast', { defaultValue: `Ustawiono zlecenie na +${months} mies. (do ${dateStr})`, months, date: dateStr }));
            }}
-           className="text-[9px] font-black px-2 py-0.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-300 border border-indigo-500/20 transition-all cursor-pointer"
+           className="text-[9px] font-black px-3 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-600 dark:text-indigo-300 transition-all cursor-pointer"
          >
            +{months} {months === 1 ? 'mies.' : 'mies.'}
          </button>
@@ -1102,7 +1129,7 @@ const saveInventoryItem = async () => {
              toast.error(t('auto.inv_cal_export_err', { defaultValue: 'Błąd eksportu do kalendarza' }));
            }
          }}
-         className="flex items-center gap-1 text-[9px] font-black px-2.5 py-1 rounded-lg bg-white/10 dark:bg-slate-900/40 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 transition-all cursor-pointer"
+         className="flex items-center gap-1.5 text-[9px] font-black px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/60 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-200 transition-all cursor-pointer"
        >
          <CalendarPlus size={11} className="text-indigo-400" />
          {t('inventory.add_to_calendar', { defaultValue: 'Dodaj do Kalendarza' })}
@@ -1146,7 +1173,7 @@ const saveInventoryItem = async () => {
                }
              }}
              className={cn(
-               "w-7 h-7 rounded-xl font-black text-[10px] flex items-center justify-center border transition-all active:scale-95 cursor-pointer",
+               "w-8 h-8 rounded-full font-black text-[10px] flex items-center justify-center transition-all active:scale-95 cursor-pointer",
                isClaimed
                  ? "bg-indigo-500 text-white border-indigo-400 shadow-sm shadow-indigo-500/20"
                  : "bg-white/5 text-slate-400 border-white/10 hover:border-indigo-500/40"
@@ -1166,7 +1193,7 @@ const saveInventoryItem = async () => {
    const parsedQuickQty = Math.max(1, parseInt(quickAddQty, 10) || 10);
    return (
      <div className="flex flex-wrap items-center gap-2">
-       <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1.5 rounded-2xl">
+       <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 pl-3 pr-1.5 py-1.5 rounded-full">
          <span className="text-[9px] font-black uppercase tracking-wider text-slate-400">Szt.:</span>
          <input
            type="number"
@@ -1178,14 +1205,14 @@ const saveInventoryItem = async () => {
              if (!Number.isFinite(n) || n < 1) setQuickAddQty('10');
            }}
            aria-label="Liczba sztuk do szybkiego dodania"
-           className="w-11 bg-white dark:bg-slate-900 rounded-xl px-1.5 py-0.5 text-center text-xs font-black dark:text-white outline-none focus:ring-2 ring-accent-500/30 tabular-nums"
+           className="w-11 bg-white dark:bg-slate-900 rounded-full px-1.5 py-1 text-center text-xs font-black dark:text-white outline-none focus:ring-2 ring-accent-500/30 tabular-nums"
          />
        </div>
        {(!settings.treatmentMode || settings.treatmentMode === 'pump') && (
          <button
            type="button"
            onClick={() => quickAddCategoryStock('infusion_sets', parsedQuickQty, t('auto.inv_cat_sites', { defaultValue: 'Wkłucia' }))}
-           className="px-3 py-2 rounded-2xl bg-teal-500/12 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+           className="px-3.5 py-2.5 rounded-full bg-teal-500/12 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
          >
            <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_sites_gen', { defaultValue: 'Wkłuć' })}
          </button>
@@ -1193,7 +1220,7 @@ const saveInventoryItem = async () => {
        <button
          type="button"
          onClick={() => quickAddCategoryStock('sensors', parsedQuickQty, 'Sensory CGM')}
-         className="px-3 py-2 rounded-2xl bg-sky-500/12 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+         className="px-3.5 py-2.5 rounded-full bg-sky-500/12 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
        >
          <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_sensors_gen', { defaultValue: 'Sensorów' })}
        </button>
@@ -1201,7 +1228,7 @@ const saveInventoryItem = async () => {
          <button
            type="button"
            onClick={() => quickAddCategoryStock('reservoirs', parsedQuickQty, 'Zbiorniczki')}
-           className="px-3 py-2 rounded-2xl bg-purple-500/12 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+           className="px-3.5 py-2.5 rounded-full bg-purple-500/12 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
          >
            <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_reservoirs_gen', { defaultValue: 'Zbiorniczków' })}
          </button>
@@ -1215,7 +1242,7 @@ const saveInventoryItem = async () => {
  layout
  key={item.id}
  className={cn(
- "relative overflow-hidden p-5 rounded-[2rem] border transition-all flex flex-col group",
+ "relative overflow-hidden p-5 rounded-[2.25rem] border transition-all flex flex-col group",
  newInventoryItem?.id === item.id
  ? "ring-2 ring-rose-500/50 border-rose-500/50 shadow-lg shadow-rose-500/5"
  : "",
@@ -1228,7 +1255,7 @@ const saveInventoryItem = async () => {
  <div className="flex items-center gap-4">
                   <div
                     className={cn(
-                      "w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner",
+                      "w-12 h-12 rounded-full flex items-center justify-center shrink-0",
                       item.quantity <= item.lowStockThreshold
                         ? "bg-rose-500/20 text-rose-600"
                         : item.category === 'reservoirs'
@@ -1425,7 +1452,7 @@ const saveInventoryItem = async () => {
  <div className="text-right flex flex-col items-end">
  <h3
  className={cn(
- "text-xl font-black leading-none",
+ "text-3xl font-black leading-none tabular-nums tracking-tight",
  item.quantity <= item.lowStockThreshold
  ? "text-rose-500"
  : "dark:text-white",
@@ -1450,7 +1477,25 @@ const saveInventoryItem = async () => {
  </div>
  </div>
 
- <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-2 relative z-10">
+ {/* Pasek stanu zapasu (Bento 2.1) */}
+ {(() => {
+   const target = Math.max((Number(item.lowStockThreshold) || 2) * 4, 10);
+   const pct = Math.max(4, Math.min(100, Math.round((Number(item.quantity || 0) / target) * 100)));
+   const isLow = item.quantity <= item.lowStockThreshold;
+   return (
+     <div className="mt-3.5 h-2 w-full rounded-full bg-slate-200/80 dark:bg-slate-800/90 overflow-hidden relative z-10">
+       <div
+         className={cn(
+           "h-full rounded-full transition-all duration-500",
+           isLow ? "bg-rose-500" : "bg-accent-500"
+         )}
+         style={{ width: `${item.quantity <= 0 ? 0 : pct}%` }}
+       />
+     </div>
+   );
+ })()}
+
+ <div className="mt-4 pt-3.5 border-t border-slate-200/70 dark:border-slate-700/40 flex flex-wrap items-center justify-between gap-2 relative z-10">
  <div className="flex items-center gap-1.5">
  <button
  onClick={() => {
@@ -1530,7 +1575,7 @@ const saveInventoryItem = async () => {
    setNewInventoryItem(newInventoryItem?.id === item.id ? null : { ...item });
  }}
  className={cn(
-   "p-2 rounded-2xl shadow-sm border transition-all cursor-pointer",
+   "w-9 h-9 rounded-full flex items-center justify-center shadow-xs transition-all cursor-pointer active:scale-90",
    newInventoryItem?.id === item.id
      ? "bg-rose-500 text-white border-rose-600 shadow-rose-500/20"
      : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700"
@@ -1541,7 +1586,7 @@ const saveInventoryItem = async () => {
  </button>
  <button
  onClick={() => deleteInventoryItem(item.id)}
- className="p-2 text-slate-500 dark:text-slate-400 hover:text-rose-500 bg-white dark:bg-slate-900 rounded-2xl shadow-sm cursor-pointer"
+ className="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-rose-500 bg-white dark:bg-slate-900 shadow-xs transition-all cursor-pointer active:scale-90"
  >
  <Trash size={14} />
  </button>
@@ -1626,13 +1671,13 @@ const saveInventoryItem = async () => {
      category: "other",
    });
  }}
- className="flex-1 py-4 bg-rose-50 dark:bg-slate-800/50 text-rose-600 dark:text-rose-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] border-2 border-dashed border-rose-200 dark:border-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-900/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 h-12 bg-accent-500/12 dark:bg-slate-800/70 text-accent-600 dark:text-accent-300 rounded-full text-[10px] font-black uppercase tracking-wider border-2 border-dashed border-accent-500/30 hover:bg-accent-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
  >
  <Plus size={16} /> {t('auto.dodaj_ręcznie', { defaultValue: i18n.t('auto.dodaj_recznie', { defaultValue: "Dodaj ręcznie" }) })}
  </button>
  <button
  onClick={() => setShowBarcodeScanner(true)}
- className="flex-1 py-4 bg-indigo-50 dark:bg-slate-800/50 text-indigo-600 dark:text-indigo-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] hover:bg-indigo-100 dark:hover:bg-indigo-900/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 h-12 bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 rounded-full text-[10px] font-black uppercase tracking-wider hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
  >
  <Camera size={16} /> {t('auto.skanuj_kod', { defaultValue: 'Skanuj Kod' })}
  </button>

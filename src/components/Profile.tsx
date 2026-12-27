@@ -3143,11 +3143,21 @@ export default function Profile({
         +
       </button>
     </div>
-    <div className="relative flex-1 min-w-[165px]">
-      <Calendar
-        size={13}
-        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-accent-500 pointer-events-none"
-      />
+    <label
+      className="relative flex-1 min-w-[170px] h-10 bg-slate-100 dark:bg-slate-800/90 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all"
+    >
+      <Calendar size={13} className="text-accent-500 shrink-0" />
+      <span className="font-bold text-xs text-slate-800 dark:text-white truncate tabular-nums">
+        {settings.sensorChangeDate
+          ? new Date(settings.sensorChangeDate).toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : '—'}
+      </span>
       <input
         type="datetime-local"
         value={
@@ -3159,9 +3169,15 @@ export default function Profile({
           const d = new Date(e.target.value).getTime();
           if (!isNaN(d)) setSettings({ ...settings, sensorChangeDate: d });
         }}
-        className="w-full h-10 bg-slate-100 dark:bg-slate-800/90 pl-9 pr-3.5 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
+        onClick={(e) => {
+          try {
+            (e.currentTarget as HTMLInputElement).showPicker?.();
+          } catch {}
+        }}
+        aria-label={t('auto.data_zalozenia_sensora', { defaultValue: 'Data założenia sensora' })}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
       />
-    </div>
+    </label>
   </div>
 
   {/* Jedna główna akcja + dyskretny przycisk zapisu */}
@@ -3346,11 +3362,21 @@ export default function Profile({
          +
        </button>
      </div>
-     <div className="relative flex-1 min-w-[165px]">
-       <Calendar
-         size={13}
-         className="absolute left-3.5 top-1/2 -translate-y-1/2 text-accent-500 pointer-events-none"
-       />
+     <label
+       className="relative flex-1 min-w-[170px] h-10 bg-slate-100 dark:bg-slate-800/90 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all"
+     >
+       <Calendar size={13} className="text-accent-500 shrink-0" />
+       <span className="font-bold text-xs text-slate-800 dark:text-white truncate tabular-nums">
+         {settings.infusionSetChangeDate
+           ? new Date(settings.infusionSetChangeDate).toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL', {
+               day: '2-digit',
+               month: '2-digit',
+               year: 'numeric',
+               hour: '2-digit',
+               minute: '2-digit',
+             })
+           : '—'}
+       </span>
        <input
          type="datetime-local"
          value={
@@ -3362,9 +3388,15 @@ export default function Profile({
            const d = new Date(e.target.value).getTime();
            if (!isNaN(d)) setSettings({ ...settings, infusionSetChangeDate: d });
          }}
-         className="w-full h-10 bg-slate-100 dark:bg-slate-800/90 pl-9 pr-3.5 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
+         onClick={(e) => {
+           try {
+             (e.currentTarget as HTMLInputElement).showPicker?.();
+           } catch {}
+         }}
+         aria-label={t('auto.data_zalozenia_wklucia', { defaultValue: 'Data założenia wkłucia' })}
+         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
        />
-     </div>
+     </label>
    </div>
 
    <button
@@ -3619,11 +3651,21 @@ export default function Profile({
        +
      </button>
    </div>
-   <div className="relative flex-1 min-w-[165px]">
-     <Calendar
-       size={13}
-       className="absolute left-3.5 top-1/2 -translate-y-1/2 text-accent-500 pointer-events-none"
-     />
+   <label
+     className="relative flex-1 min-w-[170px] h-10 bg-slate-100 dark:bg-slate-800/90 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all"
+   >
+     <Calendar size={13} className="text-accent-500 shrink-0" />
+     <span className="font-bold text-xs text-slate-800 dark:text-white truncate tabular-nums">
+       {settings.reservoirChangeDate
+         ? new Date(settings.reservoirChangeDate).toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL', {
+             day: '2-digit',
+             month: '2-digit',
+             year: 'numeric',
+             hour: '2-digit',
+             minute: '2-digit',
+           })
+         : '—'}
+     </span>
      <input
        type="datetime-local"
        value={
@@ -3635,9 +3677,15 @@ export default function Profile({
          const d = new Date(e.target.value).getTime();
          if (!isNaN(d)) setSettings({ ...settings, reservoirChangeDate: d });
        }}
-       className="w-full h-10 bg-slate-100 dark:bg-slate-800/90 pl-9 pr-3.5 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
+       onClick={(e) => {
+         try {
+           (e.currentTarget as HTMLInputElement).showPicker?.();
+         } catch {}
+       }}
+       aria-label={t('auto.data_wymiany_zbiorniczka', { defaultValue: 'Data wymiany zbiorniczka' })}
+       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
      />
-   </div>
+   </label>
  </div>
  <div className="flex items-center gap-2">
  <button

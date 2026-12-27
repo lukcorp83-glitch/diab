@@ -897,6 +897,7 @@
     "srm_select_site": "Select site: {{site}}",
     "po_terminie": "overdue",
     "pozostalo": "remaining",
+    "wybierz_date": "Select date",
     "v2_open_full_chart": "Open full-screen chart",
     "v2_timeline_scrub": "Scrub timeline",
     "v2_day_stream": "Day Stream",
