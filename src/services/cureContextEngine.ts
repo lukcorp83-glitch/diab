@@ -20,6 +20,7 @@ export type CureFocusMode =
   | 'stability_streak'
   | 'schedule_drift'
   | 'weekly_trend'
+  | 'weekly_summary'
   | 'review_14d'
   | 'forecast_watch'
   | 'site_wear_comparison'
@@ -1601,6 +1602,54 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
 
   // 7. Okresowy przegląd 14 dni (gdy dawno nie otwierano statystyk)
   const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  // 7a. Krótkie podsumowanie tygodnia (niedziela wieczór / poniedziałek rano)
+  const nowDate = new Date(now);
+  const dow = nowDate.getDay();
+  const hourNow = nowDate.getHours();
+  const isWeeklyRecapWindow = (dow === 0 && hourNow >= 18) || (dow === 1 && hourNow < 12);
+  if (isWeeklyRecapWindow) {
+    const cutoff7d = now - sevenDaysMs;
+    const minTarget = settings?.targetMin ?? 70;
+    const maxTarget = settings?.targetMax ?? 180;
+    let gTotal = 0;
+    let gInRange = 0;
+    let mealCount = 0;
+    let eqChanges = 0;
+    for (const l of logs) {
+      const ts = getTs(l.timestamp);
+      if (!ts || ts < cutoff7d || ts > now) continue;
+      if (l.type === 'glucose' && typeof l.value === 'number' && l.value > 0) {
+        gTotal += 1;
+        if (l.value >= minTarget && l.value <= maxTarget) gInRange += 1;
+      } else if (l.type === 'meal') {
+        mealCount += 1;
+      } else if (l.type === 'site_change' || l.type === 'sensor_change') {
+        eqChanges += 1;
+      }
+    }
+    if (gTotal >= 12) {
+      const tir7d = Math.round((gInRange / gTotal) * 100);
+      candidates.push({
+        score: 76 * weightOf('weekly_summary'),
+        result: {
+          mode: 'weekly_summary',
+          priority: 'normal',
+          badge: isEn ? 'CURE • WEEKLY SUMMARY' : 'CURE • PODSUMOWANIE TYGODNIA',
+          title: isEn ? 'Last 7 days overview' : 'Bilans ostatnich 7 dni',
+          subtitle: isEn
+            ? 'Quick recap of your weekly entries. Open Statistics or AGP Report for the full breakdown.'
+            : 'Szybkie podsumowanie wpisów z tygodnia. Pełny rozkład znajdziesz w Statystykach i Raporcie AGP.',
+          chips: [
+            { label: 'TIR 7d', value: `${tir7d}%`, tone: tir7d >= 70 ? 'emerald' : 'amber' },
+            { label: isEn ? 'Meals' : 'Posiłki', value: String(mealCount), tone: 'sky' },
+            { label: isEn ? 'Changes' : 'Wymiany', value: String(eqChanges), tone: 'neutral' },
+          ],
+          actionLabel: isEn ? 'Open Statistics' : 'Zobacz Statystyki',
+          actionTab: 'statistics',
+        },
+      });
+    }
+  }
   if (logs.length >= 30 && (!lastStatsVisitMs || now - lastStatsVisitMs >= sevenDaysMs)) {
     candidates.push({
       score: 48 * weightOf('review_14d'),
@@ -1973,7 +2022,7 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
     const isPeakWatch = Boolean(!isDropWatch && typeof peakVal === 'number' && peakVal > targetMax + 40);
 
     if (isDropWatch || isPeakWatch || fc.stackingAlert) {
-      const relaxedModes = new Set<CureFocusMode>(['stability_streak', 'weekly_trend', 'weekend_rhythm', 'review_14d']);
+      const relaxedModes = new Set<CureFocusMode>(['stability_streak', 'weekly_trend', 'weekly_summary', 'weekend_rhythm', 'review_14d']);
       for (const c of candidates) {
         if (relaxedModes.has(c.result.mode)) {
           c.score = Math.max(10, c.score - 25);

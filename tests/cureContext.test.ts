@@ -538,3 +538,33 @@ test('buildLocalIntelligenceSummary łączy wiarygodne dania z GlikoSense i obse
   assert.ok(!summary.includes('Pizza'));
   assert.ok(summary.includes('Cure (bieżące obserwacje nawyków):'));
 });
+
+test('Cure pokazuje weekly_summary w niedzielę wieczór i liczy TIR 7d, posiłki oraz wymiany', () => {
+  // Niedziela 2026-12-27 19:00 lokalnie
+  const now = new Date(2026, 11, 27, 19, 0, 0).getTime();
+  const logs: LogEntry[] = [];
+  for (let i = 0; i < 16; i++) {
+    logs.push({
+      id: `wg_${i}`,
+      type: 'glucose',
+      value: i < 12 ? 120 : 210, // 75% w zakresie 70-180
+      timestamp: now - (i * 6 + 1) * 3_600_000,
+    });
+  }
+  logs.push({ id: 'wm1', type: 'meal', value: 45, timestamp: now - 24 * 3_600_000 });
+  logs.push({ id: 'wm2', type: 'meal', value: 50, timestamp: now - 48 * 3_600_000 });
+  logs.push({ id: 'ws1', type: 'site_change', value: 0, timestamp: now - 72 * 3_600_000 });
+
+  const sundayList = computeCureFocusList({ logs, iob: 0, cob: 0, now, lang: 'pl' }, 6);
+  const card = sundayList.find((c) => c.mode === 'weekly_summary');
+  assert.ok(card);
+  assert.equal(card.chips.find((c) => c.label === 'TIR 7d')?.value, '75%');
+  assert.equal(card.chips.find((c) => c.label === 'Posiłki')?.value, '2');
+  assert.equal(card.chips.find((c) => c.label === 'Wymiany')?.value, '1');
+  assert.equal(card.actionTab, 'statistics');
+
+  // Środa 14:00 -> nie powinno być weekly_summary
+  const wed = new Date(2026, 11, 23, 14, 0, 0).getTime();
+  const wedList = computeCureFocusList({ logs, iob: 0, cob: 0, now: wed, lang: 'pl' }, 6);
+  assert.ok(!wedList.some((c) => c.mode === 'weekly_summary'));
+});
