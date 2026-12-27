@@ -2531,14 +2531,98 @@ export default function Profile({
                   </span>
                 </h3>
                 <p className="text-[10px] font-bold text-slate-400">
-                  {t('auto.cele_i_przeliczniki_opis', { defaultValue: 'Podstawa kalkulatora bolusa, korekt i przeliczania wymienników' })}
+                  {t('auto.cele_i_przeliczniki_opis', { defaultValue: 'Opcjonalne parametry wykresu, podsumowań i obserwacji trendów' })}
                 </p>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Kolumna 1: Czułość i Wymienniki Diety */}
+            {/* Kolumna 1: Zakresy Docelowe (TIR) i Czas Insuliny (DIA) */}
+            <div className="p-4 rounded-3xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs space-y-3 flex flex-col justify-between">
+              <div className="flex items-center justify-between px-1">
+                <h4 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                  <Activity size={12} className="text-emerald-500" />
+                  {t('auto.zakresy_docelowe', { defaultValue: 'Zakresy Docelowe & DIA' })}
+                </h4>
+              </div>
+
+              {/* Docelowy Zakres Cukru (TIR Target) */}
+              <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 space-y-2 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">
+                    {t('auto.zakres_docelowy_tir', { defaultValue: 'Zakres Cukru w Normie (TIR)' })}
+                  </span>
+                  <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
+                    {settings.targetMin || 70} - {settings.targetMax || 140} mg/dL
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 text-center">
+                    <span className="text-[8px] font-bold text-slate-400 block mb-1 uppercase">Min</span>
+                    <input
+                      type="number"
+                      disabled={therapyLocked}
+                      min={50}
+                      max={200}
+                      value={settings.targetMin || 70}
+                      onChange={(e) => setSettings({ ...settings, targetMin: parseFloat(e.target.value) || 70 })}
+                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
+                    />
+                  </div>
+                  <div className="text-slate-300 dark:text-slate-600 font-bold pt-4">➔</div>
+                  <div className="flex-1 text-center">
+                    <span className="text-[8px] font-bold text-slate-400 block mb-1 uppercase">Max</span>
+                    <input
+                      type="number"
+                      disabled={therapyLocked}
+                      min={100}
+                      max={300}
+                      value={settings.targetMax || 140}
+                      onChange={(e) => setSettings({ ...settings, targetMax: parseFloat(e.target.value) || 140 })}
+                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Czas Działania Insuliny (DIA) */}
+              <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
+                <div className="text-left">
+                  <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
+                    {t('auto.czas_insuliny_dia', { defaultValue: 'Czas Insuliny (DIA)' })}
+                  </span>
+                  <span className="text-[8.5px] font-bold text-slate-400">
+                    {t('auto.prof_iob_curve_len', { defaultValue: 'Długość krzywej IOB' })}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setSettings({ ...settings, dia: Math.max(2, (settings.dia || 4) - 0.5) })}
+                    disabled={therapyLocked}
+                    className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-colors flex items-center justify-center disabled:opacity-50 cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <span className="text-sm font-black dark:text-white px-1 tabular-nums">
+                    {settings.dia || 4}h
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSettings({ ...settings, dia: Math.min(8, (settings.dia || 4) + 0.5) })}
+                    disabled={therapyLocked}
+                    className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-colors flex items-center justify-center disabled:opacity-50 cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Kolumna 2: Czułość i Wymienniki Diety (opcjonalne) */}
             <div className="p-4 rounded-3xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs space-y-3">
               <div className="flex items-center justify-between px-1">
                 <h4 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
@@ -2623,90 +2707,6 @@ export default function Profile({
                 </div>
               </div>
             </div>
-
-            {/* Kolumna 2: Zakresy Docelowe (TIR) i Czas Insuliny (DIA) */}
-            <div className="p-4 rounded-3xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs space-y-3 flex flex-col justify-between">
-              <div className="flex items-center justify-between px-1">
-                <h4 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <Activity size={12} className="text-emerald-500" />
-                  {t('auto.zakresy_docelowe', { defaultValue: 'Zakresy Docelowe & DIA' })}
-                </h4>
-              </div>
-
-              {/* Docelowy Zakres Cukru (TIR Target) */}
-              <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 space-y-2 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">
-                    {t('auto.zakres_docelowy_tir', { defaultValue: 'Zakres Cukru w Normie (TIR)' })}
-                  </span>
-                  <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
-                    {settings.targetMin || 70} - {settings.targetMax || 140} mg/dL
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 text-center">
-                    <span className="text-[8px] font-bold text-slate-400 block mb-1 uppercase">Min</span>
-                    <input
-                      type="number"
-                      disabled={therapyLocked}
-                      min={50}
-                      max={200}
-                      value={settings.targetMin || 70}
-                      onChange={(e) => setSettings({ ...settings, targetMin: parseFloat(e.target.value) || 70 })}
-                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                  </div>
-                  <div className="text-slate-300 dark:text-slate-600 font-bold pt-4">➔</div>
-                  <div className="flex-1 text-center">
-                    <span className="text-[8px] font-bold text-slate-400 block mb-1 uppercase">Max</span>
-                    <input
-                      type="number"
-                      disabled={therapyLocked}
-                      min={100}
-                      max={300}
-                      value={settings.targetMax || 140}
-                      onChange={(e) => setSettings({ ...settings, targetMax: parseFloat(e.target.value) || 140 })}
-                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Czas Działania Insuliny (DIA) */}
-              <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
-                <div className="text-left">
-                  <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                    {t('auto.czas_insuliny_dia', { defaultValue: 'Czas Insuliny (DIA)' })}
-                  </span>
-                  <span className="text-[8.5px] font-bold text-slate-400">
-                    {t('auto.prof_iob_curve_len', { defaultValue: 'Długość krzywej IOB' })}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, dia: Math.max(2, (settings.dia || 4) - 0.5) })}
-                    disabled={therapyLocked}
-                    className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-colors flex items-center justify-center disabled:opacity-50"
-                  >
-                    -
-                  </button>
-                  <span className="text-sm font-black dark:text-white px-1 tabular-nums">
-                    {settings.dia || 4}h
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, dia: Math.min(8, (settings.dia || 4) + 0.5) })}
-                    disabled={therapyLocked}
-                    className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-colors flex items-center justify-center disabled:opacity-50"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
 
           {therapyLocked && (
@@ -2750,7 +2750,7 @@ export default function Profile({
                   {t('auto.kalkulator_tdi', { defaultValue: 'Kalkulator TDI' })}
                 </h3>
                 <p className="text-[9px] text-slate-400 font-bold">
-                  {t('auto.sugerowane_wartosci_tdi', { defaultValue: 'Sugerowane wartości (reguła 1800/500)' })}
+                  {t('auto.sugerowane_wartosci_tdi', { defaultValue: 'Podgląd orientacyjny (reguła 1800/500)' })}
                 </p>
               </div>
             </div>
@@ -2771,20 +2771,20 @@ export default function Profile({
             {parseFloat(tdiInputValue) > 0 && (
               <div className="p-3 bg-amber-500/10 dark:bg-amber-500/15 rounded-2xl border-0 space-y-2.5 animate-in fade-in">
                 <div className="grid grid-cols-2 gap-2 text-center">
-                  <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-xl">
+                  <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-2xl">
                     <span className="text-[8px] font-black text-slate-400 uppercase block">
-                      {t('auto.sugerowane_isf', { defaultValue: 'Sugerowane ISF' })}
+                      {t('auto.sugerowane_isf', { defaultValue: 'Orientacyjne ISF' })}
                     </span>
                     <span className="text-sm font-black text-amber-600 dark:text-amber-400">
                       {Math.round(1800 / parseFloat(tdiInputValue))} mg/dL
                     </span>
                   </div>
-                  <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-xl">
+                  <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-2xl">
                     <span className="text-[8px] font-black text-slate-400 uppercase block">
-                      {t('auto.sugerowane_ww', { defaultValue: 'Sugerowane WW' })}
+                      {t('auto.sugerowane_ww', { defaultValue: 'Orientacyjne I:C' })}
                     </span>
                     <span className="text-sm font-black text-amber-600 dark:text-amber-400">
-                      {Number((500 / parseFloat(tdiInputValue)).toFixed(1))} j./WW
+                      {Number((500 / parseFloat(tdiInputValue)).toFixed(1))} g W / j.
                     </span>
                   </div>
                 </div>
@@ -2805,10 +2805,10 @@ export default function Profile({
                       Haptics.success();
                     }
                   }}
-                  className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-wider active:scale-95 transition-all shadow-md flex items-center justify-center gap-1.5"
+                  className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 py-2.5 rounded-full font-black text-[10px] uppercase tracking-wider active:scale-95 transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles size={12} />
-                  {t('auto.zastosuj_sugerowane', { defaultValue: 'Zastosuj do parametrów' })}
+                  {t('auto.zastosuj_sugerowane', { defaultValue: 'Przepisz do parametrów' })}
                 </button>
               </div>
             )}
