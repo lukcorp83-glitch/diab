@@ -40,6 +40,7 @@ import {
  Utensils,
  Scan,
  Save,
+ ChevronDown,
  ChevronRight,
  ChevronUp,
  Globe,
@@ -223,6 +224,9 @@ export default function MealPlate({
   const [aiMealPhoto, setAiMealPhoto] = useState<string | null>(null);
   const [aiMealResult, setAiMealResult] = useState<AiMealResult | null>(null);
   const recentAiScans = useMealPlateStore((state) => state.recentAiScans);
+  const [showAiScansDropdown, setShowAiScansDropdown] = useState(false);
+  const hasAiScans = (recentAiScans?.length || 0) > 0 || Boolean(lastAiMealScan);
+  const aiScansCount = Math.max(recentAiScans?.length || 0, lastAiMealScan ? 1 : 0);
   const latestAiPhoto = useMemo(
     () => recentAiScans?.find((s) => Boolean(s?.photo))?.photo || lastAiMealScan?.photo || null,
     [recentAiScans, lastAiMealScan]
@@ -1580,8 +1584,10 @@ export default function MealPlate({
           </div>
         </div>
 
-        {/* Rozwijany baner ostatnio przeanalizowanych skanów (do 10 pozycji) */}
-        <RecentAiScansBanner onResumeScan={handleResumeAiScan} />
+        {/* Rozwijany baner ostatnio przeanalizowanych skanów (ukryty gdy pusty talerz ma własny kafelek Bento) */}
+        {!((mode === "plate" || mode === "both") && (!plate || plate.length === 0)) && (
+          <RecentAiScansBanner onResumeScan={handleResumeAiScan} />
+        )}
  </>
  )}
 
@@ -1668,6 +1674,7 @@ export default function MealPlate({
  )}
 
  {(mode === "plate" || mode === "both") && (!plate || plate.length === 0) && (
+ <div className="space-y-2.5">
  <motion.div
  initial={{ opacity: 0, scale: 0.96 }}
  animate={{ opacity: 1, scale: 1 }}
@@ -1702,48 +1709,79 @@ export default function MealPlate({
      </button>
    </div>
 
-   {/* Prawy kafelek Bento: skaner zdjęć AI z okrągłym podglądem */}
+   {/* Prawy kafelek Bento: baza zdjęć ze skanera AI (foto ostatniego dania + rozwinięcie listy) */}
    <div
      role="button"
      tabIndex={0}
      onClick={() => {
        Haptics.medium();
-       startCameraAnalysis();
+       if (hasAiScans) {
+         setShowAiScansDropdown((prev) => !prev);
+       } else {
+         startCameraAnalysis();
+       }
      }}
      onKeyDown={(e) => {
        if (e.key === 'Enter' || e.key === ' ') {
          e.preventDefault();
          Haptics.medium();
-         startCameraAnalysis();
+         if (hasAiScans) {
+           setShowAiScansDropdown((prev) => !prev);
+         } else {
+           startCameraAnalysis();
+         }
        }
      }}
-     aria-label={t('meal.ai_photo_scan', { defaultValue: 'Skaner zdjęć AI' })}
+     aria-label={hasAiScans ? t('camera.last_scan_badge', { defaultValue: 'Ostatnie skany z aparatu' }) : t('meal.ai_photo_scan', { defaultValue: 'Skaner zdjęć AI' })}
      className="col-span-5 p-3.5 bg-accent-500/12 dark:bg-accent-500/15 hover:bg-accent-500/18 rounded-[2rem] active:scale-[0.97] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group"
    >
      <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-white dark:bg-slate-800 ring-2 ring-accent-500/40 group-hover:ring-accent-500/75 shadow-sm flex items-center justify-center shrink-0">
        {latestAiPhoto ? (
-         <>
-           <img
-             src={latestAiPhoto}
-             alt=""
-             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-           />
-           <div className="absolute inset-0 bg-slate-950/28 flex items-center justify-center">
-             <div className="w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/85 text-accent-600 dark:text-accent-400 flex items-center justify-center shadow-sm">
-               <Camera size={16} />
-             </div>
-           </div>
-         </>
+         <img
+           src={latestAiPhoto}
+           alt=""
+           className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+         />
        ) : (
          <Camera size={24} strokeWidth={2.2} className="text-accent-600 dark:text-accent-400" />
        )}
      </div>
      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-600 text-white text-[9px] font-black uppercase tracking-wider shadow-xs">
        <Sparkles size={9} />
-       {t('meal.ai_photo_short', { defaultValue: 'Skaner AI' })}
+       {hasAiScans ? (
+         <>
+           <span>{aiScansCount}</span>
+           <ChevronDown size={11} className={cn("transition-transform", showAiScansDropdown && "rotate-180")} />
+         </>
+       ) : (
+         t('meal.ai_photo_short', { defaultValue: 'Skaner AI' })
+       )}
      </span>
    </div>
  </motion.div>
+
+ <AnimatePresence initial={false}>
+   {showAiScansDropdown && hasAiScans && (
+     <motion.div
+       key="plate-ai-scans-drawer"
+       initial={{ opacity: 0, height: 0 }}
+       animate={{ opacity: 1, height: 'auto' }}
+       exit={{ opacity: 0, height: 0 }}
+       transition={{ duration: 0.2 }}
+       className="overflow-hidden"
+     >
+       <RecentAiScansBanner
+         onResumeScan={(scan) => {
+           setShowAiScansDropdown(false);
+           handleResumeAiScan(scan);
+         }}
+         forceExpanded
+         hideHeader
+       />
+     </motion.div>
+   )}
+ </AnimatePresence>
+ </div>
  )}
 
   {/* Plate Stats & Composed Products */}
