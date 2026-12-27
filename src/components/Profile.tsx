@@ -3060,114 +3060,126 @@ export default function Profile({
     return (
   <div
   className={cn(
-  "group relative rounded-[2rem] p-5 border overflow-hidden space-y-4 transition-all",
+  "group relative rounded-[2.25rem] p-5 sm:p-6 overflow-hidden flex flex-col justify-between gap-5 transition-all",
   settings.glassmorphismEnabled
-  ? "backdrop-blur-xl bg-white/25 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] border-white/50 dark:border-white/10"
-  : "bg-white/95 dark:bg-slate-900/85 border-slate-200/70 dark:border-white/10 shadow-sm",
+  ? "backdrop-blur-xl bg-white/30 dark:bg-white/[0.06] shadow-[0_12px_36px_rgba(0,0,0,0.12)] border border-white/50 dark:border-white/10"
+  : "bg-white/95 dark:bg-slate-900/90 shadow-[0_14px_34px_-14px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.65)]",
   )}
   >
-  <div className="space-y-3">
-    <div className="flex items-center justify-between gap-3">
+  {/* Hero header: ikona + duże odliczanie + gruby pasek */}
+  <div className="space-y-4">
+    <div className="flex items-start justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-10 h-10 rounded-2xl bg-accent-500/10 text-accent-600 dark:text-accent-400 flex items-center justify-center shrink-0">
-          <Signal size={20} />
+        <div className={cn(
+          "w-12 h-12 rounded-[1.25rem] flex items-center justify-center shrink-0",
+          sensorExpired
+            ? "bg-rose-500/15 text-rose-500"
+            : sensorRemMs !== null && sensorPct < 20
+            ? "bg-amber-500/15 text-amber-500"
+            : "bg-accent-500/12 text-accent-600 dark:text-accent-400"
+        )}>
+          <Signal size={22} />
         </div>
         <div className="text-left min-w-0">
           <h4 className="text-sm font-black dark:text-white tracking-tight truncate">
             {t('auto.sensor_cgm', { defaultValue: 'Sensor CGM' })}
           </h4>
-          <p className="text-[10px] font-bold text-slate-400 truncate">
+          <p className="text-[11px] font-semibold text-slate-400 truncate">
             {t('auto.monitorowanie_glikemii', { defaultValue: 'Monitorowanie glikemii' })}
           </p>
         </div>
       </div>
-      <span className={cn(
-        "px-2.5 py-1 rounded-full text-[10px] font-black tabular-nums shrink-0",
-        sensorExpired
-          ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-          : sensorRemMs !== null && sensorPct < 20
-          ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-          : "bg-accent-500/10 text-accent-600 dark:text-accent-400"
-      )}>
-        {sensorLabel}
-      </span>
+      <div className="text-right shrink-0">
+        <div className={cn(
+          "text-2xl font-black leading-none tabular-nums tracking-tight",
+          sensorExpired
+            ? "text-rose-500"
+            : sensorRemMs !== null && sensorPct < 20
+            ? "text-amber-500"
+            : "text-slate-900 dark:text-white"
+        )}>
+          {sensorLabel}
+        </div>
+        <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+          {sensorExpired ? t('auto.po_terminie', { defaultValue: 'po terminie' }) : t('auto.pozostalo', { defaultValue: 'pozostało' })}
+        </span>
+      </div>
     </div>
-    <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+    <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800/90 overflow-hidden p-0.5">
       <div
         className={cn(
           "h-full rounded-full transition-all duration-500",
           sensorExpired ? "bg-rose-500" : sensorPct < 20 ? "bg-amber-500" : "bg-accent-500"
         )}
-        style={{ width: `${sensorExpired ? 100 : sensorPct}%` }}
+        style={{ width: `${sensorExpired ? 100 : Math.max(4, sensorPct)}%` }}
       />
     </div>
   </div>
-  <div className="grid grid-cols-12 gap-2.5">
-    <div className="col-span-4">
-      <label className="text-[9px] font-bold uppercase text-slate-400 tracking-wider ml-1 mb-1 block truncate">
-        {t('auto.dni', { defaultValue: 'DNI' })}
-      </label>
+
+  {/* Zwarty pasek ustawień: stepper dni + zaokrąglona pigułka daty */}
+  <div className="flex flex-wrap items-center gap-2">
+    <div className="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100 dark:bg-slate-800/90 shrink-0">
+      <button
+        type="button"
+        onClick={() => {
+          Haptics.selection();
+          setSettings({ ...settings, sensorDurationDays: Math.max(1, (settings.sensorDurationDays || 10) - 1) });
+        }}
+        className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-black text-sm shadow-xs active:scale-90 transition-transform flex items-center justify-center cursor-pointer"
+      >
+        −
+      </button>
+      <span className="px-2 text-xs font-black tabular-nums dark:text-white whitespace-nowrap">
+        {settings.sensorDurationDays || 10} d
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          Haptics.selection();
+          setSettings({ ...settings, sensorDurationDays: Math.min(30, (settings.sensorDurationDays || 10) + 1) });
+        }}
+        className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-black text-sm shadow-xs active:scale-90 transition-transform flex items-center justify-center cursor-pointer"
+      >
+        +
+      </button>
+    </div>
+    <div className="relative flex-1 min-w-[165px]">
+      <Calendar
+        size={13}
+        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-accent-500 pointer-events-none"
+      />
       <input
-        type="number"
-        min="1"
-        max="30"
-        value={settings.sensorDurationDays === 0 ? "" : (settings.sensorDurationDays || "")}
+        type="datetime-local"
+        value={
+          settings.sensorChangeDate
+            ? new Date(settings.sensorChangeDate - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+            : ""
+        }
         onChange={(e) => {
-          const rawVal = e.target.value;
-          if (rawVal === "") {
-            setSettings({ ...settings, sensorDurationDays: 0 });
-          } else {
-            const val = Number(rawVal);
-            setSettings({ ...settings, sensorDurationDays: isNaN(val) ? 0 : val });
-          }
+          const d = new Date(e.target.value).getTime();
+          if (!isNaN(d)) setSettings({ ...settings, sensorChangeDate: d });
         }}
-        onBlur={(e) => {
-          let val = Number(e.target.value);
-          if (isNaN(val) || val < 1) val = 10;
-          if (val > 30) val = 30;
-          setSettings({ ...settings, sensorDurationDays: val });
-        }}
-        className="w-full bg-slate-100/85 dark:bg-slate-800/80 px-3 py-2.5 rounded-xl font-black text-sm text-center outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all tabular-nums"
+        className="w-full h-10 bg-slate-100 dark:bg-slate-800/90 pl-9 pr-3.5 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
       />
     </div>
-    <div className="col-span-8">
-      <label className="text-[9px] font-bold uppercase text-slate-400 tracking-wider ml-1 mb-1 block truncate">
-        {t('auto.data_i_godzina_założenia', { defaultValue: i18n.t('auto.data_i_godzina_zalozenia', { defaultValue: "Data i godzina założenia" }) })}
-      </label>
-      <div className="relative">
-        <Calendar
-          size={13}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-accent-500 pointer-events-none"
-        />
-        <input
-          type="datetime-local"
-          value={
-            settings.sensorChangeDate
-              ? new Date(settings.sensorChangeDate - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-              : ""
-          }
-          onChange={(e) => {
-            const d = new Date(e.target.value).getTime();
-            if (!isNaN(d)) setSettings({ ...settings, sensorChangeDate: d });
-          }}
-          className="w-full bg-slate-100/85 dark:bg-slate-800/80 py-2.5 pl-9 pr-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
-        />
-      </div>
-    </div>
   </div>
-  <div className="grid grid-cols-2 gap-2.5">
+
+  {/* Jedna główna akcja + dyskretny przycisk zapisu */}
+  <div className="flex items-center gap-2">
  <button
  type="button"
  onClick={() => {
    Haptics.light();
    setShowSensorReplaceConfirm(true);
  }}
- className="bg-accent-600 hover:bg-accent-500 text-white py-3 px-3 rounded-2xl text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+ className="flex-1 h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all shadow-md shadow-accent-600/20 flex items-center justify-center gap-2 cursor-pointer"
  >
- <Signal size={13} />
+ <Signal size={15} />
  {t('auto.wymiana_teraz', { defaultValue: 'Wymiana teraz' })}
  </button>
  <button
+    title={t('auto.aktualizuj_dane', { defaultValue: 'Aktualizuj dane' })}
+    aria-label={t('auto.aktualizuj_dane', { defaultValue: 'Aktualizuj dane' })}
     onClick={async () => {
       let days = settings.sensorDurationDays;
       if (!days || days < 1) days = 10;
@@ -3226,10 +3238,9 @@ export default function Profile({
       }
       toast.success(i18n.t('auto.zaktualizowano_date_dni_sensor', { defaultValue: "Zaktualizowano datę/dni sensora!" }));
     }}
-  className="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 py-3 px-3 rounded-2xl text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+  className="w-12 h-12 shrink-0 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full active:scale-90 transition-all flex items-center justify-center cursor-pointer"
  >
- <Save size={12} />
- {t('auto.aktualizuj_dane', { defaultValue: 'Aktualizuj dane' })}
+ <Save size={16} />
  </button>
  </div>
  </div>
@@ -3253,84 +3264,92 @@ export default function Profile({
     return (
  <div
  className={cn(
- "group relative rounded-[2rem] p-5 border overflow-hidden space-y-4 transition-all",
+ "group relative rounded-[2.25rem] p-5 sm:p-6 overflow-hidden flex flex-col justify-between gap-5 transition-all",
  settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/25 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] border-white/50 dark:border-white/10"
- : "bg-white/95 dark:bg-slate-900/85 border-slate-200/70 dark:border-white/10 shadow-sm",
+ ? "backdrop-blur-xl bg-white/30 dark:bg-white/[0.06] shadow-[0_12px_36px_rgba(0,0,0,0.12)] border border-white/50 dark:border-white/10"
+ : "bg-white/95 dark:bg-slate-900/90 shadow-[0_14px_34px_-14px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.65)]",
  )}
  >
- <div className="space-y-3">
-   <div className="flex items-center justify-between gap-3">
+ <div className="space-y-4">
+   <div className="flex items-start justify-between gap-3">
      <div className="flex items-center gap-3 min-w-0">
-       <div className="w-10 h-10 rounded-2xl bg-accent-500/10 text-accent-600 dark:text-accent-400 flex items-center justify-center shrink-0">
-         <Droplets size={20} />
+       <div className={cn(
+         "w-12 h-12 rounded-[1.25rem] flex items-center justify-center shrink-0",
+         siteExpired
+           ? "bg-rose-500/15 text-rose-500"
+           : siteRemMs !== null && sitePct < 20
+           ? "bg-amber-500/15 text-amber-500"
+           : "bg-accent-500/12 text-accent-600 dark:text-accent-400"
+       )}>
+         <Droplets size={22} />
        </div>
        <div className="text-left min-w-0">
          <h4 className="text-sm font-black dark:text-white tracking-tight truncate">
            {t('auto.zestaw_infuzyjny', { defaultValue: 'Zestaw Infuzyjny' })}
          </h4>
-         <p className="text-[10px] font-bold text-slate-400 truncate">
+         <p className="text-[11px] font-semibold text-slate-400 truncate">
            {t('auto.wkłucie_i_dreny', { defaultValue: i18n.t('auto.wklucie_i_dreny', { defaultValue: "Wkłucie i dreny" }) })}
          </p>
        </div>
      </div>
-     <span className={cn(
-       "px-2.5 py-1 rounded-full text-[10px] font-black tabular-nums shrink-0",
-       siteExpired
-         ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-         : siteRemMs !== null && sitePct < 20
-         ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-         : "bg-accent-500/10 text-accent-600 dark:text-accent-400"
-     )}>
-       {siteLabel}
-     </span>
+     <div className="text-right shrink-0">
+       <div className={cn(
+         "text-2xl font-black leading-none tabular-nums tracking-tight",
+         siteExpired
+           ? "text-rose-500"
+           : siteRemMs !== null && sitePct < 20
+           ? "text-amber-500"
+           : "text-slate-900 dark:text-white"
+       )}>
+         {siteLabel}
+       </div>
+       <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+         {siteExpired ? t('auto.po_terminie', { defaultValue: 'po terminie' }) : t('auto.pozostalo', { defaultValue: 'pozostało' })}
+       </span>
+     </div>
    </div>
-   <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+   <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800/90 overflow-hidden p-0.5">
      <div
        className={cn(
          "h-full rounded-full transition-all duration-500",
          siteExpired ? "bg-rose-500" : sitePct < 20 ? "bg-amber-500" : "bg-accent-500"
        )}
-       style={{ width: `${siteExpired ? 100 : sitePct}%` }}
+       style={{ width: `${siteExpired ? 100 : Math.max(4, sitePct)}%` }}
      />
    </div>
  </div>
- <div className="grid grid-cols-12 gap-2.5">
-   <div className="col-span-4">
-     <label className="text-[9px] font-bold uppercase text-slate-400 tracking-wider ml-1 mb-1 block truncate">
-       {t('auto.dni', { defaultValue: 'DNI' })}
-     </label>
-     <input
-       type="number"
-       min="1"
-       max="7"
-       value={settings.infusionSetDurationDays === 0 ? "" : (settings.infusionSetDurationDays || "")}
-       onChange={(e) => {
-         const rawVal = e.target.value;
-         if (rawVal === "") {
-           setSettings({ ...settings, infusionSetDurationDays: 0 });
-         } else {
-           const val = Number(rawVal);
-           setSettings({ ...settings, infusionSetDurationDays: isNaN(val) ? 0 : val });
-         }
-       }}
-       onBlur={(e) => {
-         let val = Number(e.target.value);
-         if (isNaN(val) || val < 1) val = 3;
-         if (val > 7) val = 7;
-         setSettings({ ...settings, infusionSetDurationDays: val });
-       }}
-       className="w-full bg-slate-100/85 dark:bg-slate-800/80 px-3 py-2.5 rounded-xl font-black text-sm text-center outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all tabular-nums"
-     />
-   </div>
-   <div className="col-span-8">
-     <label className="text-[9px] font-bold uppercase text-slate-400 tracking-wider ml-1 mb-1 block truncate">
-       {t('auto.data_i_godzina_założenia', { defaultValue: i18n.t('auto.data_i_godzina_zalozenia', { defaultValue: "Data i godzina założenia" }) })}
-     </label>
-     <div className="relative">
+
+ <div className="space-y-2.5">
+   <div className="flex flex-wrap items-center gap-2">
+     <div className="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100 dark:bg-slate-800/90 shrink-0">
+       <button
+         type="button"
+         onClick={() => {
+           Haptics.selection();
+           setSettings({ ...settings, infusionSetDurationDays: Math.max(1, (settings.infusionSetDurationDays || 3) - 1) });
+         }}
+         className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-black text-sm shadow-xs active:scale-90 transition-transform flex items-center justify-center cursor-pointer"
+       >
+         −
+       </button>
+       <span className="px-2 text-xs font-black tabular-nums dark:text-white whitespace-nowrap">
+         {settings.infusionSetDurationDays || 3} d
+       </span>
+       <button
+         type="button"
+         onClick={() => {
+           Haptics.selection();
+           setSettings({ ...settings, infusionSetDurationDays: Math.min(7, (settings.infusionSetDurationDays || 3) + 1) });
+         }}
+         className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-black text-sm shadow-xs active:scale-90 transition-transform flex items-center justify-center cursor-pointer"
+       >
+         +
+       </button>
+     </div>
+     <div className="relative flex-1 min-w-[165px]">
        <Calendar
          size={13}
-         className="absolute left-3 top-1/2 -translate-y-1/2 text-accent-500 pointer-events-none"
+         className="absolute left-3.5 top-1/2 -translate-y-1/2 text-accent-500 pointer-events-none"
        />
        <input
          type="datetime-local"
@@ -3343,59 +3362,51 @@ export default function Profile({
            const d = new Date(e.target.value).getTime();
            if (!isNaN(d)) setSettings({ ...settings, infusionSetChangeDate: d });
          }}
-         className="w-full bg-slate-100/85 dark:bg-slate-800/80 py-2.5 pl-9 pr-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
+         className="w-full h-10 bg-slate-100 dark:bg-slate-800/90 pl-9 pr-3.5 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
        />
      </div>
    </div>
+
+   <button
+   type="button"
+   onClick={() => {
+   Haptics.light();
+   setIsSiteRotationModalOpen(true);
+   }}
+   className="w-full h-12 bg-slate-100 dark:bg-slate-800/90 px-2.5 pr-3 rounded-full hover:ring-2 ring-accent-500/30 transition-all flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99]"
+   >
+   <div className="flex items-center gap-2.5 min-w-0">
+   <div className="w-8 h-8 rounded-full bg-accent-500/15 text-accent-600 dark:text-accent-400 flex items-center justify-center shrink-0">
+   <MapPin size={15} />
+   </div>
+   <span className="text-xs font-black text-slate-800 dark:text-white truncate">
+   {insertionSite}
+   </span>
+   </div>
+   <span className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 text-accent-600 dark:text-accent-400 text-[9px] font-black uppercase tracking-wider shadow-xs shrink-0">
+   {t('auto.zmien', { defaultValue: 'Zmień' })}
+   </span>
+   </button>
+   <SiteRotationModal
+   isOpen={isSiteRotationModalOpen}
+   onClose={() => setIsSiteRotationModalOpen(false)}
+   settings={settings}
+   setSettings={setSettings}
+   logs={logs}
+   user={user}
+   onSelectSiteOnly={(siteName) => {
+   setSettings({ ...settings, infusionSetSite: siteName });
+   }}
+   />
  </div>
- <div>
- <label className="text-[9px] font-bold uppercase text-slate-400 tracking-wider ml-1 mb-1 block">
- {t('auto.miejsce_wkłucia', { defaultValue: i18n.t('auto.miejsce_wklucia', { defaultValue: "Miejsce wkłucia" }) })}
- </label>
- <button
- type="button"
- onClick={() => {
- Haptics.light();
- setIsSiteRotationModalOpen(true);
- }}
- className="w-full bg-slate-100/85 dark:bg-slate-800/80 p-3 rounded-2xl border border-transparent hover:border-accent-500/40 transition-all flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99]"
- >
- <div className="flex items-center gap-2.5 min-w-0">
- <div className="w-8 h-8 rounded-xl bg-accent-500/12 text-accent-600 dark:text-accent-400 flex items-center justify-center shrink-0">
- <MapPin size={15} />
- </div>
- <div className="text-left min-w-0">
- <span className="block text-xs font-black text-slate-800 dark:text-white truncate">
- {insertionSite}
- </span>
- <span className="block text-[9px] font-bold text-slate-400 dark:text-slate-500">
- {t('auto.prof_open_site_rotation', { defaultValue: 'Otwórz mapę rotacji i podpowiedź miejsca' })}
- </span>
- </div>
- </div>
- <span className="px-2.5 py-1 rounded-xl bg-accent-500/12 text-accent-600 dark:text-accent-400 text-[9px] font-black uppercase tracking-wider shrink-0">
- {t('auto.zmien', { defaultValue: 'Zmień' })}
- </span>
- </button>
- <SiteRotationModal
- isOpen={isSiteRotationModalOpen}
- onClose={() => setIsSiteRotationModalOpen(false)}
- settings={settings}
- setSettings={setSettings}
- logs={logs}
- user={user}
- onSelectSiteOnly={(siteName) => {
- setSettings({ ...settings, infusionSetSite: siteName });
- }}
- />
- </div>
- <div className="grid grid-cols-2 gap-2.5">
+
+ <div className="flex items-center gap-2">
  <button
  onClick={() => setConfirmReservoirModalOpen(true)}
  disabled={isProcessingReplacement}
- className="bg-accent-600 hover:bg-accent-500 text-white py-3 px-3 rounded-2xl text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+ className="flex-1 h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all shadow-md shadow-accent-600/20 flex items-center justify-center gap-2 cursor-pointer"
  >
- <Droplets size={13} />
+ <Droplets size={15} />
  {t('auto.wymiana_teraz', { defaultValue: 'Wymiana teraz' })}
  </button>
  {confirmReservoirModalOpen && (
@@ -3504,10 +3515,9 @@ export default function Profile({
       }
       toast.success(i18n.t("auto.zaktualizowano_date_dni_wkluci", { defaultValue: "Zaktualizowano datę/miejsce wkłucia!" }));
     }}
- className="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 py-3 px-3 rounded-2xl text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+ className="w-12 h-12 shrink-0 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full active:scale-90 transition-all flex items-center justify-center cursor-pointer"
  >
- <Save size={12} />
- {t('auto.aktualizuj_dane', { defaultValue: 'Aktualizuj dane' })}
+ <Save size={16} />
  </button>
  </div>
  </div>
@@ -3529,102 +3539,107 @@ export default function Profile({
     return (
  <div
  className={cn(
- "group relative rounded-[2rem] p-5 border overflow-hidden space-y-4 transition-all",
+ "group relative rounded-[2.25rem] p-5 sm:p-6 overflow-hidden flex flex-col justify-between gap-5 transition-all",
  settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/25 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] border-white/50 dark:border-white/10"
- : "bg-white/95 dark:bg-slate-900/85 border-slate-200/70 dark:border-white/10 shadow-sm",
+ ? "backdrop-blur-xl bg-white/30 dark:bg-white/[0.06] shadow-[0_12px_36px_rgba(0,0,0,0.12)] border border-white/50 dark:border-white/10"
+ : "bg-white/95 dark:bg-slate-900/90 shadow-[0_14px_34px_-14px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_38px_-14px_rgba(0,0,0,0.65)]",
  )}
  >
- <div className="space-y-3">
-   <div className="flex items-center justify-between gap-3">
+ <div className="space-y-4">
+   <div className="flex items-start justify-between gap-3">
      <div className="flex items-center gap-3 min-w-0">
-       <div className="w-10 h-10 rounded-2xl bg-accent-500/10 text-accent-600 dark:text-accent-400 flex items-center justify-center shrink-0">
-         <Cylinder size={20} />
+       <div className={cn(
+         "w-12 h-12 rounded-[1.25rem] flex items-center justify-center shrink-0",
+         resExpired
+           ? "bg-rose-500/15 text-rose-500"
+           : resRemMs !== null && resPct < 20
+           ? "bg-amber-500/15 text-amber-500"
+           : "bg-accent-500/12 text-accent-600 dark:text-accent-400"
+       )}>
+         <Cylinder size={22} />
        </div>
        <div className="text-left min-w-0">
          <h4 className="text-sm font-black dark:text-white tracking-tight truncate">
            {t('auto.zbiorniczek_na_insuline', { defaultValue: 'Zbiorniczek na insulinę' })}
          </h4>
-         <p className="text-[10px] font-bold text-slate-400 truncate">
+         <p className="text-[11px] font-semibold text-slate-400 truncate">
            {t('auto.pojemnik_z_insulina', { defaultValue: 'Pojemnik z insuliną' })}
          </p>
        </div>
      </div>
-     <span className={cn(
-       "px-2.5 py-1 rounded-full text-[10px] font-black tabular-nums shrink-0",
-       resExpired
-         ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-         : resRemMs !== null && resPct < 20
-         ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-         : "bg-accent-500/10 text-accent-600 dark:text-accent-400"
-     )}>
-       {resLabel}
-     </span>
+     <div className="text-right shrink-0">
+       <div className={cn(
+         "text-2xl font-black leading-none tabular-nums tracking-tight",
+         resExpired
+           ? "text-rose-500"
+           : resRemMs !== null && resPct < 20
+           ? "text-amber-500"
+           : "text-slate-900 dark:text-white"
+       )}>
+         {resLabel}
+       </div>
+       <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+         {resExpired ? t('auto.po_terminie', { defaultValue: 'po terminie' }) : t('auto.pozostalo', { defaultValue: 'pozostało' })}
+       </span>
+     </div>
    </div>
-   <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+   <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800/90 overflow-hidden p-0.5">
      <div
        className={cn(
          "h-full rounded-full transition-all duration-500",
          resExpired ? "bg-rose-500" : resPct < 20 ? "bg-amber-500" : "bg-accent-500"
        )}
-       style={{ width: `${resExpired ? 100 : resPct}%` }}
+       style={{ width: `${resExpired ? 100 : Math.max(4, resPct)}%` }}
      />
    </div>
  </div>
- <div className="grid grid-cols-12 gap-2.5">
-   <div className="col-span-4">
-     <label className="text-[9px] font-bold uppercase text-slate-400 tracking-wider ml-1 mb-1 block truncate">
-       {t('auto.dni', { defaultValue: 'DNI' })}
-     </label>
+ <div className="flex flex-wrap items-center gap-2">
+   <div className="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100 dark:bg-slate-800/90 shrink-0">
+     <button
+       type="button"
+       onClick={() => {
+         Haptics.selection();
+         setSettings({ ...settings, reservoirDurationDays: Math.max(1, (settings.reservoirDurationDays || 3) - 1) });
+       }}
+       className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-black text-sm shadow-xs active:scale-90 transition-transform flex items-center justify-center cursor-pointer"
+     >
+       −
+     </button>
+     <span className="px-2 text-xs font-black tabular-nums dark:text-white whitespace-nowrap">
+       {settings.reservoirDurationDays || 3} d
+     </span>
+     <button
+       type="button"
+       onClick={() => {
+         Haptics.selection();
+         setSettings({ ...settings, reservoirDurationDays: Math.min(7, (settings.reservoirDurationDays || 3) + 1) });
+       }}
+       className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-black text-sm shadow-xs active:scale-90 transition-transform flex items-center justify-center cursor-pointer"
+     >
+       +
+     </button>
+   </div>
+   <div className="relative flex-1 min-w-[165px]">
+     <Calendar
+       size={13}
+       className="absolute left-3.5 top-1/2 -translate-y-1/2 text-accent-500 pointer-events-none"
+     />
      <input
-       type="number"
-       min="1"
-       max="7"
-       value={settings.reservoirDurationDays === 0 ? "" : (settings.reservoirDurationDays || "")}
+       type="datetime-local"
+       value={
+         settings.reservoirChangeDate
+           ? new Date(settings.reservoirChangeDate - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+           : ""
+       }
        onChange={(e) => {
-         const rawVal = e.target.value;
-         if (rawVal === "") {
-           setSettings({ ...settings, reservoirDurationDays: 0 });
-         } else {
-           const val = Number(rawVal);
-           setSettings({ ...settings, reservoirDurationDays: isNaN(val) ? 0 : val });
-         }
+         const d = new Date(e.target.value).getTime();
+         if (!isNaN(d)) setSettings({ ...settings, reservoirChangeDate: d });
        }}
-       onBlur={(e) => {
-         let val = Number(e.target.value);
-         if (isNaN(val) || val < 1) val = 3;
-         if (val > 7) val = 7;
-         setSettings({ ...settings, reservoirDurationDays: val });
-       }}
-       className="w-full bg-slate-100/85 dark:bg-slate-800/80 px-3 py-2.5 rounded-xl font-black text-sm text-center outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all tabular-nums"
+       className="w-full h-10 bg-slate-100 dark:bg-slate-800/90 pl-9 pr-3.5 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
      />
    </div>
-   <div className="col-span-8">
-     <label className="text-[9px] font-bold uppercase text-slate-400 tracking-wider ml-1 mb-1 block truncate">
-       {t('auto.data_i_godzina_zalozenia_zbiorniczka', { defaultValue: 'Data i godzina założenia' })}
-     </label>
-     <div className="relative">
-       <Calendar
-         size={13}
-         className="absolute left-3 top-1/2 -translate-y-1/2 text-accent-500 pointer-events-none"
-       />
-       <input
-         type="datetime-local"
-         value={
-           settings.reservoirChangeDate
-             ? new Date(settings.reservoirChangeDate - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-             : ""
-         }
-         onChange={(e) => {
-           const d = new Date(e.target.value).getTime();
-           if (!isNaN(d)) setSettings({ ...settings, reservoirChangeDate: d });
-         }}
-         className="w-full bg-slate-100/85 dark:bg-slate-800/80 py-2.5 pl-9 pr-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
-       />
-     </div>
-   </div>
  </div>
- <div className="grid grid-cols-2 gap-2.5">
+ <div className="flex items-center gap-2">
  <button
  onClick={async () => {
  const now = Date.now();
@@ -3671,9 +3686,9 @@ export default function Profile({
  i18n.t('auto.zapisano_wymiane_zbiorniczka', { defaultValue: "Zapisano wymianę zbiorniczka!" })
  );
  }}
- className="bg-accent-600 hover:bg-accent-500 text-white py-3 px-3 rounded-2xl text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+ className="flex-1 h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all shadow-md shadow-accent-600/20 flex items-center justify-center gap-2 cursor-pointer"
  >
- <Cylinder size={13} />
+ <Cylinder size={15} />
  {t('auto.wymiana_teraz', { defaultValue: 'Wymiana teraz' })}
  </button>
  <button
@@ -3713,10 +3728,11 @@ export default function Profile({
     }
     toast.success(i18n.t("auto.zaktualizowano_date_dni_zbiorniczka", { defaultValue: "Zaktualizowano datę/dni zbiorniczka!" }));
  }}
- className="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 py-3 px-3 rounded-2xl text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+ className="w-12 h-12 shrink-0 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full active:scale-90 transition-all flex items-center justify-center cursor-pointer"
+ title={t('auto.aktualizuj_dane', { defaultValue: 'Aktualizuj dane' })}
+ aria-label={t('auto.aktualizuj_dane', { defaultValue: 'Aktualizuj dane' })}
  >
- <Save size={12} />
- {t('auto.aktualizuj_dane', { defaultValue: 'Aktualizuj dane' })}
+ <Save size={16} />
  </button>
  </div>
  </div>

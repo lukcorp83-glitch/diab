@@ -895,6 +895,8 @@
     "v2_chart_range_forecast": "{{hours}}h + fcst.",
     "prof_open_site_rotation": "Open rotation map and next site suggestion",
     "srm_select_site": "Select site: {{site}}",
+    "po_terminie": "overdue",
+    "pozostalo": "remaining",
     "v2_open_full_chart": "Open full-screen chart",
     "v2_timeline_scrub": "Scrub timeline",
     "v2_day_stream": "Day Stream",

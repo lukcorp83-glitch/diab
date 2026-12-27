@@ -895,6 +895,8 @@
     "v2_chart_range_forecast": "{{hours}}h + prog.",
     "prof_open_site_rotation": "Otwórz mapę rotacji i podpowiedź miejsca",
     "srm_select_site": "Wybierz miejsce: {{site}}",
+    "po_terminie": "po terminie",
+    "pozostalo": "pozostało",
     "v2_open_full_chart": "Otwórz pełny wykres",
     "v2_timeline_scrub": "Przesuń po osi czasu",
     "v2_day_stream": "Strumień dnia",
