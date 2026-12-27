@@ -30,6 +30,7 @@ interface SiteRotationModalProps {
   setSettings: (s: UserSettings) => void;
   logs: LogEntry[];
   user: any;
+  onSelectSiteOnly?: (siteName: string) => void;
 }
 
 export default function SiteRotationModal({
@@ -38,7 +39,8 @@ export default function SiteRotationModal({
   settings,
   setSettings,
   logs,
-  user
+  user,
+  onSelectSiteOnly
 }: SiteRotationModalProps) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'map' | 'config'>('map');
@@ -80,10 +82,15 @@ export default function SiteRotationModal({
     }
   };
 
-  // 1-Click Wymiana wkłucia
+  // 1-Click Wymiana wkłucia (lub sam wybór miejsca, gdy przekazano onSelectSiteOnly)
   const handleConfirmSiteChange = async () => {
-    const now = Date.now();
     const newSite = selectedZone.name;
+    if (onSelectSiteOnly) {
+      onSelectSiteOnly(newSite);
+      onClose();
+      return;
+    }
+    const now = Date.now();
 
     // 1. Zaktualizuj stan magazynowy apteczki (zdejmij 1 wkłucie)
     let updatedInventory = [...(settings.inventory || [])];
@@ -407,14 +414,16 @@ export default function SiteRotationModal({
                   </div>
                 </div>
 
-                {/* Przycisk 1-Click Wymiany Wkłucia */}
+                {/* Przycisk 1-Click Wymiany Wkłucia / Wyboru Miejsca */}
                 <button
                   type="button"
                   onClick={handleConfirmSiteChange}
-                  className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-2xl text-xs font-black uppercase tracking-wider shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+                  className="w-full py-3.5 bg-accent-600 hover:bg-accent-500 text-white rounded-2xl text-xs font-black uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
                 >
                   <Check size={16} />
-                  {selectedZone.id === currentZoneId 
+                  {onSelectSiteOnly
+                    ? t('auto.srm_select_site', { site: selectedZone.name, defaultValue: `Wybierz miejsce: ${selectedZone.name}` })
+                    : selectedZone.id === currentZoneId 
                     ? t('auto.potwierdz_ponowne_wklucie', { defaultValue: 'Odśwież kaniulę w tym miejscu' })
                     : t('auto.zaloz_wklucie_tutaj', { site: selectedZone.name, defaultValue: `Załóż wkłucie w: ${selectedZone.name}` })}
                 </button>

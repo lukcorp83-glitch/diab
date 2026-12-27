@@ -3397,6 +3397,9 @@ export default function Profile({
  setSettings={setSettings}
  logs={logs}
  user={user}
+ onSelectSiteOnly={(siteName) => {
+ setSettings({ ...settings, infusionSetSite: siteName });
+ }}
  />
  </div>
  <div className="grid grid-cols-2 gap-3 mt-2">
