@@ -702,7 +702,7 @@ export default function GlucoseChart({
     return segs;
   }, [showBasal, start, end, settings, pumpStatus, partitionedLogs.basalLogs]);
 
-  const isDark = theme === 'dark';
+  const isDark = theme === 'dark' || (theme === 'system' && typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1578,7 +1578,7 @@ export default function GlucoseChart({
         
         ctx.beginPath();
         ctx.arc(x, baseCy - 5, 12, 0, 2 * Math.PI);
-        ctx.fillStyle = theme === 'dark' ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)';
+        ctx.fillStyle = isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)';
         ctx.fill();
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 1.5;

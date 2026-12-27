@@ -238,8 +238,7 @@ export default function Sidebar({
             exit={{ x: '-100%', opacity: 0.9 }}
             transition={{ type: 'spring', damping: 32, stiffness: 360, mass: 0.8 }}
             className={cn(
-              'gpu-layer will-change-transform fixed top-0 left-0 bottom-0 w-[86%] max-w-sm z-[110] flex flex-col p-6 pt-safe pb-safe shadow-2xl overflow-y-auto rounded-r-[2.5rem]',
-              theme === 'dark' ? 'bg-[#020617]' : 'bg-white'
+              'gpu-layer will-change-transform fixed top-0 left-0 bottom-0 w-[86%] max-w-sm z-[110] flex flex-col p-6 pt-safe pb-safe shadow-2xl overflow-y-auto rounded-r-[2.5rem] bg-white dark:bg-[var(--app-bg-dark,#0f172a)]'
             )}
           >
             <div className="flex items-center justify-between mb-5 pb-3">
@@ -248,10 +247,7 @@ export default function Sidebar({
                 <div>
                   <div className="flex items-center gap-2">
                     <h2
-                      className={cn(
-                        'text-lg font-black tracking-tighter leading-none uppercase font-display',
-                        theme === 'dark' ? 'text-white' : 'text-slate-900'
-                      )}
+                      className='text-lg font-black tracking-tighter leading-none uppercase font-display text-slate-900 dark:text-white'
                     >
                       {t('auto.glikocontrol', { defaultValue: 'GlikoControl' })}
                     </h2>
