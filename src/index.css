@@ -107,6 +107,22 @@
   --color-slate-950: #000000;
   --color-slate-900: #0d0d10; /* Karty delikatnie podniesione nad #000000 dla czytelności */
   --color-slate-800: #18181b; /* Pola, przyciski i oddzielenia o wysokim kontraście */
+  background-color: #000000 !important;
+}
+:root[data-bg="true-black"].dark body,
+:root[data-bg="true-black"].dark #root {
+  background-color: #000000 !important;
+}
+:root[data-bg="true-black"].dark .mesh-bg,
+:root[data-bg="true-black"].dark .mesh-orbs {
+  display: none !important;
+}
+:root[data-bg="true-black"].dark .glass {
+  background: rgba(0, 0, 0, 0.85);
+}
+:root[data-bg="true-black"].dark .glass-card {
+  background: rgba(13, 13, 16, 0.94);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 html {

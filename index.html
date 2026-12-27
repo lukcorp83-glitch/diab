@@ -82,22 +82,31 @@
               try { theme = JSON.parse(stored).state?.theme; } catch(e) {}
             }
           }
+          var bgOption = localStorage.getItem('bgOption');
+          if (!bgOption) {
+            var usRaw = localStorage.getItem('glikocontrol_user_settings');
+            if (usRaw) {
+              try { bgOption = JSON.parse(usRaw).bgOption; } catch(e) {}
+            }
+          }
+          bgOption = bgOption || 'default';
+          document.documentElement.setAttribute('data-bg', bgOption);
           var isDark = theme === 'dark' || (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) || (theme === 'system' && ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) || (new Date().getHours() >= 20 || new Date().getHours() < 7)));
           if (isDark || !theme) {
             document.documentElement.classList.add('dark');
-            document.documentElement.style.backgroundColor = '#020617';
+            document.documentElement.style.backgroundColor = (bgOption === 'true-black') ? '#000000' : '#0f172a';
           } else {
             document.documentElement.classList.remove('dark');
             document.documentElement.style.backgroundColor = '#f4f5f7';
           }
         } catch (e) {
           document.documentElement.classList.add('dark');
-          document.documentElement.style.backgroundColor = '#020617';
+          document.documentElement.style.backgroundColor = '#0f172a';
         }
       })();
     </script>
   </head>
-  <body class="bg-[#020617] dark:bg-[#020617] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+  <body class="bg-transparent text-slate-900 dark:text-slate-100 transition-colors duration-300">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

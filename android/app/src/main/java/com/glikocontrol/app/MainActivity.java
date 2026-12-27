@@ -22,21 +22,32 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ApkInstallerPlugin.class);
         super.onCreate(savedInstanceState);
 
-        // Eliminacja białego błysku przy starcie aplikacji w trybie ciemnym oraz kontrast ikon paska statusu
+        // Eliminacja białego błysku przy starcie (uwzględnia zapisany motyw aplikacji, nie tylko systemowy!)
         try {
+            android.content.SharedPreferences appPrefs = getSharedPreferences("GlikoPrefs", MODE_PRIVATE);
             int nightModeFlags = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
-            boolean isNight = (nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES);
-            int bgColor = isNight
-                    ? android.graphics.Color.parseColor("#020617")
-                    : android.graphics.Color.parseColor("#f4f5f7");
+            boolean systemIsNight = (nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES);
+            boolean isLight = appPrefs.contains("last_app_is_light")
+                    ? appPrefs.getBoolean("last_app_is_light", !systemIsNight)
+                    : !systemIsNight;
+            String savedBg = appPrefs.getString("last_app_bg_color", null);
+            int bgColor;
+            if (savedBg != null && !savedBg.isEmpty()) {
+                bgColor = android.graphics.Color.parseColor(savedBg);
+            } else {
+                bgColor = isLight
+                        ? android.graphics.Color.parseColor("#f4f5f7")
+                        : android.graphics.Color.parseColor("#0f172a");
+            }
+            getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bgColor));
             getWindow().getDecorView().setBackgroundColor(bgColor);
             if (getBridge() != null && getBridge().getWebView() != null) {
                 getBridge().getWebView().setBackgroundColor(bgColor);
             }
             androidx.core.view.WindowInsetsControllerCompat insetsController =
                     new androidx.core.view.WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
-            insetsController.setAppearanceLightStatusBars(!isNight);
-            insetsController.setAppearanceLightNavigationBars(!isNight);
+            insetsController.setAppearanceLightStatusBars(isLight);
+            insetsController.setAppearanceLightNavigationBars(isLight);
         } catch (Exception e) {
             android.util.Log.w("GlikoControl", "Nie udalo sie ustawic koloru tla startu: " + e.getMessage());
         }

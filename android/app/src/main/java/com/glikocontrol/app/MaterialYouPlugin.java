@@ -65,11 +65,22 @@ public class MaterialYouPlugin extends Plugin {
     @PluginMethod
     public void setSystemBarStyle(PluginCall call) {
         final boolean isLight = call.getBoolean("isLight", false);
+        final String bgColorStr = call.getString("bgColor", null);
         final Activity activity = getActivity();
         if (activity == null) {
             call.resolve();
             return;
         }
+        try {
+            android.content.SharedPreferences prefs = activity.getSharedPreferences("GlikoPrefs", android.content.Context.MODE_PRIVATE);
+            android.content.SharedPreferences.Editor ed = prefs.edit();
+            ed.putBoolean("last_app_is_light", isLight);
+            if (bgColorStr != null && !bgColorStr.isEmpty()) {
+                ed.putString("last_app_bg_color", bgColorStr);
+            }
+            ed.apply();
+        } catch (Exception ignored) {}
+
         activity.runOnUiThread(() -> {
             try {
                 Window window = activity.getWindow();
@@ -77,6 +88,14 @@ public class MaterialYouPlugin extends Plugin {
                     WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(window, window.getDecorView());
                     controller.setAppearanceLightStatusBars(isLight);
                     controller.setAppearanceLightNavigationBars(isLight);
+                    if (bgColorStr != null && !bgColorStr.isEmpty()) {
+                        int bgColor = android.graphics.Color.parseColor(bgColorStr);
+                        window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bgColor));
+                        window.getDecorView().setBackgroundColor(bgColor);
+                        if (getBridge() != null && getBridge().getWebView() != null) {
+                            getBridge().getWebView().setBackgroundColor(bgColor);
+                        }
+                    }
                 }
             } catch (Exception e) {
                 Log.w("MaterialYouPlugin", "Failed to update system bar style", e);

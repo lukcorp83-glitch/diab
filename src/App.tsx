@@ -1491,11 +1491,6 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
-    if (Capacitor.isNativePlatform()) {
-      try {
-        MaterialYou?.setSystemBarStyle?.({ isLight: !isDark });
-      } catch {}
-    }
 
       // 2. Akcenty i tła
       let activeAccent = userSettings?.accentColor || localStorage.getItem("accentColor") || "blue";
@@ -1564,6 +1559,10 @@ export default function App() {
 
       if (Capacitor.isNativePlatform()) {
         try {
+          MaterialYou?.setSystemBarStyle?.({
+            isLight: !isDark,
+            bgColor: systemBarColor
+          });
           const NotificationBridge: any = (Capacitor as any).Plugins?.NotificationBridge;
           NotificationBridge?.setSystemBarColors?.({
             statusBarColor: systemBarColor,

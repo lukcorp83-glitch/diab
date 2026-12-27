@@ -770,6 +770,8 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  key={option.id}
  onClick={async () => {
  const val = option.id as any;
+ try { localStorage.setItem("bgOption", val); } catch {}
+ document.documentElement.setAttribute("data-bg", val);
  setSettings((prev) => ({ ...prev, bgOption: val }));
  if (user)
  await setDoc(

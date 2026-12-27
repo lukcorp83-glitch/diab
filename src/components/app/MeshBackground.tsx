@@ -44,7 +44,7 @@ export const MeshBackground = ({
       </div>
 
       {isGlassmorphic && !ecoMode && (
-        <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden opacity-100 mix-blend-multiply dark:mix-blend-screen">
+        <div className="mesh-orbs fixed inset-0 pointer-events-none -z-10 overflow-hidden opacity-100 mix-blend-multiply dark:mix-blend-screen">
           <div
             className="absolute top-10 left-10 w-[25rem] h-[25rem] bg-accent-400/20 dark:bg-accent-500/10 blur-[120px] rounded-full animate-pulse"
             style={{ animationDuration: "8s" }}
