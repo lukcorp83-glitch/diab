@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.21';
+export const CURRENT_VERSION = '7.0.22';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.22",
+    date: "2026-12-27",
+    title: "Szybszy pulpit, prawdziwa czerń OLED i porządek w historii",
+    changes: [
+      "Powrót z zakładek na pulpit jest teraz natychmiastowy, a aplikacja działa płynniej na telefonie",
+      "Prawdziwa czerń OLED daje głęboko czarne tło również w stylu Material, a przy uruchomieniu w trybie ciemnym i automatycznym nie ma już białego błysku",
+      "Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu",
+      "Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem",
+      "Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu"
+    ]
+  },
+  {
     version: "7.0.21",
     date: "2026-12-23",
     title: "Ciemny Start Android, Chmurka Wykresu, Ikony Ultra/3.0, Alerty Mrozu i AGP w Cure",
@@ -66,24 +78,24 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Dodano delikatną, wygasającą korektę avgBias na żywo bezpośrednio na krzywej prognozy oraz poprawiono symetryczne wygładzanie linii, licznik epok i parametry pkParams/pizzaEffectMultiplier",
       "Dodano 14-dniowe śledzenie świeżości i automatyczne wygasanie wzorców GlikoSense wraz z ich kontekstowym pokazywaniem na żywo w Cure",
       "Wymuszono min. 20-minutowy odstęp między punktami prognozy na wykresie (również dla trybu hindsight i historii już zapisanej w pamięci)"
-    ]
-  },
-  {
-    version: "7.0.17",
-    date: "2026-12-21",
-    title: "Powiadomienie z IOB/COB, Minimalizowany Cure AI, Grupy Leków i Pełne Dane Ultra",
-    changes: [
-      "Odświeżono wykres w powiadomieniu Androida (wyższa rozdzielczość, gradient strefowy, oś czasu, linie TIR) oraz dodano wskaźniki IOB i COB w nagłówku",
-      "Przebudowano Cure Vision AI na arkusz od dołu z możliwością zjazdu w dół podczas analizy i drgającym paskiem gotowych wyników, dodano własny wybór Aparat/Galeria oraz gest rozsuwania historii skanów",
-      "Dodano w widżecie leków sortowanie (niezażyte na górze, zażyte na dole), grupowanie po godzinie z akcją «Zażyj grupę» oraz zwijanie listy, a także gest ściągania w dół w oknie czatu",
-      "Naprawiono przekazywanie węglowodanów z bolusa (linkedMeal), carbs i aktywności fizycznej do GlikoSense Ultra wraz z jednorazowym odświeżeniem lokalnych wag oraz poprawiono scalanie posiłku i bolusa w Strumieniu Dnia",
-      "Dodano dynamiczne skalowanie osi Y w raporcie AGP, weryfikację pliku APK w GitHub Releases przed powiadomieniem o aktualizacji oraz usprawniono obsługę klawiatury na Androidzie"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.22",
+    date: "2026-12-27",
+    title: "Szybszy pulpit, prawdziwa czerń OLED i porządek w historii",
+    changes: [
+      "Powrót z zakładek na pulpit jest teraz natychmiastowy, a aplikacja działa płynniej na telefonie",
+      "Prawdziwa czerń OLED daje głęboko czarne tło również w stylu Material, a przy uruchomieniu w trybie ciemnym i automatycznym nie ma już białego błysku",
+      "Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu",
+      "Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem",
+      "Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu"
+    ]
+  },
+  {
     version: "7.0.21",
     date: "2026-12-23",
     title: "Ciemny Start Android, Chmurka Wykresu, Ikony Ultra/3.0, Alerty Mrozu i AGP w Cure",
@@ -129,18 +141,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Dodano delikatną, wygasającą korektę avgBias na żywo bezpośrednio na krzywej prognozy oraz poprawiono symetryczne wygładzanie linii, licznik epok i parametry pkParams/pizzaEffectMultiplier",
       "Dodano 14-dniowe śledzenie świeżości i automatyczne wygasanie wzorców GlikoSense wraz z ich kontekstowym pokazywaniem na żywo w Cure",
       "Wymuszono min. 20-minutowy odstęp między punktami prognozy na wykresie (również dla trybu hindsight i historii już zapisanej w pamięci)"
-    ]
-  },
-  {
-    version: "7.0.17",
-    date: "2026-12-21",
-    title: "Powiadomienie z IOB/COB, Minimalizowany Cure AI, Grupy Leków i Pełne Dane Ultra",
-    changes: [
-      "Odświeżono wykres w powiadomieniu Androida (wyższa rozdzielczość, gradient strefowy, oś czasu, linie TIR) oraz dodano wskaźniki IOB i COB w nagłówku",
-      "Przebudowano Cure Vision AI na arkusz od dołu z możliwością zjazdu w dół podczas analizy i drgającym paskiem gotowych wyników, dodano własny wybór Aparat/Galeria oraz gest rozsuwania historii skanów",
-      "Dodano w widżecie leków sortowanie (niezażyte na górze, zażyte na dole), grupowanie po godzinie z akcją «Zażyj grupę» oraz zwijanie listy, a także gest ściągania w dół w oknie czatu",
-      "Naprawiono przekazywanie węglowodanów z bolusa (linkedMeal), carbs i aktywności fizycznej do GlikoSense Ultra wraz z jednorazowym odświeżeniem lokalnych wag oraz poprawiono scalanie posiłku i bolusa w Strumieniu Dnia",
-      "Dodano dynamiczne skalowanie osi Y w raporcie AGP, weryfikację pliku APK w GitHub Releases przed powiadomieniem o aktualizacji oraz usprawniono obsługę klawiatury na Androidzie"
     ]
   }
 ];

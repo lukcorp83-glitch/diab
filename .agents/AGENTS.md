@@ -13,6 +13,7 @@ Te reguły definiują specyficzne procedury i standardy pracy w tym projekcie. Z
 
 - **Aktualizacja tekstów w oknie nowości (Pop-up)**:
   - Przy każdej zmianie wersji aplikacji, ZAWSZE zaktualizuj pola `whatsNew` i `whatsNewEn` w głównym pliku `version.json` w głównym katalogu projektu. To właśnie ten plik odpowiada za to, co zobaczy użytkownik po pobraniu aktualizacji OTA. LISTA ZMIAN ZAWSZE MUSI BYĆ W DWÓCH JĘZYKACH (PL i EN)!
+  - **Prosty język bez nazw technicznych**: Opisy nowości w `version.json` (`whatsNew`, `whatsNewEn`) oraz w `src/constants/versions.ts` (`title`, `changes`) ZAWSZE pisz naturalnym, zrozumiałym dla użytkownika językiem — BEZ nazw plików, funkcji, komponentów, klas CSS, kluczy czy terminów programistycznych (np. żadnych `MainActivity.java`, `values-night/styles.xml`, `localStorage`, `SharedPreferences`, `React.lazy`, `handleMergeMeal`, `getRecentProducts()`, `#020617`, `data-bg`). Skup się wyłącznie na tym, co realnie zmienia się i działa lepiej dla użytkownika.
 
 - **Mechanizm aktualizacji OTA (Capgo / dist.zip)**:
   - Nigdy nie ładuj plików instalacyjnych (np. .apk) do wnętrza paczki OTA (dist.zip lub update.zip). Powoduje to, że paczka zajmuje zbyt dużo miejsca i Capgo zwraca błąd.
