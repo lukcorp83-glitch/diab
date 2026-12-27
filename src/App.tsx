@@ -1078,17 +1078,12 @@ export default function App() {
       const defaultPrevented = !window.dispatchEvent(backEvent);
       if (defaultPrevented) return;
 
-      // 3. Zamykanie aktywnych popupów systemowych ze store'a
-      if (state.showTutorial) {
-        state.setShowTutorial(false);
+      // 3. Blokada pomijania obowiązkowych ekranów (samouczek i RODO) przyciskiem Wstecz
+      if (state.showTutorial || state.showPrivacyPopup) {
         return;
       }
       if (state.showChangelog) {
         state.setShowChangelog(false);
-        return;
-      }
-      if (state.showPrivacyPopup) {
-        state.setShowPrivacyPopup(false);
         return;
       }
       if (state.showStatusPopup) {
