@@ -905,7 +905,7 @@ const saveInventoryItem = async () => {
     </div>
   )}
 
- <div className="grid grid-cols-1 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  <div className="space-y-2">
  <div className="flex items-center justify-between">
  <label className="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5 ml-1">

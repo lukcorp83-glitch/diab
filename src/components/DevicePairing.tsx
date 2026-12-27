@@ -470,7 +470,7 @@ export default function DevicePairing({
  <h4 className="text-[10px] font-black uppercase text-slate-500 mb-3 pl-1">
  {t('auto.lista_urządzeń', { defaultValue: 'Lista Urządzeń' })}
  </h4>
- <div className="flex flex-col gap-2">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
  {wsDevices.map((d) => (
  <div key={d.deviceId} className="flex items-center justify-between p-3 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs">
  <div className="flex flex-col text-left">

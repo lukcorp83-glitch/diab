@@ -290,6 +290,7 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  </p>
  </div>
 
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
  {faqs.map((faq, i) => (
  <motion.div 
  key={i} 
@@ -313,6 +314,7 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  </div>
  </motion.div>
  ))}
+ </div>
 
  <div className="mt-8 p-6 bg-indigo-50/90 dark:bg-indigo-500/10 rounded-[2.5rem] border-0 text-center">
  <div className="w-12 h-12 bg-white dark:bg-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
@@ -341,6 +343,7 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  </p>
  </div>
 
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
  {compendium.map((item, i) => (
  <motion.div 
  key={`comp-${i}`} 
@@ -353,6 +356,7 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed whitespace-pre-wrap">{item.content}</p>
  </motion.div>
  ))}
+ </div>
  </motion.div>
  )}
  </AnimatePresence>

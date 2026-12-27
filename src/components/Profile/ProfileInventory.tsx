@@ -975,6 +975,7 @@ const saveInventoryItem = async () => {
    );
  })()}
 
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
  {(settings.inventory || []).map((item) => (
  <motion.div
  layout
@@ -1376,6 +1377,7 @@ const saveInventoryItem = async () => {
  </AnimatePresence>
  </motion.div>
  ))}
+ </div>
 
  {(!newInventoryItem || Boolean(newInventoryItem.id)) && (
  <div className="flex gap-2">

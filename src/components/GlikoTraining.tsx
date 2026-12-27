@@ -687,7 +687,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <>
  <div className="glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight">{t('auto.wybierz_dyscyplinę', { defaultValue: i18n.t('auto.wybierz_dyscypline', { defaultValue: "Wybierz dyscyplinę" }) })}</h3>
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
  {SPORTS.map(sport => {
  const Icon = sport.icon;
  const isSelected = selectedSportLog === sport.id;
@@ -787,7 +787,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  initial={{ opacity: 0, x: 20 }}
  animate={{ opacity: 1, x: 0 }}
  exit={{ opacity: 0, x: -20 }}
- className="space-y-4 pb-12"
+ className="space-y-4 pb-12 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 md:items-start"
  >
  {trainingHistory.length === 0 ? (
  <div className="text-center py-12 opacity-50 space-y-4">
@@ -938,7 +938,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <motion.div 
  initial={{ opacity: 0, x: -20 }}
  animate={{ opacity: 1, x: 0 }}
- className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+ className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
  >
  <div className="col-span-full mb-2">
  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">

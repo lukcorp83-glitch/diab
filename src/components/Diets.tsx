@@ -315,7 +315,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </ul>
  </div>
 
- <div className="grid grid-cols-1 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
  <div className="bg-emerald-50/90 dark:bg-emerald-950/30 rounded-2xl p-4 border-0">
  <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-2">{t('auto.zalety_dla_diabetyka', { defaultValue: 'Zalety dla Diabetyka' })}</h3>
  <ul className="space-y-1">
