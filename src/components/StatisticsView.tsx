@@ -451,99 +451,112 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                 {isExpanded ? <ChevronUp size={20} className="text-slate-400" /> : <ChevronDown size={20} className="text-slate-400" />}
               </div>
               
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {/* 1. Średnia glikemia */}
-                <div className="bg-emerald-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
-                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mb-1 min-w-0">
-                    <ActivitySquare size={14} className="shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.srednia_glikemia', { defaultValue: 'Średnia glikemia' })}</span>
+              <div className="space-y-2.5">
+                {/* Asymetryczne Bento: lewa połowa (1/2) = główna karta miesiąca, prawa połowa (1/2) = 2x2 mniejsze statystyki */}
+                <div className="grid grid-cols-12 gap-2.5">
+                  <div className="col-span-6 rounded-[1.75rem] bg-gradient-to-br from-emerald-500/14 via-teal-500/10 to-indigo-500/10 p-3.5 sm:p-4 flex flex-col justify-between min-w-0 overflow-hidden">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 min-w-0">
+                        <ActivitySquare size={14} className="shrink-0" />
+                        <span className="text-[9.5px] font-black uppercase tracking-wider truncate">
+                          {t('auto.srednia_glikemia', { defaultValue: 'Średnia glikemia' })}
+                        </span>
+                      </div>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-3xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 leading-none tabular-nums">
+                          {month.avgGlucose && month.avgGlucose > 0 ? <AnimatedNumber value={month.avgGlucose} /> : '—'}
+                        </span>
+                        <span className="text-[10px] font-bold text-emerald-600/75 whitespace-nowrap">mg/dL</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 space-y-1.5">
+                      <div className="flex items-center justify-between gap-1 text-teal-700 dark:text-teal-400">
+                        <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider truncate">
+                          <CheckCircle2 size={12} className="shrink-0" />
+                          TIR
+                        </span>
+                        <span className="text-sm font-black tabular-nums">
+                          {month.glucoseCount > 0 ? <AnimatedNumber value={month.tir ?? 0} suffix="%" /> : '—'}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-white/60 dark:bg-slate-950/40 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
+                          style={{ width: `${month.glucoseCount > 0 ? Math.min(100, month.tir ?? 0) : 0}%` }}
+                        />
+                      </div>
+                      {month.glucoseCount > 0 && (
+                        <p className="text-[9px] font-bold text-teal-700/70 dark:text-teal-300/70 truncate">
+                          {month.glucoseCount} pom.
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-emerald-700 dark:text-emerald-400 leading-none">
-                      {month.avgGlucose && month.avgGlucose > 0 ? <AnimatedNumber value={month.avgGlucose} /> : '—'}
+
+                  {/* Prawa połowa: 2x2 mniejsze kafle */}
+                  <div className="col-span-6 grid grid-cols-2 gap-2">
+                    <div className="bg-amber-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
+                      <div className="flex items-center gap-1 text-amber-600 min-w-0">
+                        <Utensils size={12} className="shrink-0" />
+                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.ww_short', { defaultValue: 'Węgl.' })}</span>
+                      </div>
+                      <div>
+                        <span className="text-sm sm:text-base font-black text-amber-700 dark:text-amber-400 leading-none block tabular-nums">
+                          <AnimatedNumber value={Math.round(month.totalCarbs)} suffix="g" />
+                        </span>
+                        <span className="text-[8.5px] font-bold text-amber-600/75 whitespace-nowrap">~{Math.round(avgCarbs)}/d</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-indigo-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
+                      <div className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 min-w-0">
+                        <Syringe size={12} className="shrink-0" />
+                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.insulina', { defaultValue: 'Insulina' })}</span>
+                      </div>
+                      <div>
+                        <span className="text-sm sm:text-base font-black text-indigo-700 dark:text-indigo-400 leading-none block tabular-nums">
+                          <AnimatedNumber value={month.totalInsulin} decimals={1} suffix="j" />
+                        </span>
+                        <span className="text-[8.5px] font-bold text-indigo-600/75 whitespace-nowrap">~{avgInsulin.toFixed(1)}/d</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-rose-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0">
+                      <div className="flex items-center gap-1 text-rose-600 dark:text-rose-400 min-w-0">
+                        <AlertTriangle size={12} className="shrink-0" />
+                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.hipo', { defaultValue: 'Hipo' })}</span>
+                      </div>
+                      <span className="text-lg font-black text-rose-700 dark:text-rose-400 leading-none tabular-nums">{month.hypos}</span>
+                    </div>
+
+                    <div className="bg-orange-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0">
+                      <div className="flex items-center gap-1 text-orange-600 dark:text-orange-400 min-w-0">
+                        <ActivitySquare size={12} className="shrink-0" />
+                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.hiper', { defaultValue: 'Hiper' })}</span>
+                      </div>
+                      <span className="text-lg font-black text-orange-700 dark:text-orange-400 leading-none tabular-nums">{month.hypers}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Dolny rząd: wymiany osprzętu w pigułkach */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="bg-teal-500/10 rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 truncate">
+                      <Droplets size={13} className="shrink-0" />
+                      {t('auto.wymiany_wkłuć', { defaultValue: i18n.t('auto.wymiany_wkluc', { defaultValue: "Wymiany wkłuć" }) })}
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-600/70 whitespace-nowrap">mg/dL</span>
+                    <span className="text-sm font-black text-teal-700 dark:text-teal-300 tabular-nums shrink-0">{month.siteChanges}</span>
                   </div>
-                </div>
 
-                {/* 2. TIR (Time in Range) */}
-                <div className="bg-teal-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
-                  <div className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 mb-1 min-w-0">
-                    <CheckCircle2 size={14} className="shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.w_normie_tir', { defaultValue: 'W normie (TIR)' })}</span>
-                  </div>
-                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-teal-700 dark:text-teal-400 leading-none">
-                      {month.glucoseCount > 0 ? <AnimatedNumber value={month.tir ?? 0} suffix="%" /> : '—'}
+                  <div className="bg-indigo-500/10 rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 truncate">
+                      <Signal size={13} className="shrink-0" />
+                      {t('auto.wymiany_sensorów', { defaultValue: i18n.t('auto.wymiany_sensorow', { defaultValue: "Wymiany sensorów" }) })}
                     </span>
-                    <span className="text-[10px] font-bold text-teal-600/70 whitespace-nowrap" title={t('auto.stat_readings_title', { count: month.glucoseCount, defaultValue: `${month.glucoseCount} pomiarów` })}>
-                      {month.glucoseCount > 0 ? `${month.glucoseCount}p` : ''}
-                    </span>
+                    <span className="text-sm font-black text-indigo-700 dark:text-indigo-300 tabular-nums shrink-0">{month.sensorChanges}</span>
                   </div>
-                </div>
-
-                {/* 3. Węglowodany */}
-                <div className="bg-amber-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
-                  <div className="flex items-center gap-1.5 text-amber-600 mb-1 min-w-0">
-                    <Utensils size={14} className="shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.węglowodany', { defaultValue: i18n.t('auto.weglowodany', { defaultValue: "Węglowodany" }) })}</span>
-                  </div>
-                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-amber-700 dark:text-amber-500 leading-none"><AnimatedNumber value={Math.round(month.totalCarbs)} suffix="g" /></span>
-                    <span className="text-[10px] font-bold text-amber-600/70 whitespace-nowrap">~{Math.round(avgCarbs)}{t('auto.g_dzień', { defaultValue: i18n.t('auto.g_dzien', { defaultValue: "g/dzień" }) })}</span>
-                  </div>
-                </div>
-                
-                {/* 4. Insulina */}
-                <div className="bg-indigo-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
-                  <div className="flex items-center gap-1.5 text-indigo-600 mb-1 min-w-0">
-                    <Syringe size={14} className="shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.insulina', { defaultValue: 'Insulina' })}</span>
-                  </div>
-                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-indigo-700 dark:text-indigo-500 leading-none"><AnimatedNumber value={month.totalInsulin} decimals={1} suffix="j" /></span>
-                    <span className="text-[10px] font-bold text-indigo-600/70 whitespace-nowrap">~{avgInsulin.toFixed(1)}{t('auto.j_dzień', { defaultValue: i18n.t('auto.j_dzien', { defaultValue: "j/dzień" }) })}</span>
-                  </div>
-                </div>
-
-                {/* 5. Hipoglikemie */}
-                <div className="bg-rose-500/10 rounded-2xl p-3 flex flex-col justify-center relative group">
-                  <div className="flex items-center gap-1.5 text-rose-600 mb-1">
-                    <AlertTriangle size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.hipoglikemie', { defaultValue: 'Hipoglikemie' })}</span>
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-lg font-black text-rose-700 dark:text-rose-500 leading-none">{month.hypos}</span>
-                  </div>
-                </div>
-                
-                {/* 6. Hiperglikemie */}
-                <div className="bg-orange-500/10 rounded-2xl p-3 flex flex-col justify-center relative group">
-                  <div className="flex items-center gap-1.5 text-orange-600 mb-1">
-                    <ActivitySquare size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.hiperglikemie', { defaultValue: 'Hiperglikemie' })}</span>
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-lg font-black text-orange-700 dark:text-orange-500 leading-none">{month.hypers}</span>
-                  </div>
-                </div>
-
-                {/* 7. Wymiany wkłuć */}
-                <div className="bg-teal-500/10 rounded-2xl p-3 flex flex-col justify-center">
-                  <div className="flex items-center gap-1.5 text-teal-600 mb-1">
-                    <Droplets size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.wymiany_wkłuć', { defaultValue: i18n.t('auto.wymiany_wkluc', { defaultValue: "Wymiany wkłuć" }) })}</span>
-                  </div>
-                  <span className="text-lg font-black text-teal-700 dark:text-teal-500 leading-none">{month.siteChanges}</span>
-                </div>
-
-                {/* 8. Wymiany sensorów */}
-                <div className="bg-indigo-500/10 rounded-2xl p-3 flex flex-col justify-center">
-                  <div className="flex items-center gap-1.5 text-indigo-600 mb-1">
-                    <Signal size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.wymiany_sensorów', { defaultValue: i18n.t('auto.wymiany_sensorow', { defaultValue: "Wymiany sensorów" }) })}</span>
-                  </div>
-                  <span className="text-lg font-black text-indigo-700 dark:text-indigo-500 leading-none">{month.sensorChanges}</span>
                 </div>
               </div>
             </div>

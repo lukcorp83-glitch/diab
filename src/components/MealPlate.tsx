@@ -1671,19 +1671,19 @@ export default function MealPlate({
  <motion.div
  initial={{ opacity: 0, scale: 0.96 }}
  animate={{ opacity: 1, scale: 1 }}
- className="p-4 sm:p-5 bg-slate-100/80 dark:bg-slate-900/60 rounded-[2rem] shadow-[0_8px_22px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.55)]"
+ className="grid grid-cols-12 gap-2.5"
  >
- <div className="flex items-center justify-between gap-4">
-   <div className="flex-1 min-w-0 space-y-2.5">
-     <div className="flex items-center gap-2.5">
-       <div className="w-10 h-10 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shrink-0 shadow-xs">
-         <Utensils size={20} className="text-accent-500/75 dark:text-accent-400/75" />
+   {/* Lewy kafelek Bento: pusty talerz + przycisk bazy */}
+   <div className="col-span-7 p-4 bg-slate-100/85 dark:bg-slate-900/65 rounded-[2rem] shadow-[0_8px_22px_-12px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.5)] flex flex-col justify-between gap-3">
+     <div className="flex items-start gap-2.5">
+       <div className="w-9 h-9 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shrink-0 shadow-xs">
+         <Utensils size={18} className="text-accent-500/80 dark:text-accent-400/80" />
        </div>
        <div className="min-w-0">
-         <h3 className="text-base font-black text-slate-800 dark:text-white leading-tight font-display truncate">
+         <h3 className="text-sm font-black text-slate-800 dark:text-white leading-tight font-display">
            {t('meal.plate_empty_title', { defaultValue: 'Talerz jeszcze pusty' })}
          </h3>
-         <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2">
+         <p className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2 mt-0.5">
            {t('meal.plate_empty_desc', { defaultValue: i18n.t('auto.twoj_talerz_czeka_na_smak', { defaultValue: "Twój talerz czeka na smakołyki! Odwiedź bazę i wybierz coś pysznego do przeliczenia." }) })}
          </p>
        </div>
@@ -1695,13 +1695,14 @@ export default function MealPlate({
          Haptics.medium();
          setTab("database");
        }}
-       className="group px-5 py-2.5 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-full font-black text-[10px] uppercase tracking-[0.16em] inline-flex items-center gap-2 shadow-sm cursor-pointer"
+       className="group w-full px-4 py-2.5 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-full font-black text-[10px] uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
      >
-       <Database size={14} className="group-hover:rotate-12 transition-transform" />
-       <span>{t('meal.browse_ingredients', { defaultValue: i18n.t('auto.przegladaj_skladniki', { defaultValue: "Przeglądaj Składniki" }) })}</span>
+       <Database size={13} className="group-hover:rotate-12 transition-transform shrink-0" />
+       <span className="truncate">{t('meal.browse_ingredients', { defaultValue: i18n.t('auto.przegladaj_skladniki', { defaultValue: "Przeglądaj Składniki" }) })}</span>
      </button>
    </div>
 
+   {/* Prawy kafelek Bento: skaner zdjęć AI z okrągłym podglądem */}
    <button
      type="button"
      onClick={() => {
@@ -1709,35 +1710,31 @@ export default function MealPlate({
        startCameraAnalysis();
      }}
      aria-label={t('meal.ai_photo_scan', { defaultValue: 'Skaner zdjęć AI' })}
-     className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full shrink-0 overflow-hidden bg-white dark:bg-slate-800 ring-2 ring-accent-500/35 hover:ring-accent-500/70 shadow-md active:scale-95 transition-all flex items-center justify-center cursor-pointer group"
+     className="col-span-5 p-3.5 bg-accent-500/12 dark:bg-accent-500/15 hover:bg-accent-500/18 rounded-[2rem] active:scale-[0.97] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group"
    >
-     {latestAiPhoto ? (
-       <>
-         <img
-           src={latestAiPhoto}
-           alt=""
-           className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-         />
-         <div className="absolute inset-0 bg-slate-950/30 flex items-center justify-center">
-           <div className="w-9 h-9 rounded-full bg-white/90 dark:bg-slate-900/85 text-accent-600 dark:text-accent-400 flex items-center justify-center shadow-sm">
-             <Camera size={18} />
+     <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-white dark:bg-slate-800 ring-2 ring-accent-500/40 group-hover:ring-accent-500/75 shadow-sm flex items-center justify-center shrink-0">
+       {latestAiPhoto ? (
+         <>
+           <img
+             src={latestAiPhoto}
+             alt=""
+             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+           />
+           <div className="absolute inset-0 bg-slate-950/28 flex items-center justify-center">
+             <div className="w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/85 text-accent-600 dark:text-accent-400 flex items-center justify-center shadow-sm">
+               <Camera size={16} />
+             </div>
            </div>
-         </div>
-       </>
-     ) : (
-       <div className="flex flex-col items-center justify-center gap-0.5 text-accent-600 dark:text-accent-400">
-         <Camera size={26} strokeWidth={2.2} />
-         <span className="text-[9px] font-black uppercase tracking-wider opacity-80">AI</span>
-       </div>
-     )}
-     {latestAiPhoto && (
-       <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-accent-600 text-white text-[8px] font-black uppercase tracking-wider shadow-xs flex items-center gap-0.5">
-         <Sparkles size={8} />
-         AI
-       </span>
-     )}
+         </>
+       ) : (
+         <Camera size={24} strokeWidth={2.2} className="text-accent-600 dark:text-accent-400" />
+       )}
+     </div>
+     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-600 text-white text-[9px] font-black uppercase tracking-wider shadow-xs">
+       <Sparkles size={9} />
+       {t('meal.ai_photo_short', { defaultValue: 'Skaner AI' })}
+     </span>
    </button>
- </div>
  </motion.div>
  )}
 
@@ -1843,25 +1840,25 @@ export default function MealPlate({
   </div>
   </div>
  
-  <div className="grid grid-cols-2 gap-3">
-  <div className="bg-slate-100/80 dark:bg-slate-800/75 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
-  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
+  <div className="grid grid-cols-12 gap-2.5">
+  <div className="col-span-7 bg-slate-100/85 dark:bg-slate-800/75 rounded-[1.5rem] p-3.5 flex flex-col justify-between">
+  <div className="text-[9px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-widest mb-2">
   {t('meal.estimated_macros', { defaultValue: 'Szacowane Makro' })}
   </div>
-  <div className="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-  <span className="text-accent-500 bg-accent-500/10 px-2 py-0.5 rounded-lg">
+  <div className="text-sm font-black text-slate-800 dark:text-white flex items-center gap-1.5 flex-wrap">
+  <span className="text-accent-600 dark:text-accent-400 bg-accent-500/12 px-2.5 py-1 rounded-full tabular-nums">
   {(cumulativeAbsorption.isAbsorbing ? cumulativeAbsorption.totalActiveWW : (activeChartData[0]?.WW || 0)).toFixed(1)} {t('auto.ww', { defaultValue: 'WW' })}
   </span>
-  <span className="text-purple-500 bg-purple-500/10 px-2 py-0.5 rounded-lg">
+  <span className="text-amber-600 dark:text-amber-400 bg-amber-500/12 px-2.5 py-1 rounded-full tabular-nums">
   {(cumulativeAbsorption.isAbsorbing ? cumulativeAbsorption.totalActiveWBT : (activeChartData[0]?.WBT || 0)).toFixed(1)} {t('auto.wbt', { defaultValue: 'WBT' })}
   </span>
   </div>
   </div>
-  <div className="bg-slate-100/80 dark:bg-slate-800/75 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
-  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
+  <div className="col-span-5 bg-emerald-500/10 rounded-[1.5rem] p-3.5 flex flex-col items-center justify-center text-center">
+  <div className="text-[9px] text-emerald-700/80 dark:text-emerald-400 font-black uppercase tracking-wider mb-1">
   {t('meal.absorption_end', { defaultValue: i18n.t('auto.koniec_wchlaniania', { defaultValue: "Koniec wchłaniania" }) })}
   </div>
-  <div className="text-sm font-black text-slate-800 dark:text-white">
+  <div className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-none">
   {cumulativeAbsorption.isAbsorbing && cumulativeAbsorption.latestEndTime > 0
   ? new Date(cumulativeAbsorption.latestEndTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   : (() => {
