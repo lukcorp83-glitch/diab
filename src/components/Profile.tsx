@@ -723,17 +723,10 @@ export default function Profile({
  },
  {
  id: "stats",
- label: i18n.t('auto.statystyki', { defaultValue: 'Statystyki' }),
- sub: i18n.t('auto.miesieczne', { defaultValue: i18n.t('auto.miesieczne', { defaultValue: "Miesięczne" }) }),
+ label: t('auto.statystyki_i_dziennik', { defaultValue: 'Statystyki i Dziennik' }),
+ sub: t('auto.miesieczne_i_wpisy', { defaultValue: 'Miesięczne & Wpisy' }),
  icon: <BarChart2 size={24} />,
  color: "bg-indigo-600",
- },
- {
- id: "history",
- label: t('sidebar.items.history_list', { defaultValue: 'Dziennik' }),
- sub: i18n.t('auto.wpisy_i_historia', { defaultValue: 'Wpisy & Historia' }),
- icon: <History size={24} />,
- color: "bg-sky-500",
  },
  {
  id: "food",
@@ -840,14 +833,19 @@ export default function Profile({
  }
  };
  const [tutorialInitialTab, setTutorialInitialTab] = useState<'faq' | 'compendium' | 'tutorial' | 'simulator' | undefined>(undefined);
+ const [statsSubTab, setStatsSubTab] = useState<'stats' | 'history'>('stats');
  const openProfileCat = (cat: string) => {
    if (cat === 'therapy') {
      setActiveCategory('account');
    } else if (cat === 'simulator') {
      setTutorialInitialTab('simulator');
      setActiveCategory('tutorial');
+   } else if (cat === 'history') {
+     setStatsSubTab('history');
+     setActiveCategory('stats');
    } else {
      if (cat === 'tutorial') setTutorialInitialTab(undefined);
+     if (cat === 'stats') setStatsSubTab('stats');
      setActiveCategory(cat);
    }
  };
@@ -858,6 +856,9 @@ export default function Profile({
    } else if (activeCategory === 'simulator') {
      setTutorialInitialTab('simulator');
      setActiveCategory('tutorial');
+   } else if (activeCategory === 'history') {
+     setStatsSubTab('history');
+     setActiveCategory('stats');
    }
  }, [activeCategory]);
 
@@ -1924,15 +1925,9 @@ export default function Profile({
  { id: "devices", label: i18n.t('auto.osprzęt', { defaultValue: i18n.t('auto.osprzet', { defaultValue: "Osprzęt" }) }), icon: <Signal size={14} />, color: "text-indigo-500 bg-indigo-500/10" },
  {
  id: "stats",
- label: i18n.t('auto.statystyki', { defaultValue: 'Statystyki' }),
+ label: t('auto.statystyki_i_dziennik', { defaultValue: 'Statystyki i Dziennik' }),
  icon: <BarChart2 size={14} />,
  color: "text-indigo-600 bg-indigo-600/10",
- },
- {
- id: "history",
- label: t('sidebar.items.history_list', { defaultValue: 'Dziennik' }),
- icon: <History size={14} />,
- color: "text-sky-500 bg-sky-500/10",
  },
  { id: "food", label: i18n.t('auto.skróty', { defaultValue: i18n.t('auto.skroty', { defaultValue: "Skróty" }) }), icon: <Utensils size={14} />, color: "text-amber-500 bg-amber-500/10" },
  { id: "meds", label: i18n.t('auto.leki', { defaultValue: 'Leki' }), icon: <Pill size={14} />, color: "text-teal-500 bg-teal-500/10" },
@@ -4489,16 +4484,46 @@ export default function Profile({
  animate={{ opacity: 1, x: 0 }}
  className="pb-20 space-y-4"
  >
- <StatisticsView settings={settings} />
- </motion.div>
- )}
- {activeCategory === "history" && (
- <motion.div
- initial={{ opacity: 0, x: -20 }}
- animate={{ opacity: 1, x: 0 }}
- className="pb-20 space-y-4"
- >
- <HistoryView onBack={() => setActiveCategory(null)} settings={settings} />
+ <SegmentedButton
+   value={statsSubTab}
+   onChange={(val) => setStatsSubTab(val as 'stats' | 'history')}
+   options={[
+     {
+       value: 'stats',
+       label: t('auto.statystyki', { defaultValue: 'Statystyki' }),
+       icon: <BarChart2 size={14} />,
+     },
+     {
+       value: 'history',
+       label: t('auto.dziennik_tab', { defaultValue: 'Dziennik' }),
+       icon: <History size={14} />,
+     },
+   ]}
+ />
+
+ <AnimatePresence mode="wait" initial={false}>
+   {statsSubTab === 'stats' ? (
+     <motion.div
+       key="stats-overview"
+       initial={{ opacity: 0, y: 8 }}
+       animate={{ opacity: 1, y: 0 }}
+       exit={{ opacity: 0, y: -8 }}
+       transition={{ duration: 0.16 }}
+     >
+       <StatisticsView settings={settings} />
+     </motion.div>
+   ) : (
+     <motion.div
+       key="stats-history"
+       initial={{ opacity: 0, y: 8 }}
+       animate={{ opacity: 1, y: 0 }}
+       exit={{ opacity: 0, y: -8 }}
+       transition={{ duration: 0.16 }}
+     >
+       <HistoryView onBack={() => setActiveCategory(null)} settings={settings} hideHeader />
+     </motion.div>
+   )}
+ </AnimatePresence>
  </motion.div>
  )}
  {activeCategory === "android" && (

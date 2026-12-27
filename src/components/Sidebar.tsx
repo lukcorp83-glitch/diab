@@ -6,7 +6,6 @@ import {
   X,
   Activity,
   Calculator,
-  History,
   Bell,
   Pill,
   Globe,
@@ -123,19 +122,11 @@ export default function Sidebar({
     },
     {
       id: 'stats',
-      label: t('auto.statystyki', { defaultValue: 'Statystyki' }),
+      label: t('auto.statystyki_i_dziennik', { defaultValue: 'Statystyki i Dziennik' }),
       tab: 'profile',
       action: 'stats',
       icon: <BarChart2 size={16} />,
       accentClass: 'bg-indigo-600/12 text-indigo-500',
-    },
-    {
-      id: 'history',
-      label: t('sidebar.items.history_list', { defaultValue: 'Dziennik' }),
-      tab: 'profile',
-      action: 'history',
-      icon: <History size={16} />,
-      accentClass: 'bg-sky-500/12 text-sky-500',
     },
     {
       id: 'food',

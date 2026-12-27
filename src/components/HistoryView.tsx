@@ -44,9 +44,10 @@ interface HistoryProps {
  user?: any;
  onBack: () => void;
  settings?: any;
+ hideHeader?: boolean;
 }
 
-export default function HistoryView({ user: propUser, onBack, settings }: HistoryProps) {
+export default function HistoryView({ user: propUser, onBack, settings, hideHeader = false }: HistoryProps) {
  const authUser = useAuthStore((state) => state.user);
  const user = propUser || authUser;
  const uid = getEffectiveUid(user);
@@ -386,6 +387,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
  </BottomSheet>
  </AnimatePresence>
 
+ {!hideHeader && (
  <div className="flex items-center gap-4 mb-4">
  <button
  onClick={onBack}
@@ -404,6 +406,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
  </p>
  </div>
  </div>
+ )}
 
   {/* Wyszukiwarka + szybki filtr zakresu dat */}
   <div className="space-y-2.5 mb-3">
