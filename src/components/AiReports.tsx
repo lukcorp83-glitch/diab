@@ -196,8 +196,14 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <>
  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
  <InsulinDetectiveAlert />
- <MLAnalysisWidget user={user} settings={settings} setTab={setTab} />
- <InfusionPerformanceWidget settings={settings} />
+ <div className="space-y-6 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
+   <div className="lg:col-span-7 min-w-0">
+     <MLAnalysisWidget user={user} settings={settings} setTab={setTab} />
+   </div>
+   <div className="lg:col-span-5 min-w-0">
+     <InfusionPerformanceWidget settings={settings} />
+   </div>
+ </div>
  
  {/* Glucose Trend Chart - Theme-Compliant & Redesigned */}
  {chartData.length > 0 && stats30d && (
@@ -466,7 +472,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
 
  <div className="space-y-4">
  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">{t('auto.historia_raportów', { defaultValue: i18n.t('auto.historia_raportow', { defaultValue: "Historia Raportów" }) })}</h3>
- <div className="space-y-1">
+ <div className="space-y-1 md:grid md:grid-cols-2 md:gap-2.5 md:space-y-0">
  {reports.map((report) => (
  <SwipeableItem
  key={report.id}

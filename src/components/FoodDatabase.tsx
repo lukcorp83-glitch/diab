@@ -811,7 +811,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  </div>
  </div>
 
- <div className="grid gap-1 will-change-transform pixel-stretch-scroll">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 will-change-transform pixel-stretch-scroll">
  <AnimatePresence>
  {filtered.slice(0, visibleCount).map((p, idx) => {
  const isCustom = p.author === user?.uid && !p.isCommunity;
