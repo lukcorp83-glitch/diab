@@ -599,6 +599,8 @@ body {
 :root[data-bg="true-black"][data-material3="true"].dark .bg-white\/90:not([data-switch-thumb]) {
   background-color: #0d0d10 !important;
 }
+:root[data-bg="true-black"][data-material3="true"].dark .bg-slate-50,
+:root[data-bg="true-black"][data-material3="true"].dark .bg-slate-100,
 :root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-800,
 :root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-800\/60,
 :root[data-bg="true-black"][data-material3="true"].dark .dark\:bg-slate-800\/80 {

@@ -353,7 +353,7 @@ export default function DashboardV2({
     isGlass
       ? 'backdrop-blur-xl bg-white/75 dark:bg-slate-900/55 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.16),0_3px_8px_-3px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.09)]'
       : isMaterial
-        ? 'bg-[color-mix(in_srgb,var(--app-accent-100)_42%,white)] dark:bg-[color-mix(in_srgb,var(--app-accent-950)_36%,#16181f)] shadow-[0_6px_18px_-8px_rgba(15,23,42,0.12),0_2px_6px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.06)]'
+        ? 'bg-[color-mix(in_srgb,var(--app-accent-100)_42%,white)] dark:bg-slate-900 shadow-[0_6px_18px_-8px_rgba(15,23,42,0.12),0_2px_6px_-2px_rgba(15,23,42,0.05)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.06)]'
         : 'bg-white/95 dark:bg-slate-900/75 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.15),0_3px_8px_-3px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.08)]'
   );
   const interactiveCardSurface = cn(

@@ -211,7 +211,7 @@ export const MealComposer = ({
  <div className={cn(
    "backdrop-blur-md rounded-[2rem] p-5 sm:p-6 text-slate-900 dark:text-white transition-colors",
    (settings as any)?.material3Enabled || (typeof window !== 'undefined' && localStorage.getItem('material3Enabled') === 'true')
-     ? "bg-[color-mix(in_srgb,var(--app-accent-100)_38%,white)] dark:bg-[color-mix(in_srgb,var(--app-accent-950)_36%,#16181f)] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)]"
+     ? "bg-[color-mix(in_srgb,var(--app-accent-100)_38%,white)] dark:bg-slate-900 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)]"
      : "bg-white/95 dark:bg-slate-900/85 border-0 shadow-[0_14px_30px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)]"
  )}>
  <div className="flex justify-between items-center mb-4 border-b border-accent-500/20 pb-4">
