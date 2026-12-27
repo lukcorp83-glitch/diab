@@ -1556,24 +1556,6 @@ export default function MealPlate({
             {t('auto.talerz', { defaultValue: "Centrum Żywieniowe" })}
           </h1>
           <div className="flex items-center gap-2">
-            {(aiMealResult || lastAiMealScan) && (
-              <button
-                type="button"
-                onClick={() => { 
-                  Haptics.light(); 
-                  if (!aiMealResult && lastAiMealScan) {
-                    setAiMealPhoto(lastAiMealScan.photo);
-                    setAiMealResult(lastAiMealScan.result);
-                  }
-                  setShowAiMealModal(true); 
-                }}
-                className="px-3 h-12 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shadow-sm flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition-all active:scale-95 shrink-0 cursor-pointer"
-                title="Popraw ostatnią analizę potrawy ze zdjęcia AI"
-              >
-                <Sparkles size={16} className="text-indigo-500 animate-pulse" />
-                <span className="hidden sm:inline">Popraw AI</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={startCameraAnalysis}

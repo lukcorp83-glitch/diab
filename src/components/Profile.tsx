@@ -3843,6 +3843,7 @@ export default function Profile({
  className="pb-20 space-y-4"
  >
  <SegmentedButton
+   size="sm"
    value={apiSubTab}
    onChange={(val) => setApiSubTab(val as "cloud" | "local" | "server" | "pairing")}
    options={[
