@@ -1477,24 +1477,6 @@ const saveInventoryItem = async () => {
  </div>
  </div>
 
- {/* Pasek stanu zapasu (Bento 2.1) */}
- {(() => {
-   const target = Math.max((Number(item.lowStockThreshold) || 2) * 4, 10);
-   const pct = Math.max(4, Math.min(100, Math.round((Number(item.quantity || 0) / target) * 100)));
-   const isLow = item.quantity <= item.lowStockThreshold;
-   return (
-     <div className="mt-3.5 h-2 w-full rounded-full bg-slate-200/80 dark:bg-slate-800/90 overflow-hidden relative z-10">
-       <div
-         className={cn(
-           "h-full rounded-full transition-all duration-500",
-           isLow ? "bg-rose-500" : "bg-accent-500"
-         )}
-         style={{ width: `${item.quantity <= 0 ? 0 : pct}%` }}
-       />
-     </div>
-   );
- })()}
-
  <div className="mt-4 pt-3.5 border-t border-slate-200/70 dark:border-slate-700/40 flex flex-wrap items-center justify-between gap-2 relative z-10">
  <div className="flex items-center gap-1.5">
  <button
