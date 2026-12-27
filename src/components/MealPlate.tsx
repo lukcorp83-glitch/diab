@@ -222,6 +222,11 @@ export default function MealPlate({
   const [showAiMealModal, setShowAiMealModal] = useState(false);
   const [aiMealPhoto, setAiMealPhoto] = useState<string | null>(null);
   const [aiMealResult, setAiMealResult] = useState<AiMealResult | null>(null);
+  const recentAiScans = useMealPlateStore((state) => state.recentAiScans);
+  const latestAiPhoto = useMemo(
+    () => recentAiScans?.find((s) => Boolean(s?.photo))?.photo || lastAiMealScan?.photo || null,
+    [recentAiScans, lastAiMealScan]
+  );
 
   useEffect(() => {
     const checkPendingLoad = () => {
@@ -1664,58 +1669,75 @@ export default function MealPlate({
 
  {(mode === "plate" || mode === "both") && (!plate || plate.length === 0) && (
  <motion.div
- initial={{ opacity: 0, scale: 0.9 }}
+ initial={{ opacity: 0, scale: 0.96 }}
  animate={{ opacity: 1, scale: 1 }}
- className="flex flex-col items-center justify-center py-16 px-6 text-center bg-slate-100/75 dark:bg-slate-900/50 rounded-[3.5rem] overflow-hidden relative"
+ className="p-4 sm:p-5 bg-slate-100/80 dark:bg-slate-900/60 rounded-[2rem] shadow-[0_8px_22px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.55)]"
  >
- {/* Statyczne lekkie ikony w tle pustego talerza (bez ciężkich pętli animacji na WebView) */}
- <div className="absolute inset-0 pointer-events-none opacity-15 dark:opacity-10 overflow-hidden">
- {[
- { Icon: AppleIcon, x: -120, y: -90, s: 44 },
- { Icon: Utensils, x: 110, y: -80, s: 42 },
- { Icon: Zap, x: -130, y: 70, s: 40 },
- { Icon: Database, x: 120, y: 80, s: 42 },
- { Icon: Star, x: -45, y: -120, s: 38 },
- { Icon: Soup, x: 55, y: 115, s: 44 },
- ].map(({ Icon, x, y, s }, i) => (
- <div
- key={i}
- style={{ transform: `translate(${x}px, ${y}px)` }}
- className="absolute left-1/2 top-1/2"
- >
- <Icon size={s} />
- </div>
- ))}
- </div>
+ <div className="flex items-center justify-between gap-4">
+   <div className="flex-1 min-w-0 space-y-2.5">
+     <div className="flex items-center gap-2.5">
+       <div className="w-10 h-10 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shrink-0 shadow-xs">
+         <Utensils size={20} className="text-accent-500/75 dark:text-accent-400/75" />
+       </div>
+       <div className="min-w-0">
+         <h3 className="text-base font-black text-slate-800 dark:text-white leading-tight font-display truncate">
+           {t('meal.plate_empty_title', { defaultValue: 'Talerz jeszcze pusty' })}
+         </h3>
+         <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2">
+           {t('meal.plate_empty_desc', { defaultValue: i18n.t('auto.twoj_talerz_czeka_na_smak', { defaultValue: "Twój talerz czeka na smakołyki! Odwiedź bazę i wybierz coś pysznego do przeliczenia." }) })}
+         </p>
+       </div>
+     </div>
 
- <div className="w-32 h-32 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-8 shadow-inner relative z-10">
- <Utensils
- size={64}
- className="text-accent-500/40 dark:text-accent-400/30"
- />
+     <button
+       type="button"
+       onClick={() => {
+         Haptics.medium();
+         setTab("database");
+       }}
+       className="group px-5 py-2.5 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-full font-black text-[10px] uppercase tracking-[0.16em] inline-flex items-center gap-2 shadow-sm cursor-pointer"
+     >
+       <Database size={14} className="group-hover:rotate-12 transition-transform" />
+       <span>{t('meal.browse_ingredients', { defaultValue: i18n.t('auto.przegladaj_skladniki', { defaultValue: "Przeglądaj Składniki" }) })}</span>
+     </button>
+   </div>
+
+   <button
+     type="button"
+     onClick={() => {
+       Haptics.medium();
+       startCameraAnalysis();
+     }}
+     aria-label={t('meal.ai_photo_scan', { defaultValue: 'Skaner zdjęć AI' })}
+     className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full shrink-0 overflow-hidden bg-white dark:bg-slate-800 ring-2 ring-accent-500/35 hover:ring-accent-500/70 shadow-md active:scale-95 transition-all flex items-center justify-center cursor-pointer group"
+   >
+     {latestAiPhoto ? (
+       <>
+         <img
+           src={latestAiPhoto}
+           alt=""
+           className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+         />
+         <div className="absolute inset-0 bg-slate-950/30 flex items-center justify-center">
+           <div className="w-9 h-9 rounded-full bg-white/90 dark:bg-slate-900/85 text-accent-600 dark:text-accent-400 flex items-center justify-center shadow-sm">
+             <Camera size={18} />
+           </div>
+         </div>
+       </>
+     ) : (
+       <div className="flex flex-col items-center justify-center gap-0.5 text-accent-600 dark:text-accent-400">
+         <Camera size={26} strokeWidth={2.2} />
+         <span className="text-[9px] font-black uppercase tracking-wider opacity-80">AI</span>
+       </div>
+     )}
+     {latestAiPhoto && (
+       <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-accent-600 text-white text-[8px] font-black uppercase tracking-wider shadow-xs flex items-center gap-0.5">
+         <Sparkles size={8} />
+         AI
+       </span>
+     )}
+   </button>
  </div>
-
- <h3 className="text-2xl font-black text-slate-800 dark:text-white mb-3 relative z-10 font-display">
- {t('meal.plate_empty_title', { defaultValue: 'Talerz jeszcze pusty' })}
- </h3>
- <p className="text-sm text-slate-500 dark:text-slate-400 max-w-[280px] mb-10 leading-relaxed font-medium relative z-10">
- {t('meal.plate_empty_desc', { defaultValue: i18n.t('auto.twoj_talerz_czeka_na_smak', { defaultValue: "Twój talerz czeka na smakołyki! Odwiedź bazę i wybierz coś pysznego do przeliczenia." }) })}
- </p>
-
- <button
- onClick={() => {
- Haptics.medium();
- setTab("database");
- }}
- className="group relative px-10 py-4 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-[2rem] font-black text-[10px] uppercase tracking-[0.2em] flex items-center gap-3 shadow-sm z-10"
- >
- <Database
- size={18}
- className="group-hover:rotate-12 transition-transform"
- />
- <span>{t('meal.browse_ingredients', { defaultValue: i18n.t('auto.przegladaj_skladniki', { defaultValue: "Przeglądaj Składniki" }) })}</span>
- <div className="absolute inset-0 rounded-[2rem] bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
- </button>
  </motion.div>
  )}
 
