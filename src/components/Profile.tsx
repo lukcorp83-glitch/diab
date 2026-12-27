@@ -2508,203 +2508,101 @@ export default function Profile({
  >
         <TreatmentModeSelector user={user} settings={settings} setSettings={setSettings} />
 
-        {/* Main Therapy Parameters - Nowoczesny Design 2026 */}
+        {/* Zakresy Docelowe & Czas Insuliny (DIA) — czysty, prosty układ 2.1 (MDR-safe) */}
         <div
           className={cn(
-            "rounded-[2.5rem] p-6 border shadow-xl space-y-6",
+            "rounded-[2.25rem] p-5 sm:p-6 border shadow-xl space-y-5",
             settings.glassmorphismEnabled
               ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
               : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
           )}
         >
-          {/* Nagłówek sekcji */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-inner">
-                <Activity size={22} />
-              </div>
-              <div className="text-left">
-                <h3 className="text-base font-black dark:text-white leading-tight flex items-center gap-2">
-                  {t('auto.cele_i_przeliczniki', { defaultValue: 'Cele & Przeliczniki' })}
-                  <span className="text-[9px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full">
-                    GlikoSense
-                  </span>
-                </h3>
-                <p className="text-[10px] font-bold text-slate-400">
-                  {t('auto.cele_i_przeliczniki_opis', { defaultValue: 'Opcjonalne parametry wykresu, podsumowań i obserwacji trendów' })}
-                </p>
-              </div>
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <Activity size={20} />
+            </div>
+            <div className="text-left">
+              <h3 className="text-base font-black dark:text-white leading-tight">
+                {t('auto.zakresy_docelowe', { defaultValue: 'Zakresy Docelowe & DIA' })}
+              </h3>
+              <p className="text-[10px] font-bold text-slate-400">
+                {t('auto.cele_i_przeliczniki_opis', { defaultValue: 'Parametry wykresu, podsumowań i obserwacji trendów' })}
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Kolumna 1: Zakresy Docelowe (TIR) i Czas Insuliny (DIA) */}
-            <div className="p-4 rounded-3xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs space-y-3 flex flex-col justify-between">
-              <div className="flex items-center justify-between px-1">
-                <h4 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <Activity size={12} className="text-emerald-500" />
-                  {t('auto.zakresy_docelowe', { defaultValue: 'Zakresy Docelowe & DIA' })}
-                </h4>
+          <div className="space-y-3">
+            {/* Docelowy Zakres Cukru (TIR Target) */}
+            <div className="p-4 bg-slate-100/85 dark:bg-slate-800/70 rounded-[1.75rem] space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">
+                  {t('auto.zakres_docelowy_tir', { defaultValue: 'Zakres Cukru w Normie (TIR)' })}
+                </span>
+                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {settings.targetMin || 70} – {settings.targetMax || 140} mg/dL
+                </span>
               </div>
 
-              {/* Docelowy Zakres Cukru (TIR Target) */}
-              <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 space-y-2 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">
-                    {t('auto.zakres_docelowy_tir', { defaultValue: 'Zakres Cukru w Normie (TIR)' })}
-                  </span>
-                  <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
-                    {settings.targetMin || 70} - {settings.targetMax || 140} mg/dL
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 text-center">
-                    <span className="text-[8px] font-bold text-slate-400 block mb-1 uppercase">Min</span>
-                    <input
-                      type="number"
-                      disabled={therapyLocked}
-                      min={50}
-                      max={200}
-                      value={settings.targetMin || 70}
-                      onChange={(e) => setSettings({ ...settings, targetMin: parseFloat(e.target.value) || 70 })}
-                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                  </div>
-                  <div className="text-slate-300 dark:text-slate-600 font-bold pt-4">➔</div>
-                  <div className="flex-1 text-center">
-                    <span className="text-[8px] font-bold text-slate-400 block mb-1 uppercase">Max</span>
-                    <input
-                      type="number"
-                      disabled={therapyLocked}
-                      min={100}
-                      max={300}
-                      value={settings.targetMax || 140}
-                      onChange={(e) => setSettings({ ...settings, targetMax: parseFloat(e.target.value) || 140 })}
-                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Czas Działania Insuliny (DIA) */}
-              <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
-                <div className="text-left">
-                  <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                    {t('auto.czas_insuliny_dia', { defaultValue: 'Czas Insuliny (DIA)' })}
-                  </span>
-                  <span className="text-[8.5px] font-bold text-slate-400">
-                    {t('auto.prof_iob_curve_len', { defaultValue: 'Długość krzywej IOB' })}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, dia: Math.max(2, (settings.dia || 4) - 0.5) })}
+              <div className="flex items-center gap-3">
+                <div className="flex-1 text-center">
+                  <span className="text-[8px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Min</span>
+                  <input
+                    type="number"
                     disabled={therapyLocked}
-                    className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-colors flex items-center justify-center disabled:opacity-50 cursor-pointer"
-                  >
-                    -
-                  </button>
-                  <span className="text-sm font-black dark:text-white px-1 tabular-nums">
-                    {settings.dia || 4}h
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, dia: Math.min(8, (settings.dia || 4) + 0.5) })}
+                    min={50}
+                    max={200}
+                    value={settings.targetMin || 70}
+                    onChange={(e) => setSettings({ ...settings, targetMin: parseFloat(e.target.value) || 70 })}
+                    className="w-full h-11 bg-white dark:bg-slate-900 rounded-full text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/30 tabular-nums"
+                  />
+                </div>
+                <div className="text-slate-300 dark:text-slate-600 font-bold pt-4">→</div>
+                <div className="flex-1 text-center">
+                  <span className="text-[8px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Max</span>
+                  <input
+                    type="number"
                     disabled={therapyLocked}
-                    className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-colors flex items-center justify-center disabled:opacity-50 cursor-pointer"
-                  >
-                    +
-                  </button>
+                    min={100}
+                    max={300}
+                    value={settings.targetMax || 140}
+                    onChange={(e) => setSettings({ ...settings, targetMax: parseFloat(e.target.value) || 140 })}
+                    className="w-full h-11 bg-white dark:bg-slate-900 rounded-full text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/30 tabular-nums"
+                  />
                 </div>
               </div>
             </div>
 
-            {/* Kolumna 2: Czułość i Wymienniki Diety (opcjonalne) */}
-            <div className="p-4 rounded-3xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <h4 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <Zap size={12} className="text-amber-500" />
-                  {t('auto.czułość_dieta', { defaultValue: 'Czułość & Wymienniki' })}
-                </h4>
+            {/* Czas Działania Insuliny (DIA) */}
+            <div className="p-4 bg-slate-100/85 dark:bg-slate-800/70 rounded-[1.75rem] flex items-center justify-between gap-3">
+              <div className="text-left">
+                <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
+                  {t('auto.czas_insuliny_dia', { defaultValue: 'Czas Insuliny (DIA)' })}
+                </span>
+                <span className="text-[9px] font-bold text-slate-400">
+                  {t('auto.prof_iob_curve_len', { defaultValue: 'Długość krzywej IOB na wykresie' })}
+                </span>
               </div>
 
-              <div className="space-y-2.5">
-                {/* ISF */}
-                <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
-                  <div className="text-left">
-                    <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                      {t('auto.wrażliwość_isf', { defaultValue: 'Wrażliwość (ISF)' })}
-                    </span>
-                    <span className="text-[8.5px] font-bold text-slate-400">
-                      {t('auto.wrazliwosc_isf_podpis', { defaultValue: '1 j. insuliny obniża o' })}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <input
-                      type="number"
-                      disabled={therapyLocked}
-                      min={10}
-                      max={300}
-                      value={settings.isf || ""}
-                      onChange={(e) => setSettings({ ...settings, isf: parseFloat(e.target.value) || 0 })}
-                      className="w-16 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                    <span className="text-[9px] font-bold text-slate-400">mg/dL</span>
-                  </div>
-                </div>
-
-                {/* Ratio WW */}
-                <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
-                  <div className="text-left">
-                    <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                      {t('auto.ratio_ww', { defaultValue: 'Ratio WW' })}
-                    </span>
-                    <span className="text-[8.5px] font-bold text-slate-400">
-                      {t('auto.ratio_ww_podpis', { defaultValue: '1 WW (10g węgli) wymaga' })}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <input
-                      type="number"
-                      step="0.1"
-                      disabled={therapyLocked}
-                      min={0.1}
-                      max={50}
-                      value={settings.wwRatio || ""}
-                      onChange={(e) => setSettings({ ...settings, wwRatio: parseFloat(e.target.value) || 0 })}
-                      className="w-16 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                    <span className="text-[9px] font-bold text-slate-400">j. / WW</span>
-                  </div>
-                </div>
-
-                {/* Ratio WBT */}
-                <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
-                  <div className="text-left">
-                    <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                      {t('auto.ratio_wbt', { defaultValue: 'Ratio WBT' })}
-                    </span>
-                    <span className="text-[8.5px] font-bold text-slate-400">
-                      {t('auto.ratio_wbt_podpis', { defaultValue: '1 WBT (100 kcal) wymaga' })}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <input
-                      type="number"
-                      step="0.1"
-                      disabled={therapyLocked}
-                      min={0.1}
-                      max={50}
-                      value={settings.wbtRatio || ""}
-                      onChange={(e) => setSettings({ ...settings, wbtRatio: parseFloat(e.target.value) || 0 })}
-                      className="w-16 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                    <span className="text-[9px] font-bold text-slate-400">j. / WBT</span>
-                  </div>
-                </div>
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/80 dark:bg-slate-900/90 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSettings({ ...settings, dia: Math.max(2, (settings.dia || 4) - 0.5) })}
+                  disabled={therapyLocked}
+                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-sm active:scale-90 transition-transform flex items-center justify-center disabled:opacity-50 cursor-pointer"
+                >
+                  −
+                </button>
+                <span className="text-sm font-black dark:text-white px-2 tabular-nums">
+                  {settings.dia || 4}h
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSettings({ ...settings, dia: Math.min(8, (settings.dia || 4) + 0.5) })}
+                  disabled={therapyLocked}
+                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-sm active:scale-90 transition-transform flex items-center justify-center disabled:opacity-50 cursor-pointer"
+                >
+                  +
+                </button>
               </div>
             </div>
           </div>
@@ -2721,262 +2619,16 @@ export default function Profile({
               saveSettings();
             }}
             disabled={settingsLoading || therapyLocked}
-            className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-sm active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full font-black text-xs uppercase tracking-wider shadow-md shadow-accent-600/20 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
           >
             {settingsLoading ? (
               <Loader2 className="animate-spin" size={16} />
             ) : (
               <CheckCircle2 size={16} />
             )}
-            {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz parametry profilu' })}
+            {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz ustawienia' })}
           </button>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Safe TDI Calculator */}
-          <div
-            className={cn(
-              "rounded-[2.5rem] p-6 border shadow-xl space-y-4",
-              settings.glassmorphismEnabled
-                ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
-                : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
-            )}
-          >
-            <div className="flex items-center gap-2.5 mb-1">
-              <div className="p-2 bg-amber-500/10 text-amber-500 rounded-2xl">
-                <Zap size={18} />
-              </div>
-              <div className="text-left">
-                <h3 className="text-sm font-black dark:text-white uppercase tracking-tight">
-                  {t('auto.kalkulator_tdi', { defaultValue: 'Kalkulator TDI' })}
-                </h3>
-                <p className="text-[9px] text-slate-400 font-bold">
-                  {t('auto.sugerowane_wartosci_tdi', { defaultValue: 'Podgląd orientacyjny (reguła 1800/500)' })}
-                </p>
-              </div>
-            </div>
-
-            <div className="relative">
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-400 uppercase">
-                {t('auto.jednostek', { defaultValue: 'jednostek / dobę' })}
-              </div>
-              <input
-                type="number"
-                value={tdiInputValue}
-                onChange={(e) => setTdiInputValue(e.target.value)}
-                placeholder={t('auto.np_45', { defaultValue: 'Wpisz dobową dawkę np. 45' })}
-                className="w-full bg-slate-50 dark:bg-slate-800/80 p-3.5 pr-28 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 focus:ring-amber-500/20 shadow-inner text-slate-800"
-              />
-            </div>
-
-            {parseFloat(tdiInputValue) > 0 && (
-              <div className="p-3 bg-amber-500/10 dark:bg-amber-500/15 rounded-2xl border-0 space-y-2.5 animate-in fade-in">
-                <div className="grid grid-cols-2 gap-2 text-center">
-                  <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-2xl">
-                    <span className="text-[8px] font-black text-slate-400 uppercase block">
-                      {t('auto.sugerowane_isf', { defaultValue: 'Orientacyjne ISF' })}
-                    </span>
-                    <span className="text-sm font-black text-amber-600 dark:text-amber-400">
-                      {Math.round(1800 / parseFloat(tdiInputValue))} mg/dL
-                    </span>
-                  </div>
-                  <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-2xl">
-                    <span className="text-[8px] font-black text-slate-400 uppercase block">
-                      {t('auto.sugerowane_ww', { defaultValue: 'Orientacyjne I:C' })}
-                    </span>
-                    <span className="text-sm font-black text-amber-600 dark:text-amber-400">
-                      {Number((500 / parseFloat(tdiInputValue)).toFixed(1))} g W / j.
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const tdi = parseFloat(tdiInputValue);
-                    if (tdi > 0) {
-                      const suggestedIsf = Math.round(1800 / tdi);
-                      const suggestedWw = Number((500 / tdi).toFixed(1));
-                      setSettings((prev) => ({
-                        ...prev,
-                        isf: suggestedIsf,
-                        wwRatio: suggestedWw,
-                      }));
-                      toast.success(t('auto.zastosowano_parametry_tdi', { defaultValue: "Zastosowano parametry z kalkulatora TDI!" }));
-                      Haptics.success();
-                    }
-                  }}
-                  className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 py-2.5 rounded-full font-black text-[10px] uppercase tracking-wider active:scale-95 transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Sparkles size={12} />
-                  {t('auto.zastosuj_sugerowane', { defaultValue: 'Przepisz do parametrów' })}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
- <div
- id="hourly-profiles"
- className={cn(
- "rounded-[2.5rem] p-8 border shadow-xl space-y-6",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
- )}
- >
-                  {/* Removed GlikoSense Engine selector - moved to MLAnalysisWidget */}
- <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">
- 
- {t('auto.zaawansowane_profile_godzinowe', { defaultValue: 'Zaawansowane Profile Godzinowe' })}
- </h3>
- <div className="space-y-3">
- {(settings.hourlyProfiles || []).map((hp, idx) => (
- <motion.div
- initial={{ opacity: 0, x: -10 }}
- animate={{ opacity: 1, x: 0 }}
- key={`fav-profile-${idx}-${hp.time}`}
- className={cn(
- "flex items-center gap-3 p-4 rounded-[2rem] border group hover:shadow-md transition-all",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800 border-slate-100 dark:border-slate-700",
- )}
- >
- <div className="relative">
- <input
- type="time"
- value={hp.time}
- onChange={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- newProfiles[idx].time = e.target.value;
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- className="bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl font-black text-xs outline-none dark:text-white"
- />
- </div>
- <div className="flex-1 grid grid-cols-2 gap-2">
- <div className="relative flex flex-col gap-1.5">
- <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">
- {t('auto.wrazliwosc_isf', { defaultValue: 'Wrażliwość (ISF)' })}
- </span>
- <input
- type="number"
- step="0.1"
- min="10"
- max="300"
- value={hp.isf}
- onChange={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- newProfiles[idx].isf = Number(e.target.value);
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- onBlur={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- let val = Number(e.target.value);
- if (isNaN(val)) val = 50;
- if (val < 10) val = 10;
- if (val > 300) val = 300;
- newProfiles[idx].isf = val;
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- className="w-full bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl font-black text-xs text-center dark:text-white"
- />
- </div>
- <div className="relative flex flex-col gap-1.5">
- <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">
- {t('auto.przelicznik_ww', { defaultValue: 'Przelicznik (WW)' })}
- </span>
- <input
- type="number"
- step="0.1"
- min="1"
- max="100"
- value={hp.wwRatio}
- onChange={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- newProfiles[idx].wwRatio = Number(e.target.value);
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- onBlur={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- let val = Number(e.target.value);
- if (isNaN(val)) val = 10;
- if (val < 1) val = 1;
- if (val > 100) val = 100;
- newProfiles[idx].wwRatio = val;
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- className="w-full bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl font-black text-xs text-center dark:text-white"
- />
- </div>
- </div>
- <button
- onClick={() => {
- const newProfiles = (
- settings.hourlyProfiles || []
- ).filter((_, i) => i !== idx);
- setSettings({ ...settings, hourlyProfiles: newProfiles });
- }}
- className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-rose-500 shadow-sm flex items-center justify-center active:scale-90 transition-all"
- >
- <Trash size={14} />
- </button>
- </motion.div>
- ))}
- <button
- onClick={() => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- { time: "12:00", isf: 50, wwRatio: 10 },
- ];
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles.sort((a, b) =>
- a.time.localeCompare(b.time),
- ),
- });
- }}
- className="w-full py-4 bg-accent-50 dark:bg-slate-800/50 text-accent-600 dark:text-accent-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] border-2 border-dashed border-accent-200 dark:border-slate-700 hover:bg-accent-100 transition-all flex items-center justify-center gap-2"
- >
- <Plus size={16} /> {t('auto.dodaj_przedział_czasowy', { defaultValue: i18n.t('auto.dodaj_przedzial_czasowy', { defaultValue: "Dodaj przedział czasowy" }) })}
- </button>
- </div>
- <button
- onClick={() => {
- Haptics.impact();
- saveSettings();
- }}
- disabled={settingsLoading}
- className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-[2rem] font-black text-[10px] uppercase tracking-[0.2em] active:scale-95 transition-all shadow-xl"
- >
- 
- {t('auto.zatwierdź_profile_czasowe', { defaultValue: i18n.t('auto.zatwierdz_profile_czasowe', { defaultValue: "Zatwierdź profile czasowe" }) })}
- </button>
- </div>
  </motion.div>
  )}
  {activeCategory === "notifications" && <ProfileNotifications user={user} settings={settings} setSettings={setSettings} />}
