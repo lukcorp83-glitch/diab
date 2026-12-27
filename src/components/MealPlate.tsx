@@ -194,7 +194,8 @@ export default function MealPlate({
  initialAction?: string | null;
  onClearInitialAction?: () => void;
 }) {
-  const user = propUser || useAuthStore(state => state.user);
+  const storeUser = useAuthStore(state => state.user);
+  const user = propUser || storeUser;
   const queryClient = useQueryClient();
 
  const storeLogs = useLogsStore(state => state.logs);
