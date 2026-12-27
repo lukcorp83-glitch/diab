@@ -469,31 +469,11 @@ const saveInventoryItem = async () => {
            />
          </div>
 
-         <div className="grid grid-cols-2 gap-4">
+         <div className="grid grid-cols-2 gap-4 items-end">
            <div className="space-y-1">
-             <div className="flex items-center justify-between gap-1">
-               <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
-                 {t('auto.ilość', { defaultValue: "Ilość" })}
-               </label>
-               <div className="flex items-center gap-1">
-                 {[5, 10].map((inc) => (
-                   <button
-                     key={inc}
-                     type="button"
-                     onClick={() => {
-                       Haptics.tick();
-                       setNewInventoryItem({
-                         ...newInventoryItem,
-                         quantity: Math.max(0, Number(newInventoryItem.quantity || 0)) + inc,
-                       });
-                     }}
-                     className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[8px] font-black hover:bg-rose-500/25 active:scale-95 transition-all cursor-pointer"
-                   >
-                     +{inc}
-                   </button>
-                 ))}
-               </div>
-             </div>
+             <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+               {t('auto.ilość', { defaultValue: "Ilość" })}
+             </label>
              <input
                type="number"
                value={newInventoryItem.quantity}
@@ -525,7 +505,7 @@ const saveInventoryItem = async () => {
            </div>
          </div>
 
-         <div className="grid grid-cols-2 gap-4">
+         <div className="grid grid-cols-2 gap-4 items-end">
            <div className="space-y-1 relative">
              <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
                {t('auto.kategoria', { defaultValue: 'Kategoria' })}
@@ -558,7 +538,7 @@ const saveInventoryItem = async () => {
            </div>
            <div className="space-y-1">
              <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
-               {t('auto.ostrzeżenie_poniżej_ilosc', { defaultValue: "Ostrzeżenie (poniżej ilosc)" })}
+               {t('auto.ostrzeżenie_poniżej_ilosc', { defaultValue: "Alert (poniżej)" })}
              </label>
              <input
                type="number"
