@@ -1491,6 +1491,11 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    if (Capacitor.isNativePlatform()) {
+      try {
+        MaterialYou?.setSystemBarStyle?.({ isLight: !isDark });
+      } catch {}
+    }
 
       // 2. Akcenty i tła
       let activeAccent = userSettings?.accentColor || localStorage.getItem("accentColor") || "blue";
@@ -1636,6 +1641,11 @@ export default function App() {
           root.classList.add("dark");
         } else {
           root.classList.remove("dark");
+        }
+        if (Capacitor.isNativePlatform()) {
+          try {
+            MaterialYou?.setSystemBarStyle?.({ isLight: !e.matches });
+          } catch {}
         }
       };
       mediaQuery.addEventListener("change", handleSystemThemeChange);

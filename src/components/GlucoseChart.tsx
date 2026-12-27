@@ -818,12 +818,30 @@ export default function GlucoseChart({
  if (text) ctx.fillText(text, x, h - pB + 5);
  }
  
- // Y axis labels
+ // Y axis labels (priorytet dla granic zakresu docelowego, bez nakładania i kolizji z dolną linią bazy)
  ctx.textAlign = 'right';
  ctx.textBaseline = 'middle';
- [chartMinY, targetMin, targetMax, chartMaxY].filter(Boolean).forEach(v => {
- // handle safely
- ctx.fillText(Math.round(v).toString(), pL - 2, getY(v));
+ const yTargetMinPos = targetMin ? getY(targetMin) : null;
+ const yTargetMaxPos = targetMax ? getY(targetMax) : null;
+ const minLabelGapPx = 14;
+ const yFloorClamp = h - pB - 6;
+ const yCeilClamp = pT + 5;
+
+ const yLabels: Array<{ value: number; y: number }> = [];
+ if (targetMax) {
+   yLabels.push({ value: targetMax, y: Math.max(yCeilClamp, Math.min(yFloorClamp, getY(targetMax))) });
+ }
+ if (targetMin && targetMin !== targetMax) {
+   yLabels.push({ value: targetMin, y: Math.max(yCeilClamp, Math.min(yFloorClamp, getY(targetMin))) });
+ }
+ if (chartMaxY && (!yTargetMaxPos || Math.abs(getY(chartMaxY) - yTargetMaxPos) >= minLabelGapPx)) {
+   yLabels.push({ value: chartMaxY, y: Math.max(yCeilClamp, getY(chartMaxY)) });
+ }
+ if (chartMinY && (!yTargetMinPos || Math.abs(getY(chartMinY) - yTargetMinPos) >= minLabelGapPx)) {
+   yLabels.push({ value: chartMinY, y: Math.min(yFloorClamp, getY(chartMinY)) });
+ }
+ yLabels.forEach(({ value, y }) => {
+   ctx.fillText(Math.round(value).toString(), pL - 2, y);
  });
  
  // Now Line

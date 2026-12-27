@@ -1,7 +1,10 @@
 package com.glikocontrol.app;
 
+import android.app.Activity;
 import android.os.Build;
 import android.util.Log;
+import android.view.Window;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -57,5 +60,28 @@ public class MaterialYouPlugin extends Plugin {
             ret.put("supported", false);
             call.resolve(ret);
         }
+    }
+
+    @PluginMethod
+    public void setSystemBarStyle(PluginCall call) {
+        final boolean isLight = call.getBoolean("isLight", false);
+        final Activity activity = getActivity();
+        if (activity == null) {
+            call.resolve();
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            try {
+                Window window = activity.getWindow();
+                if (window != null) {
+                    WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(window, window.getDecorView());
+                    controller.setAppearanceLightStatusBars(isLight);
+                    controller.setAppearanceLightNavigationBars(isLight);
+                }
+            } catch (Exception e) {
+                Log.w("MaterialYouPlugin", "Failed to update system bar style", e);
+            }
+            call.resolve();
+        });
     }
 }

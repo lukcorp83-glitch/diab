@@ -22,16 +22,21 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ApkInstallerPlugin.class);
         super.onCreate(savedInstanceState);
 
-        // Eliminacja białego błysku przy starcie aplikacji w trybie ciemnym
+        // Eliminacja białego błysku przy starcie aplikacji w trybie ciemnym oraz kontrast ikon paska statusu
         try {
             int nightModeFlags = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
-            int bgColor = (nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+            boolean isNight = (nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES);
+            int bgColor = isNight
                     ? android.graphics.Color.parseColor("#020617")
                     : android.graphics.Color.parseColor("#f4f5f7");
             getWindow().getDecorView().setBackgroundColor(bgColor);
             if (getBridge() != null && getBridge().getWebView() != null) {
                 getBridge().getWebView().setBackgroundColor(bgColor);
             }
+            androidx.core.view.WindowInsetsControllerCompat insetsController =
+                    new androidx.core.view.WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+            insetsController.setAppearanceLightStatusBars(!isNight);
+            insetsController.setAppearanceLightNavigationBars(!isNight);
         } catch (Exception e) {
             android.util.Log.w("GlikoControl", "Nie udalo sie ustawic koloru tla startu: " + e.getMessage());
         }
