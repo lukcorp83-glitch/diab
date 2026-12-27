@@ -3026,7 +3026,7 @@ export default function Profile({
          <div>
            <div className="flex items-center justify-between mb-4">
              <div className="flex items-center gap-3">
-               <div className="p-2.5 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-2xl">
+               <div className="w-11 h-11 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-full flex items-center justify-center shrink-0">
                  <RefreshCw size={20} />
                </div>
                <div className="text-left">
@@ -3444,7 +3444,7 @@ export default function Profile({
  {confirmReservoirModalOpen && (
  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in">
  <div className="bg-white/95 dark:bg-slate-900/95 rounded-[2rem] p-6 max-w-sm w-full shadow-2xl border border-slate-200/70 dark:border-white/10 relative">
- <div className="w-16 h-16 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+ <div className="w-16 h-16 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-full flex items-center justify-center mx-auto mb-4">
  <Cylinder size={30} />
  </div>
  <h3 className="text-xl font-black text-center mb-2 dark:text-slate-100">
@@ -3454,10 +3454,10 @@ export default function Profile({
  {t('auto.czy_wymieniasz_rowniez_zbiornicze', { defaultValue: 'Czy wymieniasz również zbiorniczek na insulinę?' })}
  </p>
  <div className="flex gap-3">
- <button onClick={() => handleInfusionReplacement(false)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+ <button onClick={() => handleInfusionReplacement(false)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
  {t('auto.nie', { defaultValue: 'Tylko wkłucie' })}
  </button>
- <button onClick={() => handleInfusionReplacement(true)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-2xl bg-accent-600 text-white font-bold shadow-sm hover:bg-accent-500 transition-colors cursor-pointer">
+ <button onClick={() => handleInfusionReplacement(true)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-full bg-accent-600 text-white font-bold shadow-sm hover:bg-accent-500 transition-colors cursor-pointer">
  {t('auto.tak', { defaultValue: 'Oba' })}
  </button>
  </div>
@@ -4085,7 +4085,7 @@ export default function Profile({
               Haptics.light();
               setShortcutToDelete(null);
             }}
-            className="flex-1 py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-black text-[11px] uppercase tracking-wider text-slate-700 dark:text-slate-300 transition-all active:scale-95 cursor-pointer"
+            className="flex-1 py-3.5 px-4 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-black text-[11px] uppercase tracking-wider text-slate-700 dark:text-slate-300 transition-all active:scale-95 cursor-pointer"
           >
             {t('auto.prof_cancel', { defaultValue: "Anuluj" })}
           </button>
@@ -4099,7 +4099,7 @@ export default function Profile({
               }
               await deleteShortcut(id);
             }}
-            className="flex-1 py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 py-3.5 px-4 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Trash2 size={15} />
             <span>{t('auto.prof_delete', { defaultValue: "Usuń" })}</span>
@@ -4127,7 +4127,7 @@ export default function Profile({
           onClick={(e) => e.stopPropagation()}
           className="w-full max-w-sm bg-white/95 dark:bg-slate-900/95 rounded-[2rem] p-6 shadow-2xl border border-slate-200/70 dark:border-white/[0.08] space-y-5 text-center"
         >
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-accent-500/12 text-accent-600 dark:text-accent-400 flex items-center justify-center">
+          <div className="w-14 h-14 mx-auto rounded-full bg-accent-500/12 text-accent-600 dark:text-accent-400 flex items-center justify-center">
             <Signal size={26} />
           </div>
 
@@ -4150,7 +4150,7 @@ export default function Profile({
                 Haptics.light();
                 setShowSensorReplaceConfirm(false);
               }}
-              className="flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-black text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300 transition-all active:scale-95 cursor-pointer"
+              className="flex-1 py-3.5 px-4 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-black text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-300 transition-all active:scale-95 cursor-pointer"
             >
               {t('auto.prof_cancel', { defaultValue: 'Anuluj' })}
             </button>
@@ -4204,7 +4204,7 @@ export default function Profile({
                 }
                 toast.success(i18n.t('auto.zapisano_wymiane_sensora_na_te', { defaultValue: i18n.t('auto.zapisano_wymiane_sensora', { defaultValue: "Zapisano wymianę sensora na teraz!" }) }));
               }}
-              className="flex-1 py-3 px-4 rounded-2xl bg-accent-500 hover:bg-accent-600 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="flex-1 py-3.5 px-4 rounded-full bg-accent-500 hover:bg-accent-600 text-white font-black text-[11px] uppercase tracking-wider shadow-sm transition-all active:scale-95 cursor-pointer"
             >
               {t('auto.prof_sensor_confirm_btn', { defaultValue: 'Potwierdź wymianę' })}
             </button>

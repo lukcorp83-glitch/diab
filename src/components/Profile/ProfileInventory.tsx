@@ -487,7 +487,7 @@ const saveInventoryItem = async () => {
                          quantity: Math.max(0, Number(newInventoryItem.quantity || 0)) + inc,
                        });
                      }}
-                     className="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-500 text-[8px] font-black hover:bg-rose-500/25 active:scale-95 transition-all cursor-pointer"
+                     className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[8px] font-black hover:bg-rose-500/25 active:scale-95 transition-all cursor-pointer"
                    >
                      +{inc}
                    </button>
@@ -639,7 +639,7 @@ const saveInventoryItem = async () => {
                        });
                      }}
                      className={cn(
-                       "px-2 py-0.5 rounded-lg text-[8px] font-black transition-all active:scale-95 cursor-pointer",
+                       "px-2.5 py-0.5 rounded-full text-[8px] font-black transition-all active:scale-95 cursor-pointer",
                        (newInventoryItem.reservoirCapacity || 300) === preset
                          ? "bg-purple-600 text-white shadow-sm"
                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
@@ -795,7 +795,7 @@ const saveInventoryItem = async () => {
                          reimbursementClaimedTranches: 1
                        });
                      }}
-                     className="text-[8px] font-black px-2 py-0.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-300 border border-indigo-500/20 transition-all cursor-pointer"
+                     className="text-[8px] font-black px-2.5 py-0.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-500 dark:text-indigo-300 border border-indigo-500/20 transition-all cursor-pointer"
                    >
                      +{months} mies.
                    </button>
@@ -835,7 +835,7 @@ const saveInventoryItem = async () => {
                            });
                          }}
                          className={cn(
-                           "w-6 h-6 rounded-lg font-black text-[9px] flex items-center justify-center border transition-all active:scale-95 cursor-pointer",
+                           "w-7 h-7 rounded-full font-black text-[9px] flex items-center justify-center border transition-all active:scale-95 cursor-pointer",
                            isClaimed
                              ? "bg-indigo-500 text-white border-indigo-400 shadow-sm shadow-indigo-500/20"
                              : "bg-white/5 text-slate-400 border-white/10 hover:border-indigo-500/40"
@@ -912,7 +912,7 @@ const saveInventoryItem = async () => {
  >
  <div className="flex items-center justify-between mb-1">
  <div className="flex items-center gap-3">
- <div className="p-2.5 bg-rose-500/10 text-rose-600 rounded-2xl">
+ <div className="w-11 h-11 bg-rose-500/10 text-rose-600 rounded-full flex items-center justify-center shrink-0">
  <Box size={20} />
  </div>
  <div className="text-left">
@@ -936,7 +936,7 @@ const saveInventoryItem = async () => {
  <div className="p-4 sm:p-5 rounded-[2rem] bg-indigo-500/10 border-0 shadow-xs space-y-3">
    <div className="flex items-center justify-between">
      <div className="flex items-center gap-2.5">
-       <div className="p-2 bg-indigo-500/20 text-indigo-400 rounded-xl">
+       <div className="w-9 h-9 bg-indigo-500/20 text-indigo-400 rounded-full flex items-center justify-center shrink-0">
          <FileText size={16} />
        </div>
        <div>
@@ -1004,7 +1004,7 @@ const saveInventoryItem = async () => {
              });
            }}
            title={t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}
-           className="flex items-center gap-1 text-[9px] font-bold text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 px-2 py-0.5 rounded-lg border border-rose-500/20 transition-all cursor-pointer active:scale-95"
+           className="flex items-center gap-1 text-[9px] font-bold text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 rounded-full border border-rose-500/20 transition-all cursor-pointer active:scale-95"
          >
            <Trash size={11} />
            <span>{t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}</span>
@@ -1422,7 +1422,7 @@ const saveInventoryItem = async () => {
                }}
                title={`Transza ${trancheNum} z ${item.reimbursementTotalTranches}`}
                className={cn(
-                 "w-4 h-4 rounded-md font-black text-[7px] flex items-center justify-center border transition-all active:scale-95 cursor-pointer",
+                 "w-5 h-5 rounded-full font-black text-[7px] flex items-center justify-center border transition-all active:scale-95 cursor-pointer",
                  isClaimed
                    ? "bg-indigo-500 text-white border-indigo-400 shadow-2xs"
                    : "bg-white/10 dark:bg-slate-900 text-slate-400 border-slate-300 dark:border-slate-700"
@@ -1603,7 +1603,7 @@ const saveInventoryItem = async () => {
        transition={{ duration: 0.18 }}
        className="overflow-hidden pt-3 relative z-10"
      >
-       <div className="flex items-center gap-2 bg-slate-100/90 dark:bg-slate-900/70 p-2.5 rounded-2xl">
+       <div className="flex items-center gap-2 bg-slate-100/90 dark:bg-slate-900/70 p-2 rounded-full">
          <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 pl-1 shrink-0">
            Dodaj szt.:
          </span>
@@ -1612,7 +1612,7 @@ const saveInventoryItem = async () => {
            min={1}
            value={customRestockAmount}
            onChange={(e) => setCustomRestockAmount(e.target.value)}
-           className="w-20 bg-white dark:bg-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-black dark:text-white outline-none focus:ring-2 ring-accent-500/30 tabular-nums"
+           className="w-20 bg-white dark:bg-slate-800 rounded-full px-3 py-1.5 text-center text-xs font-black dark:text-white outline-none focus:ring-2 ring-accent-500/30 tabular-nums"
          />
          <button
            type="button"
@@ -1629,7 +1629,7 @@ const saveInventoryItem = async () => {
              }
              setCustomRestockId(null);
            }}
-           className="flex-1 py-1.5 px-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
+           className="flex-1 py-2 px-4 rounded-full bg-accent-500 hover:bg-accent-600 text-white text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
          >
            {t('auto.inv_merge_btn', { defaultValue: 'Połącz ze stanem' })}
          </button>
@@ -1648,7 +1648,7 @@ const saveInventoryItem = async () => {
        transition={{ duration: 0.25, ease: "easeInOut" }}
        className="overflow-hidden pt-4 mt-4 border-t border-slate-200/80 dark:border-slate-700/80 relative z-10"
      >
-       <div className="bg-slate-100/85 dark:bg-slate-900/70 p-4 rounded-2xl border-0 shadow-xs">
+       <div className="bg-slate-100/85 dark:bg-slate-900/70 p-4 rounded-[2rem] border-0 shadow-xs">
          {renderInventoryFields()}
        </div>
      </motion.div>
