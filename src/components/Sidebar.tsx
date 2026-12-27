@@ -284,7 +284,7 @@ export default function Sidebar({
                   >
                     {item.icon}
                   </span>
-                  <span className="text-[11px] font-extrabold leading-tight truncate">
+                  <span className="text-[11px] font-extrabold leading-tight line-clamp-2">
                     {item.label}
                   </span>
                 </button>

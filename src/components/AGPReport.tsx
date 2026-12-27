@@ -54,6 +54,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  useBackButton(true, onClose);
  const logs = useLogsStore((state) => state.logs);
  const { t } = useTranslation();
+ const isDark = theme === 'dark' || (theme === 'system' && typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
  const [daysBack, setDaysBack] = useState(14);
 
  const availableDays = useMemo(() => {
@@ -359,11 +360,11 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  <stop offset="100%" stopColor="#6366f1" stopOpacity={0.24} />
  </linearGradient>
  </defs>
- <CartesianGrid strokeDasharray="3 3" stroke={theme === 'dark' ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)'} vertical={false} />
+ <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)'} vertical={false} />
  
  <XAxis 
  dataKey="time" 
- tick={{ fill: theme === 'dark' ? '#94a3b8' : '#64748b', fontSize: 10, fontWeight: 700 }}
+ tick={{ fill: isDark ? '#94a3b8' : '#64748b', fontSize: 10, fontWeight: 700 }}
  tickMargin={8}
  interval={5}
  axisLine={false}
@@ -372,14 +373,14 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  
  <YAxis 
  domain={yDomain}
- tick={{ fill: theme === 'dark' ? '#94a3b8' : '#64748b', fontSize: 10, fontWeight: 700 }}
+ tick={{ fill: isDark ? '#94a3b8' : '#64748b', fontSize: 10, fontWeight: 700 }}
  axisLine={false}
  tickLine={false}
  />
 
- <Tooltip content={<CustomTooltip />} cursor={{ stroke: theme === 'dark' ? '#475569' : '#cbd5e1', strokeWidth: 1.5, strokeDasharray: '4 4' }} />
+ <Tooltip content={<CustomTooltip />} cursor={{ stroke: isDark ? '#475569' : '#cbd5e1', strokeWidth: 1.5, strokeDasharray: '4 4' }} />
 
- <ReferenceArea y1={targetMin} y2={targetMax} fill="#10b981" fillOpacity={theme === 'dark' ? 0.08 : 0.06} />
+ <ReferenceArea y1={targetMin} y2={targetMax} fill="#10b981" fillOpacity={isDark ? 0.08 : 0.06} />
  <ReferenceLine y={targetMax} stroke="#f59e0b" strokeDasharray="3 3" opacity={0.45} />
  <ReferenceLine y={targetMin} stroke="#ef4444" strokeDasharray="3 3" opacity={0.45} />
 
@@ -407,7 +408,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  <Line 
  type="monotone" 
  dataKey="median" 
- stroke={theme === 'dark' ? '#34d399' : '#059669'} 
+ stroke={isDark ? '#34d399' : '#059669'} 
  strokeWidth={3.5} 
  dot={false}
  isAnimationActive={true}
