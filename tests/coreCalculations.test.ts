@@ -5,6 +5,7 @@ import {
   calculateIOB,
   getEffectiveIOB,
   calculateCOB,
+  getCumulativeAbsorption,
 } from '../src/lib/utils.ts';
 import {
   normalizeTrendToArrow,
@@ -95,4 +96,31 @@ test('calculatePreBolusWaitTime respektuje progi niskiej glikemii, trendy i typ 
   // Maksymalny odstęp nie przekracza 40 min
   const extreme = calculatePreBolusWaitTime(320, '↑↑', 'actrapid').waitMinutes;
   assert.ok(extreme <= 40, `Oczekiwano <= 40 min, otrzymano ${extreme}`);
+});
+
+test('calculateCOB i getCumulativeAbsorption pomijają posiłki scalone z bolusem (mergedIntoBolusId)', () => {
+  const now = Date.now();
+  const logs: LogEntry[] = [
+    {
+      id: 'b1',
+      type: 'bolus',
+      value: 2.2,
+      timestamp: now,
+      linkedMeal: { name: 'Śniadanie', carbs: 45, protein: 23, fat: 18 },
+    },
+    {
+      id: 'm_dup',
+      type: 'meal',
+      value: 45,
+      timestamp: now + 5_000,
+      mergedIntoBolusId: 'b1',
+    } as LogEntry,
+  ];
+
+  const cob = calculateCOB(logs, 180);
+  assert.ok(cob > 44.5 && cob <= 45.0, `Oczekiwano COB ~45g bez dublowania, otrzymano ${cob}`);
+
+  const absorption = getCumulativeAbsorption(logs, now);
+  assert.equal(absorption.activeMeals.length, 1);
+  assert.equal(absorption.totalActiveWW, 4.5);
 });

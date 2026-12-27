@@ -14,13 +14,25 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.22';
+export const CURRENT_VERSION = '7.0.23';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
 export const PWA_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.23",
+    date: "2026-12-27",
+    title: "Naprawiony tryb automatyczny, stabilniejszy Talerz i czytelniejsze menu",
+    changes: [
+      "Naprawiliśmy białe tło w trybie automatycznym w głównym widoku oraz w menu bocznym",
+      "Wykres główny i raport AGP dopasowują teraz kolory do trybu ciemnego również w ustawieniu automatycznym",
+      "Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta",
+      "Nazwy w menu bocznym zawijają się czytelnie do dwóch linii zamiast ucinać się w połowie",
+      "Zaktualizowaliśmy wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa i zgodności licencji"
+    ]
+  },
+  {
     version: "7.0.22",
     date: "2026-12-27",
     title: "Szybszy pulpit, prawdziwa czerń OLED i porządek w historii",
@@ -66,24 +78,24 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Ograniczono splajn Catmull-Rom, nałożono ogranicznik fizjologiczny po korekcie avgBias (koniec z gwałtowną «piłą» na wykresie) oraz poprawiono odstęp etykiety TERAZ na osi X",
       "Dodano kafelek «Błąd na nowych danych (+1h)» z oceny przed treningiem (prevHoldoutMae), uzupełnianie do 6h punktów wstecznych WST. bez mieszania ich w statystykach na żywo oraz wyrównano targetTime prognozy",
       "Zamieniono pasek po osiągnięciu 100% na «Aktywna adaptacja Ultra» oraz odświeżono karty Trafność, Kierunek za 2h i Nocna Ochrona pod styl 2.1 (bez pulsujących ikon, emoji i zdublowanego błędu)"
-    ]
-  },
-  {
-    version: "7.0.18",
-    date: "2026-12-22",
-    title: "Stabilniejsze GlikoSense Ultra, Korekta avgBias i Świeże Wzorce w Cure",
-    changes: [
-      "Rozszerzono okno douczania GlikoSense Ultra z ostatnich 2,5h (32 okna) do 192 równomiernie próbkowanych okien z całego dostępnego zakresu (~4–5 dni), bez resetowania dotychczasowych wag w telefonie",
-      "Rozdzielono trening (starsze 80%) i walidację (ostatnie 20%) oraz zaostrzono warunek zapisu wag (bez tolerancji pogorszenia błędu o +5%)",
-      "Dodano delikatną, wygasającą korektę avgBias na żywo bezpośrednio na krzywej prognozy oraz poprawiono symetryczne wygładzanie linii, licznik epok i parametry pkParams/pizzaEffectMultiplier",
-      "Dodano 14-dniowe śledzenie świeżości i automatyczne wygasanie wzorców GlikoSense wraz z ich kontekstowym pokazywaniem na żywo w Cure",
-      "Wymuszono min. 20-minutowy odstęp między punktami prognozy na wykresie (również dla trybu hindsight i historii już zapisanej w pamięci)"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
   {
+    version: "7.0.23",
+    date: "2026-12-27",
+    title: "Naprawiony tryb automatyczny, stabilniejszy Talerz i czytelniejsze menu",
+    changes: [
+      "Naprawiliśmy białe tło w trybie automatycznym w głównym widoku oraz w menu bocznym",
+      "Wykres główny i raport AGP dopasowują teraz kolory do trybu ciemnego również w ustawieniu automatycznym",
+      "Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta",
+      "Nazwy w menu bocznym zawijają się czytelnie do dwóch linii zamiast ucinać się w połowie",
+      "Zaktualizowaliśmy wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa i zgodności licencji"
+    ]
+  },
+  {
     version: "7.0.22",
     date: "2026-12-27",
     title: "Szybszy pulpit, prawdziwa czerń OLED i porządek w historii",
@@ -129,18 +141,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Ograniczono splajn Catmull-Rom, nałożono ogranicznik fizjologiczny po korekcie avgBias (koniec z gwałtowną «piłą» na wykresie) oraz poprawiono odstęp etykiety TERAZ na osi X",
       "Dodano kafelek «Błąd na nowych danych (+1h)» z oceny przed treningiem (prevHoldoutMae), uzupełnianie do 6h punktów wstecznych WST. bez mieszania ich w statystykach na żywo oraz wyrównano targetTime prognozy",
       "Zamieniono pasek po osiągnięciu 100% na «Aktywna adaptacja Ultra» oraz odświeżono karty Trafność, Kierunek za 2h i Nocna Ochrona pod styl 2.1 (bez pulsujących ikon, emoji i zdublowanego błędu)"
-    ]
-  },
-  {
-    version: "7.0.18",
-    date: "2026-12-22",
-    title: "Stabilniejsze GlikoSense Ultra, Korekta avgBias i Świeże Wzorce w Cure",
-    changes: [
-      "Rozszerzono okno douczania GlikoSense Ultra z ostatnich 2,5h (32 okna) do 192 równomiernie próbkowanych okien z całego dostępnego zakresu (~4–5 dni), bez resetowania dotychczasowych wag w telefonie",
-      "Rozdzielono trening (starsze 80%) i walidację (ostatnie 20%) oraz zaostrzono warunek zapisu wag (bez tolerancji pogorszenia błędu o +5%)",
-      "Dodano delikatną, wygasającą korektę avgBias na żywo bezpośrednio na krzywej prognozy oraz poprawiono symetryczne wygładzanie linii, licznik epok i parametry pkParams/pizzaEffectMultiplier",
-      "Dodano 14-dniowe śledzenie świeżości i automatyczne wygasanie wzorców GlikoSense wraz z ich kontekstowym pokazywaniem na żywo w Cure",
-      "Wymuszono min. 20-minutowy odstęp między punktami prognozy na wykresie (również dla trybu hindsight i historii już zapisanej w pamięci)"
     ]
   }
 ];

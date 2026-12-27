@@ -1,10 +1,10 @@
 {
-    "version": "7.0.22",
+    "version": "7.0.23",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.22-beta_OTA.apk",
-    "buildNumber": 207,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.23-beta_OTA.apk",
+    "buildNumber": 208,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.22 (Beta): Powrót z zakładek na pulpit jest teraz natychmiastowy, a aplikacja działa płynniej na telefonie. Prawdziwa czerń OLED daje głęboko czarne tło również w stylu Material, a przy uruchomieniu w trybie ciemnym i automatycznym nie ma już białego błysku. Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu. Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem. Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu.",
-    "whatsNewEn": "Release 7.0.22 (Beta): Returning to the dashboard from tabs is now instant and the app runs smoother on phones. True Black OLED now shows a deep black background even with the Material style enabled, and the white flash on launch in dark and auto modes is gone. The collapsed notification bar now displays active insulin, carbs, change, and reading time at a glance. Fixed duplicate meal entries and double-counted carbs when merging a pump entry with your plate. Improved system bar icon contrast in light mode, chart label spacing, and unified colors in Goals & Ratios, Pairing, and the new dashboard.",
-    "otaRevision": 367
+    "whatsNew": "Wydanie 7.0.23 (Beta): Naprawiliśmy biały ekran w trybie automatycznym w głównym widoku oraz w menu bocznym, a wykres główny i raport AGP lepiej dopasowują kolory do trybu ciemnego. Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta. Nazwy w menu bocznym zawijają się teraz czytelnie do dwóch linii zamiast ucinać się w połowie. Zaktualizowaliśmy też wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa.",
+    "whatsNewEn": "Release 7.0.23 (Beta): Fixed the white background in automatic dark mode across the main view and side menu, and made the main chart and AGP report follow dark mode properly. Fixed a crash that could happen on the Plate screen while account data was loading. Side menu labels now wrap neatly onto two lines instead of getting cut off. Also updated internal app dependencies for better security.",
+    "otaRevision": 368
 }
