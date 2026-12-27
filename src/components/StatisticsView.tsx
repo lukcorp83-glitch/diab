@@ -4,7 +4,7 @@ import { useLogsStore } from "../stores/useLogsStore";
 import { dailyStatsService, DailySummary } from "../services/dailyStatsService";
 import { motion, AnimatePresence } from 'motion/react';
 import { UserSettings } from '../types';
-import { Calendar, Droplets, Utensils, Syringe, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ActivitySquare, AlertTriangle, Signal, CheckCircle2, X } from 'lucide-react';
+import { Calendar, Droplets, Utensils, Syringe, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ActivitySquare, AlertTriangle, Signal, CheckCircle2, X, History } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,7 @@ import AnimatedNumber from './common/AnimatedNumber';
 
 interface StatisticsViewProps {
   settings?: UserSettings;
+  onOpenDayLog?: (dayKey: string) => void;
 }
 
 interface DayStats {
@@ -45,12 +46,17 @@ interface MonthStats {
   days: Record<string, DayStats>;
 }
 
-export default function StatisticsView({ settings }: StatisticsViewProps) {
+export default function StatisticsView({ settings, onOpenDayLog }: StatisticsViewProps) {
   const logs = useLogsStore((state) => state.logs);
-  const { t } = useTranslation();
+  const { t, i18n: i18nHook } = useTranslation();
+  const locale = i18nHook.language?.startsWith('en') ? 'en-US' : 'pl-PL';
   const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<{ dayKey: string; dayNum: number; monthName: string; stats: DayStats } | null>(null);
   const savedSummaries = useMemo(() => dailyStatsService.getLocalSummaries(), [logs.length]);
+  const todayKey = useMemo(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }, []);
 
   useEffect(() => {
     if (!selectedDay) return;
@@ -83,7 +89,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
 
     const initMonthStats = (monthKey: string, date: Date): MonthStats => ({
       monthKey,
-      monthName: new Intl.DateTimeFormat('pl-PL', { year: 'numeric', month: 'long' }).format(date),
+      monthName: new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long' }).format(date),
       totalCarbs: 0,
       totalInsulin: 0,
       siteChanges: 0,
@@ -295,7 +301,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
     });
 
     return Object.values(data).sort((a, b) => b.monthKey.localeCompare(a.monthKey));
-  }, [logs, savedSummaries, settings?.targetMin, settings?.targetMax]);
+  }, [logs, savedSummaries, settings?.targetMin, settings?.targetMax, locale]);
 
   const allAvailableDays = useMemo(() => {
     const list: { dayKey: string; dayNum: number; monthName: string; stats: DayStats }[] = [];
@@ -580,6 +586,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                           <div key={`blank-${i}`} className="min-h-[4.6rem] sm:min-h-[5.4rem] rounded-xl bg-slate-50 dark:bg-transparent"></div>
                         ))}
                         {monthDays.map(({ d, dayKey, stats }) => {
+                          const isToday = dayKey === todayKey;
                           const hasData = stats && (
                             stats.carbs > 0 || 
                             stats.insulin > 0 || 
@@ -604,12 +611,17 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                                 "min-h-[4.6rem] sm:min-h-[5.4rem] rounded-xl flex flex-col justify-between items-center relative border p-1 py-1.5 transition-colors shadow-sm select-none",
                                 hasData
                                   ? "bg-white dark:bg-slate-800/60 border-slate-100 dark:border-slate-700/60 hover:border-indigo-300 dark:hover:border-indigo-500/40 cursor-pointer"
-                                  : "bg-slate-50/50 dark:bg-slate-800/10 border-transparent opacity-40"
+                                  : "bg-slate-50/50 dark:bg-slate-800/10 border-transparent opacity-40",
+                                isToday && "ring-2 ring-indigo-500/70 dark:ring-indigo-400/70 opacity-100"
                               )}
                             >
                               <span className={cn(
                                 "text-[10px] sm:text-xs font-black absolute top-1 left-1.5 leading-none", 
-                                hasData ? "text-slate-700 dark:text-slate-300" : "text-slate-400"
+                                isToday
+                                  ? "text-indigo-600 dark:text-indigo-400"
+                                  : hasData
+                                    ? "text-slate-700 dark:text-slate-300"
+                                    : "text-slate-400"
                               )}>
                                 {d}
                               </span>
@@ -851,30 +863,47 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                 {(selectedDay.stats.hypos > 0 || selectedDay.stats.hypers > 0 || selectedDay.stats.siteChange || selectedDay.stats.sensorChange) && (
                   <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-white/5">
                     {selectedDay.stats.hypos > 0 && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-black">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-black">
                         <AlertTriangle size={13} />
                         <span>{t('auto.stat_below_thr', { count: selectedDay.stats.hypos, defaultValue: `Poniżej progu: ${selectedDay.stats.hypos}×` })}</span>
                       </div>
                     )}
                     {selectedDay.stats.hypers > 0 && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 text-xs font-black">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-500/15 text-orange-600 dark:text-orange-400 text-xs font-black">
                         <ActivitySquare size={13} />
                         <span>{t('auto.stat_above_thr', { count: selectedDay.stats.hypers, defaultValue: `Powyżej progu: ${selectedDay.stats.hypers}×` })}</span>
                       </div>
                     )}
                     {selectedDay.stats.siteChange && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 text-xs font-black">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400 text-xs font-black">
                         <Droplets size={13} />
                         <span>{t('auto.wymiana_wkłucia', { defaultValue: 'Wymiana wkłucia' })}</span>
                       </div>
                     )}
                     {selectedDay.stats.sensorChange && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-black">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-black">
                         <Signal size={13} />
                         <span>{t('auto.wymiana_sensora', { defaultValue: 'Wymiana sensora' })}</span>
                       </div>
                     )}
                   </div>
+                )}
+
+                {onOpenDayLog && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      Haptics.light();
+                      const dayKey = selectedDay.dayKey;
+                      setSelectedDay(null);
+                      onOpenDayLog(dayKey);
+                    }}
+                    className="w-full h-11 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-indigo-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <History size={15} />
+                    <span>{t('auto.stat_open_day_log', { defaultValue: 'Zobacz wpisy z tego dnia' })}</span>
+                    <ChevronRight size={15} />
+                  </button>
                 )}
               </motion.div>
             </motion.div>

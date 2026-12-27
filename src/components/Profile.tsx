@@ -827,6 +827,7 @@ export default function Profile({
  };
  const [tutorialInitialTab, setTutorialInitialTab] = useState<'faq' | 'compendium' | 'tutorial' | 'simulator' | undefined>(undefined);
  const [statsSubTab, setStatsSubTab] = useState<'stats' | 'history'>('stats');
+ const [selectedLogDay, setSelectedLogDay] = useState<string | null>(null);
  const openProfileCat = (cat: string) => {
    if (cat === 'therapy') {
      setActiveCategory('account');
@@ -841,7 +842,10 @@ export default function Profile({
      setActiveCategory('api');
    } else {
      if (cat === 'tutorial') setTutorialInitialTab(undefined);
-     if (cat === 'stats') setStatsSubTab('stats');
+     if (cat === 'stats') {
+       setSelectedLogDay(null);
+       setStatsSubTab('stats');
+     }
      if (cat === 'api') setApiSubTab('cloud');
      setActiveCategory(cat);
    }
@@ -4517,7 +4521,13 @@ export default function Profile({
        exit={{ opacity: 0, y: -8 }}
        transition={{ duration: 0.16 }}
      >
-       <StatisticsView settings={settings} />
+       <StatisticsView
+         settings={settings}
+         onOpenDayLog={(dayKey) => {
+           setSelectedLogDay(dayKey);
+           setStatsSubTab('history');
+         }}
+       />
      </motion.div>
    ) : (
      <motion.div
@@ -4527,7 +4537,13 @@ export default function Profile({
        exit={{ opacity: 0, y: -8 }}
        transition={{ duration: 0.16 }}
      >
-       <HistoryView onBack={() => setActiveCategory(null)} settings={settings} hideHeader />
+       <HistoryView
+         onBack={() => setActiveCategory(null)}
+         settings={settings}
+         hideHeader
+         selectedDay={selectedLogDay}
+         onClearSelectedDay={() => setSelectedLogDay(null)}
+       />
      </motion.div>
    )}
  </AnimatePresence>
