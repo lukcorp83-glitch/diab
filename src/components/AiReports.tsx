@@ -159,9 +159,10 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
 
  const dotColor = dayTir >= 70 ? '#10b981' : dayTir >= 50 ? '#f59e0b' : '#f43f5e';
 
+ const dateLocale = i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL';
  return {
- date: new Date(date).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' }),
- fullDate: new Date(date).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' }),
+ date: new Date(date).toLocaleDateString(dateLocale, { day: '2-digit', month: '2-digit' }),
+ fullDate: new Date(date).toLocaleDateString(dateLocale, { weekday: 'short', day: 'numeric', month: 'short' }),
  srednia: dayAvg,
  zakres: [minVal, maxVal],
  min: minVal,

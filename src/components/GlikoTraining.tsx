@@ -256,8 +256,9 @@ const TrainingChart = ({ user, startTime, endTime, startSugar, endSugar }: { use
 
         if (localMatches.length >= 2) {
           const sorted = [...localMatches].sort((a, b) => a.timestamp - b.timestamp);
+          const timeLocale = i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL';
           const points = sorted.map((doc: any) => ({
-            time: new Date(doc.timestamp).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
+            time: new Date(doc.timestamp).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }),
             value: doc.value
           }));
           if (isMounted) {
@@ -281,8 +282,9 @@ const TrainingChart = ({ user, startTime, endTime, startSugar, endSugar }: { use
             .filter((d: any) => d.type === 'glucose' && typeof d.value === 'number' && d.timestamp >= tMin && d.timestamp <= tMax)
             .sort((a: any, b: any) => a.timestamp - b.timestamp);
 
+          const timeLocale = i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL';
           const points = matchingDocs.map((doc: any) => ({
-            time: new Date(doc.timestamp).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
+            time: new Date(doc.timestamp).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }),
             value: doc.value
           }));
 
@@ -834,7 +836,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </button>
  </div>
  <div className="text-[9px] font-bold text-slate-400 capitalize">
- {item.timestamp?.toDate ? new Date(item.timestamp.toDate()).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }) : '---'}
+ {item.timestamp?.toDate ? new Date(item.timestamp.toDate()).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL', { day: 'numeric', month: 'short' }) : '---'}
  </div>
  </div>
  </div>

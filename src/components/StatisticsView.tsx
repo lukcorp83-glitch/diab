@@ -10,6 +10,7 @@ import { Haptics } from '../lib/haptics';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import AnimatedNumber from './common/AnimatedNumber';
+import AGPReport from './AGPReport';
 
 interface StatisticsViewProps {
   settings?: UserSettings;
@@ -52,6 +53,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
   const locale = i18nHook.language?.startsWith('en') ? 'en-US' : 'pl-PL';
   const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<{ dayKey: string; dayNum: number; monthName: string; stats: DayStats } | null>(null);
+  const [showAGP, setShowAGP] = useState(false);
   const savedSummaries = useMemo(() => dailyStatsService.getLocalSummaries(), [logs.length]);
   const todayKey = useMemo(() => {
     const now = new Date();
@@ -397,12 +399,31 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
 
   return (
     <div className="space-y-4">
-      {daysOfData > 0 && (
-        <div className="bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400 p-3 rounded-2xl text-xs font-medium text-center flex items-center justify-center gap-2">
-          <Calendar size={14} />
-          {t('auto.statystyki_wygenerowane_na_podstaw', { defaultValue: "Statystyki wygenerowane na podstawie" })} <span className="font-black">{daysOfData}</span> {t('auto.ostatnich_dni', { defaultValue: "ostatnich dni logów." })}
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {daysOfData > 0 && (
+          <div className="flex-1 min-w-[200px] bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400 px-3.5 py-2.5 rounded-full text-xs font-medium text-center flex items-center justify-center gap-2">
+            <Calendar size={14} className="shrink-0" />
+            <span>
+              {t('auto.statystyki_wygenerowane_na_podstaw', { defaultValue: "Statystyki wygenerowane na podstawie" })}{" "}
+              <span className="font-black">{daysOfData}</span>{" "}
+              {t('auto.ostatnich_dni', { defaultValue: "ostatnich dni logów." })}
+            </span>
+          </div>
+        )}
+        {settings && (
+          <button
+            type="button"
+            onClick={() => {
+              Haptics.light();
+              setShowAGP(true);
+            }}
+            className="px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider shadow-sm shadow-indigo-600/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <ActivitySquare size={14} />
+            <span>{t('auto.stat_open_agp', { defaultValue: 'Raport AGP' })}</span>
+          </button>
+        )}
+      </div>
       {monthsData.map((month) => {
         const isExpanded = expandedMonth === month.monthKey;
         
@@ -911,6 +932,16 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
         </AnimatePresence>,
         document.body
       )}
+
+      <AnimatePresence>
+        {showAGP && settings && (
+          <AGPReport
+            settings={settings}
+            onClose={() => setShowAGP(false)}
+            theme={document.documentElement.classList.contains('dark') ? 'dark' : 'light'}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
