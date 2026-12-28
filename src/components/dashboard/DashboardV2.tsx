@@ -1393,7 +1393,10 @@ export default function DashboardV2({
 
         {/* Leki i Zwierzak na PC: wewnątrz lewej kolumny, więc rozwijanie Cure nie przesuwa ich w dół */}
         {isDrawerExpanded && ((!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0) || settings.childMode) && (
-          <div className="hidden lg:grid lg:grid-cols-2 lg:gap-3 lg:items-start pt-1">
+          <div
+            style={cureBentoEnter(5, bentoEnabled).style}
+            className={cn("hidden lg:grid lg:grid-cols-2 lg:gap-3 lg:items-start pt-1", cureBentoEnter(5, bentoEnabled).className)}
+          >
             {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
               <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer min-w-0">
                 <MedicationsWidget
@@ -1538,7 +1541,10 @@ export default function DashboardV2({
             className="flex flex-col gap-2.5 pt-1 md:col-span-12 lg:contents"
           >
             {/* 1. POZIOMA KARUZELA: na telefonie pierwsza, na PC prawa kolumna (4/12) bezpośrednio pod przyciskiem */}
-            <div className="space-y-1.5 order-1 lg:order-none lg:col-span-4 lg:col-start-9 min-w-0">
+            <div
+              style={cureBentoEnter(6, bentoEnabled).style}
+              className={cn("space-y-1.5 order-1 lg:order-none lg:col-span-4 lg:col-start-9 min-w-0", cureBentoEnter(6, bentoEnabled).className)}
+            >
               <div className="hidden sm:flex lg:hidden items-center justify-end gap-1 px-1">
                 <button
                   type="button"
