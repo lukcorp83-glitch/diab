@@ -2009,7 +2009,7 @@ export default function Profile({
  <motion.div
  initial={{ opacity: 0, y: 20 }}
  animate={{ opacity: 1, y: 0 }}
- className="pb-20 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-stretch"
+ className="pb-20 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
  >
  <div className="relative p-5 rounded-[2.5rem] text-center overflow-hidden group lg:col-span-4 flex flex-col items-center justify-center">
  <div className="absolute inset-0 bg-gradient-to-br from-accent-500/10 via-transparent to-purple-500/5 dark:from-accent-500/20"></div>
@@ -2178,7 +2178,7 @@ export default function Profile({
      {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz ustawienia' })}
    </button>
  </div>
- <div className="bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2.5rem] p-6 space-y-4 lg:col-span-5 min-w-0 flex flex-col justify-between">
+ <div className="bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2.5rem] p-6 space-y-4 lg:col-span-5 min-w-0">
  <div className="flex items-center gap-3">
  <div className="p-2 bg-rose-500 text-white rounded-2xl shadow-lg">
  <Trash size={18} />
