@@ -1584,8 +1584,8 @@ export default function Dashboard({
       <div className="space-y-2 lg:space-y-0 lg:flex lg:items-start lg:justify-between lg:gap-4">
       {(settings.atAGlanceEnabled ?? true) && (
         <div
-          style={cureStaggerDelay(40, glanceEnabled).style}
-          className={cn("lg:flex-1 lg:max-w-3xl min-w-0", cureStaggerDelay(40, glanceEnabled).className)}
+          style={glanceEnabled ? { animationDelay: '120ms' } : undefined}
+          className={cn("lg:flex-1 lg:max-w-3xl min-w-0", glanceEnabled && "cure-glance-unroll")}
         >
         <AtAGlance
           userSettings={settings}
