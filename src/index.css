@@ -337,6 +337,30 @@ body {
   display: none !important;
 }
 
+/* Gliko UI — organic Bento tile entrance (CSS-only, replays cleanly on tab return) */
+@keyframes cure-bento-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cure-bento-in {
+  animation: cure-bento-enter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cure-bento-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Custom scrollbar for horizontal lists & hide scrollbars */
 .scrollbar-none::-webkit-scrollbar,
 .no-scrollbar::-webkit-scrollbar,

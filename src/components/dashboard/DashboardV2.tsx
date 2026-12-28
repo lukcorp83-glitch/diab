@@ -192,6 +192,16 @@ export default function DashboardV2({
   const [isDrawerExpanded, setIsDrawerExpanded] = useState<boolean>(() => {
     try { return localStorage.getItem('gliko_v2_drawer_expanded') === 'true'; } catch { return false; }
   });
+  const activeTab = useAppStore((s) => s.activeTab);
+  const [bentoAnimate, setBentoAnimate] = useState<boolean>(() => !settings.ecoMode);
+  const bentoEnabled = bentoAnimate && !settings.ecoMode;
+  useEffect(() => {
+    if (activeTab !== 'dashboard' || settings.ecoMode) return;
+    setBentoAnimate(false);
+    const raf = requestAnimationFrame(() => setBentoAnimate(true));
+    return () => cancelAnimationFrame(raf);
+  }, [activeTab, settings.ecoMode]);
+
   const [isStreamExpanded, setIsStreamExpanded] = useState<boolean>(() => {
     try { return localStorage.getItem('gliko_v2_stream_expanded') === 'true'; } catch { return false; }
   });
@@ -835,8 +845,8 @@ export default function DashboardV2({
         <div className="space-y-2.5 md:col-span-12 lg:col-span-8 lg:row-span-2 min-w-0">
         {/* 1. KOMPAKTOWY AMBIENT HERO (POZIOMY) */}
         <motion.div
-          {...cureBentoEnter(0, !settings.ecoMode)}
-          className="px-1 pt-0.5 relative overflow-visible"
+          style={cureBentoEnter(0, bentoEnabled).style}
+          className={cn("px-1 pt-0.5 relative overflow-visible", cureBentoEnter(0, bentoEnabled).className)}
         >
           {!settings.ecoMode && (
             <div
@@ -941,8 +951,8 @@ export default function DashboardV2({
 
         {/* 2. WYKRES EDGE-TO-EDGE (MAKSYMALNA CZYTELNOŚĆ BEZ RAMKI) */}
         <motion.div
-          {...cureBentoEnter(2, !settings.ecoMode)}
-          className="space-y-1.5 min-w-0"
+          style={cureBentoEnter(2, bentoEnabled).style}
+          className={cn("space-y-1.5 min-w-0", cureBentoEnter(2, bentoEnabled).className)}
         >
           <div className="flex items-center justify-between gap-2 px-1">
             <div className="min-w-0">
@@ -1080,8 +1090,8 @@ export default function DashboardV2({
 
           {/* ROZWIJANY STRUMIEŃ DNIA POD WYKRESEM */}
           <motion.div
-            {...cureBentoEnter(3, !settings.ecoMode)}
-            className="px-1 pt-0.5 space-y-2"
+            style={cureBentoEnter(3, bentoEnabled).style}
+            className={cn("px-1 pt-0.5 space-y-2", cureBentoEnter(3, bentoEnabled).className)}
           >
             <div className="flex items-center gap-1.5">
               <motion.button
@@ -1411,7 +1421,10 @@ export default function DashboardV2({
         <div className="flex flex-col gap-2.5 md:col-span-12 md:grid md:grid-cols-2 md:gap-3 lg:col-span-4 lg:flex lg:flex-col lg:gap-3 min-w-0">
         {/* 3. KONTEKSTOWA KARTA CURE */}
         {(settings.cureEnabled ?? (localStorage.getItem('cureEnabled') !== 'false')) && (
-          <motion.div {...cureBentoEnter(1, !settings.ecoMode)} className="min-w-0">
+          <motion.div
+            style={cureBentoEnter(1, bentoEnabled).style}
+            className={cn("min-w-0", cureBentoEnter(1, bentoEnabled).className)}
+          >
           <CureNowCard
             logs={logs}
             settings={settings}
@@ -1464,7 +1477,10 @@ export default function DashboardV2({
         )}
 
         {/* 4. STREFA KCIUKA: 4 SZYBKIE AKCJE (CUKIER, BOLUS, TALERZ, APARAT) + UCHWYT DANYCH */}
-        <motion.div {...cureBentoEnter(4, !settings.ecoMode)} className="space-y-2.5 pt-0.5">
+        <motion.div
+          style={cureBentoEnter(4, bentoEnabled).style}
+          className={cn("space-y-2.5 pt-0.5", cureBentoEnter(4, bentoEnabled).className)}
+        >
           {!settings.followerMode && (
             <div className="grid grid-cols-4 gap-2">
               {quickActions.map((act) => (

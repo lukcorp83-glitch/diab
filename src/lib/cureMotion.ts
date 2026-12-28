@@ -1,5 +1,7 @@
+import type React from 'react';
+
 /**
- * cureOS Motion Signature ("Soft Spring")
+ * Gliko UI Motion Signature ("Soft Spring")
  * Jedno źródło prawdy dla płynnych, spójnych przejść w całej aplikacji.
  */
 
@@ -37,12 +39,11 @@ const BENTO_DELAY_STEPS = [0, 0.18, 0.08, 0.28, 0.13, 0.36, 0.23, 0.42];
 
 export function cureBentoEnter(slot: number, enabled: boolean = true) {
   if (!enabled) {
-    return { initial: false as const, animate: { opacity: 1, y: 0, scale: 1 } };
+    return { className: '', style: undefined };
   }
-  const delay = BENTO_DELAY_STEPS[slot % BENTO_DELAY_STEPS.length] ?? 0;
+  const delayMs = Math.round((BENTO_DELAY_STEPS[slot % BENTO_DELAY_STEPS.length] ?? 0) * 1000);
   return {
-    initial: { opacity: 0, y: 22, scale: 0.97 },
-    animate: { opacity: 1, y: 0, scale: 1 },
-    transition: { ...CURE_SPRING_SOFT, delay },
+    className: 'cure-bento-in',
+    style: { animationDelay: `${delayMs}ms` } as React.CSSProperties,
   };
 }
