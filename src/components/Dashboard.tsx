@@ -1,5 +1,6 @@
 import { Cylinder, FlaskConical, Layers } from 'lucide-react';
 import { getEffectiveUid, scrollMainToTop, getLocalDateKey } from '../lib/utils';
+import { cureStaggerDelay } from '../lib/cureMotion';
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAppStore } from '../stores/useAppStore';
 import { motion, AnimatePresence } from "motion/react";
@@ -1559,6 +1560,16 @@ export default function Dashboard({
     }
   };
 
+  const activeDashTab = useAppStore((s) => s.activeTab);
+  const [glanceAnimate, setGlanceAnimate] = useState<boolean>(false);
+  const glanceEnabled = glanceAnimate && !settings.ecoMode;
+  useEffect(() => {
+    if (activeDashTab !== 'dashboard' || settings.ecoMode) return;
+    setGlanceAnimate(false);
+    const t = setTimeout(() => setGlanceAnimate(true), 220);
+    return () => clearTimeout(t);
+  }, [activeDashTab, settings.ecoMode]);
+
   return (
     <div
       className={cn(useV2Layout ? "space-y-3" : "space-y-6", "pb-20 will-change-transform relative")}
@@ -1566,7 +1577,10 @@ export default function Dashboard({
       {/* Pixel At a Glance (W skrócie) + przełącznik Klasyczny / 2.1 (obok siebie na PC) */}
       <div className="space-y-2 lg:space-y-0 lg:flex lg:items-start lg:justify-between lg:gap-4">
       {(settings.atAGlanceEnabled ?? true) && (
-        <div className="lg:flex-1 lg:max-w-3xl min-w-0">
+        <div
+          style={cureStaggerDelay(40, glanceEnabled).style}
+          className={cn("lg:flex-1 lg:max-w-3xl min-w-0", cureStaggerDelay(40, glanceEnabled).className)}
+        >
         <AtAGlance
           userSettings={settings}
           logs={logs}
@@ -1579,7 +1593,10 @@ export default function Dashboard({
       )}
 
       {/* Przełącznik Klasyczny / Dashboard 2.0 (dyskretny) */}
-      <div className="px-2 flex justify-end shrink-0 lg:pt-2">
+      <div
+        style={cureStaggerDelay(120, glanceEnabled).style}
+        className={cn("px-2 flex justify-end shrink-0 lg:pt-2", cureStaggerDelay(120, glanceEnabled).className)}
+      >
         <div className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-200/60 dark:bg-white/[0.06]">
           <button
             type="button"

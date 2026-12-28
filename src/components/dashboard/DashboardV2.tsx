@@ -193,13 +193,13 @@ export default function DashboardV2({
     try { return localStorage.getItem('gliko_v2_drawer_expanded') === 'true'; } catch { return false; }
   });
   const activeTab = useAppStore((s) => s.activeTab);
-  const [bentoAnimate, setBentoAnimate] = useState<boolean>(() => !settings.ecoMode);
+  const [bentoAnimate, setBentoAnimate] = useState<boolean>(false);
   const bentoEnabled = bentoAnimate && !settings.ecoMode;
   useEffect(() => {
     if (activeTab !== 'dashboard' || settings.ecoMode) return;
     setBentoAnimate(false);
-    const raf = requestAnimationFrame(() => setBentoAnimate(true));
-    return () => cancelAnimationFrame(raf);
+    const timer = setTimeout(() => setBentoAnimate(true), 220);
+    return () => clearTimeout(timer);
   }, [activeTab, settings.ecoMode]);
 
   const [isStreamExpanded, setIsStreamExpanded] = useState<boolean>(() => {
