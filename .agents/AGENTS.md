@@ -71,6 +71,11 @@ Te reguły definiują specyficzne procedury i standardy pracy w tym projekcie. Z
     - **Responsywność na wszystkie ekrany**: projektujemy „mobile-first” (1 kolumna na telefonie lub zwarte `2×2` tam, gdzie ma to sens), a dla tabletu (`md:`) i desktopu (`lg:`) zawsze dokładamy układy wielokolumnowe (`md:grid-cols-2`, `lg:grid-cols-3`, `lg:grid-cols-12`).
     - **Brak rozciągniętych kart i przycisków na dużych ekranach**: na PC/tabletach nie rozciągamy pojedynczych kart, przełączników ani przycisków akcji przez całą szerokość (`12/12`), jeśli mają mało treści — układamy je parami obok siebie (np. `lg:col-span-6` + `lg:col-span-6` lub `5/7`) albo ograniczamy szerokość samego przycisku (`sm:w-auto`).
     - **Brak agresywnego `drag="x"` na całych widokach**: nie owijamy całych ekranów ustawień w poziome gesty cofania (konfliktują ze scrollowaniem, suwakami i `SwipeableItem`).
-    - **Lokalizacja i płynność**: daty i godziny zawsze formatujemy według aktywnego języka (`en-US` / `pl-PL`), a nie na sztywno `'pl-PL'`; utrzymujemy lekkie, sprężyste animacje (`motion/react`) i haptykę (`Haptics.light()` / `Haptics.medium()`).
+    - **Lokalizacja i płynność**: daty i godziny zawsze formatujemy według aktywnego języka (`en-US` / `pl-PL`), a nie na sztywno `'pl-PL'`; klucze dzienne `YYYY-MM-DD` zawsze budujemy lokalnie przez `getLocalDateKey()` z `src/lib/utils.ts` (nigdy `toISOString().split('T')[0]`); utrzymujemy lekkie, sprężyste animacje (`motion/react`) i haptykę (`Haptics.light()` / `Haptics.medium()`).
+    - **Sygnatura ruchu i animacje `cureOS`**:
+      - Wszystkie nowe animacje opieramy na wspólnych tokenach z `src/lib/cureMotion.ts` (`CURE_SPRING`, `CURE_SPRING_SOFT`, `CURE_EASE`, `CURE_DURATION`, `CURE_TAP`) — globalny `MotionConfig` w `AppLayout.tsx` dziedziczy `CURE_SPRING_SOFT`.
+      - Zamiast kręcących się spinnerów sekcyjnych używamy gotowych komponentów z `src/components/common/CureSkeleton.tsx` (`CureWaveLoader`, `CureSkeleton`, `CureCardSkeleton`, `CureListSkeleton`, `CureViewFallback`) oraz lekkiej klasy `.cure-shimmer` z `src/index.css`.
+      - Subtelne tło/poświata ambientowa używa czystego CSS `.cure-halo-drift` (wyłączana automatycznie w trybie `true-black` OLED oraz przy `prefers-reduced-motion`).
+      - Dla efektu szkła trzymamy lżejsze rozmycia `blur(14px–16px)` zamiast `blur(24px)`, aby zachować płynność `90 Hz` również na słabszych telefonach z Androidem.
 
 
