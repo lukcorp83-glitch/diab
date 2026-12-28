@@ -3848,13 +3848,37 @@ export default function Profile({
  />
  </div>
 
+ <div className="hidden lg:block">
+ <SegmentedButton
+   size="sm"
+   value={apiSubTab === "cloud" || apiSubTab === "local" ? "cloud" : "server"}
+   onChange={(val) => setApiSubTab(val as "cloud" | "server")}
+   options={[
+     {
+       value: "cloud",
+       label: `${t('auto.polaczenia_chmura', { defaultValue: 'Chmura' })} & ${t('auto.polaczenia_lokalne', { defaultValue: 'Na telefonie' })}`,
+       icon: <Cloud size={14} />,
+     },
+     {
+       value: "server",
+       label: `${t('auto.polaczenia_serwer', { defaultValue: 'Serwer i AI' })} & ${t('auto.parowanie', { defaultValue: 'Parowanie' })}`,
+       icon: <Share2 size={14} />,
+     },
+   ]}
+ />
+ </div>
+
  <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
  <motion.div
    key="api-cloud"
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className={cn("space-y-4 lg:col-span-6 min-w-0", apiSubTab !== "cloud" && "hidden lg:block")}
+   className={cn(
+     "space-y-4 lg:col-span-6 min-w-0",
+     apiSubTab !== "cloud" && "hidden",
+     (apiSubTab === "cloud" || apiSubTab === "local") && "lg:block"
+   )}
  >
  <div
  className={cn(
@@ -4110,7 +4134,11 @@ export default function Profile({
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className={cn("space-y-4 lg:col-span-6 min-w-0", apiSubTab !== "local" && "hidden lg:block")}
+   className={cn(
+     "space-y-4 lg:col-span-6 min-w-0",
+     apiSubTab !== "local" && "hidden",
+     (apiSubTab === "cloud" || apiSubTab === "local") && "lg:block"
+   )}
  >
    <ApiIntegration mode="local" />
  </motion.div>
@@ -4120,7 +4148,11 @@ export default function Profile({
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className={cn("space-y-4 lg:col-span-6 min-w-0", apiSubTab !== "server" && "hidden lg:block")}
+   className={cn(
+     "space-y-4 lg:col-span-6 min-w-0",
+     apiSubTab !== "server" && "hidden",
+     (apiSubTab === "server" || apiSubTab === "pairing") && "lg:block"
+   )}
  >
  <ApiIntegration mode="server" />
  {/* Health Connect Integration Card */}
@@ -4403,7 +4435,11 @@ export default function Profile({
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
    transition={{ duration: 0.16 }}
-   className={cn("space-y-4 lg:col-span-6 min-w-0", apiSubTab !== "pairing" && "hidden lg:block")}
+   className={cn(
+     "space-y-4 lg:col-span-6 min-w-0",
+     apiSubTab !== "pairing" && "hidden",
+     (apiSubTab === "server" || apiSubTab === "pairing") && "lg:block"
+   )}
  >
  <DevicePairing 
  user={user}
