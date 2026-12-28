@@ -1137,6 +1137,8 @@ export function detectUpcomingTrainingHabit(
 
   for (const l of logs) {
     if (l.type !== 'activity') continue;
+    // GlikoTrening zapisuje osobny wpis startu i końca — zliczamy tylko sesję, nie oba końce
+    if ((l as any).isCompleted === true && (l as any).source === 'glikotrening') continue;
     const ts = getTs(l.timestamp);
     if (ts > now || now - ts > thirtyDaysMs) continue;
     const d = new Date(ts);

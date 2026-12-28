@@ -371,13 +371,22 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  });
 
  const activeTraining = settings?.activeTraining || localActiveTraining;
+ const [nowTick, setNowTick] = useState(() => Date.now());
+
+ useEffect(() => {
+   if (!activeTraining?.startTime) return;
+   setNowTick(Date.now());
+   const id = setInterval(() => setNowTick(Date.now()), 30000);
+   return () => clearInterval(id);
+ }, [activeTraining?.startTime]);
 
  const getTrainingAdvice = () => {
- if (!currentSugar) return null;
+ if (currentSugar === null || currentSugar === undefined) return null;
  const sport = SPORTS.find(s => s.id === selectedSportLog);
  if (!sport) return null;
 
- const isAerobic = ['run', 'bike', 'swim', 'mountain', 'walk', 'dance', 'football', 'basketball', 'tennis'].includes(selectedSportLog);
+ const isAerobic = ['run', 'bike', 'swim', 'mountain', 'walk', 'dance', 'football', 'basketball', 'tennis', 'playroom', 'pe_class', 'rollerblades'].includes(selectedSportLog);
+ const isStrength = selectedSportLog === 'gym';
 
  if (currentSugar < 100) {
  return {
@@ -389,7 +398,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  if (isAerobic) {
  if (currentSugar > 250) return { text: i18n.t('auto.wysoki_cukier_sprawdz_ketony_p', { defaultValue: i18n.t('auto.wysoki_cukier_sprawdz_ket', { defaultValue: "Wysoki cukier. Sprawdź ketony przed intensywnym cardio!" }) }), type: 'danger' };
  if (currentSugar < 130) return { text: i18n.t('auto.dobry_moment_na_start_ale_miej', { defaultValue: i18n.t('auto.dobry_moment_na_start_ale', { defaultValue: "Dobry moment na start, ale miej pod ręką żel lub sok." }) }), type: 'info' };
- } else {
+ } else if (isStrength) {
  // Strength/Gym
  if (currentSugar > 230) return { text: i18n.t('auto.wysoka_glikemia_trening_silowy', { defaultValue: i18n.t('auto.wysoka_glikemia_trening_s', { defaultValue: "Wysoka glikemia. Trening siłowy może ją chwilowo podnieść przez adrenalinę." }) }), type: 'warning' };
  if (currentSugar >= 100 && currentSugar <= 180) return { text: i18n.t('auto.idealny_poziom_na_trening_silo', { defaultValue: i18n.t('auto.idealny_poziom_na_trening', { defaultValue: "Idealny poziom na trening siłowy." }) }), type: 'success' };
@@ -460,12 +469,22 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
           isCompleted: false
         });
 
+        // Natychmiast zaktualizuj lokalny stan o trainingId, aby zakończenie nie zostawiało wiszącego wpisu LIVE
+        const withId = { ...trainingData, trainingId: docRef.id };
+        setLocalActiveTraining(withId);
+        if (setSettings) {
+          setSettings((prev: any) => ({
+            ...(prev || {}),
+            activeTraining: withId
+          }));
+        }
+        try {
+          localStorage.setItem('gliko_active_training', JSON.stringify(withId));
+        } catch (e) {}
+
         const settingsRef = doc(db, 'users', uid, 'settings', 'profile');
         await setDoc(settingsRef, {
-          activeTraining: {
-            ...trainingData,
-            trainingId: docRef.id
-          }
+          activeTraining: withId
         }, { merge: true });
 
         const logsRef = collection(db, 'users', uid, 'logs');
@@ -665,7 +684,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <div className="flex justify-center items-center gap-6 text-slate-500 dark:text-slate-400">
  <div className="flex flex-col items-center">
  <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{t('auto.czas', { defaultValue: 'Czas' })}</span>
- <span className="text-lg font-black text-slate-700 dark:text-slate-200">{activeTraining.duration}m</span>
+ <span className="text-lg font-black text-slate-700 dark:text-slate-200 tabular-nums">
+ {activeTraining.startTime ? `${Math.max(0, Math.floor((nowTick - activeTraining.startTime) / 60000))}m` : `${activeTraining.duration}m`}
+ </span>
+ <span className="text-[9px] font-bold opacity-60 tabular-nums">/{activeTraining.duration}m</span>
  </div>
  <div className="w-px h-8 bg-slate-200 dark:bg-white/10" />
  <div className="flex flex-col items-center">
@@ -677,7 +699,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  <button
  onClick={handleEndTraining}
- className="w-full bg-rose-500 text-white rounded-2xl py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-rose-500/20 active:scale-95 transition-transform"
+ className="w-full sm:w-auto sm:px-10 mx-auto bg-rose-500 text-white rounded-full py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-rose-500/20 active:scale-95 transition-transform flex items-center justify-center"
  >
  
  {t('auto.zakończ_trening', { defaultValue: i18n.t('auto.zakoncz_trening', { defaultValue: "Zakończ trening" }) })}
@@ -824,7 +846,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  )}
  </div>
  <div className="flex items-center gap-3 text-[10px] font-bold text-slate-500">
- <span className="flex items-center gap-1"><Clock size={10} /> {item.duration} {t('auto.min', { defaultValue: 'min' })}</span>
+ <span className="flex items-center gap-1"><Clock size={10} /> {item.actualDuration || item.duration} {t('auto.min', { defaultValue: 'min' })}</span>
  <span className="flex items-center gap-1 uppercase tracking-tighter">
  {item.intensity === 'low' ? 'Lekka' : item.intensity === 'medium' ? i18n.t('auto.srednia', { defaultValue: i18n.t('auto.srednia', { defaultValue: "Średnia" }) }) : 'Wysoka'}
  </span>
