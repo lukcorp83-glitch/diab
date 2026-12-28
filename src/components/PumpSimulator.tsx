@@ -78,23 +78,20 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
 
  return (
  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
- <div className="glass p-8 rounded-[3rem] space-y-6">
+ <div className="glass p-5 sm:p-6 rounded-[2.5rem] space-y-4">
  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">{t('auto.symulator_bolusa', { defaultValue: 'Symulator Bolusa' })}</h3>
- <p className="text-[10px] text-slate-500 leading-relaxed font-medium bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl">
+ <p className="text-[10px] text-slate-500 leading-relaxed font-medium bg-slate-50 dark:bg-slate-800 p-3.5 rounded-2xl">
  
  {t('sim_demo.intro', { defaultValue: "Symulator ma charakter wyłącznie edukacyjny i działa na przykładowych, stałych parametrach (10g W / j., 100 kcal WBT / j., ISF 40) — nie pobiera ustawień z Twojego profilu. Pokazuje ogólną zależność między rodzajem posiłku a rozłożeniem insuliny w czasie." })}
  </p>
  
- <div className="mb-2">
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
  <SettingInput label={t('auto.glukoza_początkowa_mg_dl', { defaultValue: i18n.t('auto.glukoza_poczatkowa_mg_dl', { defaultValue: "Glukoza początkowa (mg/dL)" }) })} value={simBg} onChange={(v) => { setSimBg(Number(v)); setSimResult(false); }} />
- </div>
-
- <div className="grid grid-cols-2 gap-4">
  <SettingInput label={t('auto.węglowodany_g', { defaultValue: i18n.t('auto.weglowodany_g', { defaultValue: "Węglowodany (g)" }) })} value={simCarbs} onChange={(v) => setSimCarbs(Number(v))} />
  <SettingInput label={t('auto.wbt_1wbt_100kcal_tłuszczu', { defaultValue: i18n.t('auto.wbt_1wbt_100kcal_tluszczu', { defaultValue: "WBT (1WBT=100kcal tłuszczu)" }) })} value={simFat} onChange={(v) => setSimFat(Number(v))} />
  </div>
 
- <div className="space-y-4 pt-2">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
  <div className="space-y-2">
  <label className="text-[8px] font-black uppercase text-slate-400 tracking-widest ml-2">{t('auto.indeks_glikemiczny_szybkość_wchłani', { defaultValue: i18n.t('auto.indeks_glikemiczny_szybko', { defaultValue: "Indeks Glikemiczny (Szybkość wchłaniania)" }) })}</label>
  <select 
@@ -127,7 +124,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </select>
  </div>
 
- <div className="flex items-center gap-2 p-4 border-0 shadow-xs rounded-2xl bg-teal-50/90 dark:bg-teal-900/20">
+ <div className="md:col-span-2 flex items-center gap-2 p-4 border-0 shadow-xs rounded-2xl bg-teal-50/90 dark:bg-teal-900/20">
  <input 
  type="checkbox" 
  id="autoBasalCheck"
@@ -145,6 +142,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </div>
  </div>
 
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
  <div className="space-y-2">
  <label className="text-[8px] font-black uppercase text-slate-400 tracking-widest ml-2">{t('auto.typ_bolusa', { defaultValue: 'Typ Bolusa' })}</label>
  <select 
@@ -160,25 +158,12 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  <option value="dual">{t('auto.złożony_pizza_część_teraz_część_w_c', { defaultValue: i18n.t('auto.zlozony_pizza_czesc_teraz', { defaultValue: "Złożony / Pizza (Część teraz, Część w czasie)" }) })}</option>
  </select>
  </div>
- 
- {simType === 'dual' && (
- <div className="grid grid-cols-2 gap-4">
- <SettingInput label={t('auto.teraz', { defaultValue: '% Teraz' })} value={simSplitNow} onChange={(v) => setSimSplitNow(Number(v))} />
- <SettingInput label={t('auto.czas_przedłużenia_h', { defaultValue: i18n.t('auto.czas_przedluzenia_h', { defaultValue: "Czas przedłużenia (h)" }) })} value={simDuration} onChange={(v) => setSimDuration(Number(v))} />
- </div>
- )}
- 
- {simType === 'extended' && (
- <div className="grid grid-cols-1 gap-4">
- <SettingInput label={t('auto.czas_działania_h', { defaultValue: i18n.t('auto.czas_dzialania_h', { defaultValue: "Czas działania (h)" }) })} value={simDuration} onChange={(v) => setSimDuration(Number(v))} />
- </div>
- )}
 
- <div className="p-4 bg-accent-50 dark:bg-accent-900/10 rounded-2xl space-y-3">
+ <div className="p-4 bg-accent-50 dark:bg-accent-900/10 rounded-2xl space-y-2">
  <div className="flex justify-between items-center text-xs font-bold text-accent-500">
  <span>{t('sim_demo.demo_value', { defaultValue: "Przykładowa wartość demonstracyjna:" })} {((simCarbs / 10) + (simFat / 10)).toFixed(2)} J</span>
  </div>
- <div className="space-y-2">
+ <div className="space-y-1.5">
  <label className="text-[8px] font-black uppercase text-accent-400 tracking-widest ml-2">{t('sim_demo.custom_label', { defaultValue: "Wpisz dowolną wartość demonstracyjną (J) — zostaw puste, aby użyć wartości przykładowej" })}</label>
  <input 
  type="number"
@@ -192,6 +177,16 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  />
  </div>
  </div>
+ </div>
+
+ {(simType === 'dual' || simType === 'extended') && (
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ {simType === 'dual' && (
+ <SettingInput label={t('auto.teraz', { defaultValue: '% Teraz' })} value={simSplitNow} onChange={(v) => setSimSplitNow(Number(v))} />
+ )}
+ <SettingInput label={simType === 'dual' ? t('auto.czas_przedłużenia_h', { defaultValue: i18n.t('auto.czas_przedluzenia_h', { defaultValue: "Czas przedłużenia (h)" }) }) : t('auto.czas_działania_h', { defaultValue: i18n.t('auto.czas_dzialania_h', { defaultValue: "Czas działania (h)" }) })} value={simDuration} onChange={(v) => setSimDuration(Number(v))} />
+ </div>
+ )}
 
  <div className="p-4 border-0 bg-slate-100/85 dark:bg-slate-800/55 shadow-xs rounded-2xl space-y-3">
  <div className="flex items-center gap-2">
@@ -208,7 +203,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  <label htmlFor="stackingCheck" className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('auto.dodaj_nakładającą_się_dawkę_korekta', { defaultValue: i18n.t('auto.dodaj_nakladajaca_sie_daw', { defaultValue: "Dodaj nakładającą się dawkę (korekta IOB)" }) })}</label>
  </div>
  {simStackingEnabled && (
- <div className="grid grid-cols-2 gap-4 mt-2">
+ <div className="grid grid-cols-2 gap-3 mt-2">
  <SettingInput label={t('auto.wielkość_korekty_j', { defaultValue: i18n.t('auto.wielkosc_korekty_j', { defaultValue: "Wielkość Korekty (J)" }) })} value={simStackDose} onChange={(v) => setSimStackDose(Number(v))} />
  <SettingInput label={t('auto.podana_za_godzin', { defaultValue: 'Podana za (Godzin)' })} value={simStackTime} onChange={(v) => setSimStackTime(Number(v))} />
  </div>
@@ -216,7 +211,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </div>
 
  <button 
- className="w-full bg-accent-600 text-white py-4 rounded-full font-black text-xs uppercase tracking-widest shadow-xl shadow-accent-600/20 active:scale-95 transition-all mt-4 cursor-pointer"
+ className="w-full sm:w-auto sm:px-10 mx-auto block bg-accent-600 hover:bg-accent-500 text-white py-3.5 rounded-full font-black text-xs uppercase tracking-widest shadow-xl shadow-accent-600/20 active:scale-95 transition-all mt-2 cursor-pointer"
  onClick={() => {
  setSimResult(false);
  setTimeout(() => {
