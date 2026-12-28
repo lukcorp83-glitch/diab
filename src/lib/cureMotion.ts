@@ -47,3 +47,13 @@ export function cureBentoEnter(slot: number, enabled: boolean = true) {
     style: { animationDelay: `${delayMs}ms` } as React.CSSProperties,
   };
 }
+
+export function cureStaggerDelay(delayMs: number, enabled: boolean = true) {
+  if (!enabled) {
+    return { className: '', style: undefined };
+  }
+  return {
+    className: 'cure-bento-in',
+    style: { animationDelay: `${delayMs}ms` } as React.CSSProperties,
+  };
+}

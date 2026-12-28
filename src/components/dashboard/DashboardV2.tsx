@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
-import { cureBentoEnter } from '../../lib/cureMotion';
+import { cureBentoEnter, cureStaggerDelay } from '../../lib/cureMotion';
 import {
   Droplet,
   Utensils,
@@ -1480,21 +1480,20 @@ export default function DashboardV2({
         )}
 
         {/* 4. STREFA KCIUKA: 4 SZYBKIE AKCJE (CUKIER, BOLUS, TALERZ, APARAT) + UCHWYT DANYCH */}
-        <motion.div
-          style={cureBentoEnter(4, bentoEnabled).style}
-          className={cn("space-y-2.5 pt-0.5", cureBentoEnter(4, bentoEnabled).className)}
-        >
+        <div className="space-y-2.5 pt-0.5">
           {!settings.followerMode && (
             <div className="grid grid-cols-4 gap-2">
-              {quickActions.map((act) => (
+              {quickActions.map((act, idx) => (
                 <motion.button
                   key={act.id}
                   type="button"
                   whileTap={{ scale: 0.94 }}
                   onClick={act.onClick}
+                  style={cureStaggerDelay(180 + idx * 90, bentoEnabled).style}
                   className={cn(
                     interactiveCardSurface,
-                    'py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer'
+                    'py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer',
+                    cureStaggerDelay(180 + idx * 90, bentoEnabled).className
                   )}
                 >
                   <span className={cn('w-8 h-8 rounded-xl flex items-center justify-center', act.tone)}>
@@ -1526,7 +1525,7 @@ export default function DashboardV2({
             <span>{isDrawerExpanded ? t('auto.v2_hide_drawer', { defaultValue: 'Ukryj karuzelę i dane' }) : t('auto.v2_show_drawer', { defaultValue: 'Pompa · Osprzęt · Dane dnia' })}</span>
             {isDrawerExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
-        </motion.div>
+        </div>
         </div>
 
       {/* ZWIJANA SZUFLADA DANYCH I KARUZELA: na PC lg:contents wpina Karuzelę prosto pod przycisk „Ukryj karuzelę” */}
@@ -1541,10 +1540,7 @@ export default function DashboardV2({
             className="flex flex-col gap-2.5 pt-1 md:col-span-12 lg:contents"
           >
             {/* 1. POZIOMA KARUZELA: na telefonie pierwsza, na PC prawa kolumna (4/12) bezpośrednio pod przyciskiem */}
-            <div
-              style={cureBentoEnter(6, bentoEnabled).style}
-              className={cn("space-y-1.5 order-1 lg:order-none lg:col-span-4 lg:col-start-9 min-w-0", cureBentoEnter(6, bentoEnabled).className)}
-            >
+            <div className="space-y-1.5 order-1 lg:order-none lg:col-span-4 lg:col-start-9 min-w-0">
               <div className="hidden sm:flex lg:hidden items-center justify-end gap-1 px-1">
                 <button
                   type="button"
@@ -1603,7 +1599,8 @@ export default function DashboardV2({
                   <motion.div
                     whileTap={{ scale: 0.97 }}
                     onClick={() => navigateToProfileSection('devices', 'changes')}
-                    className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                    style={cureStaggerDelay(300, bentoEnabled).style}
+                    className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer', cureStaggerDelay(300, bentoEnabled).className)}
                   >
                     <div className="flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -1653,7 +1650,8 @@ export default function DashboardV2({
                 <motion.div
                   whileTap={{ scale: 0.97 }}
                   onClick={() => navigateToProfileSection('devices', 'changes')}
-                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                  style={cureStaggerDelay(385, bentoEnabled).style}
+                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer', cureStaggerDelay(385, bentoEnabled).className)}
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -1698,7 +1696,8 @@ export default function DashboardV2({
                   <motion.div
                     whileTap={{ scale: 0.97 }}
                     onClick={() => navigateToProfileSection('devices', 'changes')}
-                    className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                    style={cureStaggerDelay(470, bentoEnabled).style}
+                    className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer', cureStaggerDelay(470, bentoEnabled).className)}
                   >
                     <div className="flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -1810,7 +1809,8 @@ export default function DashboardV2({
                 <motion.div
                   whileTap={{ scale: 0.97 }}
                   onClick={() => navigateToProfileSection('training')}
-                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                  style={cureStaggerDelay(555, bentoEnabled).style}
+                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer', cureStaggerDelay(555, bentoEnabled).className)}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
                     <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
@@ -1836,7 +1836,8 @@ export default function DashboardV2({
                 <motion.div
                   whileTap={{ scale: 0.97 }}
                   onClick={() => navigateToProfileSection('stats')}
-                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                  style={cureStaggerDelay(640, bentoEnabled).style}
+                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer', cureStaggerDelay(640, bentoEnabled).className)}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
                     <div className="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
@@ -1861,7 +1862,8 @@ export default function DashboardV2({
                 <motion.div
                   whileTap={{ scale: 0.97 }}
                   onClick={() => navigateToProfileSection('training')}
-                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
+                  style={cureStaggerDelay(725, bentoEnabled).style}
+                  className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer', cureStaggerDelay(725, bentoEnabled).className)}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
                     <div className="w-6 h-6 rounded-full bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
