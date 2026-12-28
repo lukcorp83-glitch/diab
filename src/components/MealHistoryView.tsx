@@ -244,7 +244,7 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
         />
       </div>
 
-      <div className="space-y-3 pixel-stretch-scroll">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pixel-stretch-scroll">
         <AnimatePresence>
           {mealLogs.map((log, idx) => (
             <motion.div
@@ -311,7 +311,7 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
                           )}
                           {log.value > 0 && log.type === 'bolus' && (
                             <span className="text-[10px] bg-accent-50 dark:bg-accent-500/10 text-accent-600 dark:text-accent-400 px-2 py-0.5 rounded-md font-bold flex items-center gap-1">
-                              <Syringe size={10} /> {log.value}j.
+                              <Syringe size={10} /> {Number(log.value).toFixed(1).replace(/\.0$/, '')}j.
                             </span>
                           )}
                         </div>
