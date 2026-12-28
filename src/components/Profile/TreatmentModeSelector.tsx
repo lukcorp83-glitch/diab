@@ -187,6 +187,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             </div>
 
             <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:items-start">
+            <div className="space-y-4">
             {/* Krok 1: Dawka Bazy i Wyjaśnienie skąd się bierze */}
             <div className="p-4 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border-0 shadow-[0_6px_16px_-6px_rgba(245,158,11,0.15)] space-y-3 text-left">
               <div className="flex items-center justify-between">
@@ -231,6 +232,10 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
               </div>
             </div>
 
+            {/* Krok 3: Złote Zasady Podawania Penem (pod Krokiem 1, bez luki) */}
+            </div>
+
+            <div className="space-y-4">
             {/* Krok 2: Bolusy Posiłkowe, WBT i Wzory Diabetologiczne */}
             <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-3 text-left">
               <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
@@ -294,6 +299,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
                 {t('auto.tms_disclaimer', { defaultValue: 'ℹ️ Ważne: GlikoControl nie wylicza ani nie ustala dawek leków. Wszelkie wpisy i plan postępowania prowadź zgodnie z ustaleniami z lekarzem.' })}
               </div>
             </div>
+            </div>
 
             {/* Krok 3: Złote Zasady Podawania Penem */}
             <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-2 text-left">
@@ -329,7 +335,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             </div>
 
             {/* Sekcja: Telefony Infolinii Serwisowych 24/7 (Polska PL) */}
-            <div className="p-3.5 bg-indigo-50/90 dark:bg-indigo-950/35 rounded-2xl border-0 shadow-xs text-left space-y-2">
+            <div className="lg:col-span-2 p-3.5 bg-indigo-50/90 dark:bg-indigo-950/35 rounded-2xl border-0 shadow-xs text-left space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-black text-xs">
                   <PhoneCall size={14} />
@@ -339,7 +345,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
                   Polska (PL)
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-[9.5px]">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[9.5px]">
                 <a href="tel:800080044" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
                   <span className="font-bold">Medtronic:</span>
                   <span className="text-indigo-600 dark:text-indigo-400 font-black">800 080 044</span>
