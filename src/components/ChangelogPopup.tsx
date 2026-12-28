@@ -18,6 +18,7 @@ import {
 import { PWA_VERSIONS } from '../constants/versions';
 import { IS_BETA_CHANNEL } from '../constants';
 import { cn } from '../lib/utils';
+import { CURE_SPRING_SOFT } from '../lib/cureMotion';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -32,45 +33,37 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
       style={{ paddingTop: 'calc(env(safe-area-inset-top, 24px) + 16px)', paddingBottom: 'calc(env(safe-area-inset-bottom, 24px) + 16px)' }}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.92, y: 20 }}
+        initial={{ opacity: 0, scale: 0.94, y: 14 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.92, y: 20 }}
-        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-        className="relative w-full max-w-md bg-white dark:bg-gradient-to-b dark:from-slate-900 dark:to-slate-950 rounded-[2.2rem] overflow-hidden border-0 shadow-2xl shadow-emerald-950/20 flex flex-col"
+        exit={{ opacity: 0, scale: 0.94, y: 14 }}
+        transition={CURE_SPRING_SOFT}
+        className="relative w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-[2.2rem] overflow-hidden shadow-2xl shadow-emerald-950/20 flex flex-col"
         id="changelog-popup-container"
       >
-        {/* Glow & animated top accent */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-emerald-500/20 to-transparent blur-2xl pointer-events-none" />
-        <motion.div 
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 origin-left" 
-        />
+        {/* Subtle ambient glow */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-emerald-500/12 to-transparent blur-2xl pointer-events-none" />
 
         {/* Header Hero Section */}
-        <div className="pt-7 px-6 pb-4 flex items-center justify-between relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 p-[1px] shadow-lg shadow-emerald-500/25">
-              <div className="w-full h-full bg-white dark:bg-slate-900 rounded-[15px] flex items-center justify-center">
-                <Zap size={20} className="text-emerald-500 fill-emerald-500/20 animate-pulse" />
-              </div>
+        <div className="pt-6 px-6 pb-3 flex items-center justify-between relative z-10">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-500/12 dark:bg-emerald-500/15 flex items-center justify-center shrink-0">
+              <Zap size={20} className="text-emerald-600 dark:text-emerald-400" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
                   {t('auto.aktualizacja', { defaultValue: 'Aktualizacja' })}
                 </h3>
-                <span className="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 tabular-nums">
                   v{current.version}
                 </span>
                 {IS_BETA_CHANNEL && (
-                  <span className="px-1.5 py-0.5 text-[8.5px] font-black uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/35">
+                  <span className="px-2 py-0.5 text-[8.5px] font-black uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
                     BETA
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
                 {t('auto.co_nowego', { defaultValue: 'Co nowego w tej wersji?' })}
               </p>
             </div>
@@ -78,7 +71,7 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
             aria-label={t('auto.zamknij', { defaultValue: 'Zamknij' })}
             id="changelog-close-btn"
           >
@@ -87,7 +80,7 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* List of changes */}
-        <div className="px-6 py-4 max-h-[55vh] overflow-y-auto space-y-3 no-scrollbar relative z-10">
+        <div className="px-6 py-3 max-h-[55vh] overflow-y-auto custom-scrollbar space-y-2.5 relative z-10">
           {changesList.map((change: any, idx: number) => {
             let iconInfo: ChangeMeta;
             if (typeof change === 'string') {
@@ -151,10 +144,10 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Footer with action button */}
-        <div className="p-6 pt-3 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-slate-950/50 relative z-10">
+        <div className="px-6 pb-6 pt-3 relative z-10">
           <button
             onClick={onClose}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold rounded-2xl text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-full text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all cursor-pointer"
             id="changelog-start-btn"
           >
             <span>{t('auto.przejdź_do_aplikacji', { defaultValue: i18n.t('auto.przejdz_do_aplikacji', { defaultValue: "Przejdź do aplikacji" }) })}</span>
@@ -179,7 +172,7 @@ function getChangeIconAndColor(text: string, tFunc: any): ChangeMeta {
   if (t.includes('optymalizac') || t.includes('przyspiesz') || t.includes('szybko') || t.includes('wydajno')) {
     return {
       icon: <Gauge size={18} className="text-emerald-500 dark:text-emerald-400" />,
-      bgColor: "bg-emerald-500/10 dark:bg-emerald-950/50 border border-emerald-500/20",
+      bgColor: "bg-emerald-500/12 dark:bg-emerald-500/15",
       title: "Wydajność & Płynność",
       desc: text
     };
@@ -188,7 +181,7 @@ function getChangeIconAndColor(text: string, tFunc: any): ChangeMeta {
   if (t.includes('pop-up') || t.includes('powiadomie')) {
     return {
       icon: <Bell size={18} className="text-rose-500 dark:text-rose-400" />,
-      bgColor: "bg-rose-500/10 dark:bg-rose-950/50 border border-rose-500/20",
+      bgColor: "bg-rose-500/12 dark:bg-rose-500/15",
       title: "Powiadomienia",
       desc: text
     };
@@ -197,7 +190,7 @@ function getChangeIconAndColor(text: string, tFunc: any): ChangeMeta {
   if (t.includes('chmurze') || t.includes('cloud') || t.includes('sync')) {
     return {
       icon: <CloudCog size={18} className="text-purple-500 dark:text-purple-400" />,
-      bgColor: "bg-purple-500/10 dark:bg-purple-950/50 border border-purple-500/20",
+      bgColor: "bg-purple-500/12 dark:bg-purple-500/15",
       title: "Synchronizacja",
       desc: text
     };
@@ -206,7 +199,7 @@ function getChangeIconAndColor(text: string, tFunc: any): ChangeMeta {
   if (t.includes('apk') || t.includes('android')) {
     return {
       icon: <Smartphone size={18} className="text-teal-500 dark:text-teal-400" />,
-      bgColor: "bg-teal-500/10 dark:bg-teal-950/50 border border-teal-500/20",
+      bgColor: "bg-teal-500/12 dark:bg-teal-500/15",
       title: "Wersja mobilna",
       desc: text
     };
@@ -215,7 +208,7 @@ function getChangeIconAndColor(text: string, tFunc: any): ChangeMeta {
   if (t.includes(i18n.t('auto.wchlaniania', { defaultValue: i18n.t('auto.wchlaniania', { defaultValue: "wchłaniania" }) })) || t.includes(i18n.t('auto.posilkow', { defaultValue: i18n.t('auto.posilkow', { defaultValue: "posiłków" }) })) || t.includes(i18n.t('auto.makroskladnikow', { defaultValue: i18n.t('auto.makroskladnikow', { defaultValue: "makroskładników" }) }))) {
     return {
       icon: <Utensils size={18} className="text-amber-500 dark:text-amber-400" />,
-      bgColor: "bg-amber-500/10 dark:bg-amber-950/50 border border-amber-500/20",
+      bgColor: "bg-amber-500/12 dark:bg-amber-500/15",
       title: i18n.t('auto.wchlanianie_posilkow', { defaultValue: i18n.t('auto.wchlanianie_posilkow', { defaultValue: "Wchłanianie posiłków" }) }),
       desc: text
     };
@@ -224,7 +217,7 @@ function getChangeIconAndColor(text: string, tFunc: any): ChangeMeta {
   if (t.includes(i18n.t('auto.interfejs', { defaultValue: i18n.t('auto.interfejs', { defaultValue: "interfejs" }) })) || t.includes('ui') || t.includes('design') || t.includes('layout')) {
     return {
       icon: <Layout size={18} className="text-blue-500 dark:text-blue-400" />,
-      bgColor: "bg-blue-500/10 dark:bg-blue-950/50 border border-blue-500/20",
+      bgColor: "bg-blue-500/12 dark:bg-blue-500/15",
       title: "Interfejs & Design",
       desc: text
     };
@@ -233,7 +226,7 @@ function getChangeIconAndColor(text: string, tFunc: any): ChangeMeta {
   if (t.includes(i18n.t('auto.poprawka', { defaultValue: i18n.t('auto.poprawka', { defaultValue: "poprawka" }) })) || t.includes('fix') || t.includes(i18n.t('auto.stabilnosc', { defaultValue: i18n.t('auto.stabilnosc', { defaultValue: "stabilność" }) }))) {
     return {
       icon: <Wrench size={18} className="text-indigo-500 dark:text-indigo-400" />,
-      bgColor: "bg-indigo-500/10 dark:bg-indigo-950/50 border border-indigo-500/20",
+      bgColor: "bg-indigo-500/12 dark:bg-indigo-500/15",
       title: "Stabilność",
       desc: text
     };
@@ -241,7 +234,7 @@ function getChangeIconAndColor(text: string, tFunc: any): ChangeMeta {
 
   return {
     icon: <Sparkles size={18} className="text-emerald-500 dark:text-emerald-400" />,
-    bgColor: "bg-emerald-500/10 dark:bg-emerald-950/50 border border-emerald-500/20",
+    bgColor: "bg-emerald-500/12 dark:bg-emerald-500/15",
     title: "Nowości",
     desc: text
   };

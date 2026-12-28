@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Download, X, Star, AlertTriangle, ExternalLink, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Download, X, Sparkles, AlertTriangle, ExternalLink, CheckCircle2, RefreshCw, Lightbulb } from 'lucide-react';
 import { Haptics } from '../lib/haptics';
+import { CURE_SPRING_SOFT } from '../lib/cureMotion';
 import { CURRENT_VERSION } from '../constants/versions';
 import { IS_BETA_CHANNEL } from '../constants';
 import { useTranslation } from "react-i18next";
@@ -177,64 +178,64 @@ export default function UpdateModal() {
         }}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.92, y: 16 }}
+          initial={{ opacity: 0, scale: 0.94, y: 14 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.92, y: 16 }}
-          transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.8 }}
-          className="gpu-layer will-change-transform bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-2xl max-w-sm w-full relative overflow-y-auto max-h-full"
+          exit={{ opacity: 0, scale: 0.94, y: 14 }}
+          transition={CURE_SPRING_SOFT}
+          className="gpu-layer will-change-transform bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-[2rem] p-6 shadow-2xl max-w-sm w-full relative overflow-y-auto custom-scrollbar max-h-full"
         >
-          <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-400 to-teal-500"></div>
-          
           <button
             onClick={handleClose}
-            className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+            aria-label={t('auto.zamknij', { defaultValue: 'Zamknij' })}
+            className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
 
           {!downloadStarted ? (
             <>
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center">
-                  <Star size={24} className="fill-current" />
+              <div className="flex items-center gap-3.5 mb-5 pr-8">
+                <div className="w-12 h-12 bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center shrink-0">
+                  <Sparkles size={22} />
                 </div>
-                <div>
-                  <h2 className="text-xl font-black text-slate-800 dark:text-white">
+                <div className="min-w-0">
+                  <h2 className="text-lg font-black text-slate-900 dark:text-white leading-tight tracking-tight">
                     {t('auto.dostępna_wersja', { defaultValue: i18n.t('auto.dostepna_wersja', { defaultValue: "Dostępna Wersja" }) })} {versionData.version}
                   </h2>
-                  <p className="text-sm font-bold text-slate-500 dark:text-slate-400">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
                     {t('auto.oficjalna_aplikacja_apk', { defaultValue: 'Oficjalna aplikacja APK' })}
                   </p>
                 </div>
               </div>
 
-              <div className="mb-4 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-slate-100 dark:border-slate-700">
-                <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+              <div className="mb-3.5 p-4 bg-slate-100/85 dark:bg-slate-800/65 rounded-[1.5rem]">
+                <p className="text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
                   {i18n.language?.startsWith('en') && versionData.whatsNewEn ? versionData.whatsNewEn : versionData.whatsNew}
                 </p>
               </div>
 
               {/* Wskazówka o pobieraniu */}
-              <div className="mb-6 p-3.5 bg-amber-500/10 dark:bg-amber-500/15 rounded-2xl border border-amber-500/25 text-left">
-                <p className="text-[11px] text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
-                  💡 <b>{t('update.tip_title', { defaultValue: 'Wskazówka:' })}</b>{' '}
+              <div className="mb-5 p-3.5 bg-amber-500/10 dark:bg-amber-500/12 rounded-[1.5rem] flex items-start gap-2.5 text-left">
+                <Lightbulb size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <p className="text-[11px] text-amber-800 dark:text-amber-200 font-medium leading-relaxed">
+                  <b>{t('update.tip_title', { defaultValue: 'Wskazówka:' })}</b>{' '}
                   {t('update.tip_text', {
                     defaultValue: 'W przeglądarce Chrome na Androidzie kliknij "Pobierz mimo to" / "Zachowaj", jeśli pojawi się ostrzeżenie o pliku APK.'
                   })}
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2.5">
                 <button
                   onClick={handleDownloadApk}
-                  className="flex items-center justify-center gap-2 w-full bg-indigo-600 hover:bg-indigo-500 text-white py-3.5 rounded-2xl font-bold shadow-lg shadow-indigo-600/25 active:scale-95 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3.5 rounded-full font-bold text-sm shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all cursor-pointer"
                 >
-                  <Download size={18} />
+                  <Download size={17} />
                   {t('auto.pobierz_aplikację_android_apk', { defaultValue: i18n.t('auto.pobierz_aplikacje_android', { defaultValue: "Pobierz plik APK" }) })}
                 </button>
                 <button
                   onClick={handleClose}
-                  className="w-full py-3 font-bold text-slate-500 dark:text-slate-400 active:scale-95 transition-all text-sm cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/80 dark:hover:bg-slate-700/70 font-bold text-slate-600 dark:text-slate-300 active:scale-[0.98] transition-all text-xs cursor-pointer"
                 >
                   {t('auto.przypomnij_później', { defaultValue: i18n.t('auto.przypomnij_pozniej', { defaultValue: "Przypomnij później" }) })}
                 </button>
@@ -243,17 +244,17 @@ export default function UpdateModal() {
           ) : (
             /* EKRAN PO KLIKNIĘCIU POBIERZ: DOKŁADNE INSTRUKCJE FINALIZACJI CHROME ANDROID */
             <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center animate-pulse">
-                  <Download size={26} />
+              <div className="flex items-center gap-3 pr-8">
+                <div className="w-12 h-12 bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center shrink-0">
+                  <Download size={22} />
                 </div>
-                <div>
-                  <h3 className="text-lg font-black text-slate-800 dark:text-white">
+                <div className="min-w-0">
+                  <h3 className="text-lg font-black text-slate-900 dark:text-white leading-tight tracking-tight">
                     {t('auto.upd_dl_in_prog', { defaultValue: 'Pobieranie w toku...' })}
                   </h3>
-                  <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                    <CheckCircle2 size={13} />
-                    {t('auto.upd_sig_sent', { defaultValue: 'Sygnał wysłany do przeglądarki' })}
+                  <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
+                    <CheckCircle2 size={13} className="shrink-0" />
+                    <span className="truncate">{t('auto.upd_sig_sent', { defaultValue: 'Sygnał wysłany do przeglądarki' })}</span>
                   </p>
                 </div>
               </div>
@@ -263,11 +264,11 @@ export default function UpdateModal() {
                 <>
                   <ApkDownloadProgressBar active={downloadStarted} />
 
-                  <div className="p-3.5 bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/30 rounded-2xl text-left space-y-1">
-                    <div className="text-indigo-800 dark:text-indigo-300 font-bold text-xs">
+                  <div className="p-4 bg-sky-500/10 dark:bg-sky-500/12 rounded-[1.5rem] text-left space-y-1">
+                    <div className="text-sky-800 dark:text-sky-300 font-bold text-xs">
                       {t('auto.upd_auto_inst_title', { defaultValue: 'Automatyczne uruchomienie instalatora' })}
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                       {t('auto.upd_auto_inst_desc', { defaultValue: 'Zaraz po zakończeniu pobierania na ekranie pojawi się systemowe okno z pytaniem: „Czy chcesz zainstalować aktualizację tej aplikacji?”. Jeśli się nie pojawi, dotknij powiadomienia o pobraniu na belce.' })}
                     </p>
                   </div>
@@ -277,9 +278,9 @@ export default function UpdateModal() {
                 <>
                   <ApkDownloadProgressBar active={downloadStarted} />
 
-                  <div className="p-3.5 bg-rose-500/10 dark:bg-rose-500/20 border border-rose-500/30 rounded-2xl text-left space-y-1.5">
+                  <div className="p-4 bg-rose-500/10 dark:bg-rose-500/12 rounded-[1.5rem] text-left space-y-1.5">
                     <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-xs">
-                      <AlertTriangle size={16} className="shrink-0" />
+                      <AlertTriangle size={15} className="shrink-0" />
                       <span>{t('auto.upd_step1_title', { defaultValue: 'Krok 1: Zaakceptuj pobieranie w Chrome' })}</span>
                     </div>
                     <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -287,15 +288,15 @@ export default function UpdateModal() {
                       <br />
                       <b className="text-rose-700 dark:text-rose-300">{t('auto.upd_step1_quote', { defaultValue: '„Plik może być szkodliwy. Czy chcesz zachować plik...?”' })}</b>
                       <br />
-                      👉 <b>{t('auto.upd_step1_cta', { defaultValue: 'Koniecznie kliknij „Zachowaj” lub „Pobierz mimo to”!' })}</b>
+                      <b>{t('auto.upd_step1_cta', { defaultValue: 'Koniecznie kliknij „Zachowaj” lub „Pobierz mimo to”!' })}</b>
                     </p>
                   </div>
 
-                  <div className="p-3.5 bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/30 rounded-2xl text-left space-y-1">
+                  <div className="p-4 bg-amber-500/10 dark:bg-amber-500/12 rounded-[1.5rem] text-left space-y-1">
                     <div className="text-amber-800 dark:text-amber-300 font-bold text-xs">
                       {t('auto.upd_step2_title', { defaultValue: 'Krok 2: Instalacja z folderu Pobrane' })}
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                       {t('auto.upd_step2_desc', { defaultValue: 'Jeśli plik ma rozszerzenie .crdownload, rozwiń pasek powiadomień i potwierdź jego zachowanie. Następnie otwórz aplikację „Pliki” ➔ „Pobrane” i kliknij pobrany plik .apk.' })}
                     </p>
                   </div>
@@ -303,12 +304,12 @@ export default function UpdateModal() {
               )}
 
               {/* PRZYCISKI AWARYJNE */}
-              <div className="pt-2 flex flex-col gap-2">
+              <div className="pt-1 flex flex-col gap-2">
                 <a
                   href={currentApkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-white py-2.5 rounded-xl font-bold text-xs transition-colors"
+                  className="flex items-center justify-center gap-2 w-full bg-slate-100/85 hover:bg-slate-200/85 dark:bg-slate-800/75 dark:hover:bg-slate-700/75 text-slate-800 dark:text-white py-2.5 rounded-full font-bold text-xs transition-colors"
                 >
                   <RefreshCw size={14} />
                   {t('auto.upd_retry_direct', { defaultValue: 'Pobierz ponownie (link bezpośredni)' })}
@@ -318,7 +319,7 @@ export default function UpdateModal() {
                   href="https://glikocontrol.pl/pobierz/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full text-indigo-600 dark:text-indigo-400 py-2 font-bold text-xs hover:underline"
+                  className="flex items-center justify-center gap-2 w-full text-emerald-600 dark:text-emerald-400 py-1.5 font-bold text-xs hover:underline"
                 >
                   <ExternalLink size={14} />
                   {t('auto.upd_open_page', { defaultValue: 'Otwórz dedykowaną stronę pobierania' })}
@@ -326,7 +327,7 @@ export default function UpdateModal() {
 
                 <button
                   onClick={handleClose}
-                  className="w-full mt-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-sm shadow-md transition-all active:scale-95"
+                  className="w-full mt-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all active:scale-[0.98] cursor-pointer"
                 >
                   {t('auto.upd_got_it', { defaultValue: 'Rozumiem, zamknij' })}
                 </button>
