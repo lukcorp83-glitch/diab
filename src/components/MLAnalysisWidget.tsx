@@ -1222,7 +1222,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <span className="font-bold text-emerald-500">{t('auto.kopia_jest_aktywna', { defaultValue: 'Kopia jest aktywna' })}</span>
  <span className="text-[10px] text-slate-400 font-medium">
  
- {t('auto.zapisano', { defaultValue: 'Zapisano:' })} {new Date(backupInfo.timestamp).toLocaleString('pl-PL')}
+ {t('auto.zapisano', { defaultValue: 'Zapisano:' })} {new Date(backupInfo.timestamp).toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL')}
  </span>
  </div>
  ) : (

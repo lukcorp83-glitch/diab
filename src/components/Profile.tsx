@@ -1359,7 +1359,7 @@ export default function Profile({
  <h2 className="text-2xl font-black dark:text-white">
  {petData.name || "Gliko"}
  </h2>
- <div className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 opacity-30 group-hover:opacity-100 transition-all">
+ <div className="p-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 opacity-30 group-hover:opacity-100 transition-all">
  <Smartphone size={10} />
  </div>
  </div>
@@ -1603,7 +1603,7 @@ export default function Profile({
                 onClick={() => moveCategory(idx, idx - 1)}
                 disabled={idx === 0}
                 className={cn(
-                  "p-1.5 rounded-lg transition-all cursor-pointer",
+                  "p-1.5 rounded-full transition-all cursor-pointer",
                   idx === 0
                     ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                     : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1617,7 +1617,7 @@ export default function Profile({
                 onClick={() => moveCategory(idx, idx + 1)}
                 disabled={idx === orderedCategories.length - 1}
                 className={cn(
-                  "p-1.5 rounded-lg transition-all cursor-pointer",
+                  "p-1.5 rounded-full transition-all cursor-pointer",
                   idx === orderedCategories.length - 1
                     ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                     : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1721,7 +1721,7 @@ export default function Profile({
                       onClick={() => moveCategoryByOffset(idx, -1)}
                       disabled={idx === 0}
                       className={cn(
-                        "p-1 rounded-md transition-all cursor-pointer",
+                        "p-1 rounded-full transition-all cursor-pointer",
                         idx === 0
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1737,7 +1737,7 @@ export default function Profile({
                       onClick={() => moveCategoryByOffset(idx, -2)}
                       disabled={idx < 2}
                       className={cn(
-                        "p-1 rounded-md transition-all cursor-pointer",
+                        "p-1 rounded-full transition-all cursor-pointer",
                         idx < 2
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1757,7 +1757,7 @@ export default function Profile({
                       onClick={() => moveCategoryByOffset(idx, +2)}
                       disabled={idx >= orderedCategories.length - 2}
                       className={cn(
-                        "p-1 rounded-md transition-all cursor-pointer",
+                        "p-1 rounded-full transition-all cursor-pointer",
                         idx >= orderedCategories.length - 2
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1773,7 +1773,7 @@ export default function Profile({
                       onClick={() => moveCategoryByOffset(idx, +1)}
                       disabled={idx === orderedCategories.length - 1}
                       className={cn(
-                        "p-1 rounded-md transition-all cursor-pointer",
+                        "p-1 rounded-full transition-all cursor-pointer",
                         idx === orderedCategories.length - 1
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -2230,13 +2230,13 @@ export default function Profile({
  />
  <button
  onClick={updatePetName}
- className="p-1 hover:bg-white/20 rounded-lg"
+ className="p-1 hover:bg-white/20 rounded-full"
  >
  <Check size={16} />
  </button>
  <button
  onClick={() => setEditingName(false)}
- className="p-1 hover:bg-white/20 rounded-lg"
+ className="p-1 hover:bg-white/20 rounded-full"
  >
  <X size={16} />
  </button>

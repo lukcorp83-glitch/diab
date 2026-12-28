@@ -1069,7 +1069,7 @@ export default function DashboardV2({
                   Haptics.light();
                   setScrubPct(100);
                 }}
-                className="px-2 py-0.5 rounded-lg text-[10px] font-black bg-accent-500 text-white flex items-center gap-1 shrink-0 cursor-pointer"
+                className="px-2 py-0.5 rounded-full text-[10px] font-black bg-accent-500 text-white flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <RotateCcw size={10} />
                 Teraz
@@ -1187,7 +1187,7 @@ export default function DashboardV2({
                         )}
                       />
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
                           <Activity size={13} />
                         </span>
                         <span className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400">
@@ -1308,7 +1308,7 @@ export default function DashboardV2({
                             <span className={cn('absolute -left-[21px] top-3 w-2.5 h-2.5 rounded-full ring-4 ring-white dark:ring-[#020617]', dotClass)} />
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2 min-w-0">
-                                <span className={cn('w-6 h-6 rounded-lg flex items-center justify-center shrink-0', iconClass)}>
+                                <span className={cn('w-6 h-6 rounded-full flex items-center justify-center shrink-0', iconClass)}>
                                   {evIcon}
                                 </span>
                                 <div className="min-w-0">
@@ -1358,7 +1358,7 @@ export default function DashboardV2({
                       <div className="relative rounded-2xl bg-emerald-500/8 px-3 py-2 flex items-center justify-between gap-2">
                         <span className="absolute -left-[21px] top-3 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] ring-4 ring-white dark:ring-[#020617]" />
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
                             <Moon size={12} />
                           </span>
                           <span className="text-xs font-bold dark:text-slate-100 truncate">
@@ -1559,7 +1559,7 @@ export default function DashboardV2({
                   >
                     <div className="flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <div className="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+                        <div className="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
                           <PumpIcon size={14} />
                         </div>
                         <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -1611,7 +1611,7 @@ export default function DashboardV2({
                     <div className="flex items-center gap-1.5 min-w-0">
                       <div
                         className={cn(
-                          'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
+                          'w-6 h-6 rounded-full flex items-center justify-center shrink-0',
                           sensorInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-accent-500/15 text-accent-500'
                         )}
                       >
@@ -1656,7 +1656,7 @@ export default function DashboardV2({
                       <div className="flex items-center gap-1.5 min-w-0">
                         <div
                           className={cn(
-                            'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
+                            'w-6 h-6 rounded-full flex items-center justify-center shrink-0',
                             siteInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-teal-500/15 text-teal-500'
                           )}
                         >
@@ -1706,7 +1706,7 @@ export default function DashboardV2({
                 <div className={cn(cardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between')}>
                   <div className="flex items-center justify-between gap-1 min-w-0">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <div className="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
                         <Droplet size={13} />
                       </div>
                       <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -1724,7 +1724,7 @@ export default function DashboardV2({
                         }}
                         aria-label={t('auto.v2_water_minus', { defaultValue: 'Odejmij szklankę wody' })}
                         className={cn(
-                          'w-5 h-5 rounded-md flex items-center justify-center transition-transform',
+                          'w-5 h-5 rounded-full flex items-center justify-center transition-transform',
                           waterGlasses > 0
                             ? 'bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer active:scale-90'
                             : 'bg-slate-100/60 dark:bg-white/[0.04] text-slate-300 dark:text-slate-600 cursor-not-allowed'
@@ -1739,7 +1739,7 @@ export default function DashboardV2({
                           handleChangeWaterGlass(1);
                         }}
                         aria-label={t('auto.v2_water_plus', { defaultValue: 'Dodaj szklankę wody (250 ml)' })}
-                        className="px-1.5 h-5 rounded-md bg-sky-500 hover:bg-sky-600 text-white text-[9px] font-black flex items-center gap-0.5 cursor-pointer active:scale-90 transition-transform"
+                        className="px-1.5 h-5 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-[9px] font-black flex items-center gap-0.5 cursor-pointer active:scale-90 transition-transform"
                       >
                         <Plus size={10} />
                         250
@@ -1765,7 +1765,7 @@ export default function DashboardV2({
                   className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <div className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
                       <Footprints size={13} />
                     </div>
                     <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -1791,7 +1791,7 @@ export default function DashboardV2({
                   className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <div className="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
                       <BarChart2 size={13} />
                     </div>
                     <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -1816,7 +1816,7 @@ export default function DashboardV2({
                   className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <div className="w-6 h-6 rounded-lg bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
                       <Dumbbell size={13} />
                     </div>
                     <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -2022,7 +2022,7 @@ export default function DashboardV2({
                   setQuickStreamMode('note');
                 }}
                 className={cn(
-                  'px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer',
+                  'px-3 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer',
                   quickStreamMode === 'note'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500'
@@ -2037,7 +2037,7 @@ export default function DashboardV2({
                   setQuickStreamMode('exercise');
                 }}
                 className={cn(
-                  'px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer',
+                  'px-3 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer',
                   quickStreamMode === 'exercise'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500'

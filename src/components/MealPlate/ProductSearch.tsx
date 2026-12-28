@@ -617,14 +617,14 @@ export const ProductSearch = ({
                         {getDietBadge(p, currentActiveDiet)}
                         <div className="flex gap-1">
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md",
+                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               p.gi <= 55 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 p.gi <= 69 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
                                   "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400"
                           )}>IG: {p.gi ?? '?'}</span>
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md",
+                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               ((p.gi * (p.carbs || 0)) / 100) <= 10 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 ((p.gi * (p.carbs || 0)) / 100) <= 19 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
@@ -642,7 +642,7 @@ export const ProductSearch = ({
                       <button
                         onClick={(e) => { e.stopPropagation(); handleToggleFavorite(p); }}
                         className={cn(
-                          "p-2 rounded-lg transition-all",
+                          "p-2 rounded-full transition-all",
                           isFav
                             ? "text-amber-500 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100"
                             : "text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-amber-50/50 dark:hover:bg-slate-700/60"
@@ -651,10 +651,10 @@ export const ProductSearch = ({
                       >
                         <Star size={14} className={isFav ? "fill-amber-400 text-amber-500" : ""} />
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); saveToCustomDb && saveToCustomDb(p); }} className="p-2 text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 rounded-lg hover:bg-indigo-100 transition-all" title={t('auto.ps_save_custom', { defaultValue: "Zapisz do własnych" })}>
+                      <button onClick={(e) => { e.stopPropagation(); saveToCustomDb && saveToCustomDb(p); }} className="p-2 text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 rounded-full hover:bg-indigo-100 transition-all" title={t('auto.ps_save_custom', { defaultValue: "Zapisz do własnych" })}>
                         <BookMarked size={14} />
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-lg hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
+                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-full hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
                         <Plus size={14} />
                       </button>
                     </div>
@@ -707,14 +707,14 @@ export const ProductSearch = ({
                         {getDietBadge(p, currentActiveDiet)}
                         <div className="flex gap-1">
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md",
+                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               p.gi <= 55 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 p.gi <= 69 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
                                   "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400"
                           )}>IG: {p.gi ?? '?'}</span>
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md",
+                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               ((p.gi * (p.carbs || 0)) / 100) <= 10 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 ((p.gi * (p.carbs || 0)) / 100) <= 19 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
@@ -741,7 +741,7 @@ export const ProductSearch = ({
                       <button
                         onClick={(e) => { e.stopPropagation(); handleToggleFavorite(p); }}
                         className={cn(
-                          "p-2 rounded-lg transition-all",
+                          "p-2 rounded-full transition-all",
                           isFav
                             ? "text-amber-500 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100"
                             : "text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-amber-50/50 dark:hover:bg-slate-700/60"
@@ -751,11 +751,11 @@ export const ProductSearch = ({
                         <Star size={14} className={isFav ? "fill-amber-400 text-amber-500" : ""} />
                       </button>
                       {p.isCustom && !p.isCommunity && (
-                        <button onClick={(e) => { e.stopPropagation(); publishToCommunity && publishToCommunity(p); }} className="p-2 text-teal-500 bg-teal-50 dark:bg-teal-500/10 rounded-lg hover:bg-teal-100 transition-all" title={t('auto.ps_publish', { defaultValue: "Opublikuj" })}>
+                        <button onClick={(e) => { e.stopPropagation(); publishToCommunity && publishToCommunity(p); }} className="p-2 text-teal-500 bg-teal-50 dark:bg-teal-500/10 rounded-full hover:bg-teal-100 transition-all" title={t('auto.ps_publish', { defaultValue: "Opublikuj" })}>
                           <Globe size={14} />
                         </button>
                       )}
-                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-lg hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
+                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-full hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
                         <Plus size={14} />
                       </button>
                     </div>
