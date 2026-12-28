@@ -195,7 +195,9 @@ export const healthService = {
 
   async syncStepsToCloud(user: any, steps: number, isManual = false, dateKey?: string): Promise<void> {
     if (typeof steps !== 'number' || isNaN(steps) || steps < 0) return;
-    const todayKey = dateKey || new Date().toISOString().split('T')[0];
+    const nowLocal = new Date();
+    const localDateKey = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+    const todayKey = dateKey || localDateKey;
     
     // 1. Zapis lokalny
     try {
