@@ -433,12 +433,15 @@ export default function DashboardV2({
     return 'site';
   };
 
-  // Zdarzenia na osi czasu (posiłki, dawki, treningi, notatki, wymiany osprzętu) — łączymy posiłek i bolus z tej samej minuty
+  // Zdarzenia na osi czasu (posiłki, dawki, treningi, notatki, wymiany osprzętu) — zawsze cały dzień od 00:00 (lub szersze okno wykresu)
   const timelineEvents = useMemo(() => {
+    const startOfToday = new Date(now);
+    startOfToday.setHours(0, 0, 0, 0);
+    const streamStart = Math.min(windowStart, startOfToday.getTime());
     const raw = (logs || [])
       .filter((l) => {
         const ts = getTs(l.timestamp);
-        if (ts < windowStart || ts > now) return false;
+        if (ts < streamStart || ts > now) return false;
         return (
           l.type === 'meal' ||
           l.type === 'bolus' ||
