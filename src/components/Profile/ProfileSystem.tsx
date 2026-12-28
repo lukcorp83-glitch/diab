@@ -757,7 +757,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {(settings.theme === "dark" || settings.theme === "system") && (
- <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+ <div className="space-y-3 lg:col-span-5 min-w-0 animate-in fade-in slide-in-from-top-2 duration-300">
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
  <LucideLock size={18} className="text-slate-400" /> {t('auto.styl_tła_ciemnego', { defaultValue: i18n.t('auto.styl_tla_ciemnego', { defaultValue: "Styl Tła Ciemnego" }) })}
  </div>
@@ -874,7 +874,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
 
           {/* Inset Grouped Settings: Styl i Wydajność */}
           <div className={cn(
-            "pixel-inset-group border mt-4 overflow-hidden",
+            "pixel-inset-group border mt-4 overflow-hidden lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:divide-slate-200/70 dark:lg:divide-slate-700/70",
             settings.glassmorphismEnabled
               ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
               : "bg-white dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/80 shadow-xs"
