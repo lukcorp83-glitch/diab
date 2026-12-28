@@ -49,7 +49,7 @@ export function calculatePreBolusWaitTime(
   if (glucoseValue < 80) {
     return {
       waitMinutes: 0,
-      reason: i18n.t('bolus.timing_hypo', { defaultValue: '⚠️ Niska glikemia – sugerowane natychmiastowe spożycie węglowodanów przed ewentualną insuliną.' })
+      reason: i18n.t('bolus.timing_hypo', { defaultValue: '⚠️ Niski odczyt glikemii (<80 mg/dL) — odliczanie ustawione na 0 min.' })
     };
   } else if (glucoseValue <= 100) {
     waitMinutes = isUltraFast ? 0 : (isRegular ? 15 : 5);
@@ -114,13 +114,13 @@ export function calculatePreBolusWaitTime(
   if (learnedLagMinutes !== null && learnedLagMinutes >= 5 && learnedLagMinutes <= 35) {
     const lagRatio = learnedLagMinutes / (isUltraFast ? 8 : (isRegular ? 25 : 15));
     waitMinutes = Math.round(waitMinutes * Math.max(0.6, Math.min(1.4, lagRatio)));
-    reason += ` (GlikoSense 4.1: ~${learnedLagMinutes} min)`;
+    reason += ` (GlikoSense: ~${learnedLagMinutes} min)`;
   }
 
   if (glucoseValue <= 105 && trendMod < 0) {
     return {
       waitMinutes: 0,
-      reason: i18n.t('bolus.timing_immediate', { defaultValue: '🟢 Spadek glikemii przy normie: zjedz od razu bez czekania!' })
+      reason: i18n.t('bolus.timing_immediate', { defaultValue: '🟢 Trend spadkowy przy normie — odliczanie ustawione na 0 min.' })
     };
   }
 
@@ -129,7 +129,7 @@ export function calculatePreBolusWaitTime(
   if (finalWait === 0) {
     return {
       waitMinutes: 0,
-      reason: i18n.t('bolus.timing_immediate', { defaultValue: '🟢 Zjedz od razu bez czekania' })
+      reason: i18n.t('bolus.timing_immediate', { defaultValue: '🟢 Odliczanie ustawione na 0 min' })
     };
   }
 

@@ -269,15 +269,16 @@ export function checkPreBolusHypoShield(
   }
 
   const normTrend = (currentTrend || '').toLowerCase().trim();
+  // Nightscout/CGM delta to różnica mg/dL na odczyt (~5 min), nie mg/dL/min
   const isFallingTrend = normTrend.includes('down') || 
     normTrend === '↓' || normTrend === '↓↓' || normTrend === '⇊' || normTrend === '⇣' ||
     normTrend === '↘' || normTrend === '⬊' || normTrend.includes('fall') ||
     normTrend === '-1' || normTrend === '-2' || normTrend === '-3' || normTrend.startsWith('--') ||
-    (typeof delta === 'number' && delta <= -1.2);
+    (typeof delta === 'number' && delta <= -5);
 
   const isRapidFall = normTrend.includes('doubledown') || normTrend === '↓↓' || normTrend === '⇊' ||
     normTrend === '-2' || normTrend === '-3' || normTrend.startsWith('--') ||
-    (typeof delta === 'number' && delta <= -2.5);
+    (typeof delta === 'number' && delta <= -12);
 
   // Warunki wyzwolenia Hypo Safety Shield:
   // 1. Cukier w dolnej granicy (<= 100 mg/dL) ze spadkiem
@@ -429,11 +430,12 @@ export function trackAdaptivePreBolusTrend(
   }
 
   const normTrend = (currentTrend || '').toLowerCase().trim();
+  // Nightscout/CGM delta to różnica mg/dL na odczyt (~5 min)
   const isFallingTrend = normTrend.includes('down') || 
     normTrend === '↓' || normTrend === '↓↓' || normTrend === '⇊' || normTrend === '⇣' ||
     normTrend === '↘' || normTrend === '⬊' || normTrend.includes('fall') ||
     normTrend === '-1' || normTrend === '-2' || normTrend === '-3' || normTrend.startsWith('--') ||
-    (typeof delta === 'number' && delta <= -1.2);
+    (typeof delta === 'number' && delta <= -5);
 
   const glucoseDropped = currentGlucose <= parsed.startGlucose - 4;
 
@@ -550,9 +552,9 @@ export function checkAndNotifyPumpBolus(
   const now = Date.now();
   const THIRTY_MINUTES = 30 * 60 * 1000;
 
-  // Szukamy najnowszego bolusa z pompy / historii
+  // Szukamy najnowszego bolusa posiłkowego z pompy / historii (bez czystych korekt)
   const latestBolus = logs
-    .filter(l => (l.type === 'bolus' || (l.type as any) === 'correction_bolus') && Number(l.value || (l as any).carbsBolus || 0) > 0)
+    .filter(l => l.type === 'bolus' && Number(l.value || (l as any).carbsBolus || 0) > 0)
     .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))[0];
 
   if (!latestBolus || !latestBolus.timestamp) return;
