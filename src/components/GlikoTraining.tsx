@@ -685,9 +685,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  ) : (
  <>
- <div className="glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
+ <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
+ <div className="lg:col-span-7 min-w-0 glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight">{t('auto.wybierz_dyscyplinę', { defaultValue: i18n.t('auto.wybierz_dyscypline', { defaultValue: "Wybierz dyscyplinę" }) })}</h3>
- <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+ <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
  {SPORTS.map(sport => {
  const Icon = sport.icon;
  const isSelected = selectedSportLog === sport.id;
@@ -713,6 +714,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  </div>
 
+ <div className="lg:col-span-5 min-w-0 space-y-4">
  <div className="glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight flex items-center gap-2">
  <Clock size={16} className="text-slate-400" /> {t('auto.czas_trwania', { defaultValue: 'Czas trwania' })}
@@ -771,10 +773,12 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
 
  <button
  onClick={handleStartTraining}
- className="w-full bg-emerald-500 text-white rounded-2xl py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-emerald-500/20 active:scale-95 transition-transform flex items-center justify-center gap-2"
+ className="w-full bg-emerald-500 text-white rounded-full py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-emerald-500/20 active:scale-95 transition-transform flex items-center justify-center gap-2 cursor-pointer"
  >
  <Play size={18} fill="currentColor" /> {t('auto.rozpocznij_trening', { defaultValue: 'Rozpocznij trening' })}
  </button>
+ </div>
+ </div>
  </>
  )}
 
@@ -790,7 +794,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  className="space-y-4 pb-12 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 md:items-start"
  >
  {trainingHistory.length === 0 ? (
- <div className="text-center py-12 opacity-50 space-y-4">
+ <div className="md:col-span-2 text-center py-12 opacity-50 space-y-4">
  <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto">
  <History size={32} />
  </div>
