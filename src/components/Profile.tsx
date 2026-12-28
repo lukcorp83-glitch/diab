@@ -2173,39 +2173,6 @@ export default function Profile({
      {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz ustawienia' })}
    </button>
  </div>
- {/* Auto GI Toggle — kompaktowa karta pod Zakresami Docelowymi */}
- <div className="bg-white/95 dark:bg-slate-900/85 rounded-[2.5rem] p-5 border border-slate-200/70 dark:border-white/10 shadow-sm">
- <div className="flex items-center justify-between gap-3">
- <div className="flex items-center gap-3 min-w-0">
- <div className="p-2.5 bg-amber-500 text-white rounded-2xl shadow-lg shadow-amber-500/20 shrink-0">
- <Sparkles size={18} />
- </div>
- <div className="text-left min-w-0">
- <h3 className="text-xs font-black dark:text-white uppercase tracking-tight leading-snug">
- {t('auto.auto_magia_ig_łg_makro_duplikaty', { defaultValue: i18n.t('auto.auto_magia_ig_lg_makro_du', { defaultValue: "Auto-Magia: IG, ŁG, Makro & Duplikaty" }) })}
- </h3>
- <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold leading-snug">
- {t('auto.automatycznie_sprawdzaj_poprawiaj_w', { defaultValue: i18n.t('auto.automatycznie_sprawdzaj_p', { defaultValue: "Automatycznie sprawdzaj, poprawiaj wartości oraz usuwaj duplikaty produktów." }) })}
- </p>
- </div>
- </div>
- <button
- onClick={() => {
- const val = !settings.autoGIEnabled;
- setSettings({ ...settings, autoGIEnabled: val });
- Haptics.medium();
- if (val)
- toast.success(i18n.t('auto.automatyczne_pobieranie_ig_lg', { defaultValue: i18n.t('auto.automatyczne_pobieranie_i', { defaultValue: "Automatyczne pobieranie IG/ŁG włączone!" }) }));
- }}
- className={cn(
- "w-10 h-6 pl-1 flex-shrink-0 rounded-full flex items-center transition-all bg-slate-300 dark:bg-slate-700 cursor-pointer",
- settings.autoGIEnabled && "bg-amber-500 pl-5",
- )}
- >
- <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
- </button>
- </div>
- </div>
  </div>
 
  {/* Szybkie Posiłki — kompaktowo obok Zakresów Docelowych na PC (7/12) */}
@@ -2416,8 +2383,39 @@ export default function Profile({
  </div>
  </div>
 
- {/* Strefa Niebezpieczeństwa — kompaktowy pasek na samym dole */}
- <div className="lg:col-span-12 bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2rem] p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+ {/* Auto-Magia + Strefa Niebezpieczeństwa — obok siebie (6/12 + 6/12), bez rozciągania na cały ekran */}
+ <div className="lg:col-span-6 min-w-0 bg-white/95 dark:bg-slate-900/85 rounded-[2rem] p-5 border border-slate-200/70 dark:border-white/10 shadow-sm flex items-center justify-between gap-3">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className="p-2.5 bg-amber-500 text-white rounded-2xl shadow-lg shadow-amber-500/20 shrink-0">
+ <Sparkles size={18} />
+ </div>
+ <div className="text-left min-w-0">
+ <h3 className="text-xs font-black dark:text-white uppercase tracking-tight leading-snug">
+ {t('auto.auto_magia_ig_łg_makro_duplikaty', { defaultValue: i18n.t('auto.auto_magia_ig_lg_makro_du', { defaultValue: "Auto-Magia: IG, ŁG, Makro & Duplikaty" }) })}
+ </h3>
+ <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold leading-snug">
+ {t('auto.automatycznie_sprawdzaj_poprawiaj_w', { defaultValue: i18n.t('auto.automatycznie_sprawdzaj_p', { defaultValue: "Automatycznie sprawdzaj, poprawiaj wartości oraz usuwaj duplikaty produktów." }) })}
+ </p>
+ </div>
+ </div>
+ <button
+ onClick={() => {
+ const val = !settings.autoGIEnabled;
+ setSettings({ ...settings, autoGIEnabled: val });
+ Haptics.medium();
+ if (val)
+ toast.success(i18n.t('auto.automatyczne_pobieranie_ig_lg', { defaultValue: i18n.t('auto.automatyczne_pobieranie_i', { defaultValue: "Automatyczne pobieranie IG/ŁG włączone!" }) }));
+ }}
+ className={cn(
+ "w-10 h-6 pl-1 flex-shrink-0 rounded-full flex items-center transition-all bg-slate-300 dark:bg-slate-700 cursor-pointer",
+ settings.autoGIEnabled && "bg-amber-500 pl-5",
+ )}
+ >
+ <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
+ </button>
+ </div>
+
+ <div className="lg:col-span-6 min-w-0 bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2rem] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
  <div className="flex items-center gap-3 min-w-0">
  <div className="p-2 bg-rose-500 text-white rounded-2xl shadow-lg shrink-0">
  <Trash size={16} />
