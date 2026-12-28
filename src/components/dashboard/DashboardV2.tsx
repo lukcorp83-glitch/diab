@@ -1378,6 +1378,31 @@ export default function DashboardV2({
             </AnimatePresence>
           </div>
         </motion.div>
+
+        {/* Leki i Zwierzak na PC: wewnątrz lewej kolumny, więc rozwijanie Cure nie przesuwa ich w dół */}
+        {isDrawerExpanded && ((!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0) || settings.childMode) && (
+          <div className="hidden lg:grid lg:grid-cols-2 lg:gap-3 lg:items-start pt-1">
+            {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
+              <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer min-w-0">
+                <MedicationsWidget
+                  medications={settings.medications}
+                  size="2x1"
+                  borderless
+                />
+              </div>
+            )}
+            {settings.childMode && (
+              <div className="min-w-0">
+                <VirtualPet
+                  user={user}
+                  glucose={lastG ? Math.round(lastG.value) : null}
+                  setTab={setTab}
+                  embedded={true}
+                />
+              </div>
+            )}
+          </div>
+        )}
         </div>
 
         {/* Prawa kolumna na desktopie (4/12) / dwa kafle obok siebie na tablecie */}
@@ -1494,34 +1519,29 @@ export default function DashboardV2({
           >
             {/* 1. POZIOMA KARUZELA: na telefonie pierwsza, na PC prawa kolumna (4/12) bezpośrednio pod przyciskiem */}
             <div className="space-y-1.5 order-1 lg:order-none lg:col-span-4 lg:col-start-9 min-w-0">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-                  {t('auto.v2_drawer_title', { defaultValue: 'Pompa, Osprzęt i Dzień' })}
-                </span>
-                <div className="hidden sm:flex lg:hidden items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      Haptics.tick();
-                      widgetsCarouselRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
-                    }}
-                    aria-label={t('auto.v2_scroll_left', { defaultValue: 'Przewiń karty w lewo' })}
-                    className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      Haptics.tick();
-                      widgetsCarouselRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
-                    }}
-                    aria-label={t('auto.v2_scroll_right', { defaultValue: 'Przewiń karty w prawo' })}
-                    className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
+              <div className="hidden sm:flex lg:hidden items-center justify-end gap-1 px-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    Haptics.tick();
+                    widgetsCarouselRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
+                  }}
+                  aria-label={t('auto.v2_scroll_left', { defaultValue: 'Przewiń karty w lewo' })}
+                  className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    Haptics.tick();
+                    widgetsCarouselRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
+                  }}
+                  aria-label={t('auto.v2_scroll_right', { defaultValue: 'Przewiń karty w prawo' })}
+                  className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
+                >
+                  <ChevronRight size={14} />
+                </button>
               </div>
 
               <div
@@ -1833,9 +1853,9 @@ export default function DashboardV2({
               </div>
             </div>
 
-            {/* 4. WARUNKOWA KARTA LEKÓW I ZWIERZAK: na telefonie pod karuzelą, na PC pod „Strumieniem dnia” (8/12) */}
+            {/* 4. WARUNKOWA KARTA LEKÓW I ZWIERZAK: na telefonie pod karuzelą, na PC niezależnie pod „Strumieniem dnia” */}
             {((!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0) || settings.childMode) && (
-              <div className="order-2 lg:order-none lg:col-span-8 lg:col-start-1 min-w-0 space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 md:gap-3 md:items-start">
+              <div className="order-2 lg:hidden min-w-0 space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 md:gap-3 md:items-start">
                 {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
                   <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer min-w-0">
                     <MedicationsWidget
