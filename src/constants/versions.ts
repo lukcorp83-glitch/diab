@@ -14,10 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.26';
+export const CURRENT_VERSION = '7.0.27';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7027: VersionEntry = {
+  version: "7.0.27",
+  date: "2026-12-28",
+  title: "Lepszy widok na większych ekranach, pastelowe kolory i stabilniejsza kopia modelu",
+  changes: [
+    "Dostosowaliśmy Pulpit 2.1, Talerz, Statystyki, Dziennik, Bazę Produktów, Raporty oraz ustawienia do wygodniejszego układu na tabletach i komputerach",
+    "Wzorce posiłków w zakładce Odżywianie układają się teraz w zwartej siatce 2×2, a wybór Bazy Wiedzy w menu bocznym otwiera pełną zakładkę",
+    "Wygładziliśmy kolory do spokojniejszej pastelowej palety i spójnie zaokrągliliśmy pozostałe przyciski oraz pola",
+    "Usunęliśmy zdublowany przycisk poprawy zdjęcia w Talerzu, poprawiliśmy mieśczenie się czterech podzakładek na telefonie i wyłączyliśmy zbyt czuły gest cofania w ustawieniach",
+    "Poprawiliśmy zapisywanie i przywracanie kopii modelu GlikoSense w aplikacji na Androida (zmiana będzie aktywna po instalacji nowego pliku APK)"
+  ]
+};
 
 const ENTRY_7026: VersionEntry = {
   version: "7.0.26",
@@ -46,6 +59,7 @@ const ENTRY_7025: VersionEntry = {
 };
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7027,
   ENTRY_7026,
   ENTRY_7025,
   {
@@ -70,23 +84,12 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu",
       "Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem",
       "Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu"
-    ]
-  },
-  {
-    version: "7.0.21",
-    date: "2026-12-23",
-    title: "Ciemny start, chmurka wykresu, ikony i alerty mrozu",
-    changes: [
-      "Ograniczyliśmy biały błysk przy zimnym starcie aplikacji w trybie ciemnym na Androidzie",
-      "Poprawiliśmy działanie chmurki na wykresie przy szybkim stuknięciu na telefonie",
-      "Ujednoliciliśmy okno wpisywania dań z podpowiedziami ostatnich produktów",
-      "Poprawiliśmy powiadomienia o mrozie przypominające o ochronie insuliny przed zamarznięciem",
-      "Dodaliśmy potwierdzenie wymiany sensora, nowe ikony dla modeli GlikoSense oraz lepsze przekierowanie do raportu AGP"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7027,
   ENTRY_7026,
   ENTRY_7025,
   {
@@ -111,18 +114,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu",
       "Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem",
       "Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu"
-    ]
-  },
-  {
-    version: "7.0.21",
-    date: "2026-12-23",
-    title: "Ciemny start, chmurka wykresu, ikony i alerty mrozu",
-    changes: [
-      "Ograniczyliśmy biały błysk przy zimnym starcie aplikacji w trybie ciemnym na Androidzie",
-      "Poprawiliśmy działanie chmurki na wykresie przy szybkim stuknięciu na telefonie",
-      "Ujednoliciliśmy okno wpisywania dań z podpowiedziami ostatnich produktów",
-      "Poprawiliśmy powiadomienia o mrozie przypominające o ochronie insuliny przed zamarznięciem",
-      "Dodaliśmy potwierdzenie wymiany sensora, nowe ikony dla modeli GlikoSense oraz lepsze przekierowanie do raportu AGP"
     ]
   }
 ];

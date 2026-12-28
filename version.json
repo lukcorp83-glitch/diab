@@ -1,10 +1,10 @@
 {
-    "version": "7.0.26",
+    "version": "7.0.27",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.26-beta_OTA.apk",
-    "buildNumber": 211,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.0.27-beta_OTA.apk",
+    "buildNumber": 212,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.0.26 (Beta): Uprościliśmy menu boczne, łącząc powiązane sekcje w Profil i Zakresy, Bazę Wiedzy (razem z Symulatorem), Statystyki i Dziennik oraz Połączenia i Parowanie. Odświeżyliśmy układ kart w Talerzu (nowe podsumowanie składników, kompaktowy pusty talerz z rozwijaną historią zdjęć z aparatu i widżet wchłaniania) oraz w podsumowaniu miesiąca w Statystykach. W Statystykach dodaliśmy szybki dostęp do raportu AGP, oznaczenie dzisiejszego dnia i przejście jednym kliknięciem do wpisów z wybranego dnia. Sekcja refundacji w Apteczce trafiła na dół listy, poprawiliśmy ochronę wyuczonego modelu GlikoSense Ultra oraz dodaliśmy niedzielne i poniedziałkowe podsumowanie tygodnia.",
-    "whatsNewEn": "Release 7.0.26 (Beta): Simplified the side menu by merging related sections into Profile & Ranges, Knowledge Base (including Simulator), Stats & Log, and Connections & Pairing. Refreshed the Plate layout with a cleaner nutrition summary, a compact empty plate with expandable recent camera scans, and an updated absorption card, plus a new monthly summary layout in Statistics. Added a quick AGP Report button, highlighted today in the calendar, and added one-tap jump from any day summary to its log entries. Moved the reimbursement panel to the bottom of the Supply Cabinet, improved protection of the learned GlikoSense Ultra model, and added a Sunday evening / Monday morning weekly recap.",
-    "otaRevision": 371
+    "whatsNew": "Wydanie 7.0.27 (Beta): Dostosowaliśmy Pulpit 2.1, Talerz, Statystyki, Dziennik, Bazę Produktów, Raporty oraz ekrany ustawień do wygodniejszego widoku na tabletach i większych ekranach. W zakładce Odżywianie wzorce posiłków układają się teraz w przejrzystej siatce 2×2, a wybranie Bazy Wiedzy z menu bocznego otwiera od razu pełną sekcję. Wygładziliśmy kolory na bardziej pastelowe, zaokrągliliśmy pozostałe przyciski i pola, usunęliśmy zdublowany przycisk poprawy ze zdjęcia oraz zbyt czuły gest cofania na ekranach ustawień. Poprawiliśmy też zapisywanie i przywracanie kopii modelu GlikoSense w aplikacji na Androida (ta zmiana zacznie działać po instalacji nowej wersji APK).",
+    "whatsNewEn": "Release 7.0.27 (Beta): Adapted Dashboard 2.1, Plate, Statistics, Log, Food Database, Reports, and settings screens for cleaner layouts on tablets and larger displays. In Nutrition, meal patterns now display in a compact 2×2 grid, and opening Knowledge Base from the side menu goes straight to the full section. Softened accent colors to a calmer pastel palette, rounded the remaining controls, removed the duplicate photo correction button, and turned off the overly sensitive horizontal back gesture inside settings. Also fixed saving and restoring the GlikoSense model backup on Android (requires installing the new APK to take effect).",
+    "otaRevision": 372
 }
