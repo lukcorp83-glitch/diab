@@ -2565,6 +2565,7 @@ export default function Profile({
  {activeCategory === "notifications" && <ProfileNotifications user={user} settings={settings} setSettings={setSettings} />}
  {activeCategory === "devices" && (
          <div className="space-y-6">
+         <div className="lg:hidden">
          <SegmentedButton
            value={devicesSubTab}
            onChange={(val) => setDevicesSubTab(val as "changes" | "inventory")}
@@ -2581,30 +2582,19 @@ export default function Profile({
              },
            ]}
          />
+         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-        {/* Sekcja 1: Apteczka i Magazyn Zapasów */}
-        {devicesSubTab === "inventory" && (
-          <motion.div
-            key="devices-inventory"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <ProfileInventory user={user} settings={settings} setSettings={setSettings} />
-          </motion.div>
-        )}
-
-        {/* Sekcja 2: Wymiana Osprzętu */}
-        {devicesSubTab === "changes" && (
+        <div className="space-y-6 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start">
+        {/* Sekcja 1: Wymiana Osprzętu */}
         <motion.div
           key="devices-changes"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="space-y-6"
+          className={cn(
+            "space-y-6 lg:col-span-5 min-w-0",
+            devicesSubTab !== "changes" && "hidden lg:block"
+          )}
         >
          <div>
            <div className="flex items-center justify-between mb-4">
@@ -2626,7 +2616,7 @@ export default function Profile({
              </div>
            </div>
 
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-20">
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 pb-4 lg:pb-0">
   {(() => {
     const nowTs = Date.now();
     const sensorTotalMs = Math.max(1, settings.sensorDurationDays || 10) * 24 * 60 * 60 * 1000;
@@ -3382,8 +3372,21 @@ export default function Profile({
  {t('auto.zapisz_wszystkie_ustawienia_osprzęt', { defaultValue: i18n.t('auto.zapisz_wszystkie_ustawien', { defaultValue: "Zapisz Wszystkie Ustawienia Osprzętu" }) })}
  </button>
          </motion.div>
-         )}
-         </AnimatePresence>
+
+        {/* Sekcja 2: Apteczka i Magazyn Zapasów */}
+        <motion.div
+          key="devices-inventory"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className={cn(
+            "lg:col-span-7 min-w-0",
+            devicesSubTab !== "inventory" && "hidden lg:block"
+          )}
+        >
+          <ProfileInventory user={user} settings={settings} setSettings={setSettings} />
+        </motion.div>
+        </div>
  </div>
  )}
  {activeCategory === "food" && (
