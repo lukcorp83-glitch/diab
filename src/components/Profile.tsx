@@ -2054,9 +2054,10 @@ export default function Profile({
  </div>
 
  {/* Zakresy Docelowe & Czas Insuliny (DIA) — zintegrowane z Profilem */}
+ <div className="space-y-4 lg:col-span-5 min-w-0">
  <div
    className={cn(
-     "rounded-[2.25rem] p-5 sm:p-6 border shadow-xl space-y-5 lg:col-span-7 min-w-0",
+     "rounded-[2.25rem] p-5 border shadow-xl space-y-4",
      settings.glassmorphismEnabled
        ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
        : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
@@ -2172,8 +2173,7 @@ export default function Profile({
      {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz ustawienia' })}
    </button>
  </div>
- <div className="space-y-4 lg:col-span-5 min-w-0">
- {/* Auto GI Toggle — kompaktowa karta obok Zakresów Docelowych */}
+ {/* Auto GI Toggle — kompaktowa karta pod Zakresami Docelowymi */}
  <div className="bg-white/95 dark:bg-slate-900/85 rounded-[2.5rem] p-5 border border-slate-200/70 dark:border-white/10 shadow-sm">
  <div className="flex items-center justify-between gap-3">
  <div className="flex items-center gap-3 min-w-0">
@@ -2206,19 +2206,227 @@ export default function Profile({
  </button>
  </div>
  </div>
-
- <div className="bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2.5rem] p-6 space-y-4">
- <div className="flex items-center gap-3">
- <div className="p-2 bg-rose-500 text-white rounded-2xl shadow-lg">
- <Trash size={18} />
  </div>
- <div>
+
+ {/* Szybkie Posiłki — kompaktowo obok Zakresów Docelowych na PC (7/12) */}
+ <div className="lg:col-span-7 min-w-0">
+ <div
+ className={cn(
+ "rounded-[2.25rem] p-5 border shadow-xl",
+ settings.glassmorphismEnabled
+ ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
+ : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ )}
+ >
+ <div className="flex items-center gap-3 mb-4">
+ <div className="p-2.5 bg-amber-500/10 text-amber-500 rounded-2xl">
+ <Utensils size={18} />
+ </div>
+ <div className="text-left">
+ <h3 className="text-base font-black dark:text-white leading-tight">
+ {t('auto.szybkie_posiłki', { defaultValue: i18n.t('auto.szybkie_posilki', { defaultValue: "Szybkie Posiłki" }) })}
+ </h3>
+ <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+ {t('auto.twoje_ulubione_skróty', { defaultValue: i18n.t('auto.twoje_ulubione_skroty', { defaultValue: "Twoje ulubione skróty" }) })}
+ </p>
+ </div>
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+ {shortcuts.map((s) => (
+ <motion.div
+ layout
+ key={s.id}
+ className={cn(
+ "group flex items-center justify-between p-3 rounded-[1.5rem] border hover:shadow-md transition-all min-w-0",
+ settings.glassmorphismEnabled
+ ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset hover:bg-white/10 dark:hover:bg-white/10"
+ : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50 hover:bg-white dark:hover:bg-slate-800",
+ )}
+ >
+ <div className="flex items-center gap-2.5 min-w-0">
+ <div className="w-10 h-10 shrink-0 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-xl shadow-sm transition-transform group-hover:scale-110 glass-target">
+ {s.icon}
+ </div>
+ <div className="text-left min-w-0">
+ <p className="text-xs font-black dark:text-white truncate">
+ {s.name}
+ </p>
+ <p className="text-[9px] font-bold text-amber-500 uppercase tracking-wider truncate">
+ {s.carbs || 0}{t('auto.g_węgli', { defaultValue: i18n.t('auto.g_wegli', { defaultValue: "g węgli •" }) })} {(s.carbs / 10).toFixed(1)} {t('auto.ww', { defaultValue: 'WW' })}
+ </p>
+ </div>
+ </div>
+ <div className="flex items-center gap-0.5 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+ <button
+ type="button"
+ onClick={() =>
+ setNewShortcut({
+ id: s.id,
+ name: s.name,
+ icon: s.icon,
+ type: s.type || "meal",
+ carbs: s.carbs || 0,
+ })
+ }
+ className="p-2 rounded-xl text-slate-400 hover:text-accent-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 active:scale-90 transition-all cursor-pointer"
+ title={t('auto.prof_sc_edit', { defaultValue: "Edytuj skrót" })}
+ >
+ <Settings size={14} />
+ </button>
+ <button
+ type="button"
+ onClick={() => {
+ Haptics.warning();
+ setShortcutToDelete(s);
+ }}
+ className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-90 transition-all cursor-pointer"
+ title={t('auto.prof_sc_delete', { defaultValue: "Usuń skrót" })}
+ >
+ <Trash2 size={14} />
+ </button>
+ </div>
+ </motion.div>
+ ))}
+ <button
+ onClick={() =>
+ setNewShortcut({
+ id: "",
+ name: "",
+ icon: "🥗",
+ type: "meal",
+ carbs: 0,
+ })
+ }
+ className="flex items-center justify-center gap-2 p-3 rounded-[1.5rem] hover:border-accent-500 hover:bg-accent-500/5 text-slate-400 hover:text-accent-500 transition-all font-black text-[10px] uppercase tracking-widest cursor-pointer"
+ >
+ <Plus size={16} /> {t('auto.dodaj_nowy_skrót', { defaultValue: i18n.t('auto.dodaj_nowy_skrot', { defaultValue: "Dodaj nowy skrót" }) })}
+ </button>
+ </div>
+ {newShortcut && (
+ <motion.div
+ initial={{ opacity: 0, height: 0 }}
+ animate={{ opacity: 1, height: "auto" }}
+ className={cn(
+ "p-5 rounded-[2rem] border space-y-4 shadow-inner mt-3",
+ settings.glassmorphismEnabled
+ ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
+ : "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700",
+ )}
+ >
+ <div className="flex items-center justify-between mb-2">
+ <h4 className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest px-2">
+ {newShortcut.id ? i18n.t('auto.edycja_skrotu', { defaultValue: i18n.t('auto.edycja_skrotu', { defaultValue: "Edycja skrótu" }) }) : i18n.t('auto.nowy_skrot', { defaultValue: i18n.t('auto.nowy_skrot', { defaultValue: "Nowy skrót" }) })}
+ </h4>
+ {newShortcut.id && (
+ <button
+ onClick={() =>
+ setNewShortcut({
+ id: "",
+ name: "",
+ icon: "🥗",
+ type: "meal",
+ carbs: 0,
+ })
+ }
+ className="text-rose-500"
+ >
+ <X size={16} />
+ </button>
+ )}
+ </div>
+ <div className="flex flex-wrap gap-2 p-2 bg-white dark:bg-slate-900 rounded-2xl">
+ {icons.map((icon) => (
+ <button
+ key={icon}
+ onClick={() => setNewShortcut({ ...newShortcut, icon })}
+ className={cn(
+ "w-10 h-10 flex items-center justify-center rounded-2xl text-xl transition-all",
+ newShortcut.icon === icon
+ ? "bg-accent-500 shadow-lg scale-110"
+ : "hover:bg-slate-100 dark:hover:bg-slate-800",
+ )}
+ >
+ {icon}
+ </button>
+ ))}
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <div className="space-y-1.5">
+ <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ {t('auto.nazwa_posiłku', { defaultValue: i18n.t('auto.nazwa_posilku', { defaultValue: "Nazwa posiłku" }) })}
+ </label>
+ <input
+ type="text"
+ placeholder={t('auto.np_szybkie_śniadanie', { defaultValue: i18n.t('auto.np_szybkie_sniadanie', { defaultValue: "np. Szybkie Śniadanie" }) })}
+ value={newShortcut.name}
+ onChange={(e) =>
+ setNewShortcut({ ...newShortcut, name: e.target.value })
+ }
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
+ />
+ </div>
+ <div className="space-y-1.5">
+ <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ {t('auto.węglowodany_g', { defaultValue: i18n.t('auto.weglowodany_g', { defaultValue: "Węglowodany (g)" }) })}
+ </label>
+ <div className="relative">
+ <input
+ type="number"
+ placeholder="0"
+ value={newShortcut.carbs || ""}
+ onChange={(e) =>
+ setNewShortcut({
+ ...newShortcut,
+ carbs: Number(e.target.value),
+ })
+ }
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-3.5 pr-12 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
+ />
+ <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-400 uppercase">
+ G
+ </span>
+ </div>
+ </div>
+ </div>
+ <div className="flex gap-2 pt-2">
+ {newShortcut.id && (
+ <button
+ type="button"
+ onClick={() => {
+ Haptics.warning();
+ setShortcutToDelete(newShortcut);
+ }}
+ className="px-4 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 py-3.5 rounded-full font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+ title={t('auto.prof_sc_delete_this', { defaultValue: "Usuń ten skrót" })}
+ >
+ <Trash2 size={16} />
+ <span>{t('auto.prof_delete', { defaultValue: "Usuń" })}</span>
+ </button>
+ )}
+ <button
+ type="button"
+ onClick={saveShortcut}
+ className="flex-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-3.5 rounded-full font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-xl cursor-pointer"
+ >
+ {newShortcut.id ? t('auto.prof_save_changes', { defaultValue: "Zapisz zmiany" }) : i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: "Zatwierdź i dodaj" }) })}
+ </button>
+ </div>
+ </motion.div>
+ )}
+ </div>
+ </div>
+
+ {/* Strefa Niebezpieczeństwa — kompaktowy pasek na samym dole */}
+ <div className="lg:col-span-12 bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2rem] p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className="p-2 bg-rose-500 text-white rounded-2xl shadow-lg shrink-0">
+ <Trash size={16} />
+ </div>
+ <div className="min-w-0">
  <h4 className="text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-[0.1em]">
- 
  {t('auto.strefa_niebezpieczeństwa', { defaultValue: i18n.t('auto.strefa_niebezpieczenstwa', { defaultValue: "Strefa Niebezpieczeństwa" }) })}
  </h4>
- <p className="text-[9px] text-slate-500 dark:text-slate-400 font-medium">
- 
+ <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
  {t('auto.nieodwracalne_usunięcie_konta_i_wsz', { defaultValue: i18n.t('auto.nieodwracalne_usuniecie_k', { defaultValue: "Nieodwracalne usunięcie konta i wszystkich pomiarów" }) })}
  </p>
  </div>
@@ -2226,17 +2434,15 @@ export default function Profile({
  <button
  onClick={() => setNukeConfirmStep(1)}
  disabled={nukeLoading}
- className="w-full bg-rose-600 text-white py-4 rounded-full font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2 cursor-pointer"
+ className="sm:w-auto w-full shrink-0 bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-full font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2 cursor-pointer"
  >
  {nukeLoading ? (
  <Loader2 className="animate-spin" size={14} />
  ) : (
- <LogOut size={16} />
+ <LogOut size={15} />
  )}
- 
  {t('auto.usuń_konto_i_dane', { defaultValue: i18n.t('auto.usun_konto_i_dane', { defaultValue: "Usuń Konto i Dane" }) })}
  </button>
- </div>
  </div>
  </motion.div>
  )}
@@ -3419,222 +3625,6 @@ export default function Profile({
         </div>
  </div>
  )}
- {activeCategory === "account" && (
- <motion.div
- initial={{ opacity: 0, y: 20 }}
- animate={{ opacity: 1, y: 0 }}
- className="space-y-4 pb-20"
- >
- <div
- className={cn(
- "rounded-[2.5rem] p-6 border shadow-xl",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
- )}
- >
- <div className="flex items-center gap-3 mb-4">
- <div className="p-2.5 bg-amber-500/10 text-amber-500 rounded-2xl">
- <Utensils size={20} />
- </div>
- <div className="text-left">
- <h3 className="text-base font-black dark:text-white leading-tight">
- 
- {t('auto.szybkie_posiłki', { defaultValue: i18n.t('auto.szybkie_posilki', { defaultValue: "Szybkie Posiłki" }) })}
- </h3>
- <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
- 
- {t('auto.twoje_ulubione_skróty', { defaultValue: i18n.t('auto.twoje_ulubione_skroty', { defaultValue: "Twoje ulubione skróty" }) })}
- </p>
- </div>
- </div>
- <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6">
- {shortcuts.map((s) => (
- <motion.div
- layout
- key={s.id}
- className={cn(
- "group flex items-center justify-between p-4 rounded-[1.8rem] border hover:shadow-lg transition-all",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset hover:bg-white/10 dark:hover:bg-white/10"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50 hover:bg-white dark:hover:bg-slate-800",
- )}
- >
- <div className="flex items-center gap-3">
- <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-2xl shadow-sm transition-transform group-hover:scale-110 glass-target">
- {s.icon}
- </div>
- <div className="text-left">
- <p className="text-xs font-black dark:text-white">
- {s.name}
- </p>
- <p className="text-[9px] font-bold text-amber-500 uppercase tracking-wider">
- {s.carbs || 0}{t('auto.g_węgli', { defaultValue: i18n.t('auto.g_wegli', { defaultValue: "g węgli •" }) })} {(s.carbs / 10).toFixed(1)} {t('auto.ww', { defaultValue: 'WW' })}
- </p>
- </div>
- </div>
- <div className="flex items-center gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
- <button
- type="button"
- onClick={() =>
- setNewShortcut({
- id: s.id,
- name: s.name,
- icon: s.icon,
- type: s.type || "meal",
- carbs: s.carbs || 0,
- })
- }
- className="p-2.5 rounded-xl text-slate-400 hover:text-accent-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 active:scale-90 transition-all cursor-pointer"
- title={t('auto.prof_sc_edit', { defaultValue: "Edytuj skrót" })}
- >
- <Settings size={16} />
- </button>
- <button
- type="button"
- onClick={() => {
-   Haptics.warning();
-   setShortcutToDelete(s);
- }}
- className="p-2.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-90 transition-all cursor-pointer"
- title={t('auto.prof_sc_delete', { defaultValue: "Usuń skrót" })}
- >
- <Trash2 size={16} />
- </button>
- </div>
- </motion.div>
- ))}
- <button
- onClick={() =>
- setNewShortcut({
- id: "",
- name: "",
- icon: "🥗",
- type: "meal",
- carbs: 0,
- })
- }
- className="flex items-center justify-center gap-3 p-4 rounded-[1.8rem] hover:border-accent-500 hover:bg-accent-500/5 text-slate-400 hover:text-accent-500 transition-all font-black text-[10px] uppercase tracking-widest"
- >
- <Plus size={18} /> {t('auto.dodaj_nowy_skrót', { defaultValue: i18n.t('auto.dodaj_nowy_skrot', { defaultValue: "Dodaj nowy skrót" }) })}
- </button>
- </div>
- {newShortcut && (
- <motion.div
- initial={{ opacity: 0, height: 0 }}
- animate={{ opacity: 1, height: "auto" }}
- className={cn(
- "p-6 rounded-[2rem] border space-y-4 shadow-inner",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700",
- )}
- >
- <div className="flex items-center justify-between mb-2">
- <h4 className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest px-2">
- {newShortcut.id ? i18n.t('auto.edycja_skrotu', { defaultValue: i18n.t('auto.edycja_skrotu', { defaultValue: "Edycja skrótu" }) }) : i18n.t('auto.nowy_skrot', { defaultValue: i18n.t('auto.nowy_skrot', { defaultValue: "Nowy skrót" }) })}
- </h4>
- {newShortcut.id && (
- <button
- onClick={() =>
- setNewShortcut({
- id: "",
- name: "",
- icon: "📌",
- type: "meal",
- carbs: 0,
- })
- }
- className="text-rose-500"
- >
- <X size={16} />
- </button>
- )}
- </div>
- <div className="flex flex-wrap gap-2 p-2 bg-white dark:bg-slate-900 rounded-2xl">
- {icons.map((icon) => (
- <button
- key={icon}
- onClick={() => setNewShortcut({ ...newShortcut, icon })}
- className={cn(
- "w-10 h-10 flex items-center justify-center rounded-2xl text-xl transition-all",
- newShortcut.icon === icon
- ? "bg-accent-500 shadow-lg scale-110"
- : "hover:bg-slate-100 dark:hover:bg-slate-800",
- )}
- >
- {icon}
- </button>
- ))}
- </div>
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
- <div className="space-y-1.5">
- <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-2">
- 
- {t('auto.nazwa_posiłku', { defaultValue: i18n.t('auto.nazwa_posilku', { defaultValue: "Nazwa posiłku" }) })}
- </label>
- <input
- type="text"
- placeholder={t('auto.np_szybkie_śniadanie', { defaultValue: i18n.t('auto.np_szybkie_sniadanie', { defaultValue: "np. Szybkie Śniadanie" }) })}
- value={newShortcut.name}
- onChange={(e) =>
- setNewShortcut({ ...newShortcut, name: e.target.value })
- }
- className="w-full bg-slate-50 dark:bg-slate-800/80 p-4 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
- />
- </div>
- <div className="space-y-1.5">
- <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-2">
- 
- {t('auto.węglowodany_g', { defaultValue: i18n.t('auto.weglowodany_g', { defaultValue: "Węglowodany (g)" }) })}
- </label>
- <div className="relative">
- <input
- type="number"
- placeholder="0"
- value={newShortcut.carbs || ""}
- onChange={(e) =>
- setNewShortcut({
- ...newShortcut,
- carbs: Number(e.target.value),
- })
- }
- className="w-full bg-slate-50 dark:bg-slate-800/80 p-4 pr-12 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
- />
- <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-400 uppercase">
- G
- </span>
- </div>
- </div>
- </div>
-  <div className="flex gap-2 pt-2">
-    {newShortcut.id && (
-      <button
-        type="button"
-        onClick={() => {
-          Haptics.warning();
-          setShortcutToDelete(newShortcut);
-        }}
-        className="px-5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-        title={t('auto.prof_sc_delete_this', { defaultValue: "Usuń ten skrót" })}
-      >
-        <Trash2 size={16} />
-        <span>{t('auto.prof_delete', { defaultValue: "Usuń" })}</span>
-      </button>
-    )}
-    <button
-      type="button"
-      onClick={saveShortcut}
-      className="flex-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-xl cursor-pointer"
-    >
-      {newShortcut.id ? t('auto.prof_save_changes', { defaultValue: "Zapisz zmiany" }) : i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: "Zatwierdź i dodaj" }) })}
-    </button>
-  </div>
-  </motion.div>
-  )}
-  </div>
-
-  {/* Okno dialogowe aplikacji potwierdzające usunięcie skrótu */}
   {shortcutToDelete && (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <motion.div
@@ -3689,8 +3679,6 @@ export default function Profile({
       </motion.div>
     </div>
   )}
-  </motion.div>
- )}
   {/* Okno dialogowe aplikacji potwierdzające wymianę sensora (Styl 2.1) */}
   {showSensorReplaceConfirm && (() => {
     const sensorStock = (settings.inventory || [])
