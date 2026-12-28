@@ -1148,7 +1148,7 @@ export default function DashboardV2({
                   transition={settings.ecoMode ? { duration: 0.12 } : { type: 'spring', stiffness: 420, damping: 32, mass: 0.85 }}
                   className="overflow-hidden"
                 >
-                  <div className="relative pl-7 space-y-2.5 py-1.5 max-h-[380px] overflow-y-auto pr-1">
+                  <div className="relative pl-7 space-y-2.5 py-1.5 max-h-[380px] overflow-y-auto custom-scrollbar pr-1.5">
                     {/* Przerywana linia strefy przyszłości (Za chwilę) */}
                     <div className="pointer-events-none absolute left-[11px] top-3 h-14 w-[2px] border-l-2 border-dashed border-sky-400/60" />
                     {/* Świecąca oś pionowa od TERAZ w dół */}
