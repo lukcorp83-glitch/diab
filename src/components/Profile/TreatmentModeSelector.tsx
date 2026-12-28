@@ -186,10 +186,10 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
               </button>
             </div>
 
-            <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:items-start">
-            <div className="space-y-4">
+            <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
+            <div className="contents lg:block lg:space-y-4">
             {/* Krok 1: Dawka Bazy i Wyjaśnienie skąd się bierze */}
-            <div className="p-4 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border-0 shadow-[0_6px_16px_-6px_rgba(245,158,11,0.15)] space-y-3 text-left">
+            <div className="order-1 p-4 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border-0 shadow-[0_6px_16px_-6px_rgba(245,158,11,0.15)] space-y-3 text-left">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-black text-amber-800 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                   <CheckCircle2 size={15} />
@@ -233,11 +233,62 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             </div>
 
             {/* Krok 3: Złote Zasady Podawania Penem (pod Krokiem 1, bez luki) */}
+            <div className="order-3 p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-2 text-left">
+              <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                <BookOpen size={14} className="text-teal-500" />
+                {t('auto.emergency_step_3_title', { defaultValue: '3. Złote Zasady Podawania Penem' })}
+              </h4>
+              <ul className="space-y-1.5 text-[10px] text-slate-600 dark:text-slate-300 font-medium">
+                <li className="flex items-start gap-2">
+                  <span className="text-teal-500 font-bold">•</span>
+                  <span>{t('auto.tms_pen_rule_1', { defaultValue: 'Strzał kontrolny (odpowietrzenie): Sprawdź drożność igły zgodnie z instrukcją producenta pena przed użyciem.' })}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-teal-500 font-bold">•</span>
+                  <span>{t('auto.tms_pen_rule_2', { defaultValue: 'Reguła 10 sekund: Po podaniu odczekaj zgodnie z instrukcją producenta pena przed wyjęciem igły.' })}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-teal-500 font-bold">•</span>
+                  <span>{t('auto.tms_pen_rule_3', { defaultValue: 'Miejsca podania: Rotuj miejsca podania zgodnie z zaleceniami producenta i lekarza.' })}</span>
+                </li>
+              </ul>
             </div>
 
-            <div className="space-y-4">
+            {/* Sekcja: Telefony Infolinii Serwisowych 24/7 (Polska PL) */}
+            <div className="order-5 p-3.5 bg-indigo-50/90 dark:bg-indigo-950/35 rounded-2xl border-0 shadow-xs text-left space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-black text-xs">
+                  <PhoneCall size={14} />
+                  {t('auto.emergency_helplines_title', { defaultValue: 'Infolinie techniczne producentów pomp (24/7)' })}
+                </div>
+                <span className="text-[8.5px] bg-indigo-200/50 dark:bg-indigo-800/40 text-indigo-800 dark:text-indigo-300 font-black px-1.5 py-0.5 rounded">
+                  Polska (PL)
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-[9.5px]">
+                <a href="tel:800080044" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
+                  <span className="font-bold">Medtronic:</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-black">800 080 044</span>
+                </a>
+                <a href="tel:800131010" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
+                  <span className="font-bold">Ypsomed:</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-black">800 131 010</span>
+                </a>
+                <a href="tel:801080104" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
+                  <span className="font-bold">Accu-Chek:</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-black">801 080 104</span>
+                </a>
+                <a href="tel:+48221043888" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
+                  <span className="font-bold">Tandem:</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-black">22 104 38 88</span>
+                </a>
+              </div>
+            </div>
+            </div>
+
+            <div className="contents lg:block lg:space-y-4">
             {/* Krok 2: Bolusy Posiłkowe, WBT i Wzory Diabetologiczne */}
-            <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-3 text-left">
+            <div className="order-2 p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-3 text-left">
               <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
                 <Zap size={14} className="text-indigo-500" />
                 {t('auto.emergency_step_2_title', { defaultValue: '2. Bolusy Posiłkowe i Korekty w Penie' })}
@@ -299,32 +350,9 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
                 {t('auto.tms_disclaimer', { defaultValue: 'ℹ️ Ważne: GlikoControl nie wylicza ani nie ustala dawek leków. Wszelkie wpisy i plan postępowania prowadź zgodnie z ustaleniami z lekarzem.' })}
               </div>
             </div>
-            </div>
-
-            {/* Krok 3: Złote Zasady Podawania Penem */}
-            <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-2 text-left">
-              <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                <BookOpen size={14} className="text-teal-500" />
-                {t('auto.emergency_step_3_title', { defaultValue: '3. Złote Zasady Podawania Penem' })}
-              </h4>
-              <ul className="space-y-1.5 text-[10px] text-slate-600 dark:text-slate-300 font-medium">
-                <li className="flex items-start gap-2">
-                  <span className="text-teal-500 font-bold">•</span>
-                  <span>{t('auto.tms_pen_rule_1', { defaultValue: 'Strzał kontrolny (odpowietrzenie): Sprawdź drożność igły zgodnie z instrukcją producenta pena przed użyciem.' })}</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-teal-500 font-bold">•</span>
-                  <span>{t('auto.tms_pen_rule_2', { defaultValue: 'Reguła 10 sekund: Po podaniu odczekaj zgodnie z instrukcją producenta pena przed wyjęciem igły.' })}</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-teal-500 font-bold">•</span>
-                  <span>{t('auto.tms_pen_rule_3', { defaultValue: 'Miejsca podania: Rotuj miejsca podania zgodnie z zaleceniami producenta i lekarza.' })}</span>
-                </li>
-              </ul>
-            </div>
 
             {/* Krok 4: Ostrzeżenie DKA & Ketony */}
-            <div className="p-3.5 bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-2xl border-0 text-left flex items-start gap-2.5">
+            <div className="order-4 p-3.5 bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-2xl border-0 text-left flex items-start gap-2.5">
               <AlertTriangle size={18} className="shrink-0 mt-0.5 text-rose-500" />
               <div className="text-[10px] font-medium leading-relaxed">
                 <strong className="block font-black uppercase text-[10px] mb-0.5">
@@ -333,36 +361,6 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
                 {t('auto.emergency_step_4_desc', { defaultValue: 'Brak insuliny bazowej grozi kwasicą ketonową (DKA) już po 2–4h od odpięcia pompy. Sprawdzaj cukier co 1–2 godziny i zmierz ketony we krwi lub moczu.' })}
               </div>
             </div>
-
-            {/* Sekcja: Telefony Infolinii Serwisowych 24/7 (Polska PL) */}
-            <div className="lg:col-span-2 p-3.5 bg-indigo-50/90 dark:bg-indigo-950/35 rounded-2xl border-0 shadow-xs text-left space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-black text-xs">
-                  <PhoneCall size={14} />
-                  {t('auto.emergency_helplines_title', { defaultValue: 'Infolinie techniczne producentów pomp (24/7)' })}
-                </div>
-                <span className="text-[8.5px] bg-indigo-200/50 dark:bg-indigo-800/40 text-indigo-800 dark:text-indigo-300 font-black px-1.5 py-0.5 rounded">
-                  Polska (PL)
-                </span>
-              </div>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[9.5px]">
-                <a href="tel:800080044" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
-                  <span className="font-bold">Medtronic:</span>
-                  <span className="text-indigo-600 dark:text-indigo-400 font-black">800 080 044</span>
-                </a>
-                <a href="tel:800131010" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
-                  <span className="font-bold">Ypsomed:</span>
-                  <span className="text-indigo-600 dark:text-indigo-400 font-black">800 131 010</span>
-                </a>
-                <a href="tel:801080104" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
-                  <span className="font-bold">Accu-Chek:</span>
-                  <span className="text-indigo-600 dark:text-indigo-400 font-black">801 080 104</span>
-                </a>
-                <a href="tel:+48221043888" className="p-2 bg-white/95 dark:bg-slate-900/85 rounded-xl border-0 shadow-xs flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-slate-800 transition-colors">
-                  <span className="font-bold">Tandem:</span>
-                  <span className="text-indigo-600 dark:text-indigo-400 font-black">22 104 38 88</span>
-                </a>
-              </div>
             </div>
             </div>
 
