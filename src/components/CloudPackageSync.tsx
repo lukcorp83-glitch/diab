@@ -322,10 +322,6 @@ export default function CloudPackageSync({
 
  return (
  <div className="flex flex-col gap-2 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 glass-target relative overflow-hidden">
- <div className="absolute top-0 right-0 p-2 bg-sky-500 text-white font-black text-[8px] uppercase tracking-widest rounded-bl-xl shadow-lg z-10">
- 
- {t('auto.eksperymentalne', { defaultValue: 'Eksperymentalne' })}
- </div>
  <div className="flex items-center justify-between mb-2">
  <div className="flex items-center gap-3">
  <Cloud className="text-sky-500" size={20} />

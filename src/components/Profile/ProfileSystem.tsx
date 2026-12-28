@@ -184,7 +184,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  <div className="text-left">
  <h3 className="text-base font-black dark:text-white leading-tight">
  
- {t('auto.system_i_wygląd', { defaultValue: i18n.t('auto.system_i_wyglad', { defaultValue: "System i Wygląd" }) })}
+ {t('auto.system_i_wygląd', { defaultValue: i18n.t('auto.system_i_wyglad', { defaultValue: "System" }) })}
  </h3>
  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
  
