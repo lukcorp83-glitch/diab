@@ -60,8 +60,8 @@ Te reguły definiują specyficzne procedury i standardy pracy w tym projekcie. Z
   - Przy dodawaniu, aktualizacji lub usuwaniu paczki npm w `package.json` ZAWSZE od razu zaktualizuj jej wpis (wersję i licencję) w `public/THIRD_PARTY_LICENSES.txt` (oraz sprawdź, czy nie wprowadza licencji typu GPL/AGPL).
   - W głównym `.gitignore` obowiązuje reguła `*.txt` — tworząc nowy plik `.txt`, który ma trafić do repozytorium (np. do `public/`), ZAWSZE od razu dopisuj wyjątek `!<ścieżka>` w `.gitignore`, aby był widoczny w GitHub Desktop i git.
 
-- **Standard Projektowy `cureOS` (UI/UX, styl 2.1 & Bento)**:
-  - Cały interfejs aplikacji rozwijamy w spójnym systemie **`cureOS`**:
+- **Standard Projektowy `Gliko UI` (UI/UX, styl 2.1 & Bento)**:
+  - Cały interfejs aplikacji rozwijamy w spójnym systemie **`Gliko UI`**:
     - **Bez twardych ramek, ale wyraźnie podzielony**: unikamy ostrych `border` oraz linii podziału (`border-t`/`border-l`) — sekcje oddzielamy przestrzenią (`gap`), miękkimi powierzchniami tła (`bg-slate-100/85`, `dark:bg-slate-900/75`), delikatnymi cieniami i zaokrągleniami (`rounded-[1.5rem]`, `rounded-[1.75rem]`, `rounded-[2rem]`).
     - **Pastelowa paleta kolorów**: używamy delikatnych, półprzezroczystych akcentów w tle (`bg-emerald-500/10`, `bg-teal-500/10`, `bg-amber-500/10`, `bg-indigo-500/10`, `bg-sky-500/10`, `bg-rose-500/10`) z wyraźnym kontrastem tekstu i liczb (`tabular-nums`).
     - **Kafelki typu Bento (gdzie ma to sens)**: kluczowe metryki i podsumowania układamy asymetrycznie (np. większa karta główna + mniejsze kafelki obok lub pod spodem, siatka `4/8`, `5/7`, `7/5`, `1/2 + 1/2` w Statystykach, `2×2` we wzorcach posiłków na telefonie).
@@ -72,7 +72,7 @@ Te reguły definiują specyficzne procedury i standardy pracy w tym projekcie. Z
     - **Brak rozciągniętych kart i przycisków na dużych ekranach**: na PC/tabletach nie rozciągamy pojedynczych kart, przełączników ani przycisków akcji przez całą szerokość (`12/12`), jeśli mają mało treści — układamy je parami obok siebie (np. `lg:col-span-6` + `lg:col-span-6` lub `5/7`) albo ograniczamy szerokość samego przycisku (`sm:w-auto`).
     - **Brak agresywnego `drag="x"` na całych widokach**: nie owijamy całych ekranów ustawień w poziome gesty cofania (konfliktują ze scrollowaniem, suwakami i `SwipeableItem`).
     - **Lokalizacja i płynność**: daty i godziny zawsze formatujemy według aktywnego języka (`en-US` / `pl-PL`), a nie na sztywno `'pl-PL'`; klucze dzienne `YYYY-MM-DD` zawsze budujemy lokalnie przez `getLocalDateKey()` z `src/lib/utils.ts` (nigdy `toISOString().split('T')[0]`); utrzymujemy lekkie, sprężyste animacje (`motion/react`) i haptykę (`Haptics.light()` / `Haptics.medium()`).
-    - **Sygnatura ruchu i animacje `cureOS`**:
+    - **Sygnatura ruchu i animacje `Gliko UI`**:
       - Wszystkie nowe animacje opieramy na wspólnych tokenach z `src/lib/cureMotion.ts` (`CURE_SPRING`, `CURE_SPRING_SOFT`, `CURE_EASE`, `CURE_DURATION`, `CURE_TAP`) — globalny `MotionConfig` w `AppLayout.tsx` dziedziczy `CURE_SPRING_SOFT`.
       - Zamiast kręcących się spinnerów sekcyjnych używamy gotowych komponentów z `src/components/common/CureSkeleton.tsx` (`CureWaveLoader`, `CureSkeleton`, `CureCardSkeleton`, `CureListSkeleton`, `CureViewFallback`) oraz lekkiej klasy `.cure-shimmer` z `src/index.css`.
       - Subtelne tło/poświata ambientowa używa czystego CSS `.cure-halo-drift` (wyłączana automatycznie w trybie `true-black` OLED oraz przy `prefers-reduced-motion`).
