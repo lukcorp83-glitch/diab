@@ -5,6 +5,8 @@ import { UserSettings } from '../types';
 import { cn } from '../lib/utils';
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, LabelList, Area } from 'recharts';
 import { useTranslation } from "react-i18next";
+import SegmentedButton from './common/SegmentedButton';
+import PixelSwitch from './common/PixelSwitch';
 
 interface PumpSimulatorProps {
  settings: UserSettings;
@@ -20,8 +22,8 @@ function SettingInput({ label, value, onChange, step = "0.01" }: { label: string
  }, [value]);
 
  return (
- <div className="flex flex-col gap-1 p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 relative shadow-sm glass-target">
- <label className="text-[8px] font-black uppercase tracking-widest text-slate-400">{label}</label>
+ <div className="flex flex-col gap-1.5 p-3 bg-slate-100/70 dark:bg-slate-900/65 rounded-[1.5rem] border-0 min-w-0">
+ <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 px-1 truncate">{label}</label>
  <input 
  type="number"
  step={step}
@@ -41,7 +43,7 @@ function SettingInput({ label, value, onChange, step = "0.01" }: { label: string
  setLocalValue(Number.isInteger(parsed) ? parsed.toString() : Number(parsed).toFixed(2).replace(/\.00$/, ''));
  }
  }}
- className="w-full bg-transparent outline-none font-black text-slate-800 dark:text-slate-100 text-lg translate-y-1"
+ className="w-full h-10 px-4 bg-white dark:bg-slate-800/90 border-0 rounded-full outline-none font-black text-slate-800 dark:text-slate-100 text-base tabular-nums focus:ring-2 focus:ring-accent-500/30"
  />
  </div>
  );
@@ -92,90 +94,73 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </div>
 
  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
- <div className="space-y-2">
- <label className="text-[8px] font-black uppercase text-slate-400 tracking-widest ml-2">{t('auto.indeks_glikemiczny_szybkość_wchłani', { defaultValue: i18n.t('auto.indeks_glikemiczny_szybko', { defaultValue: "Indeks Glikemiczny (Szybkość wchłaniania)" }) })}</label>
- <select 
- className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
- value={simGi}
- onChange={(e) => {
- setSimGi(e.target.value);
- setSimResult(false);
- }}
- >
- <option value="high">{t('auto.wysoki_szybkie_np_soki_słodycze', { defaultValue: i18n.t('auto.wysoki_szybkie_np_soki_sl', { defaultValue: "Wysoki (Szybkie np. soki, słodycze)" }) })}</option>
- <option value="medium">{t('auto.średni_umiarkowane_np_chleb_makaron', { defaultValue: i18n.t('auto.sredni_umiarkowane_np_chl', { defaultValue: "Średni (Umiarkowane np. chleb, makaron)" }) })}</option>
- <option value="low">{t('auto.niski_wolne_np_warzywa_strączkowe', { defaultValue: i18n.t('auto.niski_wolne_np_warzywa_st', { defaultValue: "Niski (Wolne np. warzywa, strączkowe)" }) })}</option>
- </select>
- </div>
-
- <div className="space-y-2">
- <label className="text-[8px] font-black uppercase text-slate-400 tracking-widest ml-2">{t('auto.aktywność_fizyczna_wpływ_treningu', { defaultValue: i18n.t('auto.aktywnosc_fizyczna_wplyw', { defaultValue: "Aktywność Fizyczna (Wpływ Treningu)" }) })}</label>
- <select 
- className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
- value={simWorkout}
- onChange={(e) => {
- setSimWorkout(e.target.value);
- setSimResult(false);
- }}
- >
- <option value="none">{t('auto.brak_standardowa_wrażliwość', { defaultValue: i18n.t('auto.brak_standardowa_wrazliwo', { defaultValue: "Brak (Standardowa wrażliwość)" }) })}</option>
- <option value="light">{t('auto.lekki_wysiłek_spacer_15_bg_wzrost_i', { defaultValue: i18n.t('auto.lekki_wysilek_spacer_15_b', { defaultValue: "Lekki wysiłek (Spacer, -15 BG / wzrost ISF)" }) })}</option>
- <option value="intense">{t('auto.mocny_trening_bieganie_30_bg_max_is', { defaultValue: 'Mocny trening (Bieganie, -30 BG / max ISF)' })}</option>
- </select>
- </div>
-
- <div className="md:col-span-2 flex items-center gap-2 p-4 border-0 shadow-xs rounded-2xl bg-teal-50/90 dark:bg-teal-900/20">
- <input 
- type="checkbox" 
- id="autoBasalCheck"
- checked={simAutoBasal} 
- onChange={e => {
- setSimAutoBasal(e.target.checked);
- setSimResult(false);
- }} 
- className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" 
+ <div className="space-y-2 p-3 rounded-[1.5rem] bg-slate-100/70 dark:bg-slate-900/65 min-w-0">
+ <label className="text-[9px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest px-1 block truncate">{t('auto.indeks_glikemiczny_szybkość_wchłani', { defaultValue: i18n.t('auto.indeks_glikemiczny_szybko', { defaultValue: "Indeks Glikemiczny (Szybkość wchłaniania)" }) })}</label>
+ <SegmentedButton
+   size="sm"
+   value={simGi}
+   onChange={(val) => {
+     setSimGi(String(val));
+     setSimResult(false);
+   }}
+   options={[
+     { value: 'low', label: t('auto.gi_low_short', { defaultValue: 'Niski' }) },
+     { value: 'medium', label: t('auto.gi_med_short', { defaultValue: 'Średni' }) },
+     { value: 'high', label: t('auto.gi_high_short', { defaultValue: 'Wysoki' }) },
+   ]}
  />
- <div>
- <label htmlFor="autoBasalCheck" className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('auto.włącz_algorytm_hybrydowy_auto_baza', { defaultValue: i18n.t('auto.wlacz_algorytm_hybrydowy', { defaultValue: "Włącz Algorytm Hybrydowy (Auto Baza)" }) })}</label>
- <p className="text-[9px] text-slate-400 leading-tight">{t('auto.symuluje_pompę_np_780g_control_iq_k', { defaultValue: i18n.t('auto.symuluje_pompe_np_780g_co', { defaultValue: "Symuluje pompę (np. 780G, Control-IQ), która reaguje na spadki i wzrosty automatycznymi korektami (mikrobolusy i zawieszenia)." }) })}</p>
  </div>
+
+ <div className="space-y-2 p-3 rounded-[1.5rem] bg-slate-100/70 dark:bg-slate-900/65 min-w-0">
+ <label className="text-[9px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest px-1 block truncate">{t('auto.aktywność_fizyczna_wpływ_treningu', { defaultValue: i18n.t('auto.aktywnosc_fizyczna_wplyw', { defaultValue: "Aktywność Fizyczna (Wpływ Treningu)" }) })}</label>
+ <SegmentedButton
+   size="sm"
+   value={simWorkout}
+   onChange={(val) => {
+     setSimWorkout(String(val));
+     setSimResult(false);
+   }}
+   options={[
+     { value: 'none', label: t('auto.workout_none_short', { defaultValue: 'Brak' }) },
+     { value: 'light', label: t('auto.workout_light_short', { defaultValue: 'Spacer' }) },
+     { value: 'intense', label: t('auto.workout_intense_short', { defaultValue: 'Trening' }) },
+   ]}
+ />
  </div>
  </div>
 
  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
- <div className="space-y-2">
- <label className="text-[8px] font-black uppercase text-slate-400 tracking-widest ml-2">{t('auto.typ_bolusa', { defaultValue: 'Typ Bolusa' })}</label>
- <select 
- className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl font-bold text-sm outline-none dark:text-white"
- value={simType}
- onChange={(e) => {
- setSimType(e.target.value);
- setSimResult(false);
- }}
- >
- <option value="standard">{t('auto.standardowy_całość_od_razu', { defaultValue: i18n.t('auto.standardowy_calosc_od_raz', { defaultValue: "Standardowy (Całość od razu)" }) })}</option>
- <option value="extended">{t('auto.przedłużony_całość_rozłożona_w_czas', { defaultValue: i18n.t('auto.przedluzony_calosc_rozloz', { defaultValue: "Przedłużony (Całość rozłożona w czasie)" }) })}</option>
- <option value="dual">{t('auto.złożony_pizza_część_teraz_część_w_c', { defaultValue: i18n.t('auto.zlozony_pizza_czesc_teraz', { defaultValue: "Złożony / Pizza (Część teraz, Część w czasie)" }) })}</option>
- </select>
+ <div className="space-y-2 p-3 rounded-[1.5rem] bg-slate-100/70 dark:bg-slate-900/65 min-w-0">
+ <label className="text-[9px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest px-1 block truncate">{t('auto.typ_bolusa', { defaultValue: 'Typ Bolusa' })}</label>
+ <SegmentedButton
+   size="sm"
+   value={simType}
+   onChange={(val) => {
+     setSimType(String(val));
+     setSimResult(false);
+   }}
+   options={[
+     { value: 'standard', label: t('auto.bolus_std_short', { defaultValue: 'Standard' }) },
+     { value: 'extended', label: t('auto.bolus_ext_short', { defaultValue: 'Przedłużony' }) },
+     { value: 'dual', label: t('auto.bolus_dual_short', { defaultValue: 'Złożony' }) },
+   ]}
+ />
  </div>
 
- <div className="p-4 bg-accent-50 dark:bg-accent-900/10 rounded-2xl space-y-2">
- <div className="flex justify-between items-center text-xs font-bold text-accent-500">
- <span>{t('sim_demo.demo_value', { defaultValue: "Przykładowa wartość demonstracyjna:" })} {((simCarbs / 10) + (simFat / 10)).toFixed(2)} J</span>
+ <div className="p-3.5 bg-accent-500/10 rounded-[1.5rem] space-y-2 min-w-0 flex flex-col justify-between">
+ <div className="flex justify-between items-center text-[10px] font-black text-accent-600 dark:text-accent-400 px-1">
+ <span>{t('sim_demo.demo_value', { defaultValue: "Wartość demonstracyjna:" })} {((simCarbs / 10) + (simFat / 10)).toFixed(2)} J</span>
  </div>
- <div className="space-y-1.5">
- <label className="text-[8px] font-black uppercase text-accent-400 tracking-widest ml-2">{t('sim_demo.custom_label', { defaultValue: "Wpisz dowolną wartość demonstracyjną (J) — zostaw puste, aby użyć wartości przykładowej" })}</label>
  <input 
  type="number"
- placeholder={t('auto.wpisz_np_1_0_aby_zobaczyć_skutek_ni', { defaultValue: i18n.t('auto.wpisz_np_1_0_aby_zobaczyc', { defaultValue: "Wpisz np. 1.0 aby zobaczyć skutek niedoboru" }) })}
- className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 rounded-xl font-bold text-sm outline-none dark:text-white"
+ placeholder={t('auto.wpisz_np_1_0_aby_zobaczyć_skutek_ni', { defaultValue: i18n.t('auto.wpisz_np_1_0_aby_zobaczyc', { defaultValue: "Wpisz np. 1.0 aby porównać" }) })}
+ className="w-full h-10 px-4 bg-white dark:bg-slate-800/90 border-0 rounded-full font-bold text-sm outline-none dark:text-white tabular-nums focus:ring-2 focus:ring-accent-500/30"
  value={simManualDose}
  onChange={e => {
  setSimManualDose(e.target.value);
  setSimResult(false);
  }}
  />
- </div>
  </div>
  </div>
 
@@ -188,26 +173,41 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </div>
  )}
 
- <div className="p-4 border-0 bg-slate-100/85 dark:bg-slate-800/55 shadow-xs rounded-2xl space-y-3">
- <div className="flex items-center gap-2">
- <input 
- type="checkbox" 
- id="stackingCheck"
- checked={simStackingEnabled} 
- onChange={e => {
- setSimStackingEnabled(e.target.checked);
- setSimResult(false);
- }} 
- className="w-4 h-4 rounded text-accent-600 focus:ring-accent-500" 
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+ <div className="flex items-center justify-between gap-3 p-3.5 border-0 shadow-xs rounded-[1.5rem] bg-teal-500/10 min-w-0">
+ <div className="min-w-0">
+ <p className="text-xs font-black text-slate-800 dark:text-slate-100 leading-tight">{t('auto.włącz_algorytm_hybrydowy_auto_baza', { defaultValue: i18n.t('auto.wlacz_algorytm_hybrydowy', { defaultValue: "Algorytm Hybrydowy (Auto Baza)" }) })}</p>
+ <p className="text-[9px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">{t('auto.symuluje_pompę_np_780g_control_iq_k', { defaultValue: i18n.t('auto.symuluje_pompe_np_780g_co', { defaultValue: "Symuluje pompę (np. 780G, Control-IQ) z automatycznymi korektami." }) })}</p>
+ </div>
+ <PixelSwitch
+   checked={simAutoBasal}
+   activeColor="bg-teal-500"
+   onChange={(checked) => {
+     setSimAutoBasal(checked);
+     setSimResult(false);
+   }}
  />
- <label htmlFor="stackingCheck" className="text-xs font-bold text-slate-600 dark:text-slate-300">{t('auto.dodaj_nakładającą_się_dawkę_korekta', { defaultValue: i18n.t('auto.dodaj_nakladajaca_sie_daw', { defaultValue: "Dodaj nakładającą się dawkę (korekta IOB)" }) })}</label>
+ </div>
+
+ <div className="p-3.5 border-0 bg-slate-100/85 dark:bg-slate-800/55 shadow-xs rounded-[1.5rem] space-y-3 min-w-0">
+ <div className="flex items-center justify-between gap-3">
+ <p className="text-xs font-black text-slate-800 dark:text-slate-100 leading-tight">{t('auto.dodaj_nakładającą_się_dawkę_korekta', { defaultValue: i18n.t('auto.dodaj_nakladajaca_sie_daw', { defaultValue: "Nakładająca się dawka (korekta IOB)" }) })}</p>
+ <PixelSwitch
+   checked={simStackingEnabled}
+   activeColor="bg-accent-500"
+   onChange={(checked) => {
+     setSimStackingEnabled(checked);
+     setSimResult(false);
+   }}
+ />
  </div>
  {simStackingEnabled && (
- <div className="grid grid-cols-2 gap-3 mt-2">
+ <div className="grid grid-cols-2 gap-3">
  <SettingInput label={t('auto.wielkość_korekty_j', { defaultValue: i18n.t('auto.wielkosc_korekty_j', { defaultValue: "Wielkość Korekty (J)" }) })} value={simStackDose} onChange={(v) => setSimStackDose(Number(v))} />
  <SettingInput label={t('auto.podana_za_godzin', { defaultValue: 'Podana za (Godzin)' })} value={simStackTime} onChange={(v) => setSimStackTime(Number(v))} />
  </div>
  )}
+ </div>
  </div>
 
  <button 
