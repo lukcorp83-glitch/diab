@@ -5,7 +5,7 @@ import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 import { Haptics } from "../../lib/haptics";
 import { healthService } from "../../services/healthService";
 import { toast } from "react-hot-toast";
-import { getEffectiveUid, cn, isNativeApp } from "../../lib/utils";
+import { getEffectiveUid, cn, isNativeApp, getLocalDateKey } from "../../lib/utils";
 import { recordMedicationTaken } from "../../lib/medicationManager";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, Reorder } from "motion/react";
@@ -651,7 +651,7 @@ const saveInventoryItem = async () => {
 
             {/* Szybki przycisk Zażyj 1 dawkę / Stan zażycia z synchronizacją chmury */}
             {(() => {
-              const todayStr = new Date().toISOString().split('T')[0];
+              const todayStr = getLocalDateKey();
               const isTakenToday = med.lastTakenDate === todayStr;
 
               if (isTakenToday) {

@@ -1,5 +1,5 @@
 import { Cylinder, FlaskConical, Layers } from 'lucide-react';
-import { getEffectiveUid, scrollMainToTop } from '../lib/utils';
+import { getEffectiveUid, scrollMainToTop, getLocalDateKey } from '../lib/utils';
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAppStore } from '../stores/useAppStore';
 import { motion, AnimatePresence } from "motion/react";
@@ -190,7 +190,7 @@ interface DashboardProps {
 
 function TopPillHydration() {
   const [glasses, setGlasses] = useState(0);
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateKey();
 
   useEffect(() => {
     const syncHydration = () => {

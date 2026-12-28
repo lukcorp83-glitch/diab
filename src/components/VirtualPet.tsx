@@ -26,7 +26,7 @@ import { db } from '../lib/firebase';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useLogsStore } from '../stores/useLogsStore';
 import { usePetStatus } from '../hooks/queries/useProfileData';
-import { getEffectiveUid, cn } from '../lib/utils';
+import { getEffectiveUid, cn, getLocalDateKey } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import {
   playPetSound,
@@ -335,7 +335,7 @@ export default function VirtualPet({
 
   // Wspólny rytuał picia wody z pulpitu
   useEffect(() => {
-    const todayKey = new Date().toISOString().split('T')[0];
+    const todayKey = getLocalDateKey();
     let lastWater = Number(localStorage.getItem(`glikosense_hydration_${todayKey}`) || 0);
     const onHydration = () => {
       const currentWater = Number(localStorage.getItem(`glikosense_hydration_${todayKey}`) || 0);
@@ -528,7 +528,7 @@ export default function VirtualPet({
   // Głaskanie po kliknięciu w Gliko na scenie
   const handlePet = async () => {
     if (!petData) return;
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getLocalDateKey();
     const petCount = petData.lastPettedDate === todayStr ? petData.petCountToday || 0 : 0;
 
     Haptics.light();

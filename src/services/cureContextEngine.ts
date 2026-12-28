@@ -1,5 +1,5 @@
 import { LogEntry, UserSettings } from '../types';
-import { getTs } from '../lib/utils';
+import { getTs, getLocalDateKey } from '../lib/utils';
 import { getDietName, hasLikelyGluten } from '../lib/dietHelper';
 
 export type CureFocusMode =
@@ -467,7 +467,7 @@ export function detectLearnedMealHabit(
     const diff = Math.abs(mins - nowMinutesOfDay);
     const wrappedDiff = Math.min(diff, 1440 - diff);
     if (wrappedDiff <= 45) {
-      const dayKey = d.toISOString().slice(0, 10);
+      const dayKey = getLocalDateKey(d);
       if (!matchingDays.has(dayKey)) {
         matchingDays.add(dayKey);
         minutesSum += mins;

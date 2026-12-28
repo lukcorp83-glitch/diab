@@ -8,6 +8,7 @@ import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import i18n from "../i18n";
 import { stopAllAudio } from '../lib/audioUtils';
 import { NotificationBridge } from '../lib/notificationBridge';
+import { getLocalDateKey } from '../lib/utils';
 import { useLogsStore } from '../stores/useLogsStore';
 
 const VAPID_KEY = 'BDpTWMeEWqqbg9i1S4P33GC51S2TgPs_cozqFLQrYJl0y6RXMXUym50gG-1d3xvGsSH7EjVGRyERPQ1i-K2h3D4';
@@ -599,7 +600,7 @@ export const notificationService = {
 
   isMedicationAlreadyTaken(medId: string, reminderTimeStr?: string): boolean {
     try {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getLocalDateKey();
 
       // 1. Sprawdź najpierw pamięć lokalną
       const saved = localStorage.getItem('glikosense_taken_meds');
@@ -656,7 +657,7 @@ export const notificationService = {
   async onMedicationTaken(medicationId: string, currentMeds?: any[]) {
     try {
       const now = new Date();
-      const todayDateStr = now.toISOString().split('T')[0];
+      const todayDateStr = getLocalDateKey(now);
       this._lastTriggeredReminders[`${medicationId}_${todayDateStr}`] = Date.now();
 
       if (Capacitor.isNativePlatform()) {
@@ -774,7 +775,7 @@ export const notificationService = {
   _checkWebReminders(activeMeds: any[]) {
     const now = new Date();
     const currentHHMM = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
-    const todayDateStr = now.toISOString().split('T')[0];
+    const todayDateStr = getLocalDateKey(now);
 
     for (const med of activeMeds) {
       for (const rem of med.reminders) {

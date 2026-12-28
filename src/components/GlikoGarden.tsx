@@ -2,7 +2,7 @@
 import { motion } from 'motion/react';
 import { Flower2, Sun, Check, Sprout } from 'lucide-react';
 import { useLogsStore } from '../stores/useLogsStore';
-import { cn, getTimestampMs } from '../lib/utils';
+import { cn, getTimestampMs, getLocalDateKey } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
@@ -15,7 +15,7 @@ export default function GlikoGarden({ onHarvest }: GlikoGardenProps) {
   const logs = useLogsStore((state) => state.logs);
   const { t } = useTranslation();
 
-  const todayKey = new Date().toISOString().split('T')[0];
+  const todayKey = getLocalDateKey();
   const [harvestedIds, setHarvestedIds] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem(`gliko_garden_harvest_${todayKey}`);

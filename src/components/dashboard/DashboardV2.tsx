@@ -30,7 +30,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { LogEntry, UserSettings } from '../../types';
-import { cn, getTs, extractInfusionSite, safeJsonParse, getCumulativeAbsorption } from '../../lib/utils';
+import { cn, getTs, extractInfusionSite, safeJsonParse, getCumulativeAbsorption, getLocalDateKey } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
 import { healthService } from '../../services/healthService';
 import AnimatedNumber from '../common/AnimatedNumber';
@@ -220,7 +220,7 @@ export default function DashboardV2({
     setTab('profile');
   };
 
-  const todayKey = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayKey = useMemo(() => getLocalDateKey(), []);
   const parseHydrationGlasses = (raw: string | null): number => {
     if (!raw) return 0;
     const parsed = parseInt(raw, 10);
@@ -230,7 +230,7 @@ export default function DashboardV2({
   const [waterGlasses, setWaterGlasses] = useState<number>(() => {
     try {
       return parseHydrationGlasses(
-        localStorage.getItem(`glikosense_hydration_${new Date().toISOString().split('T')[0]}`)
+        localStorage.getItem(`glikosense_hydration_${getLocalDateKey()}`)
       );
     } catch {
       return 0;
@@ -239,7 +239,7 @@ export default function DashboardV2({
   const waterMl = waterGlasses * 250;
   const [stepsCount, setStepsCount] = useState<number | null>(() => {
     try {
-      const saved = localStorage.getItem(`glikocontrol_steps_${new Date().toISOString().split('T')[0]}`);
+      const saved = localStorage.getItem(`glikocontrol_steps_${getLocalDateKey()}`);
       return saved !== null ? parseInt(saved, 10) : null;
     } catch {
       return null;

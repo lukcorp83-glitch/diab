@@ -26,7 +26,7 @@ import { getPreBolusTimerState, PreBolusTimerState, normalizeTrendToArrow } from
 import { voiceReadoutService } from '../../services/voiceReadoutService';
 import { recordMedicationTaken } from '../../lib/medicationManager';
 import { LogEntry, UserSettings } from '../../types';
-import { cn } from '../../lib/utils';
+import { cn, getLocalDateKey } from '../../lib/utils';
 import { useAppStore } from '../../stores/useAppStore';
 
 interface AtAGlanceProps {
@@ -56,7 +56,7 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
   const [medTakenTick, setMedTakenTick] = useState(0);
   const [dismissedReimbursementBanner, setDismissedReimbursementBanner] = useState<boolean>(() => {
     try {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getLocalDateKey();
       return localStorage.getItem(`reimbursement_pill_dismissed_${todayStr}`) === 'true';
     } catch {
       return false;
@@ -248,7 +248,7 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
 
     // 3b. Przypomnienia o lekach (jeśli zbliża się lub minęła zaplanowana pora i lek nie był jeszcze odznaczony dzisiaj)
     if (Array.isArray(userSettings?.medications) && userSettings.medications.length > 0 && !userSettings?.followerMode) {
-      const todayStr = currentDate.toISOString().split('T')[0];
+      const todayStr = getLocalDateKey(currentDate);
       const nowMins = currentDate.getHours() * 60 + currentDate.getMinutes();
       let takenMap: Record<string, string> = {};
       try {
@@ -675,7 +675,7 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
                 Haptics.light();
                 setDismissedReimbursementBanner(true);
                 try {
-                  const todayStr = new Date().toISOString().split('T')[0];
+                  const todayStr = getLocalDateKey();
                   localStorage.setItem(`reimbursement_pill_dismissed_${todayStr}`, 'true');
                   if (urgentDate) {
                     localStorage.setItem(`reimbursement_pill_dismissed_date_${urgentDate}`, 'true');

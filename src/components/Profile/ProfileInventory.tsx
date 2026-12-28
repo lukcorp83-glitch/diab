@@ -6,7 +6,7 @@ import { Haptics } from "../../lib/haptics";
 import { healthService } from "../../services/healthService";
 import { toast } from "react-hot-toast";
 import { PixelAlertDialog } from "../common/PixelAlertDialog";
-import { getEffectiveUid, cn, isNativeApp } from "../../lib/utils";
+import { getEffectiveUid, cn, isNativeApp, getLocalDateKey } from "../../lib/utils";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, Reorder, AnimatePresence } from "motion/react";
 import {
@@ -767,7 +767,7 @@ const saveInventoryItem = async () => {
                        Haptics.light();
                        const targetDate = new Date();
                        targetDate.setMonth(targetDate.getMonth() + months);
-                       const dateStr = targetDate.toISOString().split('T')[0];
+                       const dateStr = getLocalDateKey(targetDate);
                        setNewInventoryItem({
                          ...newInventoryItem,
                          reimbursementEndDate: dateStr,
@@ -1487,7 +1487,7 @@ const saveInventoryItem = async () => {
                    queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
                  }
                  try {
-                   const todayStr = new Date().toISOString().split('T')[0];
+                   const todayStr = getLocalDateKey();
                    localStorage.removeItem(`reimbursement_pill_dismissed_${todayStr}`);
                  } catch (e) {}
                  toast.success(t('inventory.reimbursement_cleared', { defaultValue: 'Usunięto zlecenie refundacji' }));
@@ -1574,7 +1574,7 @@ const saveInventoryItem = async () => {
              Haptics.light();
              const targetDate = new Date();
              targetDate.setMonth(targetDate.getMonth() + months);
-             const dateStr = targetDate.toISOString().split('T')[0];
+             const dateStr = getLocalDateKey(targetDate);
              const newSettings = { 
                ...settings, 
                reimbursementEndDate: dateStr,

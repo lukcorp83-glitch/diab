@@ -88,7 +88,18 @@ class DailyStatsService {
     summaries.forEach(s => {
       if (!s || !s.dateStr) return;
       const prev = this.memoryCache.get(s.dateStr);
-      if (!prev || prev.carbs !== s.carbs || prev.insulin !== s.insulin || prev.avgGlucose !== s.avgGlucose || prev.tir !== s.tir || prev.glucoseCount !== s.glucoseCount) {
+      if (
+        !prev ||
+        prev.carbs !== s.carbs ||
+        prev.insulin !== s.insulin ||
+        prev.hypos !== s.hypos ||
+        prev.hypers !== s.hypers ||
+        prev.siteChange !== s.siteChange ||
+        prev.sensorChange !== s.sensorChange ||
+        prev.avgGlucose !== s.avgGlucose ||
+        prev.tir !== s.tir ||
+        prev.glucoseCount !== s.glucoseCount
+      ) {
         this.memoryCache.set(s.dateStr, s);
         hasChange = true;
       }

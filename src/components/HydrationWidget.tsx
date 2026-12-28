@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Droplet, Plus, Minus } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn, getLocalDateKey } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { useTranslation } from "react-i18next";
 
@@ -18,7 +18,7 @@ export default function HydrationWidget({ size }: HydrationWidgetProps) {
  // Store today's glasses count in localStorage
  const [glasses, setGlasses] = useState(0);
  const dailyGoal = 8; // 8 glasses ~ 2L
- const todayStr = new Date().toISOString().split('T')[0];
+ const todayStr = getLocalDateKey();
 
  useEffect(() => {
  const syncHydration = () => {

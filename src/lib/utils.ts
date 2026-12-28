@@ -343,6 +343,14 @@ export function calculateCOB(logs: LogEntry[], absorptionMinutes: number = 180) 
     }, 0);
 }
 
+/**
+ * Zwraca lokalny klucz daty w formacie YYYY-MM-DD (bez przesunięcia strefy UTC).
+ */
+export function getLocalDateKey(input: Date | number = new Date()): string {
+  const d = input instanceof Date ? input : new Date(input);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function getEffectiveUid(user: any): string {
   if (!user || !user.uid) return '';
   return localStorage.getItem('diacontrol_linked_uid') || user.uid;

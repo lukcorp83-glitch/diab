@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import { db } from '../lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
-import { getEffectiveUid, getTimestampMs, cn } from '../lib/utils';
+import { getEffectiveUid, getTimestampMs, cn, getLocalDateKey } from '../lib/utils';
 import { SKINS } from '../data/petDatabase';
 import { Haptics } from '../lib/haptics';
 import toast from 'react-hot-toast';
@@ -118,7 +118,7 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
       Number(petData?.gardenFood ?? (localStorage.getItem('gliko_garden_food') || 0))
     );
     const quizCompletedCount = Number(localStorage.getItem('gliko_quiz_completed_count') || 0);
-    const todayKey = new Date().toISOString().split('T')[0];
+    const todayKey = getLocalDateKey();
     const todayWaterGlasses = Number(localStorage.getItem(`glikosense_hydration_${todayKey}`) || 0);
 
     return {

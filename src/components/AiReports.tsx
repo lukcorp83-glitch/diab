@@ -1,5 +1,5 @@
 import { useAuthStore } from '../stores/useAuthStore';
-import { getEffectiveUid, cn, sanitizeHtml } from '../lib/utils';
+import { getEffectiveUid, cn, sanitizeHtml, getLocalDateKey } from '../lib/utils';
 import { useLogsStore } from "../stores/useLogsStore";
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -130,7 +130,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  const ts = getTs(log);
  const dateObj = new Date(ts);
  if (isNaN(dateObj.getTime())) return acc;
- const date = dateObj.toISOString().split('T')[0];
+ const date = getLocalDateKey(dateObj);
  if (!acc[date]) acc[date] = [];
  const val = typeof log.value === 'number' ? log.value : Number(log.bg || 0);
  if (val) acc[date].push(val);

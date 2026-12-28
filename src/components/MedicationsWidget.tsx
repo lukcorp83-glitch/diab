@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Pill, CheckCircle2, Check, Clock, Package, Syringe, Droplets, Wind, X, ChevronDown, ChevronUp } from 'lucide-react';
 import BottomSheet from './common/BottomSheet';
 import { Medication } from '../types';
-import { cn, getEffectiveUid } from '../lib/utils';
+import { cn, getEffectiveUid, getLocalDateKey } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from '../stores/useAuthStore';
@@ -110,7 +110,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
       if (detail?.medicationId) {
         setTakenMeds(prev => ({
           ...prev,
-          [detail.medicationId]: detail.date || new Date().toISOString().split('T')[0]
+          [detail.medicationId]: detail.date || getLocalDateKey()
         }));
         queryClient.invalidateQueries({ queryKey: ['userSettings'] });
       }
@@ -134,7 +134,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
 
   const activeMeds = useMemo(() => medications.filter(m => m.active), [medications]);
   const isCompact = size === '1x1';
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateKey();
 
   const { pendingEntries, takenEntries, hourCounts } = useMemo(() => {
     const nowMins = currentTime.getHours() * 60 + currentTime.getMinutes();

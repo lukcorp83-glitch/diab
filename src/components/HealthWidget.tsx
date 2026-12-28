@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/useAuthStore';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { toast } from 'react-hot-toast';
+import { getLocalDateKey } from '../lib/utils';
 
 export default function HealthWidget() {
   const { t } = useTranslation();
@@ -14,7 +15,7 @@ export default function HealthWidget() {
   const [isEditing, setIsEditing] = useState(false);
   const [manualInput, setManualInput] = useState("");
 
-  const todayKey = new Date().toISOString().split('T')[0];
+  const todayKey = getLocalDateKey();
 
   useEffect(() => {
     let mounted = true;
