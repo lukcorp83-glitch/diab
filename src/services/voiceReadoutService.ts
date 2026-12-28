@@ -1,14 +1,5 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
-
-interface NotificationBridgePluginType {
-  speakGlucose: (options?: { force?: boolean; glucose?: string; trend?: string; delta?: string; lang?: string }) => Promise<void>;
-  isHeadphonesConnected: () => Promise<{ connected: boolean }>;
-  setVoiceReadoutEnabled: (options: { enabled: boolean }) => Promise<void>;
-  setVoiceReadoutTriggers: (options: { powerBtn?: boolean; earphoneBtn?: boolean }) => Promise<void>;
-  getVoiceReadoutTriggers: () => Promise<{ powerBtn: boolean; earphoneBtn: boolean }>;
-}
-
-const NotificationBridge = registerPlugin<NotificationBridgePluginType>('NotificationBridge');
+import { Capacitor } from '@capacitor/core';
+import { NotificationBridge } from '../lib/notificationBridge';
 
 const getArrowSpeech = (arrow?: string, isEn = false): string => {
   if (!arrow) return isEn ? 'steady' : 'stabilnie';
