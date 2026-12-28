@@ -172,14 +172,14 @@ body {
 
 .glass {
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
 }
 
 .dark .glass {
   background: rgba(15, 23, 42, 0.3);
-  backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
@@ -187,7 +187,7 @@ body {
 .glass-card {
   @apply rounded-3xl transition-all duration-300;
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
 }
@@ -471,8 +471,8 @@ body {
 :root[data-glassmorphism="true"] .glass-card,
 :root[data-glassmorphism="true"] div.glass-target {
   background: rgba(255, 255, 255, 0.2) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(16px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
   border: 1px solid rgba(255, 255, 255, 0.5) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.3) !important;
   outline: none !important;
@@ -482,8 +482,8 @@ body {
 :root[data-glassmorphism="true"].dark .glass-card,
 :root[data-glassmorphism="true"].dark div.glass-target {
   background: rgba(255, 255, 255, 0.05) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(16px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
 }
@@ -491,8 +491,8 @@ body {
 /* Karty 2.0 (bg-white/95, dark:bg-slate-900/75) w trybie Glassmorphism */
 :root[data-glassmorphism="true"]:not([data-material3="true"]):not(.dark) .bg-white\/95:not([data-switch-thumb]) {
   background: rgba(255, 255, 255, 0.45) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(16px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
   border: 1px solid rgba(255, 255, 255, 0.55) !important;
   box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
 }
@@ -500,8 +500,8 @@ body {
 :root[data-glassmorphism="true"]:not([data-material3="true"]).dark .dark\:bg-slate-900\/75,
 :root[data-glassmorphism="true"]:not([data-material3="true"]).dark .dark\:bg-slate-900\/80 {
   background: rgba(15, 23, 42, 0.42) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(16px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(165%) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }

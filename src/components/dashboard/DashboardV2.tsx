@@ -837,16 +837,15 @@ export default function DashboardV2({
           className="px-1 pt-0.5 relative overflow-visible"
         >
           {!settings.ecoMode && (
-            <motion.div
-              animate={{ scale: [1, 1.12, 1], opacity: [0.12, 0.2, 0.12] }}
-              transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            <div
+              aria-hidden="true"
               className={cn(
-                'pointer-events-none absolute -top-8 left-2 w-48 h-28 rounded-full blur-3xl',
+                'cure-halo-drift pointer-events-none absolute -top-8 left-2 w-52 h-28 rounded-full blur-3xl',
                 currentGlucose !== null && currentGlucose > targetMax
-                  ? 'bg-amber-500'
+                  ? 'bg-amber-400/25 dark:bg-amber-500/20'
                   : currentGlucose !== null && currentGlucose < targetMin
-                    ? 'bg-rose-500'
-                    : 'bg-emerald-500'
+                    ? 'bg-rose-400/25 dark:bg-rose-500/20'
+                    : 'bg-emerald-400/25 dark:bg-emerald-500/20'
               )}
             />
           )}

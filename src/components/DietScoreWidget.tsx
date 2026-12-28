@@ -9,6 +9,7 @@ import { Activity, Award, TrendingUp } from 'lucide-react';
 import { UserSettings } from '../types';
 import { useTranslation } from "react-i18next";
 import { hasLikelyGluten } from '../lib/dietHelper';
+import { CureCardSkeleton } from './common/CureSkeleton';
 
 export default function DietScoreWidget({ activeDiet, settings, user: propUser, logs }: { user?: any, activeDiet: string, settings?: UserSettings, logs?: any[] }) {
   const storeUser = useAuthStore(state => state.user);
@@ -194,7 +195,7 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser, 
  }, [user, activeDiet, settings, logs]);
 
  if (loading) {
- return <div className="animate-pulse bg-slate-100 dark:bg-slate-800 h-32 rounded-2xl"></div>;
+ return <CureCardSkeleton className="min-h-[128px]" />;
  }
 
  return (

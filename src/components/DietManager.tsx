@@ -38,14 +38,22 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  const [isLoadingSingleMeal, setIsLoadingSingleMeal] = useState(false);
 
  useEffect(() => {
- // Load previously generated plan from localstorage if available
+ // Najpierw lokalna pamięć, a w razie braku lub aktualizacji — chmura (sync telefon ↔ PC)
  const saved = localStorage.getItem(`glikosfera_mealplan_${activeDietData.id}`);
  if (saved) {
  try {
  setMealPlan(JSON.parse(saved));
+ return;
  } catch (e) {}
  }
- }, [activeDietData.id]);
+ const cloudPlan = (settings as any)?.dietMealPlans?.[activeDietData.id];
+ if (cloudPlan && cloudPlan.days) {
+ setMealPlan(cloudPlan);
+ try {
+ localStorage.setItem(`glikosfera_mealplan_${activeDietData.id}`, JSON.stringify(cloudPlan));
+ } catch {}
+ }
+ }, [activeDietData.id, (settings as any)?.dietMealPlans]);
 
  const saveTdeeAndAllergies = async () => {
  if (!tdee || Number(tdee) < 500) {
@@ -99,6 +107,9 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  if (plan && plan.days) {
  setMealPlan(plan);
  localStorage.setItem(`glikosfera_mealplan_${activeDietData.id}`, JSON.stringify(plan));
+ if (targetUid) {
+ setDoc(doc(db, 'users', targetUid, 'settings', 'profile'), { dietMealPlans: { [activeDietData.id]: plan } }, { merge: true }).catch(() => {});
+ }
  toast.success(i18n.t('auto.pobrano_nowy_jadlospis', { defaultValue: i18n.t('auto.pobrano_nowy_jadlospis', { defaultValue: "Pobrano nowy jadłospis!" }) }));
  setExpandedDay(1);
  } else {
@@ -121,6 +132,10 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  updatedPlan.days[dayIndex].meals[mealIdx] = newMeal;
  setMealPlan(updatedPlan);
  localStorage.setItem(`glikosfera_mealplan_${activeDietData.id}`, JSON.stringify(updatedPlan));
+ const uid = getEffectiveUid(user || auth.currentUser);
+ if (uid) {
+ setDoc(doc(db, 'users', uid, 'settings', 'profile'), { dietMealPlans: { [activeDietData.id]: updatedPlan } }, { merge: true }).catch(() => {});
+ }
  toast.success(i18n.t('auto.wymieniono_posilek', { defaultValue: i18n.t('auto.wymieniono_posilek', { defaultValue: "Wymieniono posiłek!" }) }));
  }
  } else {

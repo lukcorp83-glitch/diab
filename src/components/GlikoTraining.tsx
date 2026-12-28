@@ -17,6 +17,7 @@ import i18n from "../i18n";
 import { toast } from "react-hot-toast";
 import { dbService } from '../services/databaseService';
 import { useLogsStore } from '../stores/useLogsStore';
+import { CureWaveLoader } from './common/CureSkeleton';
 
 interface GlikoTrainingProps {
   isOpen?: boolean;
@@ -28,7 +29,7 @@ interface GlikoTrainingProps {
   currentSugar?: number | null;
 }
 
-export const SPORTS = [
+export const getSports = () => [
   {
     id: 'gym',
     name: i18n.t('auto.silownia_trening_silowy', { defaultValue: i18n.t('auto.silownia_trening_silowy', { defaultValue: "Siłownia (Trening Siłowy)" }) }),
@@ -233,6 +234,8 @@ export const SPORTS = [
   }
 ];
 
+export const SPORTS = getSports();
+
 const TrainingChart = ({ user, startTime, endTime, startSugar, endSugar }: { user: any, startTime: number, endTime?: number, startSugar?: number, endSugar?: number }) => {
   const { t } = useTranslation();
   const [data, setData] = useState<any[]>([]);
@@ -307,7 +310,7 @@ const TrainingChart = ({ user, startTime, endTime, startSugar, endSugar }: { use
     };
   }, [user, startTime, endTime]);
 
- if (isLoading) return <div className="h-20 flex items-center justify-center opacity-30"><Activity className="animate-pulse" size={16} /></div>;
+ if (isLoading) return <div className="h-20 flex items-center justify-center"><CureWaveLoader /></div>;
  if (data.length < 2) return null;
 
  const isRising = endSugar && startSugar ? endSugar > startSugar : false;
@@ -351,7 +354,8 @@ const TrainingChart = ({ user, startTime, endTime, startSugar, endSugar }: { use
 };
 
 export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, settings, setSettings, currentSugar }: GlikoTrainingProps) {
-  const { t } = useTranslation();
+  const { t, i18n: activeI18n } = useTranslation();
+  const sportsList = React.useMemo(() => getSports(), [activeI18n.language]);
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'log' | 'info' | 'history'>('log');
   const [selectedSportInfo, setSelectedSportInfo] = useState<string | null>(null);
@@ -382,7 +386,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
 
  const getTrainingAdvice = () => {
  if (currentSugar === null || currentSugar === undefined) return null;
- const sport = SPORTS.find(s => s.id === selectedSportLog);
+ const sport = sportsList.find(s => s.id === selectedSportLog);
  if (!sport) return null;
 
  const isAerobic = ['run', 'bike', 'swim', 'mountain', 'walk', 'dance', 'football', 'basketball', 'tennis', 'playroom', 'pe_class', 'rollerblades'].includes(selectedSportLog);
@@ -431,7 +435,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
       localStorage.setItem('gliko_active_training', JSON.stringify(trainingData));
     } catch (e) {}
 
-    const sportName = SPORTS.find(s => s.id === selectedSportLog)?.name || 'Trening';
+    const sportName = sportsList.find(s => s.id === selectedSportLog)?.name || 'Trening';
 
     const startLog = {
       id: 'training_' + now,
@@ -510,7 +514,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
       ? Math.max(1, Math.round((now - currentActive.startTime) / 60000))
       : (currentActive?.duration || 30);
     
-    const sportName = SPORTS.find(s => s.id === currentActive?.sportId)?.name || 'Trening';
+    const sportName = sportsList.find(s => s.id === currentActive?.sportId)?.name || 'Trening';
     const startSugarVal = currentActive?.startSugar ? `${currentActive.startSugar}` : '---';
     const endSugarVal = currentSugar ? `${currentSugar}` : '---';
 
@@ -678,7 +682,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <div>
  <h3 className="text-xl font-black text-slate-800 dark:text-white uppercase tracking-tight">{t('auto.trwa_trening', { defaultValue: 'Trwa Trening' })}</h3>
  <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
- {SPORTS.find(s => s.id === activeTraining.sportId)?.name || i18n.t('auto.aktywnosc', { defaultValue: i18n.t('auto.aktywnosc', { defaultValue: "Aktywność" }) })}
+ {sportsList.find(s => s.id === activeTraining.sportId)?.name || i18n.t('auto.aktywnosc', { defaultValue: i18n.t('auto.aktywnosc', { defaultValue: "Aktywność" }) })}
  </p>
  </div>
  <div className="flex justify-center items-center gap-6 text-slate-500 dark:text-slate-400">
@@ -711,7 +715,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <div className="lg:col-span-7 min-w-0 glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight">{t('auto.wybierz_dyscyplinę', { defaultValue: i18n.t('auto.wybierz_dyscypline', { defaultValue: "Wybierz dyscyplinę" }) })}</h3>
  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
- {SPORTS.map(sport => {
+ {sportsList.map(sport => {
  const Icon = sport.icon;
  const isSelected = selectedSportLog === sport.id;
  return (
@@ -824,7 +828,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  ) : (
  trainingHistory.map((item) => {
- const sport = SPORTS.find(s => s.id === item.sportId);
+ const sport = sportsList.find(s => s.id === item.sportId);
  const Icon = sport?.icon || Activity;
  return (
  <motion.div 
@@ -918,7 +922,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </button>
 
  {(() => {
- const sport = SPORTS.find(s => s.id === selectedSportInfo);
+ const sport = sportsList.find(s => s.id === selectedSportInfo);
  if (!sport) return null;
  const Icon = sport.icon;
  
@@ -973,7 +977,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </p>
  </div>
  
- {SPORTS.map(sport => {
+ {sportsList.map(sport => {
  const Icon = sport.icon;
  return (
  <div 

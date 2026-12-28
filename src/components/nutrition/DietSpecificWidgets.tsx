@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { 
   Heart, Utensils, Clock, AlertTriangle, ShieldCheck, Flame, 
   TrendingUp, Droplet, Activity, Sparkles, Plus, Check, Info 
 } from 'lucide-react';
+import { doc, setDoc } from 'firebase/firestore';
+import { db, auth } from '../../lib/firebase';
+import { getEffectiveUid } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
 import { UserSettings } from '../../types';
 import { toast } from 'react-hot-toast';
@@ -54,7 +57,29 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
     try {
       localStorage.setItem('glikocontrol_if_state', JSON.stringify(next));
     } catch {}
+    const uid = getEffectiveUid(auth.currentUser);
+    if (uid) {
+      setDoc(doc(db, 'users', uid, 'settings', 'profile'), { ifState: next }, { merge: true }).catch(() => {});
+    }
   };
+
+  // Synchronizuj ketony oraz okno IF z profilu w chmurze (jeśli zapisane na innym urządzeniu)
+  useEffect(() => {
+    const cloudKetones = (settings as any)?.ketoneLogs;
+    if (Array.isArray(cloudKetones) && cloudKetones.length > 0 && ketoneLog.length === 0) {
+      setKetoneLog(cloudKetones.slice(0, 5));
+      try { localStorage.setItem('diacontrol_ketone_logs', JSON.stringify(cloudKetones.slice(0, 5))); } catch {}
+    }
+    const cloudIf = (settings as any)?.ifState;
+    if (cloudIf && typeof cloudIf.startHour === 'number') {
+      const nextIf = {
+        isFasting: typeof cloudIf.isFasting === 'boolean' ? cloudIf.isFasting : true,
+        startHour: cloudIf.startHour,
+      };
+      setIfState(nextIf);
+      try { localStorage.setItem('glikocontrol_if_state', JSON.stringify(nextIf)); } catch {}
+    }
+  }, [(settings as any)?.ketoneLogs, (settings as any)?.ifState]);
 
   // Obliczenia Kcal i Makro z dzisiejszych logów
   const today = new Date();
@@ -102,6 +127,10 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
     try {
       localStorage.setItem('diacontrol_ketone_logs', JSON.stringify(updated));
     } catch {}
+    const uid = getEffectiveUid(auth.currentUser);
+    if (uid) {
+      setDoc(doc(db, 'users', uid, 'settings', 'profile'), { ketoneLogs: updated }, { merge: true }).catch(() => {});
+    }
     setKetoneVal('');
     toast.success(t('auto.diet_ketone_saved', { val: num, defaultValue: `Zapisano pomiar ketonów: ${num} mmol/L` }));
   };

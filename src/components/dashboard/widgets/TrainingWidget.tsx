@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Activity, Footprints, Edit2, Check, X, Play, Flame, Target } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { SPORTS } from '../../GlikoTraining';
+import { getSports } from '../../GlikoTraining';
 import { healthService } from '../../../services/healthService';
 import { useAppStore } from '../../../stores/useAppStore';
 import { Haptics } from '../../../lib/haptics';
@@ -32,7 +32,8 @@ export default function TrainingWidget({
   user,
   onOpenTraining,
 }: TrainingWidgetProps) {
-  const { t } = useTranslation();
+  const { t, i18n: activeI18n } = useTranslation();
+  const sportsList = React.useMemo(() => getSports(), [activeI18n.language]);
   const [steps, setSteps] = useState<number | null>(null);
   
   // Tryby edycji: 'none' | 'steps' | 'goal'
@@ -149,7 +150,7 @@ export default function TrainingWidget({
   const isWide = size === "2x1";
   const isBig = size === "2x2";
 
-  const activeSport = SPORTS.find(s => s.id === activeTraining?.sportId);
+  const activeSport = sportsList.find(s => s.id === activeTraining?.sportId);
   const SportIcon = activeSport?.icon || Activity;
 
   const progressPercent = steps && stepGoal > 0 ? Math.min(100, Math.round((steps / stepGoal) * 100)) : 0;
@@ -404,7 +405,7 @@ export default function TrainingWidget({
             {t('auto.dostępne_dyscypliny', { defaultValue: 'SZYBKI WYBÓR DYSCYPLINY:' })}
           </p>
           <div className="flex flex-wrap gap-1">
-            {SPORTS.slice(0, 4).map((s) => (
+            {sportsList.slice(0, 4).map((s) => (
               <span
                 key={s.id}
                 className="text-[9px] font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md flex items-center gap-1"
