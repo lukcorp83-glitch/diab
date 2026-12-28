@@ -594,6 +594,11 @@ export const ProductSearch = ({
             <ChevronRight size={14} />
           </button>
         </div>
+        {currentActiveDiet && (
+          <p className="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 px-1">
+            {t('food.diet_match_disclaimer', { defaultValue: 'Oznaczenia zgodności są orientacyjne (na podstawie nazwy i wartości odżywczych) — przy alergiach lub celiakii zawsze sprawdzaj etykietę.' })}
+          </p>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 sm:px-5 pb-8 space-y-3" onScroll={handleScroll}>

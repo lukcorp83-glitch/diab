@@ -43,7 +43,8 @@
     "filter_snack_free": "Lekkie (<5g W)",
     "filter_high_protein": "Wysokobiałkowe (≥15g B)",
     "filter_high_fiber": "Bogate w błonnik (≥5g Bł)",
-    "filter_fast_carbs": "Szybka energia"
+    "filter_fast_carbs": "Szybka energia",
+    "diet_match_disclaimer": "Oznaczenia zgodności są orientacyjne (na podstawie nazwy i wartości odżywczych) — przy alergiach lub celiakii zawsze sprawdzaj etykietę."
   },
   "sidebar": {
     "items": {
@@ -3909,6 +3910,7 @@
     "if_outside_window": "IF: {{count}} posiłek/posiłki poza ustawionym oknem żywieniowym.",
     "if_on_track": "IF: wczorajsze posiłki mieściły się w Twoim oknie jedzenia.",
     "gluten_suspect": "Gluten: sprawdź {{count}} wpis/y — nazwa mogła sugerować składnik z glutenem.",
-    "gluten_ok": "Gluten: brak podejrzanych nazw w wczorajszych wpisach."
+    "gluten_ok": "Gluten: brak podejrzanych nazw w wczorajszych wpisach.",
+    "ai_estimate_disclaimer": "Propozycje i makroskładniki z AI mają charakter orientacyjny — zawsze weryfikuj skład i alergeny na etykietach produktów."
   }
 }

@@ -43,7 +43,8 @@
     "filter_snack_free": "Light (<5g carbs)",
     "filter_high_protein": "High protein (≥15g P)",
     "filter_high_fiber": "High fiber (≥5g fiber)",
-    "filter_fast_carbs": "Quick energy"
+    "filter_fast_carbs": "Quick energy",
+    "diet_match_disclaimer": "Diet match badges are estimates (based on product name and nutrition values) — for allergies or celiac disease, always check the label."
   },
   "sidebar": {
     "items": {
@@ -3909,6 +3910,7 @@
     "if_outside_window": "IF: {{count}} meal(s) outside your configured eating window.",
     "if_on_track": "IF: yesterday's meals stayed within your eating window.",
     "gluten_suspect": "Gluten: review {{count}} entry/entries — the name may suggest gluten.",
-    "gluten_ok": "Gluten: no suspect names in yesterday's entries."
+    "gluten_ok": "Gluten: no suspect names in yesterday's entries.",
+    "ai_estimate_disclaimer": "AI-generated meal suggestions and macros are estimates — always verify ingredients and allergens on product labels."
   }
 }
