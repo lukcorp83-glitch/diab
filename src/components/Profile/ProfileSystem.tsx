@@ -102,12 +102,12 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
    animate={{ opacity: 1, y: 0 }}
    exit={{ opacity: 0, y: -6 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className="space-y-4"
+   className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
  >
  {/* Follower Mode (Tryb Obserwatora) */}
  <div
  className={cn(
- "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4",
+ "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4 lg:col-span-4 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
@@ -171,7 +171,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* System & Experience Section */}
  <div
  className={cn(
- "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4",
+ "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4 lg:col-span-8 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
@@ -233,7 +233,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {/* Toggles */}
- <div className="grid grid-cols-1 gap-3">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
  <div className="group flex items-center justify-between p-5 bg-amber-50/90 dark:bg-amber-500/10 rounded-[2rem] border-0 shadow-xs transition-all hover:shadow-md">
  <div className="flex items-center gap-4">
  <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
