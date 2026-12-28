@@ -24,73 +24,78 @@
 :root,
 :root[data-accent="indigo"],
 :root[data-accent="blue"] {
-  --app-accent-50: #eef2ff;
-  --app-accent-100: #e0e7ff;
-  --app-accent-200: #c7d2fe;
-  --app-accent-300: #a5b4fc;
-  --app-accent-400: #818cf8;
-  --app-accent-500: #6366f1;
-  --app-accent-600: #4f46e5;
-  --app-accent-700: #4338ca;
-  --app-accent-800: #3730a3;
-  --app-accent-900: #312e81;
-  --app-accent-950: #1e1b4b;
+  /* cureOS pastel periwinkle */
+  --app-accent-50: #f1f3fa;
+  --app-accent-100: #e3e7f5;
+  --app-accent-200: #cbd2ec;
+  --app-accent-300: #aab5df;
+  --app-accent-400: #8b98d3;
+  --app-accent-500: #6e7cc8;
+  --app-accent-600: #5a67b0;
+  --app-accent-700: #4a5596;
+  --app-accent-800: #3f487c;
+  --app-accent-900: #373f67;
+  --app-accent-950: #232842;
 }
 
 :root[data-accent="emerald"] {
-  --app-accent-50: #ecfdf5;
-  --app-accent-100: #d1fae5;
-  --app-accent-200: #a7f3d0;
-  --app-accent-300: #6ee7b7;
-  --app-accent-400: #34d399;
-  --app-accent-500: #10b981;
-  --app-accent-600: #059669;
-  --app-accent-700: #047857;
-  --app-accent-800: #065f46;
-  --app-accent-900: #064e3b;
-  --app-accent-950: #022c22;
+  /* cureOS pastel sage */
+  --app-accent-50: #eef7f3;
+  --app-accent-100: #d9eee5;
+  --app-accent-200: #b6dfd0;
+  --app-accent-300: #8ac9b4;
+  --app-accent-400: #66b89c;
+  --app-accent-500: #4ca888;
+  --app-accent-600: #3d8e72;
+  --app-accent-700: #32745d;
+  --app-accent-800: #2c5e4d;
+  --app-accent-900: #264f41;
+  --app-accent-950: #152e26;
 }
 
 :root[data-accent="rose"] {
-  --app-accent-50: #fff1f2;
-  --app-accent-100: #ffe4e6;
-  --app-accent-200: #fecdd3;
-  --app-accent-300: #fda4af;
-  --app-accent-400: #fb7185;
-  --app-accent-500: #f43f5e;
-  --app-accent-600: #e11d48;
-  --app-accent-700: #be123c;
-  --app-accent-800: #9f1239;
-  --app-accent-900: #881337;
-  --app-accent-950: #4c0519;
+  /* cureOS pastel dusty rose */
+  --app-accent-50: #fcf2f4;
+  --app-accent-100: #f8e3e7;
+  --app-accent-200: #f0cad2;
+  --app-accent-300: #e5a5b3;
+  --app-accent-400: #da889a;
+  --app-accent-500: #cf6e82;
+  --app-accent-600: #b8586c;
+  --app-accent-700: #9b4759;
+  --app-accent-800: #823d4c;
+  --app-accent-900: #6e3643;
+  --app-accent-950: #3e1b23;
 }
 
 :root[data-accent="amber"] {
-  --app-accent-50: #fffbeb;
-  --app-accent-100: #fef3c7;
-  --app-accent-200: #fde68a;
-  --app-accent-300: #fcd34d;
-  --app-accent-400: #fbbf24;
-  --app-accent-500: #f59e0b;
-  --app-accent-600: #d97706;
-  --app-accent-700: #b45309;
-  --app-accent-800: #92400e;
-  --app-accent-900: #78350f;
-  --app-accent-950: #451a03;
+  /* cureOS pastel warm honey */
+  --app-accent-50: #fbf6ee;
+  --app-accent-100: #f5e9d6;
+  --app-accent-200: #ebd2ad;
+  --app-accent-300: #deb781;
+  --app-accent-400: #d3a365;
+  --app-accent-500: #c9924d;
+  --app-accent-600: #b07c3d;
+  --app-accent-700: #906332;
+  --app-accent-800: #76512c;
+  --app-accent-900: #624426;
+  --app-accent-950: #382412;
 }
 
 :root[data-accent="violet"] {
-  --app-accent-50: #f5f3ff;
-  --app-accent-100: #ede9fe;
-  --app-accent-200: #ddd6fe;
-  --app-accent-300: #c4b5fd;
-  --app-accent-400: #a78bfa;
-  --app-accent-500: #8b5cf6;
-  --app-accent-600: #7c3aed;
-  --app-accent-700: #6d28d9;
-  --app-accent-800: #5b21b6;
-  --app-accent-900: #4c1d95;
-  --app-accent-950: #2e1065;
+  /* cureOS pastel soft lavender */
+  --app-accent-50: #f4f2fa;
+  --app-accent-100: #eae5f5;
+  --app-accent-200: #d7ceec;
+  --app-accent-300: #bcb0df;
+  --app-accent-400: #a495d1;
+  --app-accent-500: #8e7cc3;
+  --app-accent-600: #7866ae;
+  --app-accent-700: #635393;
+  --app-accent-800: #53467a;
+  --app-accent-900: #463c65;
+  --app-accent-950: #29223e;
 }
 
 :root.dark {
