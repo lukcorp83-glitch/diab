@@ -4555,42 +4555,37 @@ export default function Profile({
  <motion.div
  initial={{ opacity: 0, x: -20 }}
  animate={{ opacity: 1, x: 0 }}
- className="pb-20 space-y-4"
+ className="pb-20 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
  >
  <div
  className={cn(
- "rounded-[2.5rem] p-6 border shadow-xl space-y-4",
+ "rounded-[2.5rem] p-5 sm:p-6 border shadow-xl space-y-4 lg:col-span-7 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
  )}
  >
- <div className="flex items-center gap-3 mb-4">
- <div className="p-2.5 bg-emerald-500/10 text-green-600 rounded-2xl">
+ <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className="p-2.5 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 rounded-2xl shrink-0">
  <Smartphone size={20} />
  </div>
- <div className="text-left flex-1">
- <div className="flex items-center gap-2">
+ <div className="text-left min-w-0">
+ <div className="flex items-center gap-2 flex-wrap">
  <h3 className="text-base font-black dark:text-white leading-tight">
- 
  {t('auto.instalacja_android', { defaultValue: 'Instalacja Android' })}
  </h3>
- <span className="bg-indigo-500 text-white px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest shadow-sm">
- 
+ <span className="bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest">
  {t('auto.beta', { defaultValue: 'BETA' })}
  </span>
  </div>
  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
- 
  {t('auto.aplikacja_native_wersja', { defaultValue: 'Aplikacja Native • Wersja' })} {CURRENT_VERSION}
  </p>
  </div>
  </div>
- <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
- 
- {t('auto.pobierz_najnowszą_wersję_oficjalnej', { defaultValue: i18n.t('auto.pobierz_najnowsza_wersje', { defaultValue: "Pobierz najnowszą wersję oficjalnej aplikacji na system Android (plik .apk), aby uzyskać najlepsze wrażenia, natywne powiadomienia i mniejsze zużycie baterii." }) })}
- </p>
-  {/* Przycisk pobierania APK */}
+
+  {/* Kompaktowy przycisk pobierania APK */}
   <button
     type="button"
     onClick={() => {
@@ -4605,98 +4600,89 @@ export default function Profile({
         { duration: 5000 }
       );
     }}
-    className="w-full flex items-center justify-center gap-2 bg-green-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-green-500/30 hover:bg-green-700 transition-colors active:scale-95 cursor-pointer mb-3"
+    className="w-full sm:w-auto shrink-0 px-6 py-3 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full font-black text-xs uppercase tracking-wider shadow-md shadow-emerald-600/20 transition-all active:scale-95 cursor-pointer"
   >
-    <Download size={20} />
+    <Download size={16} />
     {t('auto.pobierz_apk', { defaultValue: 'Pobierz APK' })} ({apkVersion})
   </button>
+ </div>
 
-  <ApkDownloadProgressBar active={apkDownloadStarted} className="mb-3" />
+ <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+ {t('auto.pobierz_najnowszą_wersję_oficjalnej', { defaultValue: i18n.t('auto.pobierz_najnowsza_wersje', { defaultValue: "Pobierz najnowszą wersję oficjalnej aplikacji na system Android (plik .apk), aby uzyskać najlepsze wrażenia, natywne powiadomienia i mniejsze zużycie baterii." }) })}
+ </p>
 
-  {/* Wskazówka o instalacji / 99% / Safe Browsing */}
-  <div className="p-3.5 bg-amber-500/10 dark:bg-amber-500/15 rounded-2xl border border-amber-500/25 text-left space-y-2 mb-2">
-    <p className="text-[11px] text-amber-800 dark:text-amber-300 font-bold leading-relaxed">
-      💡 <b>{t('update.tip_title', { defaultValue: 'Wskazówka dla Androida (Chrome):' })}</b>
+  <ApkDownloadProgressBar active={apkDownloadStarted} />
+
+  {/* Zwięzła wskazówka o Chrome Safe Browsing (bez zduplikowanego błędu 99%) */}
+  <div className="p-3.5 bg-amber-500/10 dark:bg-amber-500/12 rounded-2xl border-0 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <p className="text-[11px] text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
+      <b className="font-black">Chrome:</b> {t('auto.prof_apk_tip_1', { defaultValue: 'Po pobraniu wybierz „Pobierz mimo to” lub „Zachowaj” — bez tego Android nie zapisze pliku APK.' })}
     </p>
-    <ul className="list-disc pl-4 text-[10.5px] text-amber-900/90 dark:text-amber-300/90 font-medium leading-relaxed space-y-1">
-      <li>
-        {t('auto.prof_apk_tip_1', { defaultValue: 'Chrome wyświetli na dole ekranu lub w powiadomieniach: „Plik może być szkodliwy”. Kliknij „Pobierz mimo to” lub „Zachowaj” (bez tego Android nie zapisze pliku).' })}
-      </li>
-      <li>
-        {t('auto.prof_apk_tip_2', { defaultValue: 'Jeśli pobieranie zatrzyma się na 99% lub brak pliku w Pobranych: ściągnij górną belkę powiadomień lub otwórz aplikację „Pliki” ➔ folder „Pobrane” i kliknij pobrany plik APK.' })}
-      </li>
-    </ul>
-    <div className="pt-0.5">
-      <a
-        href="https://glikocontrol.pl/pobierz/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
-      >
-        <ExternalLink size={13} />
-        {t('auto.prof_apk_open_site', { defaultValue: 'Otwórz oficjalną stronę pobierania (glikocontrol.pl/pobierz)' })}
-      </a>
-    </div>
+    <a
+      href="https://glikocontrol.pl/pobierz/"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 whitespace-nowrap"
+    >
+      <ExternalLink size={13} />
+      {t('auto.prof_apk_open_site_short', { defaultValue: 'glikocontrol.pl/pobierz' })}
+    </a>
   </div>
 
- <div className="mt-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-900/30">
- <h4 className="text-xs font-bold text-amber-800 dark:text-amber-500 mb-1">
- 
- {t('auto.instrukcja_instalacji_android_pwa', { defaultValue: 'Instrukcja instalacji (Android PWA):' })}
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+ <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60">
+ <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 mb-2">
+ {t('auto.instrukcja_instalacji_plik_apk', { defaultValue: 'Android (APK)' })}
  </h4>
- <ol className="list-decimal pl-4 text-[10px] space-y-1 text-amber-700 dark:text-amber-400/80 mb-3">
- <li>{t('auto.otwórz_tę_stronę_w_przeglądarce', { defaultValue: i18n.t('auto.otworz_te_strone_w_przegl', { defaultValue: "Otwórz tę stronę w przeglądarce" }) })} <b>{t('auto.chrome', { defaultValue: 'Chrome' })}</b>.</li>
- <li>{t('auto.rozwiń_menu_przeglądarki_trzy_kropk', { defaultValue: i18n.t('auto.rozwin_menu_przegladarki', { defaultValue: "Rozwiń menu przeglądarki (trzy kropki prawy górny róg)." }) })}</li>
- <li>{t('auto.wybierz_opcję', { defaultValue: i18n.t('auto.wybierz_opcje', { defaultValue: "Wybierz opcję" }) })} <b>{t('auto.dodaj_do_ekranu_głównego', { defaultValue: i18n.t('auto.dodaj_do_ekranu_glownego', { defaultValue: "Dodaj do ekranu głównego" }) })}</b> {t('auto.lub_zainstaluj_aplikację', { defaultValue: i18n.t('auto.lub_zainstaluj_aplikacje', { defaultValue: "(lub Zainstaluj aplikację)." }) })}</li>
- <li>{t('auto.potwierdź_instalację_aplikacja_pwa_', { defaultValue: i18n.t('auto.potwierdz_instalacje_apli', { defaultValue: "Potwierdź instalację. Aplikacja PWA ma pełne wsparcie offline." }) })}</li>
- </ol>
- <h4 className="text-xs font-bold text-amber-800 dark:text-amber-500 mb-1">
- 
- {t('auto.instrukcja_instalacji_ios_pwa', { defaultValue: 'Instrukcja instalacji (iOS PWA):' })}
- </h4>
- <ol className="list-decimal pl-4 text-[10px] space-y-1 text-amber-700 dark:text-amber-400/80 mb-3">
- <li>{t('auto.otwórz_tę_stronę_w_przeglądarce', { defaultValue: i18n.t('auto.otworz_te_strone_w_przegl', { defaultValue: "Otwórz tę stronę w przeglądarce" }) })} <b>{t('auto.safari', { defaultValue: 'Safari' })}</b>.</li>
- <li>{t('auto.wybierz_przycisk_udostępniania_kwad', { defaultValue: i18n.t('auto.wybierz_przycisk_udostepn', { defaultValue: "Wybierz przycisk udostępniania (kwadrat ze strzałką) na dolnym pasku." }) })}</li>
- <li>{t('auto.przewiń_w_dół_i_wybierz_opcję', { defaultValue: i18n.t('auto.przewin_w_dol_i_wybierz_o', { defaultValue: "Przewiń w dół i wybierz opcję" }) })} <b>{t('auto.do_ekranu_początkowego', { defaultValue: i18n.t('auto.do_ekranu_poczatkowego', { defaultValue: "Do ekranu początkowego" }) })}</b>.</li>
- <li>{t('auto.potwierdź_dodanie', { defaultValue: i18n.t('auto.potwierdz_dodanie', { defaultValue: "Potwierdź dodanie." }) })}</li>
- </ol>
- <h4 className="text-xs font-bold text-amber-800 dark:text-amber-500 mb-1">
- 
- {t('auto.instrukcja_instalacji_plik_apk', { defaultValue: 'Instrukcja instalacji (Plik .apk):' })}
- </h4>
- <ol className="list-decimal pl-4 text-[10px] space-y-1 text-amber-700 dark:text-amber-400/80">
- <li>{t('auto.pobierz_plik_klikając_przycisk_powy', { defaultValue: i18n.t('auto.pobierz_plik_klikajac_prz', { defaultValue: "Pobierz plik klikając przycisk powyżej." }) })}</li>
- <li>
- {t('auto.otwórz_pobrany_plik_apk_z_powiadomi', { defaultValue: i18n.t('auto.otworz_pobrany_plik_apk_z', { defaultValue: "Otwórz pobrany plik .apk z powiadomienia lub menedżera plików" }) })}
- </li>
- <li>
- 
- {t('auto.jeśli_system_zapyta_zezwól_na_quot_', { defaultValue: i18n.t('auto.jesli_system_zapyta_zezwo', { defaultValue: "Jeśli system zapyta, zezwól na \"Instalację z nieznanych źródeł\"." }) })}
- </li>
- <li>
- {t('auto.gdy_pobieranie_stanie_na_99', { defaultValue: "Gdy pobieranie zatrzyma się na 99% lub okno instalatora nie wyskoczy automatycznie: ściągnij górną belkę powiadomień lub otwórz aplikację „Pliki” (folder „Pobrane”) i kliknij pobrany plik APK." })}
- </li>
+ <ol className="list-decimal pl-4 text-[10px] space-y-1 text-slate-600 dark:text-slate-400 leading-relaxed">
+ <li>{t('auto.pobierz_plik_klikając_przycisk_powy', { defaultValue: i18n.t('auto.pobierz_plik_klikajac_prz', { defaultValue: "Pobierz plik przyciskiem powyżej." }) })}</li>
+ <li>{t('auto.otwórz_pobrany_plik_apk_z_powiadomi', { defaultValue: i18n.t('auto.otworz_pobrany_plik_apk_z', { defaultValue: "Otwórz plik .apk z powiadomienia lub aplikacji Pliki." }) })}</li>
+ <li>{t('auto.jeśli_system_zapyta_zezwól_na_quot_', { defaultValue: i18n.t('auto.jesli_system_zapyta_zezwo', { defaultValue: "Zezwól na „Instalację z nieznanych źródeł”." }) })}</li>
  </ol>
  </div>
- 
+
+ <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60">
+ <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 mb-2">
+ {t('auto.instrukcja_instalacji_android_pwa', { defaultValue: 'Android (PWA)' })}
+ </h4>
+ <ol className="list-decimal pl-4 text-[10px] space-y-1 text-slate-600 dark:text-slate-400 leading-relaxed">
+ <li>{t('auto.otwórz_tę_stronę_w_przeglądarce', { defaultValue: i18n.t('auto.otworz_te_strone_w_przegl', { defaultValue: "Otwórz stronę w" }) })} <b>{t('auto.chrome', { defaultValue: 'Chrome' })}</b>.</li>
+ <li>{t('auto.rozwiń_menu_przeglądarki_trzy_kropk', { defaultValue: i18n.t('auto.rozwin_menu_przegladarki', { defaultValue: "Menu (trzy kropki w rogu)." }) })}</li>
+ <li><b>{t('auto.dodaj_do_ekranu_głównego', { defaultValue: i18n.t('auto.dodaj_do_ekranu_glownego', { defaultValue: "Dodaj do ekranu głównego" }) })}</b>.</li>
+ </ol>
+ </div>
+
+ <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60">
+ <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 mb-2">
+ {t('auto.instrukcja_instalacji_ios_pwa', { defaultValue: 'iPhone / iPad (iOS)' })}
+ </h4>
+ <ol className="list-decimal pl-4 text-[10px] space-y-1 text-slate-600 dark:text-slate-400 leading-relaxed">
+ <li>{t('auto.otwórz_tę_stronę_w_przeglądarce', { defaultValue: i18n.t('auto.otworz_te_strone_w_przegl', { defaultValue: "Otwórz stronę w" }) })} <b>{t('auto.safari', { defaultValue: 'Safari' })}</b>.</li>
+ <li>{t('auto.wybierz_przycisk_udostępniania_kwad', { defaultValue: i18n.t('auto.wybierz_przycisk_udostepn', { defaultValue: "Kliknij ikonę Udostępnij na dole." }) })}</li>
+ <li><b>{t('auto.do_ekranu_początkowego', { defaultValue: i18n.t('auto.do_ekranu_poczatkowego', { defaultValue: "Do ekranu początkowego" }) })}</b>.</li>
+ </ol>
+ </div>
+ </div>
+ </div>
+  
  {/* APK Version History */}
  <div
  className={cn(
- "rounded-[2.5rem] p-8 border shadow-sm opacity-60 hover:opacity-100 transition-opacity",
+ "rounded-[2.5rem] p-5 sm:p-6 border shadow-sm opacity-85 hover:opacity-100 transition-opacity lg:col-span-5 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
  )}
  >
- <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">
+ <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-5">
  <History size={14} /> {t('auto.aktualizacje_apk', { defaultValue: 'Aktualizacje APK' })}
  </h4>
- <div className="space-y-6">
+ <div className="space-y-5">
  {APK_VERSIONS.slice(0, 3).map((v, i) => (
  <div
  key={v.version}
  className={cn(
- "relative pl-6 border-l-2",
+ "relative pl-5 border-l-2",
  i === 0
  ? "border-accent-500"
  : "border-slate-200 dark:border-slate-800",
@@ -4704,7 +4690,7 @@ export default function Profile({
  >
  <div
  className={cn(
- "absolute -left-[9px] top-0 w-4 h-4 rounded-full border-4 bg-white dark:bg-slate-900",
+ "absolute -left-[7px] top-0 w-3 h-3 rounded-full border-2 bg-white dark:bg-slate-900",
  i === 0
  ? "border-accent-500"
  : "border-slate-200 dark:border-slate-800",
@@ -4718,16 +4704,16 @@ export default function Profile({
  {v.date}
  </span>
  </div>
- <p className="text-[10px] font-bold text-accent-500 mb-2 truncate">
+ <p className="text-[10px] font-bold text-accent-500 mb-1.5">
  {t(v.title, { defaultValue: v.title })}
  </p>
- <ul className="space-y-2">
+ <ul className="space-y-1.5">
  {v.changes.map((change: any, idx) => {
  const text = typeof change === 'string' ? change : change.descriptionKey;
  return (
  <li
  key={idx}
- className="text-[9px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed"
+ className="text-[9.5px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed"
  >
  • {t(text, { defaultValue: text })}
  </li>
@@ -4735,7 +4721,6 @@ export default function Profile({
  </ul>
  </div>
  ))}
- </div>
  </div>
  </div>
  </motion.div>
