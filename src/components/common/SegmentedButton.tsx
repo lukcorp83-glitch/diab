@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
+import { CURE_SPRING } from '../../lib/cureMotion';
 
 export interface SegmentedOption<T extends string | number> {
   value: T;
@@ -34,7 +35,7 @@ export default function SegmentedButton<T extends string | number>({
   return (
     <div
       className={cn(
-        "relative flex items-center gap-1 p-1.5 rounded-2xl bg-slate-100/95 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800/80 shadow-inner select-none w-full overflow-hidden",
+        "relative flex items-center gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-slate-900/75 border-0 shadow-inner select-none w-full overflow-hidden",
         className
       )}
     >
@@ -51,7 +52,7 @@ export default function SegmentedButton<T extends string | number>({
               }
             }}
             className={cn(
-              "relative z-10 flex-1 min-w-0 flex items-center justify-center rounded-xl transition-colors duration-200 font-black text-center uppercase tracking-tight active:scale-[0.97]",
+              "relative z-10 flex-1 min-w-0 flex items-center justify-center rounded-full transition-colors duration-200 font-black text-center uppercase tracking-tight active:scale-[0.97]",
               isCompactMulti ? "flex-col sm:flex-row gap-0.5 sm:gap-1.5" : "gap-1.5",
               size === 'sm' ? "py-2 px-1.5 sm:px-2.5 text-[9.5px] sm:text-[10px]" : "py-2.5 px-2 sm:px-3 text-[10px] sm:text-[11px]",
               isSelected
@@ -62,13 +63,8 @@ export default function SegmentedButton<T extends string | number>({
             {isSelected && (
               <motion.div
                 layoutId={indicatorId}
-                transition={{
-                  type: "spring",
-                  stiffness: 420,
-                  damping: 30,
-                  mass: 0.7
-                }}
-                className="absolute inset-0 bg-white dark:bg-slate-800 rounded-xl shadow-md shadow-accent-500/10 border border-accent-500/20 ring-1 ring-black/5 dark:ring-white/10 z-[-1]"
+                transition={CURE_SPRING}
+                className="absolute inset-0 bg-white dark:bg-slate-800 rounded-full shadow-sm shadow-slate-900/10 dark:shadow-black/30 z-[-1]"
               />
             )}
             {option.icon && (
