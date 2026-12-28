@@ -73,21 +73,30 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
     });
   }, [logs]);
 
+  const PENDING_WINDOW_MS = 6 * 60 * 60 * 1000;
+  const isPendingMeal = useCallback((log: LogEntry) => {
+    if (log.eatenAt) return false;
+    const rawTs = log.timestamp || log.createdAt;
+    const ts = typeof rawTs === 'number' ? rawTs : Date.parse(String(rawTs || ''));
+    if (!Number.isFinite(ts) || ts <= 0) return false;
+    return (Date.now() - ts) < PENDING_WINDOW_MS;
+  }, []);
+
   const mealLogs = useMemo(() => {
     return allMealLogs.filter(log => {
-      if (activeFilter === 'eaten') return Boolean(log.eatenAt);
-      if (activeFilter === 'pending') return !log.eatenAt;
+      if (activeFilter === 'eaten') return !isPendingMeal(log);
+      if (activeFilter === 'pending') return isPendingMeal(log);
       if (activeFilter === 'bolus') return Boolean((log as any).bolus || (log as any).units || (log.type === 'bolus'));
       return true;
     });
-  }, [allMealLogs, activeFilter]);
+  }, [allMealLogs, activeFilter, isPendingMeal]);
 
   const filterOptions: FilterChipOption[] = useMemo(() => [
     { id: 'all', label: t('auto.wszystkie', { defaultValue: 'Wszystkie' }), count: allMealLogs.length },
-    { id: 'eaten', label: t('auto.zjedzone', { defaultValue: 'Zjedzone' }), count: allMealLogs.filter(l => Boolean(l.eatenAt)).length },
-    { id: 'pending', label: t('auto.oczekujace', { defaultValue: 'Oczekujące' }), count: allMealLogs.filter(l => !l.eatenAt).length },
+    { id: 'eaten', label: t('auto.zjedzone', { defaultValue: 'Zjedzone' }), count: allMealLogs.filter(l => !isPendingMeal(l)).length },
+    { id: 'pending', label: t('auto.oczekujace', { defaultValue: 'Oczekujące' }), count: allMealLogs.filter(l => isPendingMeal(l)).length },
     { id: 'bolus', label: t('auto.z_bolusem', { defaultValue: 'Z bolusem' }), count: allMealLogs.filter(l => Boolean((l as any).bolus || (l as any).units || l.type === 'bolus')).length },
-  ], [allMealLogs, t]);
+  ], [allMealLogs, t, isPendingMeal]);
 
   const confirmMarkAsEaten = async (logItem: LogEntry) => {
     Haptics.success();
