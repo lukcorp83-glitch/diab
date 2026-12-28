@@ -594,6 +594,11 @@ export const ProductSearch = ({
             <ChevronRight size={14} />
           </button>
         </div>
+        {currentActiveDiet && (
+          <p className="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 px-1">
+            {t('food.diet_match_disclaimer', { defaultValue: 'Oznaczenia zgodności są orientacyjne (na podstawie nazwy i wartości odżywczych) — przy alergiach lub celiakii zawsze sprawdzaj etykietę.' })}
+          </p>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 sm:px-5 pb-8 space-y-3" onScroll={handleScroll}>
@@ -617,14 +622,14 @@ export const ProductSearch = ({
                         {getDietBadge(p, currentActiveDiet)}
                         <div className="flex gap-1">
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md",
+                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               p.gi <= 55 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 p.gi <= 69 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
                                   "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400"
                           )}>IG: {p.gi ?? '?'}</span>
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md",
+                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               ((p.gi * (p.carbs || 0)) / 100) <= 10 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 ((p.gi * (p.carbs || 0)) / 100) <= 19 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
@@ -642,7 +647,7 @@ export const ProductSearch = ({
                       <button
                         onClick={(e) => { e.stopPropagation(); handleToggleFavorite(p); }}
                         className={cn(
-                          "p-2 rounded-lg transition-all",
+                          "p-2 rounded-full transition-all",
                           isFav
                             ? "text-amber-500 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100"
                             : "text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-amber-50/50 dark:hover:bg-slate-700/60"
@@ -651,10 +656,10 @@ export const ProductSearch = ({
                       >
                         <Star size={14} className={isFav ? "fill-amber-400 text-amber-500" : ""} />
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); saveToCustomDb && saveToCustomDb(p); }} className="p-2 text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 rounded-lg hover:bg-indigo-100 transition-all" title={t('auto.ps_save_custom', { defaultValue: "Zapisz do własnych" })}>
+                      <button onClick={(e) => { e.stopPropagation(); saveToCustomDb && saveToCustomDb(p); }} className="p-2 text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 rounded-full hover:bg-indigo-100 transition-all" title={t('auto.ps_save_custom', { defaultValue: "Zapisz do własnych" })}>
                         <BookMarked size={14} />
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-lg hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
+                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-full hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
                         <Plus size={14} />
                       </button>
                     </div>
@@ -682,6 +687,7 @@ export const ProductSearch = ({
               )}
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {browseResults.slice(0, visibleCount).map((p, i) => {
               const isFav = favoriteKeys.has(p.id || p.name) || Boolean(p.isFavorite);
               return (
@@ -707,14 +713,14 @@ export const ProductSearch = ({
                         {getDietBadge(p, currentActiveDiet)}
                         <div className="flex gap-1">
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md",
+                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               p.gi <= 55 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 p.gi <= 69 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
                                   "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400"
                           )}>IG: {p.gi ?? '?'}</span>
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-md",
+                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               ((p.gi * (p.carbs || 0)) / 100) <= 10 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 ((p.gi * (p.carbs || 0)) / 100) <= 19 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
@@ -741,7 +747,7 @@ export const ProductSearch = ({
                       <button
                         onClick={(e) => { e.stopPropagation(); handleToggleFavorite(p); }}
                         className={cn(
-                          "p-2 rounded-lg transition-all",
+                          "p-2 rounded-full transition-all",
                           isFav
                             ? "text-amber-500 bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100"
                             : "text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-amber-50/50 dark:hover:bg-slate-700/60"
@@ -751,11 +757,11 @@ export const ProductSearch = ({
                         <Star size={14} className={isFav ? "fill-amber-400 text-amber-500" : ""} />
                       </button>
                       {p.isCustom && !p.isCommunity && (
-                        <button onClick={(e) => { e.stopPropagation(); publishToCommunity && publishToCommunity(p); }} className="p-2 text-teal-500 bg-teal-50 dark:bg-teal-500/10 rounded-lg hover:bg-teal-100 transition-all" title={t('auto.ps_publish', { defaultValue: "Opublikuj" })}>
+                        <button onClick={(e) => { e.stopPropagation(); publishToCommunity && publishToCommunity(p); }} className="p-2 text-teal-500 bg-teal-50 dark:bg-teal-500/10 rounded-full hover:bg-teal-100 transition-all" title={t('auto.ps_publish', { defaultValue: "Opublikuj" })}>
                           <Globe size={14} />
                         </button>
                       )}
-                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-lg hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
+                      <button onClick={(e) => { e.stopPropagation(); openShortcutConfirmModal && openShortcutConfirmModal(p); }} className="p-2 text-amber-500 bg-amber-50 dark:bg-amber-500/10 rounded-full hover:bg-amber-100 transition-all" title={t('auto.ps_meal_shortcut', { defaultValue: "Skrót posiłku" })}>
                         <Plus size={14} />
                       </button>
                     </div>
@@ -763,6 +769,7 @@ export const ProductSearch = ({
                 </div>
               );
             })}
+            </div>
 
             {visibleCount < browseResults.length && (
               <div className="pt-2 pb-4 text-center">
@@ -771,7 +778,7 @@ export const ProductSearch = ({
                     Haptics.light();
                     setVisibleCount((prev) => Math.min(prev + 30, browseResults.length));
                   }}
-                  className="w-full py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
+                  className="w-full sm:w-auto sm:px-8 py-3 rounded-full bg-slate-100 dark:bg-slate-800/80 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
                 >
                   {t('common.loadMore', { defaultValue: 'Pokaż więcej produktów' })} ({browseResults.length - visibleCount} {t('auto.ps_left_suffix', { defaultValue: 'pozostało' })})
                 </button>

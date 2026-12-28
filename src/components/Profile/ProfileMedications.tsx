@@ -396,12 +396,12 @@ const saveInventoryItem = async () => {
  <motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
-      className="space-y-4 pb-20"
+      className="space-y-4 pb-20 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
     >
 
   {/* Wybór typu insuliny szybkodziałającej (do wyliczania stopera i wchłaniania) */}
   <div className={cn(
-    "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-5 border shadow-xl space-y-3",
+    "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-5 border shadow-xl space-y-3 lg:col-span-4 min-w-0",
     settings.glassmorphismEnabled
       ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/30 dark:border-white/10 ring-1 ring-white/20 shadow-lg"
       : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800"
@@ -420,7 +420,7 @@ const saveInventoryItem = async () => {
       </div>
     </div>
 
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2 pt-1">
       {[
         { 
           id: 'fiasp', 
@@ -479,7 +479,7 @@ const saveInventoryItem = async () => {
 
  <div
  className={cn(
- "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-5",
+ "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-5 lg:col-span-8 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
@@ -501,7 +501,10 @@ const saveInventoryItem = async () => {
  </div>
  </div>
 
- <div className="space-y-4">
+ <div className={cn(
+   "grid grid-cols-1 gap-4",
+   (settings.medications || []).length >= 2 && "md:grid-cols-2"
+ )}>
  {(settings.medications || []).map((med) => (
  <motion.div
  layout
@@ -735,7 +738,10 @@ const saveInventoryItem = async () => {
  ))}
 
    {!newMedication && (
-   <div className="flex gap-2">
+   <div className={cn(
+     "flex flex-col sm:flex-row gap-2 sm:justify-end pt-1",
+     (settings.medications || []).length >= 2 && "md:col-span-2"
+   )}>
      <button
      onClick={() =>
      setNewMedication({
@@ -747,15 +753,15 @@ const saveInventoryItem = async () => {
      expiryDate: "",
      })
      }
-     className="flex-1 py-4 bg-teal-50 dark:bg-slate-800/50 text-teal-600 dark:text-teal-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] hover:bg-teal-100 dark:hover:bg-teal-900/20 transition-all flex items-center justify-center gap-2"
+     className="w-full sm:w-auto px-5 py-3 bg-teal-500/12 dark:bg-slate-800/70 text-teal-700 dark:text-teal-300 rounded-full text-[10px] font-black uppercase tracking-[0.16em] hover:bg-teal-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
      >
-     <Plus size={16} /> {t('auto.dodaj_nowy_lek', { defaultValue: 'Dodaj nowy lek' })}
+     <Plus size={15} /> {t('auto.dodaj_nowy_lek', { defaultValue: 'Dodaj nowy lek' })}
      </button>
      <button
      onClick={() => setShowBarcodeScanner(true)}
-     className="flex-1 py-4 bg-indigo-50 dark:bg-slate-800/50 text-indigo-600 dark:text-indigo-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] hover:bg-indigo-100 dark:hover:bg-indigo-900/20 transition-all flex items-center justify-center gap-2"
+     className="w-full sm:w-auto px-5 py-3 bg-indigo-500/12 dark:bg-slate-800/70 text-indigo-700 dark:text-indigo-300 rounded-full text-[10px] font-black uppercase tracking-[0.16em] hover:bg-indigo-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
      >
-     <Camera size={16} /> {t('auto.skanuj_kod', { defaultValue: 'Skanuj Kod' })}
+     <Camera size={15} /> {t('auto.skanuj_kod', { defaultValue: 'Skanuj Kod' })}
      </button>
    </div>
    )}
@@ -858,7 +864,7 @@ const saveInventoryItem = async () => {
             onClick={analyzeDrug}
             disabled={isAnalyzingDrug}
             title={t('auto.ponow_analize_ai', { defaultValue: "Ponów analizę AI" })}
-            className="p-1 text-slate-400 hover:text-teal-500 transition-colors rounded-lg flex items-center gap-1 text-[9px] font-bold"
+            className="px-2 py-1 text-slate-400 hover:text-teal-500 transition-colors rounded-full flex items-center gap-1 text-[9px] font-bold"
           >
             {isAnalyzingDrug ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />}
             <span>{t('auto.ponow_analize_ai', { defaultValue: "Ponów" })}</span>
@@ -867,7 +873,7 @@ const saveInventoryItem = async () => {
             type="button"
             onClick={() => setNewMedication({ ...newMedication, aiData: null })}
             title={t('auto.usun_analize_ai', { defaultValue: "Usuń analizę AI" })}
-            className="p-1 text-slate-400 hover:text-rose-500 transition-colors rounded-lg flex items-center gap-1 text-[9px] font-bold ml-1"
+            className="px-2 py-1 text-slate-400 hover:text-rose-500 transition-colors rounded-full flex items-center gap-1 text-[9px] font-bold ml-1"
           >
             <X size={12} />
             <span>{t('auto.usun_analize_ai', { defaultValue: "Usuń" })}</span>
@@ -881,7 +887,7 @@ const saveInventoryItem = async () => {
         </div>
         <div>
           <strong className="text-slate-800 dark:text-slate-200">{t('auto.glikemia', { defaultValue: "Wpływ na glikemię:" })}</strong>{" "}
-          <span className={cn("font-black uppercase px-1.5 py-0.5 rounded-md text-[9px]", newMedication.aiData.sugarImpact === 'lowers' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400' : newMedication.aiData.sugarImpact === 'raises' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-slate-500/10 text-slate-600 dark:text-slate-400')}>
+          <span className={cn("font-black uppercase px-2 py-0.5 rounded-full text-[9px]", newMedication.aiData.sugarImpact === 'lowers' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400' : newMedication.aiData.sugarImpact === 'raises' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-slate-500/10 text-slate-600 dark:text-slate-400')}>
             {newMedication.aiData.sugarImpact === 'lowers' ? t('auto.obniza_cukier', { defaultValue: 'OBNIŻA CUKIER' }) : newMedication.aiData.sugarImpact === 'raises' ? t('auto.podnosi_cukier', { defaultValue: 'PODNOSI CUKIER' }) : t('auto.neutralny', { defaultValue: 'NEUTRALNY' })}
           </span>
         </div>
@@ -905,7 +911,7 @@ const saveInventoryItem = async () => {
     </div>
   )}
 
- <div className="grid grid-cols-1 gap-4">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  <div className="space-y-2">
  <div className="flex items-center justify-between">
  <label className="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5 ml-1">
@@ -968,7 +974,7 @@ const saveInventoryItem = async () => {
  Haptics.selection();
  setNewMedication({ ...newMedication, reminders: sch.times });
  }}
- className="px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-wider bg-slate-200/60 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-teal-500/20 hover:text-teal-600 dark:hover:text-teal-400 transition-all active:scale-95"
+ className="px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-wider bg-slate-200/60 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-teal-500/20 hover:text-teal-600 dark:hover:text-teal-400 transition-all active:scale-95"
  >
  ⚡ {sch.label}
  </button>
@@ -1013,7 +1019,7 @@ const saveInventoryItem = async () => {
  reminders: updatedRems,
  });
  }}
- className="p-1 text-slate-400 hover:text-rose-500 transition-colors rounded-lg"
+ className="p-1 text-slate-400 hover:text-rose-500 transition-colors rounded-full"
  >
  <X size={12} />
  </button>

@@ -12,6 +12,36 @@ import { getEffectiveUid } from '../lib/utils';
 import { UserSettings } from '../types';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import { Capacitor } from '@capacitor/core';
+
+async function saveJsonFile(filename: string, jsonStr: string): Promise<'shared' | 'saved' | 'cancelled'> {
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+
+  // 1. Natywny arkusz udostępniania / zapisu (najlepszy na Androidzie APK i iOS)
+  if (Capacitor.isNativePlatform() && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      const file = new File([blob], filename, { type: 'application/json' });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return 'shared';
+      }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return 'cancelled';
+    }
+  }
+
+  // 2. Fallback: przeglądarkowe pobieranie pliku z opóźnionym revokeObjectURL (bezpieczniejsze dla WebView/Safari)
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  return 'saved';
+}
 
 export default function LocalSync({ 
  settings,
@@ -28,9 +58,22 @@ export default function LocalSync({
  const [loading, setLoading] = useState(false);
 
  const getMergedLogs = async () => {
- const local = await loadLocalLogs();
- if (local && local.length > 0) return local;
- return storeLogs || [];
+ const allMap = new Map<string, any>();
+ const addAll = (arr: any[]) => {
+   if (!Array.isArray(arr)) return;
+   arr.forEach((l: any) => {
+     if (l && l.id) allMap.set(l.id, l);
+   });
+ };
+ const local = await loadLocalLogs().catch(() => []);
+ const sqlite = await dbService.getLogs(100000).catch(() => []);
+ addAll(sqlite);
+ addAll(local);
+ addAll(storeLogs || []);
+ if (allMap.size > 0) {
+   return Array.from(allMap.values()).sort((a: any, b: any) => (b.timestamp || 0) - (a.timestamp || 0));
+ }
+ return local && local.length > 0 ? local : (storeLogs || []);
  };
 
  const handleExport = async () => {
@@ -54,18 +97,11 @@ export default function LocalSync({
  };
 
  const dataStr = JSON.stringify(exportData);
- const dataBlob = new Blob([dataStr], { type: 'application/json' });
- const url = URL.createObjectURL(dataBlob);
- 
- const link = document.createElement('a');
- link.href = url;
- link.download = `GlikoControl_Kopia_${new Date().toISOString().split('T')[0]}.json`;
- document.body.appendChild(link);
- link.click();
- document.body.removeChild(link);
- URL.revokeObjectURL(url);
- 
- toast.success(i18n.t('auto.zapisano_kopie_zapasowa', { defaultValue: i18n.t('auto.zapisano_kopie_zapasowa', { defaultValue: "Zapisano kopię zapasową" }) }));
+ const filename = `GlikoControl_Kopia_${new Date().toISOString().split('T')[0]}.json`;
+ const outcome = await saveJsonFile(filename, dataStr);
+ if (outcome !== 'cancelled') {
+   toast.success(i18n.t('auto.zapisano_kopie_zapasowa', { defaultValue: "Zapisano kopię zapasową" }));
+ }
  } catch (e) {
  console.error(e);
  toast.error(i18n.t('auto.blad_podczas_eksportu', { defaultValue: i18n.t('auto.blad_podczas_eksportu', { defaultValue: "Błąd podczas eksportu." }) }));
@@ -104,17 +140,11 @@ export default function LocalSync({
  count: sanitizedLogs.length,
  logs: sanitizedLogs,
  };
- const dataBlob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
- const url = URL.createObjectURL(dataBlob);
- const link = document.createElement('a');
- link.href = url;
- link.download = `GlikoControl_Trening_${new Date().toISOString().split('T')[0]}.json`;
- document.body.appendChild(link);
- link.click();
- document.body.removeChild(link);
- URL.revokeObjectURL(url);
-
- toast.success(t('local_sync.training_export_ok', { defaultValue: `Wyeksportowano ${sanitizedLogs.length} wpisów do treningu AI` }));
+ const filename = `GlikoControl_Trening_${new Date().toISOString().split('T')[0]}.json`;
+ const outcome = await saveJsonFile(filename, JSON.stringify(payload));
+ if (outcome !== 'cancelled') {
+   toast.success(t('local_sync.training_export_ok', { defaultValue: `Wyeksportowano ${sanitizedLogs.length} wpisów do treningu AI` }));
+ }
  } catch (e) {
  console.error(e);
  toast.error(i18n.t('auto.blad_podczas_eksportu', { defaultValue: "Błąd podczas eksportu." }));
@@ -184,7 +214,7 @@ export default function LocalSync({
  </div>
  <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mb-2">
  
- {t('auto.bezpieczny_sposób_na_przeniesienie_', { defaultValue: i18n.t('auto.bezpieczny_sposob_na_prze', { defaultValue: "Bezpieczny sposób na przeniesienie dancyh (ustawień, dziennika, układu kafelków) między przeglądarką (PWA) a aplikacją (APK) bez użycia chmury. Dodatkowo działa to jako lokalny backup w razie awarii." }) })}
+ {t('auto.bezpieczny_sposób_na_przeniesienie_', { defaultValue: i18n.t('auto.bezpieczny_sposob_na_prze', { defaultValue: "Bezpieczny sposób na przeniesienie danych (ustawień, dziennika, układu kafelków) między przeglądarką (PWA) a aplikacją (APK) bez użycia chmury. Dodatkowo działa to jako lokalny backup w razie awarii." }) })}
  </p>
 
  <div className="grid grid-cols-2 gap-2 mt-2">

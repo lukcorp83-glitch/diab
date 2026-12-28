@@ -7,7 +7,7 @@ import {
 import { cn, getEffectiveUid } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { db } from '../lib/firebase';
-import { doc, setDoc, collection, addDoc, serverTimestamp, query, orderBy, limit, deleteDoc, getDocs, where } from 'firebase/firestore';
+import { doc, setDoc, collection, addDoc, serverTimestamp, query, orderBy, limit, deleteDoc, getDocs } from 'firebase/firestore';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGlikoTraining } from '../hooks/queries/useGlikoTraining';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
@@ -256,8 +256,9 @@ const TrainingChart = ({ user, startTime, endTime, startSugar, endSugar }: { use
 
         if (localMatches.length >= 2) {
           const sorted = [...localMatches].sort((a, b) => a.timestamp - b.timestamp);
+          const timeLocale = i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL';
           const points = sorted.map((doc: any) => ({
-            time: new Date(doc.timestamp).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
+            time: new Date(doc.timestamp).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }),
             value: doc.value
           }));
           if (isMounted) {
@@ -281,8 +282,9 @@ const TrainingChart = ({ user, startTime, endTime, startSugar, endSugar }: { use
             .filter((d: any) => d.type === 'glucose' && typeof d.value === 'number' && d.timestamp >= tMin && d.timestamp <= tMax)
             .sort((a: any, b: any) => a.timestamp - b.timestamp);
 
+          const timeLocale = i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL';
           const points = matchingDocs.map((doc: any) => ({
-            time: new Date(doc.timestamp).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
+            time: new Date(doc.timestamp).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' }),
             value: doc.value
           }));
 
@@ -369,13 +371,22 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  });
 
  const activeTraining = settings?.activeTraining || localActiveTraining;
+ const [nowTick, setNowTick] = useState(() => Date.now());
+
+ useEffect(() => {
+   if (!activeTraining?.startTime) return;
+   setNowTick(Date.now());
+   const id = setInterval(() => setNowTick(Date.now()), 30000);
+   return () => clearInterval(id);
+ }, [activeTraining?.startTime]);
 
  const getTrainingAdvice = () => {
- if (!currentSugar) return null;
+ if (currentSugar === null || currentSugar === undefined) return null;
  const sport = SPORTS.find(s => s.id === selectedSportLog);
  if (!sport) return null;
 
- const isAerobic = ['run', 'bike', 'swim', 'mountain', 'walk', 'dance', 'football', 'basketball', 'tennis'].includes(selectedSportLog);
+ const isAerobic = ['run', 'bike', 'swim', 'mountain', 'walk', 'dance', 'football', 'basketball', 'tennis', 'playroom', 'pe_class', 'rollerblades'].includes(selectedSportLog);
+ const isStrength = selectedSportLog === 'gym';
 
  if (currentSugar < 100) {
  return {
@@ -387,7 +398,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  if (isAerobic) {
  if (currentSugar > 250) return { text: i18n.t('auto.wysoki_cukier_sprawdz_ketony_p', { defaultValue: i18n.t('auto.wysoki_cukier_sprawdz_ket', { defaultValue: "Wysoki cukier. Sprawdź ketony przed intensywnym cardio!" }) }), type: 'danger' };
  if (currentSugar < 130) return { text: i18n.t('auto.dobry_moment_na_start_ale_miej', { defaultValue: i18n.t('auto.dobry_moment_na_start_ale', { defaultValue: "Dobry moment na start, ale miej pod ręką żel lub sok." }) }), type: 'info' };
- } else {
+ } else if (isStrength) {
  // Strength/Gym
  if (currentSugar > 230) return { text: i18n.t('auto.wysoka_glikemia_trening_silowy', { defaultValue: i18n.t('auto.wysoka_glikemia_trening_s', { defaultValue: "Wysoka glikemia. Trening siłowy może ją chwilowo podnieść przez adrenalinę." }) }), type: 'warning' };
  if (currentSugar >= 100 && currentSugar <= 180) return { text: i18n.t('auto.idealny_poziom_na_trening_silo', { defaultValue: i18n.t('auto.idealny_poziom_na_trening', { defaultValue: "Idealny poziom na trening siłowy." }) }), type: 'success' };
@@ -458,12 +469,22 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
           isCompleted: false
         });
 
+        // Natychmiast zaktualizuj lokalny stan o trainingId, aby zakończenie nie zostawiało wiszącego wpisu LIVE
+        const withId = { ...trainingData, trainingId: docRef.id };
+        setLocalActiveTraining(withId);
+        if (setSettings) {
+          setSettings((prev: any) => ({
+            ...(prev || {}),
+            activeTraining: withId
+          }));
+        }
+        try {
+          localStorage.setItem('gliko_active_training', JSON.stringify(withId));
+        } catch (e) {}
+
         const settingsRef = doc(db, 'users', uid, 'settings', 'profile');
         await setDoc(settingsRef, {
-          activeTraining: {
-            ...trainingData,
-            trainingId: docRef.id
-          }
+          activeTraining: withId
         }, { merge: true });
 
         const logsRef = collection(db, 'users', uid, 'logs');
@@ -663,7 +684,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <div className="flex justify-center items-center gap-6 text-slate-500 dark:text-slate-400">
  <div className="flex flex-col items-center">
  <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{t('auto.czas', { defaultValue: 'Czas' })}</span>
- <span className="text-lg font-black text-slate-700 dark:text-slate-200">{activeTraining.duration}m</span>
+ <span className="text-lg font-black text-slate-700 dark:text-slate-200 tabular-nums">
+ {activeTraining.startTime ? `${Math.max(0, Math.floor((nowTick - activeTraining.startTime) / 60000))}m` : `${activeTraining.duration}m`}
+ </span>
+ <span className="text-[9px] font-bold opacity-60 tabular-nums">/{activeTraining.duration}m</span>
  </div>
  <div className="w-px h-8 bg-slate-200 dark:bg-white/10" />
  <div className="flex flex-col items-center">
@@ -675,7 +699,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  <button
  onClick={handleEndTraining}
- className="w-full bg-rose-500 text-white rounded-2xl py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-rose-500/20 active:scale-95 transition-transform"
+ className="w-full sm:w-auto sm:px-10 mx-auto bg-rose-500 text-white rounded-full py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-rose-500/20 active:scale-95 transition-transform flex items-center justify-center"
  >
  
  {t('auto.zakończ_trening', { defaultValue: i18n.t('auto.zakoncz_trening', { defaultValue: "Zakończ trening" }) })}
@@ -683,9 +707,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  ) : (
  <>
- <div className="glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
+ <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
+ <div className="lg:col-span-7 min-w-0 glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight">{t('auto.wybierz_dyscyplinę', { defaultValue: i18n.t('auto.wybierz_dyscypline', { defaultValue: "Wybierz dyscyplinę" }) })}</h3>
- <div className="grid grid-cols-2 gap-3">
+ <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
  {SPORTS.map(sport => {
  const Icon = sport.icon;
  const isSelected = selectedSportLog === sport.id;
@@ -711,6 +736,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  </div>
 
+ <div className="lg:col-span-5 min-w-0 space-y-4">
  <div className="glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight flex items-center gap-2">
  <Clock size={16} className="text-slate-400" /> {t('auto.czas_trwania', { defaultValue: 'Czas trwania' })}
@@ -769,10 +795,12 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
 
  <button
  onClick={handleStartTraining}
- className="w-full bg-emerald-500 text-white rounded-2xl py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-emerald-500/20 active:scale-95 transition-transform flex items-center justify-center gap-2"
+ className="w-full bg-emerald-500 text-white rounded-full py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-emerald-500/20 active:scale-95 transition-transform flex items-center justify-center gap-2 cursor-pointer"
  >
  <Play size={18} fill="currentColor" /> {t('auto.rozpocznij_trening', { defaultValue: 'Rozpocznij trening' })}
  </button>
+ </div>
+ </div>
  </>
  )}
 
@@ -785,10 +813,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  initial={{ opacity: 0, x: 20 }}
  animate={{ opacity: 1, x: 0 }}
  exit={{ opacity: 0, x: -20 }}
- className="space-y-4 pb-12"
+ className="space-y-4 pb-12 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 md:items-start"
  >
  {trainingHistory.length === 0 ? (
- <div className="text-center py-12 opacity-50 space-y-4">
+ <div className="md:col-span-2 text-center py-12 opacity-50 space-y-4">
  <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto">
  <History size={32} />
  </div>
@@ -818,7 +846,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  )}
  </div>
  <div className="flex items-center gap-3 text-[10px] font-bold text-slate-500">
- <span className="flex items-center gap-1"><Clock size={10} /> {item.duration} {t('auto.min', { defaultValue: 'min' })}</span>
+ <span className="flex items-center gap-1"><Clock size={10} /> {item.actualDuration || item.duration} {t('auto.min', { defaultValue: 'min' })}</span>
  <span className="flex items-center gap-1 uppercase tracking-tighter">
  {item.intensity === 'low' ? 'Lekka' : item.intensity === 'medium' ? i18n.t('auto.srednia', { defaultValue: i18n.t('auto.srednia', { defaultValue: "Średnia" }) }) : 'Wysoka'}
  </span>
@@ -834,7 +862,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </button>
  </div>
  <div className="text-[9px] font-bold text-slate-400 capitalize">
- {item.timestamp?.toDate ? new Date(item.timestamp.toDate()).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }) : '---'}
+ {item.timestamp?.toDate ? new Date(item.timestamp.toDate()).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL', { day: 'numeric', month: 'short' }) : '---'}
  </div>
  </div>
  </div>
@@ -936,7 +964,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <motion.div 
  initial={{ opacity: 0, x: -20 }}
  animate={{ opacity: 1, x: 0 }}
- className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+ className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
  >
  <div className="col-span-full mb-2">
  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">

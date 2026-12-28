@@ -40,7 +40,8 @@ export default function TrainingWidget({
   const [manualInput, setManualInput] = useState("");
   const [customGoalInput, setCustomGoalInput] = useState("");
 
-  const todayKey = new Date().toISOString().split('T')[0];
+  const nowLocal = new Date();
+  const todayKey = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
 
   // Odczyt celu kroków: z ustawień profilu -> localStorage -> fallback 10000
   const savedGoal = typeof window !== 'undefined' ? localStorage.getItem("glikocontrol_step_goal") : null;
@@ -305,14 +306,24 @@ export default function TrainingWidget({
               className="flex flex-col text-left"
             >
               <div className="flex items-baseline justify-between">
-                <div className="flex items-baseline gap-1">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    Haptics.light();
+                    setManualInput(steps !== null ? steps.toString() : '');
+                    setEditMode('steps');
+                  }}
+                  className="flex items-baseline gap-1 hover:opacity-80 active:scale-95 transition-all cursor-pointer"
+                  title={t('auto.trw_click_edit_steps', { defaultValue: 'Kliknij, aby ręcznie wpisać kroki' })}
+                >
                   <span className={cn("font-black tracking-tight text-slate-800 dark:text-white leading-none", isCompact ? "text-xl" : "text-2xl sm:text-3xl")}>
                     {steps !== null ? steps.toLocaleString() : "---"}
                   </span>
                   <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
                     {t('auto.krokow', { defaultValue: 'kroków' })}
                   </span>
-                </div>
+                </button>
                 {!isCompact && (
                   <button
                     type="button"

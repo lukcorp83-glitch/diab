@@ -824,9 +824,11 @@ export default function DashboardV2({
   ];
 
   return (
-    <div className="space-y-6">
-      {/* PIERWSZY EKRAN 2.1: KOKPIT HORIZON (100% BEZ ŚCISKU, BEZ RAMEK) */}
-      <div className="min-h-[calc(100dvh-145px)] flex flex-col justify-between gap-2.5">
+    <div className="space-y-3">
+      {/* PIERWSZY EKRAN 2.1: KOKPIT HORIZON (telefon: 1 kolumna, tablet: 2 kolumny, desktop: Bento 8/4) */}
+      <div className="min-h-[calc(100dvh-145px)] flex flex-col justify-between gap-2.5 md:min-h-0 md:grid md:grid-cols-12 md:gap-x-4 md:gap-y-3 md:items-start">
+        {/* Lewa kolumna na desktopie (8/12): Ambient Hero + Wykres + Strumień dnia */}
+        <div className="space-y-2.5 md:col-span-12 lg:col-span-8 lg:row-span-2 min-w-0">
         {/* 1. KOMPAKTOWY AMBIENT HERO (POZIOMY) */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -849,7 +851,7 @@ export default function DashboardV2({
             />
           )}
 
-          <div className="flex items-center justify-between gap-3 relative z-10">
+          <div className="flex items-center justify-between md:justify-start md:gap-8 gap-3 relative z-10">
             {/* Lewa strona: Duża glikemia + nasza Smart Strzałka (klik -> wpis cukru) */}
             <button
               type="button"
@@ -899,7 +901,7 @@ export default function DashboardV2({
             </button>
 
             {/* Prawa strona: 3 zwarte metryki (IOB / COB / TIR) */}
-            <div className="flex flex-col items-end gap-1 shrink-0">
+            <div className="flex flex-col items-end gap-1 md:flex-row md:items-center md:gap-2 shrink-0">
               {isInsulinMode && (
                 <button
                   type="button"
@@ -941,7 +943,7 @@ export default function DashboardV2({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.04 }}
-          className="space-y-1.5"
+          className="space-y-1.5 min-w-0"
         >
           <div className="flex items-center justify-between gap-2 px-1">
             <div className="min-w-0">
@@ -955,7 +957,7 @@ export default function DashboardV2({
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0 max-w-full">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.94 }}
@@ -988,7 +990,7 @@ export default function DashboardV2({
                   value: h,
                   label: `${h}h`,
                 }))}
-                className="shrink-0"
+                className="w-[188px] sm:w-[208px] shrink-0 p-1 rounded-xl"
               />
 
               <motion.button
@@ -1069,7 +1071,7 @@ export default function DashboardV2({
                   Haptics.light();
                   setScrubPct(100);
                 }}
-                className="px-2 py-0.5 rounded-lg text-[10px] font-black bg-accent-500 text-white flex items-center gap-1 shrink-0 cursor-pointer"
+                className="px-2 py-0.5 rounded-full text-[10px] font-black bg-accent-500 text-white flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <RotateCcw size={10} />
                 Teraz
@@ -1187,7 +1189,7 @@ export default function DashboardV2({
                         )}
                       />
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
                           <Activity size={13} />
                         </span>
                         <span className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400">
@@ -1308,7 +1310,7 @@ export default function DashboardV2({
                             <span className={cn('absolute -left-[21px] top-3 w-2.5 h-2.5 rounded-full ring-4 ring-white dark:ring-[#020617]', dotClass)} />
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2 min-w-0">
-                                <span className={cn('w-6 h-6 rounded-lg flex items-center justify-center shrink-0', iconClass)}>
+                                <span className={cn('w-6 h-6 rounded-full flex items-center justify-center shrink-0', iconClass)}>
                                   {evIcon}
                                 </span>
                                 <div className="min-w-0">
@@ -1358,7 +1360,7 @@ export default function DashboardV2({
                       <div className="relative rounded-2xl bg-emerald-500/8 px-3 py-2 flex items-center justify-between gap-2">
                         <span className="absolute -left-[21px] top-3 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] ring-4 ring-white dark:ring-[#020617]" />
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
                             <Moon size={12} />
                           </span>
                           <span className="text-xs font-bold dark:text-slate-100 truncate">
@@ -1377,6 +1379,34 @@ export default function DashboardV2({
           </div>
         </motion.div>
 
+        {/* Leki i Zwierzak na PC: wewnątrz lewej kolumny, więc rozwijanie Cure nie przesuwa ich w dół */}
+        {isDrawerExpanded && ((!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0) || settings.childMode) && (
+          <div className="hidden lg:grid lg:grid-cols-2 lg:gap-3 lg:items-start pt-1">
+            {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
+              <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer min-w-0">
+                <MedicationsWidget
+                  medications={settings.medications}
+                  size="2x1"
+                  borderless
+                />
+              </div>
+            )}
+            {settings.childMode && (
+              <div className="min-w-0">
+                <VirtualPet
+                  user={user}
+                  glucose={lastG ? Math.round(lastG.value) : null}
+                  setTab={setTab}
+                  embedded={true}
+                />
+              </div>
+            )}
+          </div>
+        )}
+        </div>
+
+        {/* Prawa kolumna na desktopie (4/12) / dwa kafle obok siebie na tablecie */}
+        <div className="flex flex-col gap-2.5 md:col-span-12 md:grid md:grid-cols-2 md:gap-3 lg:col-span-4 lg:flex lg:flex-col lg:gap-3 min-w-0">
         {/* 3. KONTEKSTOWA KARTA CURE */}
         {(settings.cureEnabled ?? (localStorage.getItem('cureEnabled') !== 'false')) && (
           <CureNowCard
@@ -1474,9 +1504,9 @@ export default function DashboardV2({
             {isDrawerExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
         </div>
-      </div>
+        </div>
 
-      {/* ZWIJANA SZUFLADA DANYCH I KARUZELA PONIŻEJ PIERWSZEGO EKRANU */}
+      {/* ZWIJANA SZUFLADA DANYCH I KARUZELA: na PC lg:contents wpina Karuzelę prosto pod przycisk „Ukryj karuzelę” */}
       <AnimatePresence>
         {isDrawerExpanded && (
           <motion.div
@@ -1485,38 +1515,33 @@ export default function DashboardV2({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className="space-y-2.5 pt-1"
+            className="flex flex-col gap-2.5 pt-1 md:col-span-12 lg:contents"
           >
-            {/* 1. POZIOMA KARUZELA: WSZYSTKIE KARTY TEJ SAMEJ WIELKOŚCI (164x84) */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-                  {t('auto.v2_drawer_title', { defaultValue: 'Pompa, Osprzęt i Dzień' })}
-                </span>
-                <div className="hidden sm:flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      Haptics.tick();
-                      widgetsCarouselRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
-                    }}
-                    aria-label={t('auto.v2_scroll_left', { defaultValue: 'Przewiń karty w lewo' })}
-                    className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      Haptics.tick();
-                      widgetsCarouselRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
-                    }}
-                    aria-label={t('auto.v2_scroll_right', { defaultValue: 'Przewiń karty w prawo' })}
-                    className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
+            {/* 1. POZIOMA KARUZELA: na telefonie pierwsza, na PC prawa kolumna (4/12) bezpośrednio pod przyciskiem */}
+            <div className="space-y-1.5 order-1 lg:order-none lg:col-span-4 lg:col-start-9 min-w-0">
+              <div className="hidden sm:flex lg:hidden items-center justify-end gap-1 px-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    Haptics.tick();
+                    widgetsCarouselRef.current?.scrollBy({ left: -240, behavior: 'smooth' });
+                  }}
+                  aria-label={t('auto.v2_scroll_left', { defaultValue: 'Przewiń karty w lewo' })}
+                  className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    Haptics.tick();
+                    widgetsCarouselRef.current?.scrollBy({ left: 240, behavior: 'smooth' });
+                  }}
+                  aria-label={t('auto.v2_scroll_right', { defaultValue: 'Przewiń karty w prawo' })}
+                  className="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-90 transition-transform"
+                >
+                  <ChevronRight size={14} />
+                </button>
               </div>
 
               <div
@@ -1545,7 +1570,7 @@ export default function DashboardV2({
                   setTimeout(() => { hasDraggedWidgetsRef.current = false; }, 40);
                 }}
                 onMouseLeave={() => { isDraggingWidgetsRef.current = false; }}
-                className="flex items-start gap-2 overflow-x-auto scrollbar-none snap-x snap-mandatory pt-1 pb-1 px-3 -mx-3 cursor-grab active:cursor-grabbing select-none"
+                className="flex items-start gap-2 overflow-x-auto scrollbar-none snap-x snap-mandatory pt-1 pb-1 px-3 -mx-3 cursor-grab active:cursor-grabbing select-none lg:flex-wrap lg:overflow-visible lg:cursor-default lg:mx-0 lg:px-0"
               >
                 {/* KARTA POMPY */}
                 {(pumpStatus || isInsulinMode) && (
@@ -1556,7 +1581,7 @@ export default function DashboardV2({
                   >
                     <div className="flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <div className="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+                        <div className="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
                           <PumpIcon size={14} />
                         </div>
                         <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -1608,7 +1633,7 @@ export default function DashboardV2({
                     <div className="flex items-center gap-1.5 min-w-0">
                       <div
                         className={cn(
-                          'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
+                          'w-6 h-6 rounded-full flex items-center justify-center shrink-0',
                           sensorInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-accent-500/15 text-accent-500'
                         )}
                       >
@@ -1653,7 +1678,7 @@ export default function DashboardV2({
                       <div className="flex items-center gap-1.5 min-w-0">
                         <div
                           className={cn(
-                            'w-6 h-6 rounded-lg flex items-center justify-center shrink-0',
+                            'w-6 h-6 rounded-full flex items-center justify-center shrink-0',
                             siteInfo?.expired ? 'bg-rose-500/15 text-rose-500' : 'bg-teal-500/15 text-teal-500'
                           )}
                         >
@@ -1703,7 +1728,7 @@ export default function DashboardV2({
                 <div className={cn(cardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between')}>
                   <div className="flex items-center justify-between gap-1 min-w-0">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <div className="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
                         <Droplet size={13} />
                       </div>
                       <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -1721,7 +1746,7 @@ export default function DashboardV2({
                         }}
                         aria-label={t('auto.v2_water_minus', { defaultValue: 'Odejmij szklankę wody' })}
                         className={cn(
-                          'w-5 h-5 rounded-md flex items-center justify-center transition-transform',
+                          'w-5 h-5 rounded-full flex items-center justify-center transition-transform',
                           waterGlasses > 0
                             ? 'bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 cursor-pointer active:scale-90'
                             : 'bg-slate-100/60 dark:bg-white/[0.04] text-slate-300 dark:text-slate-600 cursor-not-allowed'
@@ -1736,7 +1761,7 @@ export default function DashboardV2({
                           handleChangeWaterGlass(1);
                         }}
                         aria-label={t('auto.v2_water_plus', { defaultValue: 'Dodaj szklankę wody (250 ml)' })}
-                        className="px-1.5 h-5 rounded-md bg-sky-500 hover:bg-sky-600 text-white text-[9px] font-black flex items-center gap-0.5 cursor-pointer active:scale-90 transition-transform"
+                        className="px-1.5 h-5 rounded-full bg-sky-500 hover:bg-sky-600 text-white text-[9px] font-black flex items-center gap-0.5 cursor-pointer active:scale-90 transition-transform"
                       >
                         <Plus size={10} />
                         250
@@ -1762,7 +1787,7 @@ export default function DashboardV2({
                   className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <div className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
                       <Footprints size={13} />
                     </div>
                     <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -1788,7 +1813,7 @@ export default function DashboardV2({
                   className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <div className="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
                       <BarChart2 size={13} />
                     </div>
                     <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -1813,7 +1838,7 @@ export default function DashboardV2({
                   className={cn(interactiveCardSurface, 'w-[164px] h-[84px] shrink-0 snap-start !p-2.5 rounded-2xl flex flex-col justify-between cursor-pointer')}
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <div className="w-6 h-6 rounded-lg bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
                       <Dumbbell size={13} />
                     </div>
                     <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
@@ -1828,29 +1853,35 @@ export default function DashboardV2({
               </div>
             </div>
 
-            {/* 4. WARUNKOWA KARTA LEKÓW */}
-            {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
-              <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer">
-                <MedicationsWidget
-                  medications={settings.medications}
-                  size="2x1"
-                  borderless
-                />
-              </div>
-            )}
+            {/* 4. WARUNKOWA KARTA LEKÓW I ZWIERZAK: na telefonie pod karuzelą, na PC niezależnie pod „Strumieniem dnia” */}
+            {((!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0) || settings.childMode) && (
+              <div className="order-2 lg:hidden min-w-0 space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 md:gap-3 md:items-start">
+                {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
+                  <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer min-w-0">
+                    <MedicationsWidget
+                      medications={settings.medications}
+                      size="2x1"
+                      borderless
+                    />
+                  </div>
+                )}
 
-            {/* 5. ZWIERZAK (TRYB DZIECKA) */}
-            {settings.childMode && (
-              <VirtualPet
-                user={user}
-                glucose={lastG ? Math.round(lastG.value) : null}
-                setTab={setTab}
-                embedded={true}
-              />
+                {settings.childMode && (
+                  <div className="min-w-0">
+                    <VirtualPet
+                      user={user}
+                      glucose={lastG ? Math.round(lastG.value) : null}
+                      setTab={setTab}
+                      embedded={true}
+                    />
+                  </div>
+                )}
+              </div>
             )}
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
 
       {/* DRILL-DOWN TIR / BILANS DNIA W BOTTOMSHEET */}
       <BottomSheet
@@ -2019,7 +2050,7 @@ export default function DashboardV2({
                   setQuickStreamMode('note');
                 }}
                 className={cn(
-                  'px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer',
+                  'px-3 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer',
                   quickStreamMode === 'note'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500'
@@ -2034,7 +2065,7 @@ export default function DashboardV2({
                   setQuickStreamMode('exercise');
                 }}
                 className={cn(
-                  'px-3 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer',
+                  'px-3 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer',
                   quickStreamMode === 'exercise'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500'

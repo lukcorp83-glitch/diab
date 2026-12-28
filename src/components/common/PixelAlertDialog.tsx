@@ -34,8 +34,8 @@ export const PixelAlertDialog: React.FC<PixelAlertDialogProps> = ({
     switch (variant) {
       case 'danger':
         return {
-          iconBg: 'bg-red-500/15 text-red-500 dark:bg-red-500/20 dark:text-red-400',
-          confirmBtn: 'bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/20'
+          iconBg: 'bg-rose-500/15 text-red-500 dark:bg-rose-500/20 dark:text-red-400',
+          confirmBtn: 'bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-red-500/20'
         };
       case 'warning':
       case 'amber':

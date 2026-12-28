@@ -1,3 +1,5 @@
+import { getDietName } from "../lib/dietHelper";
+
 export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
 
 export function getLastAiModel(): string {
@@ -1068,7 +1070,7 @@ Zwróć wynik WYŁĄCZNIE jako czysty format JSON (bez markdownu):
     const currentLang = i18n.language || "pl";
     const langInstruction = currentLang === "en" ? "Respond in ENGLISH." : "Odpowiadaj po POLSKU.";
 
-    const prompt = `Jesteś certyfikowanym dietetykiem klinicznym. Przygotuj jadłospis na ${days} dni dla diety: ${dietName}.
+    const prompt = `Jesteś asystentem edukacyjnym pomagającym układać pomysły na jadłospisy. Przygotuj propozycję jadłospisu na ${days} dni dla diety: ${dietName}.
 Całodzienne zapotrzebowanie wynosi: ${tdee} kcal dziennie.
 ${langInstruction}
 ${allergyContext}
@@ -1130,7 +1132,7 @@ Zwróć odpowiedź TYLKO I WYŁĄCZNIE jako czysty JSON:
     const currentLang = i18n.language || "pl";
     const langInstruction = currentLang === "en" ? "Respond in ENGLISH." : "Odpowiadaj po POLSKU.";
 
-    const prompt = `Jesteś dietetykiem. Wygeneruj pojedynczy posiłek dla diety: ${dietName}.
+    const prompt = `Jesteś asystentem edukacyjnym pomagającym w planowaniu posiłków. Wygeneruj pojedynczy pomysł na posiłek dla diety: ${dietName}.
 Typ posiłku: ${type}.
 Kaloryczność docelowa: około ${tdeeTargetForMeal} kcal.
 ${langInstruction}
@@ -1233,7 +1235,7 @@ Odpowiedz TYLKO czystym JSON-em:
         : "";
 
     const activeDietStr = settings?.activeDiet
-      ? `\nUWAGA! Użytkownik ma aktywną dietę: ${settings.activeDiet}. WSZYSTKIE TWOJE ANALIZY I SUGESTIE POSIŁKOWE (i GlikoSense) MUSZĄ JĄ UWZGLĘDNIAĆ!`
+      ? `\nUWAGA! Użytkownik ma aktywną dietę: ${getDietName(settings.activeDiet) || settings.activeDiet}. WSZYSTKIE TWOJE ANALIZY I SUGESTIE POSIŁKOWE (i GlikoSense) MUSZĄ JĄ UWZGLĘDNIAĆ!`
       : "";
       
     const pumpModelInfo = currentStatus?.pumpModel ? `\n    - Używana Pompa/Sprzęt (dane z Nightscout): ${currentStatus.pumpModel}` : "";

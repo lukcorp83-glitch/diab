@@ -67,7 +67,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
         {/* Toggle details button */}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center gap-1 text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-1.5 rounded-full transition-all cursor-pointer"
+          className="flex items-center gap-1 text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-1.5 rounded-full transition-all cursor-pointer"
         >
           <span>{isExpanded ? t('auto.zwin_etapy', { defaultValue: 'Zwiń' }) : t('auto.pokaz_etapy', { defaultValue: 'Szczegóły' })}</span>
           {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -100,9 +100,9 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
         <motion.div
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="p-3.5 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/30 flex items-start gap-2.5 text-cyan-800 dark:text-cyan-200 shadow-sm z-10"
+          className="p-3.5 rounded-2xl bg-sky-500/10 dark:bg-sky-500/15 border border-cyan-500/30 flex items-start gap-2.5 text-cyan-800 dark:text-cyan-200 shadow-sm z-10"
         >
-          <div className="p-1.5 bg-cyan-500 text-white rounded-xl shrink-0 mt-0.5">
+          <div className="p-1.5 bg-sky-500 text-white rounded-xl shrink-0 mt-0.5">
             <Clock size={16} />
           </div>
           <div className="flex flex-col gap-0.5">
@@ -239,7 +239,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
                         {day.label}
                       </span>
                       {day.isActive ? (
-                        <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse" title="Aktywny etap" />
+                        <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" title="Aktywny etap" />
                       ) : day.isPast ? (
                         <CheckCircle2 size={12} className="text-emerald-500" />
                       ) : (
@@ -291,7 +291,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
 
             {/* AI Recommendation */}
             <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-100/80 to-cyan-50/80 dark:from-slate-800/40 dark:to-cyan-950/20 border border-slate-200/60 dark:border-slate-800 flex items-start gap-3">
-              <div className="p-2 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 rounded-xl shrink-0 mt-0.5">
+              <div className="p-2 bg-sky-500/10 text-cyan-600 dark:text-cyan-400 rounded-xl shrink-0 mt-0.5">
                 <ShieldCheck size={18} />
               </div>
               <div className="flex flex-col gap-1 flex-1">

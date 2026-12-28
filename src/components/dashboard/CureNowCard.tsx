@@ -73,6 +73,7 @@ const MODE_ICON_MAP: Record<CureFocusMode, React.ReactNode> = {
   stability_streak: <Sparkles size={15} className="text-emerald-500" />,
   schedule_drift: <Clock size={15} className="text-sky-500" />,
   weekly_trend: <TrendingUp size={15} className="text-emerald-500" />,
+  weekly_summary: <Calendar size={15} className="text-indigo-500" />,
   review_14d: <BarChart2 size={15} className="text-indigo-500" />,
   forecast_watch: <TrendingUp size={15} className="text-sky-500" />,
   site_wear_comparison: <Wrench size={15} className="text-teal-500" />,

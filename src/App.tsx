@@ -806,7 +806,14 @@ export default function App() {
   }, [logs, pumpStatus, userSettings?.dia, userSettings?.carbAbsorptionMinutes]);
   
   // Provide missing methods
-  const changeTab = (tab: any) => React.startTransition(() => setActiveTab(tab));
+  const changeTab = (tab: any) => React.startTransition(() => {
+    if (tab === 'history') {
+      setInitialAction('history');
+      setActiveTab('profile');
+    } else {
+      setActiveTab(tab);
+    }
+  });
   const kickDevice = () => {};
   const getEffectiveIOB = () => getEffectiveIOBUtils(logs, pumpStatus, userSettings?.dia || 4);
   const handleAcceptPrivacy = () => {
@@ -891,7 +898,7 @@ export default function App() {
                 else if (cleanTarget === 'database' || cleanTarget === 'baza') setActiveTab('database');
                 else if (cleanTarget === 'ai' || cleanTarget === 'glikosense') setActiveTab('ai');
                 else if (cleanTarget === 'profile' || cleanTarget === 'profil') setActiveTab('profile');
-                else if (cleanTarget === 'history' || cleanTarget === 'historia') setActiveTab('history');
+                else if (cleanTarget === 'history' || cleanTarget === 'historia') { setInitialAction('history'); setActiveTab('profile'); }
               } else if (parsedAppAction.action === 'add_log' && parsedAppAction.logData) {
                 // BEZWZGLĘDNY ZAKAZ: AI nie ma prawa dodawać wpisów typu 'bolus' (ani dla dorosłych, ani dla dzieci)
                 if (parsedAppAction.logData.type === 'bolus' || parsedAppAction.logData.type === 'insulin') {
@@ -1078,17 +1085,12 @@ export default function App() {
       const defaultPrevented = !window.dispatchEvent(backEvent);
       if (defaultPrevented) return;
 
-      // 3. Zamykanie aktywnych popupów systemowych ze store'a
-      if (state.showTutorial) {
-        state.setShowTutorial(false);
+      // 3. Blokada pomijania obowiązkowych ekranów (samouczek i RODO) przyciskiem Wstecz
+      if (state.showTutorial || state.showPrivacyPopup) {
         return;
       }
       if (state.showChangelog) {
         state.setShowChangelog(false);
-        return;
-      }
-      if (state.showPrivacyPopup) {
-        state.setShowPrivacyPopup(false);
         return;
       }
       if (state.showStatusPopup) {

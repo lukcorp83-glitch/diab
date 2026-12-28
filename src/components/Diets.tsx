@@ -43,7 +43,7 @@ const DIET_TYPES = [
  id: 'keto',
  name: i18n.t('auto.dieta_niskoweglowodanowa_keto', { defaultValue: i18n.t('auto.dieta_niskoweglowodanowa', { defaultValue: "Dieta Niskowęglowodanowa / Keto" }) }),
  icon: <Heart size={24} className="text-red-500" />,
- color: 'bg-red-500',
+ color: 'bg-rose-500',
  description: i18n.t('auto.minimalizuje_spozycie_weglowod', { defaultValue: i18n.t('auto.minimalizuje_spozycie_weg', { defaultValue: "Minimalizuje spożycie węglowodanów, zmuszając organizm do czerpania energii z tłuszczu i ułatwiając płaskie wykresy." }) }),
  principles: [
  i18n.t('auto.weglowodany_ponizej_50_100g_lo', { defaultValue: i18n.t('auto.weglowodany_ponizej_50_10', { defaultValue: "Węglowodany poniżej 50-100g (Low-Carb) lub 20-30g (Keto) na dobę" }) }),
@@ -58,7 +58,7 @@ const DIET_TYPES = [
  id: 'dash',
  name: i18n.t('auto.dash_srodziemnomorska', { defaultValue: i18n.t('auto.dash_srodziemnomorska', { defaultValue: "DASH / Śródziemnomorska" }) }),
  icon: <BookOpen size={24} className="text-green-500" />,
- color: 'bg-green-500',
+ color: 'bg-emerald-500',
  description: i18n.t('auto.diety_ukierunkowane_na_zdrowie', { defaultValue: i18n.t('auto.diety_ukierunkowane_na_zd', { defaultValue: "Diety ukierunkowane na zdrowie sercowo-naczyniowe, często polecane w cukrzycy jako ogólny złoty standard." }) }),
  principles: [
  i18n.t('auto.duzo_warzyw_owocow_szczegolnie', { defaultValue: i18n.t('auto.duzo_warzyw_owocow_szczeg', { defaultValue: "Dużo warzyw, owoców (szczególnie jagodowych ze względu na niski reżim GI)" }) }),
@@ -161,7 +161,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  
  if (activeDietData) {
  return (
- <div className="w-full max-w-md mx-auto space-y-4 p-4 pb-32">
+ <div className="w-full max-w-6xl mx-auto space-y-4 p-4 pb-32">
         {/* MDR_DISCLAIMER_DIETS */}
         <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3 text-[10px] text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
           <Info size={16} className="text-amber-500 shrink-0 mt-0.5" />
@@ -169,7 +169,8 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
             <strong>{t('mdr.educational_info', { defaultValue: 'Informacja edukacyjna' })}:</strong> {t('mdr.diets_disclaimer', { defaultValue: 'Prezentowane modele żywieniowe mają charakter wyłącznie poglądowy i pomocniczy. Aplikacja nie stawia diagnoz ani nie ordynuje diet leczniczych. Wszelkie zmiany jadłospisu i dawkowania insuliny należy bezwzględnie konsultować z lekarzem diabetologiem lub dietetykiem klinicznym.' })}
           </p>
         </div>
- <div className="flex items-center gap-3 mb-6">
+ <div className="flex items-center justify-between gap-3 flex-wrap">
+ <div className="flex items-center gap-3">
  <div className={`p-3 rounded-2xl bg-white dark:bg-slate-800 shadow-sm ${activeDietData.color.replace('bg-', 'text-')}`}>
  {activeDietData.icon}
  </div>
@@ -178,11 +179,20 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{activeDietData.name}</p>
  </div>
  </div>
+ <button
+ onClick={() => toggleDiet(activeDietData.id)}
+ className="w-full sm:w-auto px-6 py-2.5 rounded-full font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+ >
+ <X size={15} />
+ {t('auto.zrezygnuj_z_diety', { defaultValue: 'Zrezygnuj z diety' })}
+ </button>
+ </div>
  
  <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0 relative overflow-hidden">
  <div className={`absolute -right-12 -top-12 w-48 h-48 rounded-full opacity-[0.03] ${activeDietData.color}`} />
  
- <div className="space-y-6 relative z-10">
+ <div className="space-y-5 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start relative z-10">
+ <div className="space-y-5 lg:col-span-6 min-w-0">
  
  <div className="grid grid-cols-3 gap-3">
  <div className="bg-slate-100/80 dark:bg-slate-800/60 rounded-2xl p-4 border-0 flex flex-col items-center justify-center text-center glass-target">
@@ -242,24 +252,15 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  {t('auto.asystent_ai_uwzględnia_dietę', { defaultValue: i18n.t('auto.asystent_ai_uwzglednia_di', { defaultValue: "Asystent AI uwzględnia dietę" }) })} {activeDietData.name} {t('auto.podczas_swoich_analiz_i_rekomendacj', { defaultValue: i18n.t('auto.podczas_swoich_analiz_i_r', { defaultValue: "podczas swoich analiz i rekomendacji posiłków. Otwórz czat aby zapytać o poradę!" }) })}
  </p>
  </div>
- 
  <HydrationWidget tdee={settings.tdee} />
- 
+
+ <DietScoreWidget activeDiet={settings.activeDiet} settings={settings} logs={logs} />
+ </div>
+
+ <div className="space-y-5 lg:col-span-6 min-w-0">
  <DietSpecificWidgets activeDietId={activeDietData.id} settings={settings} logs={logs} />
 
- <DietScoreWidget activeDiet={settings.activeDiet} settings={settings} />
-
  <DietManager user={user} settings={settings} activeDietData={activeDietData} />
- 
- <div className="pt-2">
- <button
- onClick={() => toggleDiet(activeDietData.id)}
- className="w-full py-4 rounded-2xl font-black uppercase tracking-widest text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/30 hover:bg-rose-100 dark:hover:bg-rose-900/40"
- >
- <X size={18} />
- 
- {t('auto.zrezygnuj_z_diety', { defaultValue: 'Zrezygnuj z diety' })}
- </button>
  </div>
  </div>
  </div>
@@ -270,7 +271,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
 
  if (selectedDiet) {
  return (
- <div className="w-full max-w-md mx-auto space-y-4 p-4 pb-32">
+ <div className="w-full max-w-5xl mx-auto space-y-4 p-4 pb-32">
  <div className="flex items-center gap-3 mb-6">
  <button 
  onClick={() => {
@@ -299,8 +300,8 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </p>
  </div>
 
- <div className="space-y-6">
- <div>
+ <div className="space-y-5 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start">
+ <div className="lg:col-span-6 min-w-0">
  <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
  <div className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
  
@@ -315,7 +316,8 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </ul>
  </div>
 
- <div className="grid grid-cols-1 gap-4">
+ <div className="space-y-4 lg:col-span-6 min-w-0">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  <div className="bg-emerald-50/90 dark:bg-emerald-950/30 rounded-2xl p-4 border-0">
  <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-2">{t('auto.zalety_dla_diabetyka', { defaultValue: 'Zalety dla Diabetyka' })}</h3>
  <ul className="space-y-1">
@@ -350,13 +352,13 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </p>
  </div>
  
- <div className="pt-4">
+ <div className="pt-1 flex justify-end">
  <button
  onClick={() => toggleDiet(selectedDiet.id)}
- className={`w-full py-4 rounded-2xl font-black uppercase tracking-widest text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-600/20`}
+ className="w-full sm:w-auto sm:px-8 py-3.5 rounded-full font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md bg-indigo-600 text-white hover:bg-indigo-500 shadow-indigo-600/20 cursor-pointer"
  >
  <>
- <Check size={18} />
+ <Check size={16} />
  
  {t('auto.przejdź_na_tę_dietę', { defaultValue: i18n.t('auto.przejdz_na_te_diete', { defaultValue: "Przejdź na tę dietę" }) })}
  </>
@@ -365,25 +367,28 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  </div>
  </div>
+ </div>
  );
  }
 
  return (
- <div className="w-full max-w-md mx-auto space-y-4 p-4 pb-32">
- <div className="mb-6 space-y-1">
+ <div className="w-full max-w-6xl mx-auto space-y-5 p-4 pb-32">
+ <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+ <div className="space-y-1 shrink-0">
  <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white uppercase font-display">{t('auto.diety_nawyki', { defaultValue: 'Diety & Nawyki' })}</h2>
  <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('auto.pomysły_na_zbilansowane_żywienie', { defaultValue: i18n.t('auto.pomysly_na_zbilansowane_z', { defaultValue: "Pomysły na zbilansowane żywienie" }) })}</p>
  </div>
 
- <div className="bg-indigo-50 dark:bg-indigo-900/20 rounded-[2rem] p-6 mb-6 border border-indigo-100 dark:border-indigo-800/30">
- <h3 className="text-sm font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">{t('auto.pamiętaj', { defaultValue: i18n.t('auto.pamietaj', { defaultValue: "Pamiętaj!" }) })}</h3>
- <p className="text-xs font-medium text-indigo-900 dark:text-indigo-200 leading-relaxed">
+ <div className="bg-indigo-50/90 dark:bg-indigo-900/20 rounded-[2rem] p-4 sm:px-5 border border-indigo-100 dark:border-indigo-800/30 lg:max-w-xl">
+ <h3 className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-1">{t('auto.pamiętaj', { defaultValue: i18n.t('auto.pamietaj', { defaultValue: "Pamiętaj!" }) })}</h3>
+ <p className="text-[11px] font-medium text-indigo-900 dark:text-indigo-200 leading-relaxed">
  
  {t('auto.nie_ma_jednej_idealnej_diety_dla_ka', { defaultValue: i18n.t('auto.nie_ma_jednej_idealnej_di', { defaultValue: "Nie ma jednej idealnej diety dla każdego diabetyka. Reakcja na węglowodany, tłuszcze i białko jest indywidualna. Zawsze modyfikuj dawki insuliny z głową i w porozumieniu z lekarzem prowadzącym." }) })}
  </p>
  </div>
+ </div>
 
- <div className="grid gap-3">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
  {DIET_TYPES.map((diet, i) => (
  <motion.button
  key={diet.id}

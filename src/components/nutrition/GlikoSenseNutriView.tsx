@@ -621,17 +621,17 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
         <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-800 gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-bold">
             {meal.avgCarbs !== undefined && (
-              <span className="px-2 py-0.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+              <span className="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
                 {isEn ? 'C' : 'W'}: {meal.avgCarbs}g
               </span>
             )}
             {meal.avgProtein !== undefined && meal.avgProtein > 0 && (
-              <span className="px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <span className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                 {isEn ? 'P' : 'B'}: {meal.avgProtein}g
               </span>
             )}
             {meal.avgFat !== undefined && meal.avgFat > 0 && (
-              <span className="px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                 {isEn ? 'F' : 'T'}: {meal.avgFat}g
               </span>
             )}
@@ -872,48 +872,48 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             {spikeSummary.highestSlot && (
-              <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-3 flex flex-col gap-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="bg-amber-500/10 rounded-[1.5rem] p-3 flex flex-col justify-between gap-1 min-w-0">
+                <span className="text-[9.5px] font-black uppercase tracking-wider text-amber-700/80 dark:text-amber-300/80 leading-tight">
                   {t('auto.nutri_summary_highest_slot', { defaultValue: 'Najwyższe szczyty' })}
                 </span>
-                <span className="text-sm font-black text-amber-600 dark:text-amber-400">
+                <span className="text-sm font-black text-amber-600 dark:text-amber-400 truncate">
                   {t(`auto.nutri_slot_${spikeSummary.highestSlot.slot}`, {
                     defaultValue: spikeSummary.highestSlot.slot === 'morning' ? 'Poranek' : spikeSummary.highestSlot.slot === 'afternoon' ? 'Popołudnie' : 'Wieczór'
                   })}
                 </span>
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                <span className="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                   {t('auto.nutri_summary_avg_peak', { avg: spikeSummary.highestSlot.avgPeak, defaultValue: `Śr. ${spikeSummary.highestSlot.avgPeak} mg/dL` })}
                 </span>
               </div>
             )}
 
             {spikeSummary.calmestSlot && (
-              <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-3 flex flex-col gap-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="bg-emerald-500/10 rounded-[1.5rem] p-3 flex flex-col justify-between gap-1 min-w-0">
+                <span className="text-[9.5px] font-black uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80 leading-tight">
                   {t('auto.nutri_summary_calmest_slot', { defaultValue: 'Najstabilniejsza pora' })}
                 </span>
-                <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
+                <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 truncate">
                   {t(`auto.nutri_slot_${spikeSummary.calmestSlot.slot}`, {
                     defaultValue: spikeSummary.calmestSlot.slot === 'morning' ? 'Poranek' : spikeSummary.calmestSlot.slot === 'afternoon' ? 'Popołudnie' : 'Wieczór'
                   })}
                 </span>
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                <span className="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                   {t('auto.nutri_summary_avg_peak', { avg: spikeSummary.calmestSlot.avgPeak, defaultValue: `Śr. ${spikeSummary.calmestSlot.avgPeak} mg/dL` })}
                 </span>
               </div>
             )}
 
             {spikeSummary.carbsInsight && (
-              <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-3 flex flex-col gap-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="bg-sky-500/10 rounded-[1.5rem] p-3 flex flex-col justify-between gap-1 min-w-0">
+                <span className="text-[9.5px] font-black uppercase tracking-wider text-sky-700/80 dark:text-sky-300/80 leading-tight">
                   {t('auto.nutri_summary_carbs', { defaultValue: 'Porcje ≥40g W vs <40g' })}
                 </span>
-                <span className="text-sm font-black text-sky-600 dark:text-sky-400 tabular-nums">
-                  {spikeSummary.carbsInsight.largeAvg} vs {spikeSummary.carbsInsight.smallAvg} mg/dL
+                <span className="text-sm font-black text-sky-600 dark:text-sky-400 tabular-nums leading-tight">
+                  {spikeSummary.carbsInsight.largeAvg} vs {spikeSummary.carbsInsight.smallAvg}
                 </span>
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                <span className="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                   {t('auto.nutri_summary_diff', {
                     diff: `${spikeSummary.carbsInsight.diff > 0 ? '+' : ''}${spikeSummary.carbsInsight.diff}`,
                     defaultValue: `Różnica: ${spikeSummary.carbsInsight.diff > 0 ? '+' : ''}${spikeSummary.carbsInsight.diff} mg/dL`
@@ -923,14 +923,14 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
             )}
 
             {spikeSummary.wbtInsight && (
-              <div className="bg-slate-50/90 dark:bg-slate-950/50 rounded-2xl p-3 flex flex-col gap-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="bg-indigo-500/10 rounded-[1.5rem] p-3 flex flex-col justify-between gap-1 min-w-0">
+                <span className="text-[9.5px] font-black uppercase tracking-wider text-indigo-700/80 dark:text-indigo-300/80 leading-tight">
                   {t('auto.nutri_summary_wbt', { defaultValue: 'Wyższe WBT (≥1.5) vs niższe' })}
                 </span>
-                <span className="text-sm font-black text-slate-800 dark:text-slate-100 tabular-nums">
-                  {spikeSummary.wbtInsight.highAvg} vs {spikeSummary.wbtInsight.lowAvg} mg/dL
+                <span className="text-sm font-black text-slate-800 dark:text-slate-100 tabular-nums leading-tight">
+                  {spikeSummary.wbtInsight.highAvg} vs {spikeSummary.wbtInsight.lowAvg}
                 </span>
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                <span className="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                   {t('auto.nutri_summary_diff', {
                     diff: `${spikeSummary.wbtInsight.diff > 0 ? '+' : ''}${spikeSummary.wbtInsight.diff}`,
                     defaultValue: `Różnica: ${spikeSummary.wbtInsight.diff > 0 ? '+' : ''}${spikeSummary.wbtInsight.diff} mg/dL`
@@ -961,7 +961,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
           <button
             onClick={() => setFilterCategory('all')}
             className={cn(
-              "py-1 px-2.5 rounded-lg text-[10px] font-black uppercase tracking-tight transition-all cursor-pointer",
+              "py-1 px-2.5 rounded-full text-[10px] font-black uppercase tracking-tight transition-all cursor-pointer",
               filterCategory === 'all'
                 ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs"
                 : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
@@ -972,7 +972,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
           <button
             onClick={() => setFilterCategory('golden')}
             className={cn(
-              "py-1 px-2.5 rounded-lg text-[10px] font-black uppercase tracking-tight transition-all cursor-pointer flex items-center gap-1",
+              "py-1 px-2.5 rounded-full text-[10px] font-black uppercase tracking-tight transition-all cursor-pointer flex items-center gap-1",
               filterCategory === 'golden'
                 ? "bg-emerald-500 text-white shadow-xs"
                 : "text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
@@ -983,7 +983,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
           <button
             onClick={() => setFilterCategory('tricky')}
             className={cn(
-              "py-1 px-2.5 rounded-lg text-[10px] font-black uppercase tracking-tight transition-all cursor-pointer flex items-center gap-1",
+              "py-1 px-2.5 rounded-full text-[10px] font-black uppercase tracking-tight transition-all cursor-pointer flex items-center gap-1",
               filterCategory === 'tricky'
                 ? "bg-amber-500 text-white shadow-xs"
                 : "text-amber-700 dark:text-amber-400 hover:bg-amber-500/10"
@@ -1021,7 +1021,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
                 setViewMode('grid');
               }}
               className={cn(
-                "p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
+                "p-1.5 rounded-full text-xs font-bold transition-all cursor-pointer",
                 viewMode === 'grid'
                   ? "bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs"
                   : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
@@ -1036,7 +1036,7 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
                 setViewMode('table');
               }}
               className={cn(
-                "p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
+                "p-1.5 rounded-full text-xs font-bold transition-all cursor-pointer",
                 viewMode === 'table'
                   ? "bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs"
                   : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"

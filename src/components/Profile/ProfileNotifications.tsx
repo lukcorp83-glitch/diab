@@ -77,7 +77,8 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  {t('auto.zarzadzaj_alertami', { defaultValue: "Zarządzaj alertami i przypomnieniami." })}
  </p>
 
- <div className="flex items-center justify-between p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700">
+ <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+ <div className="flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700 min-w-0">
  <div className="flex items-center gap-2.5">
  <Bell className="text-accent-500" size={18} />
  <div>
@@ -203,7 +204,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   />
  </div>
 
- <div className="flex items-center justify-between p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700 mt-3 mb-3">
+ <div className="flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700 min-w-0">
     <div className="flex items-center gap-2.5">
       <Activity className="text-accent-500" size={18} />
       <div>
@@ -280,30 +281,32 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
     />
   </div>
 
-  <div className="p-3.5 bg-indigo-50/50 dark:bg-slate-800/60 rounded-2xl border border-indigo-100 dark:border-slate-700 flex items-center justify-between gap-3 my-3">
-    <div className="flex items-center gap-2.5">
-      <Volume2 className="text-indigo-500" size={18} />
-      <div>
-        <p className="text-xs font-black dark:text-white leading-tight">
-          {t('auto.notif_mp3_title', { defaultValue: 'Test Dźwięku MP3' })}
+  <div className="p-3.5 bg-indigo-50/50 dark:bg-slate-800/60 rounded-2xl border border-indigo-100 dark:border-slate-700 flex items-center justify-between gap-3 min-w-0">
+    <div className="flex items-center gap-2.5 min-w-0">
+      <Volume2 className="text-indigo-500 shrink-0" size={18} />
+      <div className="min-w-0">
+        <p className="text-xs font-black dark:text-white leading-tight truncate">
+          {t('auto.notif_mp3_title', { defaultValue: 'Test dźwięku' })}
         </p>
         <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
-          {t('auto.notif_mp3_desc', { defaultValue: 'Odtwórz dźwięk status_clear.mp3' })}
+          {t('auto.notif_mp3_desc', { defaultValue: 'Odtwórz testowy dźwięk powiadomienia' })}
         </p>
       </div>
     </div>
     <button
       onClick={() => {
         playLowGlucoseSound();
-        toast.success(t('auto.notif_mp3_playing', { defaultValue: 'Odtwarzam testowy dźwięk MP3!' }), { icon: '🔊' });
+        toast.success(t('auto.notif_mp3_playing', { defaultValue: 'Odtwarzam testowy dźwięk!' }), { icon: '🔊' });
       }}
-      className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all active:scale-95 shrink-0"
+      className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer"
     >
-      Graj MP3
+      Test
     </button>
   </div>
+  </div>
 
-  <div className="p-3.5 bg-sky-50/50 dark:bg-slate-800/60 rounded-2xl border border-sky-100 dark:border-slate-700 space-y-3 my-3">
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:items-start">
+  <div className="p-3.5 bg-sky-50/50 dark:bg-slate-800/60 rounded-2xl border border-sky-100 dark:border-slate-700 space-y-3 min-w-0">
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
         <Headphones className="text-sky-500" size={18} />
@@ -354,7 +357,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
             )}
           >
             <div className="flex items-center gap-2">
-              <div className={cn("p-1.5 rounded-lg", powerBtnEnabled ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500")}>
+              <div className={cn("p-1.5 rounded-full", powerBtnEnabled ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500")}>
                 <Power size={14} />
               </div>
               <div>
@@ -394,7 +397,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
             )}
           >
             <div className="flex items-center gap-2">
-              <div className={cn("p-1.5 rounded-lg", earphoneBtnEnabled ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500")}>
+              <div className={cn("p-1.5 rounded-full", earphoneBtnEnabled ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-500")}>
                 <Music size={14} />
               </div>
               <div>
@@ -450,7 +453,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   </div>
 
   {/* Dyskretne wibracje kieszonkowe */}
-  <div className="p-3.5 bg-violet-50/50 dark:bg-slate-800/60 rounded-2xl border border-violet-100 dark:border-slate-700 space-y-3 my-3">
+  <div className="p-3.5 bg-violet-50/50 dark:bg-slate-800/60 rounded-2xl border border-violet-100 dark:border-slate-700 space-y-3 min-w-0">
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
         <Vibrate className="text-violet-500 shrink-0" size={18} />
@@ -506,7 +509,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <button
           type="button"
           onClick={() => { Haptics.discreetPattern('low'); toast(t('auto.notif_vibe_short', { defaultValue: '2× krótkie' }), { icon: '📳', duration: 1500 }); }}
-          className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
         >
           Test 2×
         </button>
@@ -516,7 +519,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <button
           type="button"
           onClick={() => { Haptics.discreetPattern('high'); toast(t('auto.notif_vibe_long', { defaultValue: '1× długie' }), { icon: '📳', duration: 1500 }); }}
-          className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
         >
           Test 1×
         </button>
@@ -526,12 +529,13 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <button
           type="button"
           onClick={() => { Haptics.discreetPattern('rapid_change'); toast('3× szybkie', { icon: '📳', duration: 1500 }); }}
-          className="px-2 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
         >
           Test 3×
         </button>
       </div>
     </div>
+  </div>
   </div>
 
   {Capacitor.isNativePlatform() && (
@@ -600,7 +604,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  {t('auto.włącz_powiadomienia_powyżej_aby_sko', { defaultValue: i18n.t('auto.wlacz_powiadomienia_powyz', { defaultValue: "Włącz powiadomienia powyżej, aby skonfigurować rodzaje alertów." }) })}
  </p>
  )}
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+ <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
  {[
  {
  id: "hypo",

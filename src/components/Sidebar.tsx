@@ -6,7 +6,6 @@ import {
   X,
   Activity,
   Calculator,
-  History,
   Bell,
   Pill,
   Globe,
@@ -18,7 +17,6 @@ import {
   Facebook,
   BarChart2,
   Dumbbell,
-  Share2,
   User,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -63,35 +61,19 @@ export default function Sidebar({
   const allCategories: SidebarTileItem[] = [
     {
       id: 'tutorial',
-      label: t('auto.samouczek', { defaultValue: 'Samouczek' }),
+      label: t('auto.baza_wiedzy', { defaultValue: 'Baza Wiedzy' }),
       tab: 'profile',
       action: 'tutorial',
       icon: <HelpCircle size={16} />,
       accentClass: 'bg-indigo-500/12 text-indigo-500',
     },
     {
-      id: 'simulator',
-      label: t('auto.symulator', { defaultValue: 'Symulator' }),
-      tab: 'profile',
-      action: 'simulator',
-      icon: <Calculator size={16} />,
-      accentClass: 'bg-orange-500/12 text-orange-500',
-    },
-    {
       id: 'account',
-      label: t('auto.profil', { defaultValue: 'Profil' }),
+      label: t('auto.profil_i_zakresy', { defaultValue: 'Profil i Zakresy' }),
       tab: 'profile',
       action: 'account',
       icon: <User size={16} />,
       accentClass: 'bg-blue-500/12 text-blue-500',
-    },
-    {
-      id: 'therapy',
-      label: t('auto.terapia', { defaultValue: 'Cele i przeliczniki' }),
-      tab: 'profile',
-      action: 'therapy',
-      icon: <Activity size={16} />,
-      accentClass: 'bg-emerald-500/12 text-emerald-500',
     },
     {
       id: 'training',
@@ -139,27 +121,11 @@ export default function Sidebar({
     },
     {
       id: 'stats',
-      label: t('auto.statystyki', { defaultValue: 'Statystyki' }),
+      label: t('auto.statystyki_i_dziennik', { defaultValue: 'Statystyki i Dziennik' }),
       tab: 'profile',
       action: 'stats',
       icon: <BarChart2 size={16} />,
       accentClass: 'bg-indigo-600/12 text-indigo-500',
-    },
-    {
-      id: 'history',
-      label: t('sidebar.items.history_list', { defaultValue: 'Dziennik' }),
-      tab: 'profile',
-      action: 'history',
-      icon: <History size={16} />,
-      accentClass: 'bg-sky-500/12 text-sky-500',
-    },
-    {
-      id: 'food',
-      label: t('auto.skróty', { defaultValue: 'Skróty' }),
-      tab: 'profile',
-      action: 'food',
-      icon: <Utensils size={16} />,
-      accentClass: 'bg-amber-500/12 text-amber-500',
     },
     {
       id: 'meds',
@@ -171,19 +137,11 @@ export default function Sidebar({
     },
     {
       id: 'api',
-      label: t('profile.tab_api', { defaultValue: 'Połączenia' }),
+      label: t('auto.polaczenia_i_parowanie', { defaultValue: 'Połączenia i Parowanie' }),
       tab: 'profile',
       action: 'api',
       icon: <Globe size={16} />,
       accentClass: 'bg-sky-500/12 text-sky-500',
-    },
-    {
-      id: 'pairing',
-      label: t('auto.parowanie', { defaultValue: 'Parowanie' }),
-      tab: 'profile',
-      action: 'pairing',
-      icon: <Share2 size={16} />,
-      accentClass: 'bg-blue-500/12 text-blue-500',
     },
     {
       id: 'android',
@@ -209,13 +167,9 @@ export default function Sidebar({
 
   const handleTileClick = (item: SidebarTileItem) => {
     Haptics.light();
-    if (item.action === 'tutorial') {
-      onAction && onAction('tutorial');
-    } else {
-      changeTab(item.tab);
-      if (item.action && onAction) {
-        onAction(item.action);
-      }
+    changeTab(item.tab);
+    if (item.action && onAction) {
+      onAction(item.action);
     }
     onClose();
   };

@@ -1,4 +1,4 @@
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
  BookOpen, 
@@ -7,68 +7,70 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
+import { UserSettings } from '../types';
 const OnboardingTutorial = React.lazy(() => import('./OnboardingTutorial'));
+const PumpSimulator = React.lazy(() => import('./PumpSimulator'));
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
 interface TutorialViewProps {
  setTab: (t: string) => void;
  onComplete?: (mode: string) => void;
+ settings?: UserSettings;
+ initialSubTab?: 'faq' | 'compendium' | 'tutorial' | 'simulator';
 }
 
-export default function TutorialView({ setTab, onComplete }: TutorialViewProps) {
+export default function TutorialView({ setTab, onComplete, settings, initialSubTab }: TutorialViewProps) {
  const { t } = useTranslation();
- const [activeList, setActiveList] = useState<'faq' | 'compendium' | 'tutorial'>('tutorial');
+ const [activeList, setActiveList] = useState<'faq' | 'compendium' | 'tutorial' | 'simulator'>(initialSubTab || 'tutorial');
  const [showTutorial, setShowTutorial] = useState(false);
+
+ useEffect(() => {
+   if (initialSubTab) {
+     setActiveList(initialSubTab);
+   }
+ }, [initialSubTab]);
 
  const faqs = [
  {
- q: i18n.t('auto.gdzie_wlacze_i_wylacze_widzet', { defaultValue: i18n.t('auto.gdzie_wlacze_i_wylacze_wi', { defaultValue: "Gdzie włączę i wyłączę Widżet oraz Alerty Pogodowe?" }) }),
- a: i18n.t('auto.sekcja_ustawien_profilu_w_zakl', { defaultValue: i18n.t('auto.sekcja_ustawien_profilu_w', { defaultValue: "Sekcja ustawień profilu w zakładce 'Systemowe' posiada opcję 'Widżet i Alerty Pogodowe'. Pozwala to wyświetlać osobną kartę pogodową na głównym ekranie, która podaje najświeższe dane zza okna. Sprawdza to również skrajne temperatury (takie jak silne mrozy czy upały) i doradza Ci, z czym może się wiązać np. szybsze działanie insuliny." }) })
+ q: t('faq_v2.q1', { defaultValue: "Jak działa nowy Pulpit i Strumień dnia?" }),
+ a: t('faq_v2.a1', { defaultValue: "Na Pulpicie widzisz główny wykres odczytów z prognozą, podgląd najważniejszych parametrów oraz Strumień dnia z ostatnimi wpisami. Powrót z pozostałych zakładek na Pulpit działa natychmiast, bez ponownego przeładowywania." })
  },
  {
- q: i18n.t('auto.jak_dziala_pelna_integracja_po', { defaultValue: i18n.t('auto.jak_dziala_pelna_integrac', { defaultValue: "Jak działa pełna integracja Pogody w GlikoSense?" }) }),
- a: i18n.t('auto.jezeli_rowniez_zakladce_system', { defaultValue: i18n.t('auto.jezeli_rowniez_zakladce_s', { defaultValue: "Jeżeli również zakładce 'Systemowe' zaznaczysz przełącznik 'GlikoSense & Pogoda', wszystkie nowo zapisywane cukry (szczególnie te ściągane automatycznie np. z chmury Nightscout) będą 'stemplowane' temperaturą i ciśnieniem z danego momentu. Pozwala to w przyszłości Twojej Neuralnej Sztucznej Inteligencji zauważyć tendencję, czy mróz podnosi cukier, albo czy w upały masz więcej spadków." }) })
- },
- { 
- q: i18n.t('auto.czym_jest_gliko_czat', { defaultValue: "Czym jest GlikoCzat?" }), 
- a: i18n.t('auto.to_inteligentny_asystent_ai_na', { defaultValue: i18n.t('auto.to_inteligentny_asystent', { defaultValue: "To inteligentny asystent AI na stałe wbudowany w aplikację, zoptymalizowany pod kątem wsparcia przy cukrzycy. Odpowie na Twoje pytania z zakresu diety czy zarządzania glikemią, a na prośbę błyskawicznie dodaje opisany przez Ciebie posiłek do Talerza Posiłków." }) })
+ q: t('faq_v2.q2', { defaultValue: "Czym różni się GlikoSense Ultra od 3.0?" }),
+ a: t('faq_v2.a2', { defaultValue: "Oba modele działają lokalnie na Twoim telefonie i analizują historię odczytów z dziennika. GlikoSense Ultra startuje z gotowej bazy danych i lepiej radzi sobie na dłuższych prognozach (1–3h), a 3.0 to lżejszy model dopasowujący się stopniowo do Twoich własnych wpisów." })
  },
  {
- q: i18n.t('auto.jak_dziala_glikosense_analyzer', { defaultValue: i18n.t('auto.jak_dziala_glikosense_ana', { defaultValue: "Jak działa GlikoSense (Analyzer)?" }) }),
- a: i18n.t('auto.glikosense_to_zaawansowana_sie', { defaultValue: i18n.t('auto.glikosense_to_zaawansowan', { defaultValue: "GlikoSense to zaawansowana sieć neuronowa przeznaczona do głębokiej analizy historii Twojej glikemii, podanej insuliny oraz posiłków. System ten przegląda zapisane logi i szuka niewidocznych na pierwszy rzut oka relacji, pomagając np. ustalić, dlaczego po pewnych posiłkach cukier niebezpiecznie rośnie." }) })
- },
- { 
- q: i18n.t('auto.jak_automatycznie_dodawac_posi', { defaultValue: i18n.t('auto.jak_automatycznie_dodawac', { defaultValue: "Jak automatycznie dodawać posiłki przez AI?" }) }), 
- a: i18n.t('auto.wystarczy_ze_napiszesz_w_gliko', { defaultValue: i18n.t('auto.wystarczy_ze_napiszesz_w', { defaultValue: "Wystarczy, że napiszesz w GlikoCzacie: 'Zjadłem dzisiaj dwie kromki chleba z masłem, jajecznicę z 3 jaj i jabłko'. AI samodzielnie rozpozna te produkty, dopasuje ich gramatury, podzieli je na węglowodany, białka i tłuszcze, a następnie doda gotowy posiłek bezpośrednio do Twojego Talerza Posiłków bez ani jednego kliknięcia z Twojej strony!" }) })
- },
- { 
- q: i18n.t('auto.do_czego_sluzy_talerz_posilkow', { defaultValue: i18n.t('auto.do_czego_sluzy_talerz_pos', { defaultValue: "Do czego służy Talerz Posiłków?" }) }), 
- a: i18n.t('auto.talerz_pozwala_komponowac_posi', { defaultValue: i18n.t('auto.talerz_pozwala_komponowac', { defaultValue: "Talerz pozwala komponować posiłki z różnych składników i budować własną listę dań. Mechanizm Talerza automatycznie przelicza ułożone produkty na wymienniki węglowodanowe (WW) i białkowo-tłuszczowe (WBT), aby bez dodatkowego przepisywania mieć pełny podgląd wartości odżywczych podczas rejestrowania posiłku." }) }) 
+ q: t('faq_v2.q3', { defaultValue: "Jak działa Talerz (Gotowe / Własne) i dodawanie przez AI?" }),
+ a: t('faq_v2.a3', { defaultValue: "Talerz dzieli posiłki na zakładki Gotowe (np. produkty ze skanera, zdjęcia z aparatu AI i zapisane zestawy) oraz Własne (gdzie wybierasz sposób przygotowania). Możesz też opisać danie słownie lub zrobić zdjęcie — aplikacja oszacuje makroskładniki i podpowie ostatnio używane produkty." })
  },
  {
- q: i18n.t('auto.po_co_ustala_sie_opoznienie_w', { defaultValue: i18n.t('auto.po_co_ustala_sie_opoznien', { defaultValue: "Po co ustala się opóźnienie w Talerzu Posiłków?" }) }),
- a: i18n.t('auto.tlustsze_potrawy_z_duza_ilosci', { defaultValue: i18n.t('auto.tlustsze_potrawy_z_duza_i', { defaultValue: "Tłustsze potrawy z dużą ilością białka (np. pizza, ser) spowalniają wchłanianie cukrów, więc tzw. WBT (wymienniki białkowo-tłuszczowe) trawią się godzinami. Talerz pomaga zapoznać się z dynamiką wchłaniania i zrozumieć, dlaczego przy takich posiłkach lekarze diabetolodzy rekomendują bolusy przedłużone lub rozłożone w czasie na pompie." }) })
+ q: t('faq_v2.q4', { defaultValue: "Do czego służą przeliczenia WW i WBT w Talerzu?" }),
+ a: t('faq_v2.a4', { defaultValue: "Talerz automatycznie sumuje węglowodany (WW) oraz białko i tłuszcze (WBT) z dodanych składników, ułatwiając podgląd wartości odżywczych i czasu wchłaniania przy posiłkach złożonych (np. pizza lub ser)." })
  },
- { 
- q: i18n.t('auto.jak_dziala_szczegolowo_kalkula', { defaultValue: i18n.t('auto.jak_dziala_szczegolowo_ka', { defaultValue: "Jak działa rejestrator dawki insuliny (bolusa)?" }) }), 
- a: i18n.t('auto.kalkulator_opiera_sie_o_sprawd', { defaultValue: i18n.t('auto.kalkulator_opiera_sie_o_s', { defaultValue: "Rejestrator bolusa pozwala wygodnie zapisać podaną dawkę insuliny (posiłkową, korekcyjną lub bazową) bezpośrednio do Twojego dzienniczka. Aplikacja automatycznie monitoruje czas rozwijania działania oraz aktywną insulinę w organizmie (IOB), co ułatwia orientację w przebiegu terapii i zapobiega niebezpiecznemu nakładaniu się dawek (insulin stacking)." }) }) 
+ {
+ q: t('faq_v2.q5', { defaultValue: "Jak działa rejestrator wpisów, IOB i pasek powiadomień?" }),
+ a: t('faq_v2.a5', { defaultValue: "Każdy zapisany wpis (posiłek lub dawka) trafia do historii i aktualizuje szacowaną aktywną insulinę (IOB) oraz aktywne węglowodany (COB). Na Androidzie najważniejsze dane — odczyt, zmiana, IOB, COB i godzina — są widoczne również na zwiniętym pasku powiadomień." })
  },
- { 
- q: i18n.t('auto.gdzie_zmienic_moje_wazne_wspol', { defaultValue: i18n.t('auto.gdzie_zmienic_moje_wazne', { defaultValue: "Gdzie zmienić moje ważne współczynniki (ISF, Cele)?" }) }), 
- a: i18n.t('auto.kliknij_przycisk_wiecej_menu_n', { defaultValue: i18n.t('auto.kliknij_przycisk_wiecej_m', { defaultValue: "Kliknij przycisk 'Więcej' (menu) na prawym dole nawigacji i wybierz opcję 'Terapia'. Znajdziesz w niej pola służące do wpisania aktualnej wrażliwości na insulinę (ISF), Twojego współczynnika WW/WBT, poziomu docelowej glukozy oraz parametrów wchłaniania IOB." }) })
+ {
+ q: t('faq_v2.q6', { defaultValue: "Jak działają karty wymiany osprzętu, rotacja miejsc i Apteczka?" }),
+ a: t('faq_v2.a6', { defaultValue: "W zakładce Osprzęt masz osobne karty z dużym licznikiem czasu dla sensora, zestawu infuzyjnego i zbiorniczka. Przy wymianie wkłucia możesz wskazać nowe miejsce na schemacie rotacji i od razu zaznaczyć, czy zmieniasz też zbiorniczek. W Apteczce zarządzasz zapasami, a przyciski szybkiego dodawania zawsze proszą o potwierdzenie." })
  },
- { 
- q: i18n.t('auto.jak_zautomatyzowac_pobieranie', { defaultValue: i18n.t('auto.jak_zautomatyzowac_pobier', { defaultValue: "Jak zautomatyzować pobieranie glukozy?" }) }), 
- a: i18n.t('auto.nie_musisz_robic_tego_recznie', { defaultValue: i18n.t('auto.nie_musisz_robic_tego_rec', { defaultValue: "Nie musisz robić tego ręcznie. Jeśli posiadasz CGM, przejdź w obszarze 'Więcej' do 'Integracje (API)'. Tam przypnij swój link do Nightscout, a aplikacja w tle zacznie automatycznie dociągać na Twój ekran i wykresy odczyty glukozy minuty po minucie." }) }) 
+ {
+ q: t('faq_v2.q7', { defaultValue: "Gdzie zmienić zakres docelowy i czas insuliny (DIA)?" }),
+ a: t('faq_v2.a7', { defaultValue: "Otwórz menu boczne i wybierz „Profil i Zakresy”. Znajdziesz tam ustawienia trybu sprzętu, zakresu docelowego (TIR) oraz długości krzywej IOB (DIA)." })
  },
- { 
- q: i18n.t('auto.po_co_sa_monety_i_zwierzak_sys', { defaultValue: i18n.t('auto.po_co_sa_monety_i_zwierza', { defaultValue: "Po co są monety i Zwierzak (System Grywalizacji)?" }) }), 
- a: i18n.t('auto.by_zachecic_w_szczegolnosci_ml', { defaultValue: i18n.t('auto.by_zachecic_w_szczegolnos', { defaultValue: "By zachęcić (w szczególności młodzież) do skrupulatnego pilnowania swoich wpisów, system za każde logowanie wyników, tworzenie posiłków, korzystanie z AI lub czytanie podsumowań nagradza specjalnymi monetami. W 'Więcej -> Sklepik' możesz wymieniać je na modyfikacje i ubranka dla lokalnego wirtualnego zwierzaka." }) }) 
+ {
+ q: t('faq_v2.q8', { defaultValue: "Jak podłączyć automatyczne pobieranie odczytów (Nightscout)?" }),
+ a: t('faq_v2.a8', { defaultValue: "Otwórz menu boczne i przejdź do sekcji „Połączenia”. Podaj adres swojego serwera Nightscout oraz token odczytu (jeśli serwer wymaga autoryzacji), aby aplikacja automatycznie pobierała nowe odczyty w tle." })
  },
- { 
- q: i18n.t('auto.jak_dzialaja_diety_w_aplikacji', { defaultValue: i18n.t('auto.jak_dzialaja_diety_w_apli', { defaultValue: "Jak działają Diety w aplikacji?" }) }), 
- a: i18n.t('auto.sekcja_diet_dostepna_w_menu_wi', { defaultValue: i18n.t('auto.sekcja_diet_dostepna_w_me', { defaultValue: "Sekcja Diet, dostępna w menu 'Więcej', wspiera w wypracowaniu zdrowych nawyków. Znajdziesz w niej interaktywną listę celów np. unikania słodyczy, picia wody czy aktywności fizycznej na dany dzień. System śledzi realizację tych założeń, a Ty zyskujesz lepszą kontrolę nad wagą, co w perspektywie redukuje insulinooporność i stabilizuje glikemię." }) }) 
+ {
+ q: t('faq_v2.q9', { defaultValue: "Jak działają widżet pogody i alerty temperaturowe?" }),
+ a: t('faq_v2.a9', { defaultValue: "W menu bocznym w ustawieniach systemowych możesz włączyć kartę pogody. Aplikacja pokazuje lokalne warunki i przypomina o ochronie zapasu insuliny przy skrajnych temperaturach (np. podczas mrozu lub upałów)." })
+ },
+ {
+ q: t('faq_v2.q10', { defaultValue: "Czy moje dane są bezpieczne i czy mogę usunąć konto?" }),
+ a: t('faq_v2.a10', { defaultValue: "Dane z dziennika zapisywane są lokalnie (na telefonie dodatkowo szyfrowane). Synchronizacja z chmurą oraz funkcje AI wysyłają dane wyłącznie wtedy, gdy sam się zalogujesz lub z nich korzystasz — zawsze przez szyfrowane połączenie. Konto i wszystkie dane możesz w każdej chwili trwale usunąć w zakładce Profil." })
  }
  ];
 
@@ -198,11 +200,11 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </h1>
  </div>
  </div>
- <div className="flex mt-6 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl">
+ <div className="flex mt-6 bg-slate-100 dark:bg-slate-950 p-1 rounded-full">
  <button 
  onClick={() => setActiveList('tutorial')}
  className={cn(
- "flex-1 py-2 text-xs font-bold rounded-lg transition-all text-center",
+ "flex-1 py-2 text-xs font-bold rounded-full transition-all text-center cursor-pointer",
  activeList === 'tutorial' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
  )}
  >
@@ -212,7 +214,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  <button 
  onClick={() => setActiveList('faq')}
  className={cn(
- "flex-1 py-2 text-xs font-bold rounded-lg transition-all text-center",
+ "flex-1 py-2 text-xs font-bold rounded-full transition-all text-center cursor-pointer",
  activeList === 'faq' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
  )}
  >
@@ -222,12 +224,21 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  <button 
  onClick={() => setActiveList('compendium')}
  className={cn(
- "flex-1 py-2 text-xs font-bold rounded-lg transition-all text-center",
+ "flex-1 py-2 text-[11px] font-bold rounded-full transition-all text-center cursor-pointer whitespace-nowrap px-2",
  activeList === 'compendium' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
  )}
  >
  
  {t('auto.kompendium', { defaultValue: 'Kompendium' })}
+ </button>
+ <button 
+ onClick={() => setActiveList('simulator')}
+ className={cn(
+ "flex-1 py-2 text-[11px] font-bold rounded-full transition-all text-center cursor-pointer whitespace-nowrap px-2",
+ activeList === 'simulator' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+ )}
+ >
+ {t('auto.symulator', { defaultValue: 'Symulator' })}
  </button>
  </div>
  </div>
@@ -244,7 +255,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </p>
  <button 
  onClick={() => setShowTutorial(true)}
- className="px-6 py-3 bg-indigo-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-indigo-500/30 active:scale-95 transition-all"
+ className="px-6 py-3 bg-indigo-600 text-white rounded-full font-black text-[10px] uppercase tracking-widest shadow-lg shadow-indigo-500/30 active:scale-95 transition-all cursor-pointer"
  >
  
  {t('auto.odtwórz_samouczek', { defaultValue: i18n.t('auto.odtworz_samouczek', { defaultValue: "Odtwórz Samouczek" }) })}
@@ -256,15 +267,15 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  <ul className="text-xs font-medium text-slate-600 dark:text-slate-400 space-y-4">
  <li className="flex items-start gap-3">
  <span className="bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">1</span>
- <div>{t('auto.zawsze_zaczynaj_od_uzupełnienia_swo', { defaultValue: i18n.t('auto.zawsze_zaczynaj_od_uzupel', { defaultValue: "Zawsze zaczynaj od uzupełnienia swoich profili czasowych i" }) })} <strong>{t('auto.wrażliwości_na_insulinę', { defaultValue: i18n.t('auto.wrazliwosci_na_insuline', { defaultValue: "wrażliwości na insulinę" }) })}</strong> {t('auto.w_zakładce_profil_ustawienia', { defaultValue: i18n.t('auto.w_zakladce_profil_ustawie', { defaultValue: "w zakładce Profil & Ustawienia." }) })}</div>
+ <div>{t('faq_v2.tip1', { defaultValue: "Zacznij od uzupełnienia zakresu docelowego (TIR) i czasu insuliny (DIA) w menu bocznym → Profil i Zakresy." })}</div>
  </li>
  <li className="flex items-start gap-3">
  <span className="bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">2</span>
- <div>{t('auto.kalkulator_bolusa_opiera_się_na_two', { defaultValue: i18n.t('auto.kalkulator_bolusa_opiera', { defaultValue: "Dziennik bolusa i monitor IOB opierają się na Twoich parametrach terapii – im dokładniej je wpiszesz, tym bardziej precyzyjne będą analizy." }) })}</div>
+ <div>{t('faq_v2.tip2', { defaultValue: "Rejestrator wpisów oraz podgląd aktywnej insuliny (IOB) korzystają z ustawień w profilu — im dokładniej je uzupełnisz, tym czytelniejsze będą podsumowania." })}</div>
  </li>
  <li className="flex items-start gap-3">
  <span className="bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">3</span>
- <div>{t('auto.jeśli_używasz_cgm_skasuj_hasło_do_n', { defaultValue: i18n.t('auto.jesli_uzywasz_cgm_skasuj', { defaultValue: "Jeśli używasz CGM, skasuj hasło do Nightscout, by aplikacja mogła automatycznie pobierać poziomy glukozy z chmury." }) })}</div>
+ <div>{t('faq_v2.tip3', { defaultValue: "Jeśli używasz Nightscout, wpisz adres swojego serwera i token odczytu w menu bocznym → Połączenia, aby automatycznie pobierać nowe odczyty." })}</div>
  </li>
  </ul>
  </div>
@@ -279,6 +290,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </p>
  </div>
 
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
  {faqs.map((faq, i) => (
  <motion.div 
  key={i} 
@@ -302,6 +314,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </div>
  </motion.div>
  ))}
+ </div>
 
  <div className="mt-8 p-6 bg-indigo-50/90 dark:bg-indigo-500/10 rounded-[2.5rem] border-0 text-center">
  <div className="w-12 h-12 bg-white dark:bg-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
@@ -314,6 +327,12 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </p>
  </div>
  </motion.div>
+ ) : activeList === 'simulator' ? (
+ <motion.div key="simulator" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+   <Suspense fallback={null}>
+     <PumpSimulator settings={(settings || {}) as UserSettings} />
+   </Suspense>
+ </motion.div>
  ) : (
  <motion.div key="compendium" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">
  <div className="mb-6 rounded-3xl bg-indigo-50/90 dark:bg-indigo-500/15 p-6 border-0 shadow-xs">
@@ -324,6 +343,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  </p>
  </div>
 
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
  {compendium.map((item, i) => (
  <motion.div 
  key={`comp-${i}`} 
@@ -336,6 +356,7 @@ export default function TutorialView({ setTab, onComplete }: TutorialViewProps) 
  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed whitespace-pre-wrap">{item.content}</p>
  </motion.div>
  ))}
+ </div>
  </motion.div>
  )}
  </AnimatePresence>

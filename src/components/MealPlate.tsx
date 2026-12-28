@@ -40,6 +40,7 @@ import {
  Utensils,
  Scan,
  Save,
+ ChevronDown,
  ChevronRight,
  ChevronUp,
  Globe,
@@ -101,73 +102,7 @@ import {
 import { Haptics } from "../lib/haptics";
 import { useLogsStore } from "../stores/useLogsStore";
 import { useMealPlateStore } from "../stores/useMealPlateStore";
-
-const getDietBadge = (product: Product, activeDiet: string | null) => {
- if (!activeDiet) return null;
- const pName = getProductName(product, i18n.language).toLowerCase();
-
- if (activeDiet === "keto") {
- if ((product.carbs || 0) > 10)
- return {
- type: "warning",
- text: i18n.t('auto.wysokie_wegle', { defaultValue: i18n.t('auto.wysokie_wegle', { defaultValue: "Wysokie Węgle" }) }),
- icon: <AlertTriangle size={10} className="text-rose-500" />,
- color: "bg-rose-500/10 text-rose-600 border-rose-500/20",
- };
- if ((product.carbs || 0) <= 5)
- return {
- type: "success",
- text: "Keto Friendly",
- icon: <Leaf size={10} className="text-emerald-500" />,
- color: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
- };
- }
-
- if (activeDiet === "gluten") {
- const glutenWords = [
- "chleb",
- i18n.t('auto.bulka', { defaultValue: i18n.t('auto.bulka', { defaultValue: "bułka" }) }),
- "makaron",
- "pszenic",
- i18n.t('auto.maka', { defaultValue: i18n.t('auto.maka', { defaultValue: "mąka" }) }),
- "ciasto",
- "ciastk",
- "krakers",
- "paluszk",
- i18n.t('auto.platki', { defaultValue: i18n.t('auto.platki', { defaultValue: "płatki" }) }),
- ];
- if (glutenWords.some((w) => pName.includes(w)))
- return {
- type: "warning",
- text: "Uwaga! Gluten?",
- icon: <AlertTriangle size={10} className="text-rose-500" />,
- color: "bg-rose-500/10 text-rose-600 border-rose-500/20",
- };
- }
-
- if (activeDiet === "plate") {
- if ((product.carbs || 0) > 40 && (product.protein || 0) < 5)
- return {
- type: "warning",
- text: i18n.t('auto.same_wegle', { defaultValue: i18n.t('auto.same_wegle', { defaultValue: "Same węgle" }) }),
- icon: <AlertTriangle size={10} className="text-rose-500" />,
- color: "bg-rose-500/10 text-rose-600 border-rose-500/20",
- };
- }
-
- if (activeDiet === "if") {
- // Intermittent Fasting doesn't restrict specific items usually, but let's encourage low glycemic index
- if (typeof product.gi === "number" && product.gi > 70)
- return {
- type: "warning",
- text: "Wysoki IG",
- icon: <AlertTriangle size={10} className="text-amber-500" />,
- color: "bg-amber-500/10 text-amber-600 border-amber-500/20",
- };
- }
-
- return null;
-};
+import { getDietName } from "../lib/dietHelper";
 
 export default function MealPlate({
  setTab,
@@ -222,6 +157,14 @@ export default function MealPlate({
   const [showAiMealModal, setShowAiMealModal] = useState(false);
   const [aiMealPhoto, setAiMealPhoto] = useState<string | null>(null);
   const [aiMealResult, setAiMealResult] = useState<AiMealResult | null>(null);
+  const recentAiScans = useMealPlateStore((state) => state.recentAiScans);
+  const [showAiScansDropdown, setShowAiScansDropdown] = useState(false);
+  const hasAiScans = (recentAiScans?.length || 0) > 0 || Boolean(lastAiMealScan);
+  const aiScansCount = Math.max(recentAiScans?.length || 0, lastAiMealScan ? 1 : 0);
+  const latestAiPhoto = useMemo(
+    () => recentAiScans?.find((s) => Boolean(s?.photo))?.photo || lastAiMealScan?.photo || null,
+    [recentAiScans, lastAiMealScan]
+  );
 
   useEffect(() => {
     const checkPendingLoad = () => {
@@ -482,7 +425,7 @@ export default function MealPlate({
     setAnalysis(null);
     try {
       const dietContext = settings?.activeDiet
-        ? i18n.t('auto.uwaga_uzytkownik_przebywa', { defaultValue: "UWAGA: Użytkownik przebywa na diecie: {{var0}}. Koniecznie uwzględnij to podczas analizy i precyzuj jak bardzo ten zestaw do niej pasuje!", var0: settings.activeDiet })
+        ? i18n.t('auto.uwaga_uzytkownik_przebywa', { defaultValue: "UWAGA: Użytkownik przebywa na diecie: {{var0}}. Koniecznie uwzględnij to podczas analizy i precyzuj jak bardzo ten zestaw do niej pasuje!", var0: getDietName(settings.activeDiet) || settings.activeDiet })
         : "";
       const prompt = i18n.t('auto.jestes_zaawansowanym_asys', { defaultValue: "Jesteś asystentem żywieniowym w aplikacji GlikoControl. Przeanalizuj poniższy skład posiłku użytkownika:\n {{var0}}\n \n Wybrana obróbka termiczna całego posiłku: {{var1}}\n {{var2}}\n \n Zwróć szczegółową analizę w czytelnym formacie HTML (używaj <b>, <ul>, <li>, <br>, ale ZABRANIAM używania markdown, w szczególności gwiazdek).\n \n Uwzględnij:\n 1. <b>Szczegółowy Wpływ Składników i Obróbki</b>: Wytłumacz, jak obecność białek/tłuszczy oraz dodanie płynów wpływa na ładunek glikemiczny (ŁG). Przeanalizuj wpływ obróbki termicznej (np. gotowanie, smażenie, pieczenie, blendowanie) na wchłanianie i Indeks Glikemiczny (IG). Dodanie tłuszczu spowalnia trawienie (efekt pizzy), a blendowanie/rozgotowanie je przyspiesza.\n 2. <b>Profil Wchłaniania</b>: Oceń wypadkowy Indeks Glikemiczny (IG) oraz całkowity Ładunek Glikemiczny (ŁG) zestawu. Wskaż składniki, które mogą powodować późniejsze przedłużone uwalnianie glukozy.\n 3. <b>Dynamika Trawienia i Węglowodanów</b>: Opisz spodziewane tempo trawienia posiłku (szybkie vs wolne węglowodany, wpływ WBT). BEZWZGLĘDNY ZAKAZ: nie sugeruj dawek insuliny, jednostek leków ani procentowego podziału leku – użytkownik dobiera dawki osobiście według zaleceń lekarza diabetologa.\n 4. <b>Wskazówki</b>: Krótko (1 zdanie) na co zwrócić uwagę w profilu wchłaniania posiłku.\n \n Odpowiedź ma być konkretna, rzetelna i dostosowana do specyfiki użytych składników.", var0: JSON.stringify(plate.map((p) => ({ nazwa: getProductName(p, i18n.language), waga: p.weight, wegle: p.carbs, bialko: p.protein, tluszcz: p.fat, IG: p.gi }))), var1: cookingMethod === "raw" ? "Surowe / Brak" : cookingMethod === "boiled" ? "Gotowane" : cookingMethod === "baked" ? "Pieczone" : cookingMethod === "fried" ? i18n.t('auto.smazone', { defaultValue: "Smażone" }) : "Zblendowane", var2: dietContext });
       const result = await geminiService.generateContent(prompt);
@@ -1547,24 +1490,6 @@ export default function MealPlate({
             {t('auto.talerz', { defaultValue: "Centrum Żywieniowe" })}
           </h1>
           <div className="flex items-center gap-2">
-            {(aiMealResult || lastAiMealScan) && (
-              <button
-                type="button"
-                onClick={() => { 
-                  Haptics.light(); 
-                  if (!aiMealResult && lastAiMealScan) {
-                    setAiMealPhoto(lastAiMealScan.photo);
-                    setAiMealResult(lastAiMealScan.result);
-                  }
-                  setShowAiMealModal(true); 
-                }}
-                className="px-3 h-12 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shadow-sm flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition-all active:scale-95 shrink-0 cursor-pointer"
-                title="Popraw ostatnią analizę potrawy ze zdjęcia AI"
-              >
-                <Sparkles size={16} className="text-indigo-500 animate-pulse" />
-                <span className="hidden sm:inline">Popraw AI</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={startCameraAnalysis}
@@ -1575,8 +1500,10 @@ export default function MealPlate({
           </div>
         </div>
 
-        {/* Rozwijany baner ostatnio przeanalizowanych skanów (do 10 pozycji) */}
-        <RecentAiScansBanner onResumeScan={handleResumeAiScan} />
+        {/* Rozwijany baner ostatnio przeanalizowanych skanów (ukryty gdy pusty talerz ma własny kafelek Bento) */}
+        {!((mode === "plate" || mode === "both") && (!plate || plate.length === 0)) && (
+          <RecentAiScansBanner onResumeScan={handleResumeAiScan} />
+        )}
  </>
  )}
 
@@ -1662,61 +1589,123 @@ export default function MealPlate({
  <ProductSearch openWeightModal={openWeightModal} openShortcutConfirmModal={openShortcutConfirmModal} startScanner={startScanner} startCameraAnalysis={startCameraAnalysis} isAnalyzing={isAnalyzing} searchError={searchError} setSearchError={setSearchError} allLocal={allLocal} activeDiet={settings?.activeDiet || null} mode={mode} publishToCommunity={publishToCommunity} saveToCustomDb={saveToCustomDb} handleScrollHaptics={handleScrollHaptics} addToPlate={addToPlate} addSavedMeal={addSavedMeal} settings={settings} isLoadingSavedMeals={isLoadingSavedMeals} savedMeals={savedMeals} plate={plate} setPlate={setPlate} cookingMethod={cookingMethod} db={db} getEffectiveUid={getEffectiveUid} />
  )}
 
+ <div className={cn(
+   "space-y-4",
+   (mode === "plate" || mode === "both") && activeMeal && "lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
+ )}>
+ <div className={cn(
+   "space-y-4 min-w-0",
+   (mode === "plate" || mode === "both") && activeMeal && "lg:col-span-7"
+ )}>
  {(mode === "plate" || mode === "both") && (!plate || plate.length === 0) && (
+ <div className="space-y-2.5">
  <motion.div
- initial={{ opacity: 0, scale: 0.9 }}
+ initial={{ opacity: 0, scale: 0.96 }}
  animate={{ opacity: 1, scale: 1 }}
- className="flex flex-col items-center justify-center py-16 px-6 text-center bg-slate-100/75 dark:bg-slate-900/50 rounded-[3.5rem] overflow-hidden relative"
+ className="grid grid-cols-12 gap-2.5"
  >
- {/* Statyczne lekkie ikony w tle pustego talerza (bez ciężkich pętli animacji na WebView) */}
- <div className="absolute inset-0 pointer-events-none opacity-15 dark:opacity-10 overflow-hidden">
- {[
- { Icon: AppleIcon, x: -120, y: -90, s: 44 },
- { Icon: Utensils, x: 110, y: -80, s: 42 },
- { Icon: Zap, x: -130, y: 70, s: 40 },
- { Icon: Database, x: 120, y: 80, s: 42 },
- { Icon: Star, x: -45, y: -120, s: 38 },
- { Icon: Soup, x: 55, y: 115, s: 44 },
- ].map(({ Icon, x, y, s }, i) => (
- <div
- key={i}
- style={{ transform: `translate(${x}px, ${y}px)` }}
- className="absolute left-1/2 top-1/2"
- >
- <Icon size={s} />
- </div>
- ))}
- </div>
+   {/* Lewy kafelek Bento: pusty talerz + przycisk bazy */}
+   <div className="col-span-7 p-4 bg-slate-100/85 dark:bg-slate-900/65 rounded-[2rem] shadow-[0_8px_22px_-12px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.5)] flex flex-col justify-between gap-3">
+     <div className="flex items-start gap-2.5">
+       <div className="w-9 h-9 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shrink-0 shadow-xs">
+         <Utensils size={18} className="text-accent-500/80 dark:text-accent-400/80" />
+       </div>
+       <div className="min-w-0">
+         <h3 className="text-sm font-black text-slate-800 dark:text-white leading-tight font-display">
+           {t('meal.plate_empty_title', { defaultValue: 'Talerz jeszcze pusty' })}
+         </h3>
+         <p className="text-[10.5px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2 mt-0.5">
+           {t('meal.plate_empty_desc', { defaultValue: i18n.t('auto.twoj_talerz_czeka_na_smak', { defaultValue: "Twój talerz czeka na smakołyki! Odwiedź bazę i wybierz coś pysznego do przeliczenia." }) })}
+         </p>
+       </div>
+     </div>
 
- <div className="w-32 h-32 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center mb-8 shadow-inner relative z-10">
- <Utensils
- size={64}
- className="text-accent-500/40 dark:text-accent-400/30"
- />
- </div>
+     <button
+       type="button"
+       onClick={() => {
+         Haptics.medium();
+         setTab("database");
+       }}
+       className="group w-full px-4 py-2.5 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-full font-black text-[10px] uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+     >
+       <Database size={13} className="group-hover:rotate-12 transition-transform shrink-0" />
+       <span className="truncate">{t('meal.browse_ingredients', { defaultValue: i18n.t('auto.przegladaj_skladniki', { defaultValue: "Przeglądaj Składniki" }) })}</span>
+     </button>
+   </div>
 
- <h3 className="text-2xl font-black text-slate-800 dark:text-white mb-3 relative z-10 font-display">
- {t('meal.plate_empty_title', { defaultValue: 'Talerz jeszcze pusty' })}
- </h3>
- <p className="text-sm text-slate-500 dark:text-slate-400 max-w-[280px] mb-10 leading-relaxed font-medium relative z-10">
- {t('meal.plate_empty_desc', { defaultValue: i18n.t('auto.twoj_talerz_czeka_na_smak', { defaultValue: "Twój talerz czeka na smakołyki! Odwiedź bazę i wybierz coś pysznego do przeliczenia." }) })}
- </p>
-
- <button
- onClick={() => {
- Haptics.medium();
- setTab("database");
- }}
- className="group relative px-10 py-4 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-[2rem] font-black text-[10px] uppercase tracking-[0.2em] flex items-center gap-3 shadow-sm z-10"
- >
- <Database
- size={18}
- className="group-hover:rotate-12 transition-transform"
- />
- <span>{t('meal.browse_ingredients', { defaultValue: i18n.t('auto.przegladaj_skladniki', { defaultValue: "Przeglądaj Składniki" }) })}</span>
- <div className="absolute inset-0 rounded-[2rem] bg-white opacity-0 group-hover:opacity-10 transition-opacity" />
- </button>
+   {/* Prawy kafelek Bento: baza zdjęć ze skanera AI (foto ostatniego dania + rozwinięcie listy) */}
+   <div
+     role="button"
+     tabIndex={0}
+     onClick={() => {
+       Haptics.medium();
+       if (hasAiScans) {
+         setShowAiScansDropdown((prev) => !prev);
+       } else {
+         startCameraAnalysis();
+       }
+     }}
+     onKeyDown={(e) => {
+       if (e.key === 'Enter' || e.key === ' ') {
+         e.preventDefault();
+         Haptics.medium();
+         if (hasAiScans) {
+           setShowAiScansDropdown((prev) => !prev);
+         } else {
+           startCameraAnalysis();
+         }
+       }
+     }}
+     aria-label={hasAiScans ? t('camera.last_scan_badge', { defaultValue: 'Ostatnie skany z aparatu' }) : t('meal.ai_photo_scan', { defaultValue: 'Skaner zdjęć AI' })}
+     className="col-span-5 p-3.5 bg-accent-500/12 dark:bg-accent-500/15 hover:bg-accent-500/18 rounded-[2rem] active:scale-[0.97] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group"
+   >
+     <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-white dark:bg-slate-800 ring-2 ring-accent-500/40 group-hover:ring-accent-500/75 shadow-sm flex items-center justify-center shrink-0">
+       {latestAiPhoto ? (
+         <img
+           src={latestAiPhoto}
+           alt=""
+           className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+         />
+       ) : (
+         <Camera size={24} strokeWidth={2.2} className="text-accent-600 dark:text-accent-400" />
+       )}
+     </div>
+     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-600 text-white text-[9px] font-black uppercase tracking-wider shadow-xs">
+       <Sparkles size={9} />
+       {hasAiScans ? (
+         <>
+           <span>{aiScansCount}</span>
+           <ChevronDown size={11} className={cn("transition-transform", showAiScansDropdown && "rotate-180")} />
+         </>
+       ) : (
+         t('meal.ai_photo_short', { defaultValue: 'Skaner AI' })
+       )}
+     </span>
+   </div>
  </motion.div>
+
+ <AnimatePresence initial={false}>
+   {showAiScansDropdown && hasAiScans && (
+     <motion.div
+       key="plate-ai-scans-drawer"
+       initial={{ opacity: 0, height: 0 }}
+       animate={{ opacity: 1, height: 'auto' }}
+       exit={{ opacity: 0, height: 0 }}
+       transition={{ duration: 0.2 }}
+       className="overflow-hidden"
+     >
+       <RecentAiScansBanner
+         onResumeScan={(scan) => {
+           setShowAiScansDropdown(false);
+           handleResumeAiScan(scan);
+         }}
+         forceExpanded
+         hideHeader
+       />
+     </motion.div>
+   )}
+ </AnimatePresence>
+ </div>
  )}
 
   {/* Plate Stats & Composed Products */}
@@ -1751,9 +1740,10 @@ export default function MealPlate({
       setTab={setTab}
     />
   )}
+ </div>
 
   {(mode === "plate" || mode === "both") && activeMeal && (
-  <div className="mt-6 mb-6 space-y-4">
+  <div className="mt-6 mb-6 space-y-4 lg:mt-0 lg:col-span-5 min-w-0">
   <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
   <div className="flex justify-between items-center mb-6">
   <div className="flex items-center gap-3">
@@ -1821,25 +1811,25 @@ export default function MealPlate({
   </div>
   </div>
  
-  <div className="grid grid-cols-2 gap-3">
-  <div className="bg-slate-100/80 dark:bg-slate-800/75 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
-  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
+  <div className="grid grid-cols-12 gap-2.5">
+  <div className="col-span-7 bg-slate-100/85 dark:bg-slate-800/75 rounded-[1.5rem] p-3.5 flex flex-col justify-between">
+  <div className="text-[9px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-widest mb-2">
   {t('meal.estimated_macros', { defaultValue: 'Szacowane Makro' })}
   </div>
-  <div className="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-  <span className="text-accent-500 bg-accent-500/10 px-2 py-0.5 rounded-lg">
+  <div className="text-sm font-black text-slate-800 dark:text-white flex items-center gap-1.5 flex-wrap">
+  <span className="text-accent-600 dark:text-accent-400 bg-accent-500/12 px-2.5 py-1 rounded-full tabular-nums">
   {(cumulativeAbsorption.isAbsorbing ? cumulativeAbsorption.totalActiveWW : (activeChartData[0]?.WW || 0)).toFixed(1)} {t('auto.ww', { defaultValue: 'WW' })}
   </span>
-  <span className="text-purple-500 bg-purple-500/10 px-2 py-0.5 rounded-lg">
+  <span className="text-amber-600 dark:text-amber-400 bg-amber-500/12 px-2.5 py-1 rounded-full tabular-nums">
   {(cumulativeAbsorption.isAbsorbing ? cumulativeAbsorption.totalActiveWBT : (activeChartData[0]?.WBT || 0)).toFixed(1)} {t('auto.wbt', { defaultValue: 'WBT' })}
   </span>
   </div>
   </div>
-  <div className="bg-slate-100/80 dark:bg-slate-800/75 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
-  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
+  <div className="col-span-5 bg-emerald-500/10 rounded-[1.5rem] p-3.5 flex flex-col items-center justify-center text-center">
+  <div className="text-[9px] text-emerald-700/80 dark:text-emerald-400 font-black uppercase tracking-wider mb-1">
   {t('meal.absorption_end', { defaultValue: i18n.t('auto.koniec_wchlaniania', { defaultValue: "Koniec wchłaniania" }) })}
   </div>
-  <div className="text-sm font-black text-slate-800 dark:text-white">
+  <div className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-none">
   {cumulativeAbsorption.isAbsorbing && cumulativeAbsorption.latestEndTime > 0
   ? new Date(cumulativeAbsorption.latestEndTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   : (() => {
@@ -1990,6 +1980,7 @@ export default function MealPlate({
   </div>
   </div>
   )}
+ </div>
   </motion.div>
   );
 }

@@ -44,14 +44,18 @@ interface HistoryProps {
  user?: any;
  onBack: () => void;
  settings?: any;
+ hideHeader?: boolean;
+ selectedDay?: string | null;
+ onClearSelectedDay?: () => void;
 }
 
-export default function HistoryView({ user: propUser, onBack, settings }: HistoryProps) {
+export default function HistoryView({ user: propUser, onBack, settings, hideHeader = false, selectedDay = null, onClearSelectedDay }: HistoryProps) {
  const authUser = useAuthStore((state) => state.user);
  const user = propUser || authUser;
  const uid = getEffectiveUid(user);
  const logs = useLogsStore((state) => state.logs);
- const { t } = useTranslation();
+ const { t, i18n: i18nHook } = useTranslation();
+ const locale = i18nHook.language?.startsWith("en") ? "en-US" : "pl-PL";
  const { data: nsSettings } = useNightscoutSettings(user);
  const [editingLog, setEditingLog] = useState<LogEntry | null>(null);
  const [deletingLog, setDeletingLog] = useState<LogEntry | null>(null);
@@ -71,14 +75,15 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [listFilter, dateRange, deferredSearch]);
+  }, [listFilter, dateRange, deferredSearch, selectedDay]);
 
   const filteredLogs = useMemo(() => {
     const now = Date.now();
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
-    const minTs =
-      dateRange === "today"
+    const minTs = selectedDay
+      ? 0
+      : dateRange === "today"
         ? startOfToday.getTime()
         : dateRange === "7d"
           ? now - 7 * 24 * 60 * 60 * 1000
@@ -87,6 +92,12 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
             : 0;
 
     const baseFiltered = (logs || []).filter((log) => {
+      if (selectedDay) {
+        const d = new Date(log.timestamp || log.createdAt || 0);
+        if (isNaN(d.getTime())) return false;
+        const dayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        if (dayKey !== selectedDay) return false;
+      }
       if (listFilter === "glucose" && log.type !== "glucose") return false;
       if (listFilter === "equipment" && log.type !== "site_change" && log.type !== "insulin_change" && log.type !== "sensor_change") return false;
       if (listFilter === "treatment") {
@@ -204,7 +215,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
     }
 
     return pairedResult;
-  }, [logs, listFilter, dateRange, deferredSearch]);
+  }, [logs, listFilter, dateRange, deferredSearch, selectedDay]);
 
   const displayedLogs = useMemo(() => {
     return filteredLogs.slice(0, visibleCount);
@@ -212,16 +223,16 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
 
   const formatDayHeader = (ts: number | string) => {
     const d = new Date(ts);
-    if (isNaN(d.getTime())) return "Brak daty";
+    if (isNaN(d.getTime())) return t('auto.hist_no_date', { defaultValue: "Brak daty" });
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
     const target = new Date(d);
     target.setHours(0, 0, 0, 0);
-    if (target.getTime() === today.getTime()) return "Dzisiaj";
-    if (target.getTime() === yesterday.getTime()) return "Wczoraj";
-    return d.toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
+    if (target.getTime() === today.getTime()) return t('auto.hist_today', { defaultValue: "Dzisiaj" });
+    if (target.getTime() === yesterday.getTime()) return t('auto.hist_yesterday', { defaultValue: "Wczoraj" });
+    return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
   };
 
   useEffect(() => {
@@ -386,6 +397,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
  </BottomSheet>
  </AnimatePresence>
 
+ {!hideHeader && (
  <div className="flex items-center gap-4 mb-4">
  <button
  onClick={onBack}
@@ -404,6 +416,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
  </p>
  </div>
  </div>
+ )}
 
   {/* Wyszukiwarka + szybki filtr zakresu dat */}
   <div className="space-y-2.5 mb-3">
@@ -428,11 +441,36 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
       )}
     </div>
 
+    {selectedDay && (
+      <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 text-xs font-bold">
+        <span>
+          {t('auto.hist_day_filter', {
+            date: new Date(`${selectedDay}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }),
+            defaultValue: `Wpisy z dnia: ${selectedDay}`,
+          })}
+        </span>
+        {onClearSelectedDay && (
+          <button
+            type="button"
+            onClick={() => {
+              Haptics.light();
+              onClearSelectedDay();
+            }}
+            aria-label={t('auto.hist_clear_day_filter', { defaultValue: "Usuń filtr dnia" })}
+            className="p-1 rounded-full hover:bg-indigo-500/20 active:scale-90 transition-all cursor-pointer"
+          >
+            <X size={14} />
+          </button>
+        )}
+      </div>
+    )}
+
     <SegmentedButton
       size="sm"
       value={dateRange}
       onChange={(val) => {
         Haptics.light();
+        if (selectedDay && onClearSelectedDay) onClearSelectedDay();
         setDateRange(val as "today" | "7d" | "30d" | "all");
       }}
       options={[
@@ -483,7 +521,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   })}
   </div>
 
-  <div className="space-y-1 will-change-transform">
+  <div className="space-y-1 will-change-transform md:grid md:grid-cols-2 md:gap-2.5 md:space-y-0">
   <AnimatePresence initial={false}>
   {displayedLogs.map((log, idx) => {
   const currentDayLabel = formatDayHeader(log.timestamp);
@@ -505,7 +543,7 @@ export default function HistoryView({ user: propUser, onBack, settings }: Histor
   return (
   <React.Fragment key={`${log.id}-${idx}`}>
   {showDayHeader && (
-    <div className="flex items-center gap-2 px-2 pt-2.5 pb-1.5">
+    <div className="flex items-center gap-2 px-2 pt-2.5 pb-1.5 md:col-span-2">
       <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
         {currentDayLabel}
       </span>

@@ -112,7 +112,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  Haptics.medium();
  setReplacingMeal({ dayIdx, mealIdx });
  
- const newMeal = await geminiService.generateReplacementMeal(activeDietData.name, targetKcal, type, settings.allergies);
+ const newMeal = await geminiService.generateReplacementMeal(activeDietData.name, targetKcal, type, settings?.allergies || allergies);
  
  if (newMeal) {
  const updatedPlan = { ...mealPlan };
@@ -208,7 +208,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  protein: Number((meal.protein || 0).toFixed(1)),
  fat: Number((meal.fat || 0).toFixed(1)),
  calories: Number((meal.kcal || 0).toFixed(0)),
- gi: 45,
+ ...(typeof meal.gi === 'number' ? { gi: meal.gi } : {}),
  category: activeDietData?.name || 'Diety AI',
  recipe: meal.recipe || '',
  description: meal.description || '',
@@ -445,6 +445,9 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  <p className="text-xs text-slate-500 font-medium">{t('auto.wygeneruj_jadłospis_układający_się_', { defaultValue: i18n.t('auto.wygeneruj_jadlospis_uklad', { defaultValue: "Wygeneruj jadłospis układający się w" }) })} {settings.tdee} {t('auto.kcal_dopasowany_do_makroskładników_', { defaultValue: i18n.t('auto.kcal_dopasowany_do_makros', { defaultValue: "kcal, dopasowany do makroskładników Twojej diety." }) })}</p>
  </div>
  )}
+ <p className="mt-3 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">
+ {t('diet.ai_estimate_disclaimer', { defaultValue: 'Propozycje i makroskładniki z AI mają charakter orientacyjny — zawsze weryfikuj skład i alergeny na etykietach produktów.' })}
+ </p>
  </div>
  )}
 

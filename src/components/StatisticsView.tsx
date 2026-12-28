@@ -4,15 +4,17 @@ import { useLogsStore } from "../stores/useLogsStore";
 import { dailyStatsService, DailySummary } from "../services/dailyStatsService";
 import { motion, AnimatePresence } from 'motion/react';
 import { UserSettings } from '../types';
-import { Calendar, Droplets, Utensils, Syringe, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ActivitySquare, AlertTriangle, Signal, CheckCircle2, X } from 'lucide-react';
+import { Calendar, Droplets, Utensils, Syringe, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ActivitySquare, AlertTriangle, Signal, CheckCircle2, X, History } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import AnimatedNumber from './common/AnimatedNumber';
+import AGPReport from './AGPReport';
 
 interface StatisticsViewProps {
   settings?: UserSettings;
+  onOpenDayLog?: (dayKey: string) => void;
 }
 
 interface DayStats {
@@ -45,12 +47,18 @@ interface MonthStats {
   days: Record<string, DayStats>;
 }
 
-export default function StatisticsView({ settings }: StatisticsViewProps) {
+export default function StatisticsView({ settings, onOpenDayLog }: StatisticsViewProps) {
   const logs = useLogsStore((state) => state.logs);
-  const { t } = useTranslation();
+  const { t, i18n: i18nHook } = useTranslation();
+  const locale = i18nHook.language?.startsWith('en') ? 'en-US' : 'pl-PL';
   const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<{ dayKey: string; dayNum: number; monthName: string; stats: DayStats } | null>(null);
+  const [showAGP, setShowAGP] = useState(false);
   const savedSummaries = useMemo(() => dailyStatsService.getLocalSummaries(), [logs.length]);
+  const todayKey = useMemo(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }, []);
 
   useEffect(() => {
     if (!selectedDay) return;
@@ -83,7 +91,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
 
     const initMonthStats = (monthKey: string, date: Date): MonthStats => ({
       monthKey,
-      monthName: new Intl.DateTimeFormat('pl-PL', { year: 'numeric', month: 'long' }).format(date),
+      monthName: new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long' }).format(date),
       totalCarbs: 0,
       totalInsulin: 0,
       siteChanges: 0,
@@ -295,7 +303,7 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
     });
 
     return Object.values(data).sort((a, b) => b.monthKey.localeCompare(a.monthKey));
-  }, [logs, savedSummaries, settings?.targetMin, settings?.targetMax]);
+  }, [logs, savedSummaries, settings?.targetMin, settings?.targetMax, locale]);
 
   const allAvailableDays = useMemo(() => {
     const list: { dayKey: string; dayNum: number; monthName: string; stats: DayStats }[] = [];
@@ -391,12 +399,31 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
 
   return (
     <div className="space-y-4">
-      {daysOfData > 0 && (
-        <div className="bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400 p-3 rounded-2xl text-xs font-medium text-center flex items-center justify-center gap-2">
-          <Calendar size={14} />
-          {t('auto.statystyki_wygenerowane_na_podstaw', { defaultValue: "Statystyki wygenerowane na podstawie" })} <span className="font-black">{daysOfData}</span> {t('auto.ostatnich_dni', { defaultValue: "ostatnich dni logów." })}
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {daysOfData > 0 && (
+          <div className="flex-1 min-w-[200px] bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400 px-3.5 py-2.5 rounded-full text-xs font-medium text-center flex items-center justify-center gap-2">
+            <Calendar size={14} className="shrink-0" />
+            <span>
+              {t('auto.statystyki_wygenerowane_na_podstaw', { defaultValue: "Statystyki wygenerowane na podstawie" })}{" "}
+              <span className="font-black">{daysOfData}</span>{" "}
+              {t('auto.ostatnich_dni', { defaultValue: "ostatnich dni logów." })}
+            </span>
+          </div>
+        )}
+        {settings && (
+          <button
+            type="button"
+            onClick={() => {
+              Haptics.light();
+              setShowAGP(true);
+            }}
+            className="px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider shadow-sm shadow-indigo-600/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <ActivitySquare size={14} />
+            <span>{t('auto.stat_open_agp', { defaultValue: 'Raport AGP' })}</span>
+          </button>
+        )}
+      </div>
       {monthsData.map((month) => {
         const isExpanded = expandedMonth === month.monthKey;
         
@@ -405,123 +432,153 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
         
         const daysWithInsulin = Object.values(month.days).filter(d => d.insulin > 0).length || 1;
         const avgInsulin = month.totalInsulin / daysWithInsulin;
+        const weekdayLabels = i18n.language?.startsWith('en')
+          ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+          : ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];
+
+        const summaryGrid = (
+          <div className="space-y-2.5 h-full flex flex-col justify-between">
+                {/* Asymetryczne Bento: lewa połowa (1/2) = główna karta miesiąca, prawa połowa (1/2) = 2x2 mniejsze statystyki */}
+                <div className="grid grid-cols-12 gap-2.5 flex-1">
+                  <div className="col-span-6 rounded-[1.75rem] bg-gradient-to-br from-emerald-500/14 via-teal-500/10 to-indigo-500/10 p-3.5 sm:p-4 flex flex-col justify-between min-w-0 overflow-hidden">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 min-w-0">
+                        <ActivitySquare size={14} className="shrink-0" />
+                        <span className="text-[9.5px] font-black uppercase tracking-wider truncate">
+                          {t('auto.srednia_glikemia', { defaultValue: 'Średnia glikemia' })}
+                        </span>
+                      </div>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-3xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 leading-none tabular-nums">
+                          {month.avgGlucose && month.avgGlucose > 0 ? <AnimatedNumber value={month.avgGlucose} /> : '—'}
+                        </span>
+                        <span className="text-[10px] font-bold text-emerald-600/75 whitespace-nowrap">mg/dL</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 space-y-1.5">
+                      <div className="flex items-center justify-between gap-1 text-teal-700 dark:text-teal-400">
+                        <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider truncate">
+                          <CheckCircle2 size={12} className="shrink-0" />
+                          TIR
+                        </span>
+                        <span className="text-sm font-black tabular-nums">
+                          {month.glucoseCount > 0 ? <AnimatedNumber value={month.tir ?? 0} suffix="%" /> : '—'}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-white/60 dark:bg-slate-950/40 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
+                          style={{ width: `${month.glucoseCount > 0 ? Math.min(100, month.tir ?? 0) : 0}%` }}
+                        />
+                      </div>
+                      {month.glucoseCount > 0 && (
+                        <p className="text-[9px] font-bold text-teal-700/70 dark:text-teal-300/70 truncate">
+                          {month.glucoseCount} pom.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Prawa połowa: 2x2 mniejsze kafle */}
+                  <div className="col-span-6 grid grid-cols-2 gap-2">
+                    <div className="bg-amber-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
+                      <div className="flex items-center gap-1 text-amber-600 min-w-0">
+                        <Utensils size={12} className="shrink-0" />
+                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.ww_short', { defaultValue: 'Węgl.' })}</span>
+                      </div>
+                      <div>
+                        <span className="text-sm sm:text-base font-black text-amber-700 dark:text-amber-400 leading-none block tabular-nums">
+                          <AnimatedNumber value={Math.round(month.totalCarbs)} suffix="g" />
+                        </span>
+                        <span className="text-[8.5px] font-bold text-amber-600/75 whitespace-nowrap">~{Math.round(avgCarbs)}/d</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-indigo-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
+                      <div className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 min-w-0">
+                        <Syringe size={12} className="shrink-0" />
+                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.insulina', { defaultValue: 'Insulina' })}</span>
+                      </div>
+                      <div>
+                        <span className="text-sm sm:text-base font-black text-indigo-700 dark:text-indigo-400 leading-none block tabular-nums">
+                          <AnimatedNumber value={month.totalInsulin} decimals={1} suffix="j" />
+                        </span>
+                        <span className="text-[8.5px] font-bold text-indigo-600/75 whitespace-nowrap">~{avgInsulin.toFixed(1)}/d</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-rose-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0">
+                      <div className="flex items-center gap-1 text-rose-600 dark:text-rose-400 min-w-0">
+                        <AlertTriangle size={12} className="shrink-0" />
+                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.hipo', { defaultValue: 'Hipo' })}</span>
+                      </div>
+                      <span className="text-lg font-black text-rose-700 dark:text-rose-400 leading-none tabular-nums">{month.hypos}</span>
+                    </div>
+
+                    <div className="bg-orange-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0">
+                      <div className="flex items-center gap-1 text-orange-600 dark:text-orange-400 min-w-0">
+                        <ActivitySquare size={12} className="shrink-0" />
+                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.hiper', { defaultValue: 'Hiper' })}</span>
+                      </div>
+                      <span className="text-lg font-black text-orange-700 dark:text-orange-400 leading-none tabular-nums">{month.hypers}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Dolny rząd: wymiany osprzętu w pigułkach */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="bg-teal-500/10 rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 truncate">
+                      <Droplets size={13} className="shrink-0" />
+                      {t('auto.wymiany_wkłuć', { defaultValue: i18n.t('auto.wymiany_wkluc', { defaultValue: "Wymiany wkłuć" }) })}
+                    </span>
+                    <span className="text-sm font-black text-teal-700 dark:text-teal-300 tabular-nums shrink-0">{month.siteChanges}</span>
+                  </div>
+
+                  <div className="bg-indigo-500/10 rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 truncate">
+                      <Signal size={13} className="shrink-0" />
+                      {t('auto.wymiany_sensorów', { defaultValue: i18n.t('auto.wymiany_sensorow', { defaultValue: "Wymiany sensorów" }) })}
+                    </span>
+                    <span className="text-sm font-black text-indigo-700 dark:text-indigo-300 tabular-nums shrink-0">{month.sensorChanges}</span>
+                  </div>
+                </div>
+          </div>
+        );
 
         return (
           <div key={month.monthKey} className="bg-white/95 dark:bg-slate-900/80 border-0 rounded-[2rem] overflow-hidden transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
-            {/* Nagłówek i podsumowanie miesiąca */}
+            {/* Nagłówek miesiąca */}
             <div 
               onClick={() => {
                 Haptics.light();
                 setExpandedMonth(isExpanded ? null : month.monthKey);
               }}
-              className="p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              className="px-5 pt-5 pb-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
             >
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex justify-between items-center">
                 <h3 className="font-black text-lg capitalize flex items-center gap-2 dark:text-white">
                   <Calendar size={18} className="text-indigo-500" />
                   {month.monthName}
                 </h3>
                 {isExpanded ? <ChevronUp size={20} className="text-slate-400" /> : <ChevronDown size={20} className="text-slate-400" />}
               </div>
-              
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {/* 1. Średnia glikemia */}
-                <div className="bg-emerald-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
-                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mb-1 min-w-0">
-                    <ActivitySquare size={14} className="shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.srednia_glikemia', { defaultValue: 'Średnia glikemia' })}</span>
-                  </div>
-                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-emerald-700 dark:text-emerald-400 leading-none">
-                      {month.avgGlucose && month.avgGlucose > 0 ? <AnimatedNumber value={month.avgGlucose} /> : '—'}
-                    </span>
-                    <span className="text-[10px] font-bold text-emerald-600/70 whitespace-nowrap">mg/dL</span>
-                  </div>
-                </div>
-
-                {/* 2. TIR (Time in Range) */}
-                <div className="bg-teal-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
-                  <div className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 mb-1 min-w-0">
-                    <CheckCircle2 size={14} className="shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.w_normie_tir', { defaultValue: 'W normie (TIR)' })}</span>
-                  </div>
-                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-teal-700 dark:text-teal-400 leading-none">
-                      {month.glucoseCount > 0 ? <AnimatedNumber value={month.tir ?? 0} suffix="%" /> : '—'}
-                    </span>
-                    <span className="text-[10px] font-bold text-teal-600/70 whitespace-nowrap" title={t('auto.stat_readings_title', { count: month.glucoseCount, defaultValue: `${month.glucoseCount} pomiarów` })}>
-                      {month.glucoseCount > 0 ? `${month.glucoseCount}p` : ''}
-                    </span>
-                  </div>
-                </div>
-
-                {/* 3. Węglowodany */}
-                <div className="bg-amber-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
-                  <div className="flex items-center gap-1.5 text-amber-600 mb-1 min-w-0">
-                    <Utensils size={14} className="shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.węglowodany', { defaultValue: i18n.t('auto.weglowodany', { defaultValue: "Węglowodany" }) })}</span>
-                  </div>
-                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-amber-700 dark:text-amber-500 leading-none"><AnimatedNumber value={Math.round(month.totalCarbs)} suffix="g" /></span>
-                    <span className="text-[10px] font-bold text-amber-600/70 whitespace-nowrap">~{Math.round(avgCarbs)}{t('auto.g_dzień', { defaultValue: i18n.t('auto.g_dzien', { defaultValue: "g/dzień" }) })}</span>
-                  </div>
-                </div>
-                
-                {/* 4. Insulina */}
-                <div className="bg-indigo-500/10 rounded-2xl p-3 flex flex-col justify-center relative group min-w-0 overflow-hidden">
-                  <div className="flex items-center gap-1.5 text-indigo-600 mb-1 min-w-0">
-                    <Syringe size={14} className="shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest truncate">{t('auto.insulina', { defaultValue: 'Insulina' })}</span>
-                  </div>
-                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-indigo-700 dark:text-indigo-500 leading-none"><AnimatedNumber value={month.totalInsulin} decimals={1} suffix="j" /></span>
-                    <span className="text-[10px] font-bold text-indigo-600/70 whitespace-nowrap">~{avgInsulin.toFixed(1)}{t('auto.j_dzień', { defaultValue: i18n.t('auto.j_dzien', { defaultValue: "j/dzień" }) })}</span>
-                  </div>
-                </div>
-
-                {/* 5. Hipoglikemie */}
-                <div className="bg-rose-500/10 rounded-2xl p-3 flex flex-col justify-center relative group">
-                  <div className="flex items-center gap-1.5 text-rose-600 mb-1">
-                    <AlertTriangle size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.hipoglikemie', { defaultValue: 'Hipoglikemie' })}</span>
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-lg font-black text-rose-700 dark:text-rose-500 leading-none">{month.hypos}</span>
-                  </div>
-                </div>
-                
-                {/* 6. Hiperglikemie */}
-                <div className="bg-orange-500/10 rounded-2xl p-3 flex flex-col justify-center relative group">
-                  <div className="flex items-center gap-1.5 text-orange-600 mb-1">
-                    <ActivitySquare size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.hiperglikemie', { defaultValue: 'Hiperglikemie' })}</span>
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-lg font-black text-orange-700 dark:text-orange-500 leading-none">{month.hypers}</span>
-                  </div>
-                </div>
-
-                {/* 7. Wymiany wkłuć */}
-                <div className="bg-teal-500/10 rounded-2xl p-3 flex flex-col justify-center">
-                  <div className="flex items-center gap-1.5 text-teal-600 mb-1">
-                    <Droplets size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.wymiany_wkłuć', { defaultValue: i18n.t('auto.wymiany_wkluc', { defaultValue: "Wymiany wkłuć" }) })}</span>
-                  </div>
-                  <span className="text-lg font-black text-teal-700 dark:text-teal-500 leading-none">{month.siteChanges}</span>
-                </div>
-
-                {/* 8. Wymiany sensorów */}
-                <div className="bg-indigo-500/10 rounded-2xl p-3 flex flex-col justify-center">
-                  <div className="flex items-center gap-1.5 text-indigo-600 mb-1">
-                    <Signal size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('auto.wymiany_sensorów', { defaultValue: i18n.t('auto.wymiany_sensorow', { defaultValue: "Wymiany sensorów" }) })}</span>
-                  </div>
-                  <span className="text-lg font-black text-indigo-700 dark:text-indigo-500 leading-none">{month.sensorChanges}</span>
-                </div>
-              </div>
             </div>
 
-            {/* Zestawienie dzienne (Kalendarz) */}
+            {!isExpanded && (
+              <div
+                onClick={() => {
+                  Haptics.light();
+                  setExpandedMonth(month.monthKey);
+                }}
+                className="px-5 pb-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              >
+                {summaryGrid}
+              </div>
+            )}
+
+            {/* Zestawienie dzienne (Kalendarz) + na PC duży kwadrat podsumowania wtopiony w lewy górny róg siatki Bento */}
             <AnimatePresence>
               {isExpanded && (() => {
                 const [yearStr, monthStr] = month.monthKey.split('-');
@@ -535,7 +592,9 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                 const monthDays = Array.from({length: daysInMonth}, (_, i) => {
                   const d = i + 1;
                   const dayKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                  return { d, dayKey, stats: month.days[dayKey] };
+                  const jsDay = new Date(year, monthIdx, d).getDay();
+                  const weekdayShort = weekdayLabels[jsDay === 0 ? 6 : jsDay - 1];
+                  return { d, dayKey, weekdayShort, stats: month.days[dayKey] };
                 });
 
                 return (
@@ -543,10 +602,10 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="px-4 sm:px-5 pb-5 border-t border-slate-100 dark:border-slate-800"
+                    className="px-4 sm:px-5 pb-5"
                   >
-                    <div className="pt-4 space-y-2">
-                      <div className="flex justify-between items-center mb-3">
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center mb-2">
                         <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">
                           {t('auto.zestawienie_dzienne', { defaultValue: 'Zestawienie Dzienne' })}
                         </h4>
@@ -566,20 +625,22 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                         </div>
                       </div>
                       
-                      <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-1">
-                        {(i18n.language?.startsWith('en') 
-                          ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-                          : ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd']
-                        ).map(day => (
+                      <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-1 lg:hidden">
+                        {weekdayLabels.map(day => (
                           <div key={day} className="text-[9px] font-black uppercase text-slate-400">{day}</div>
                         ))}
                       </div>
                       
-                      <div className="grid grid-cols-7 gap-1">
+                      <div className="grid grid-cols-7 gap-1 lg:gap-1.5 lg:auto-rows-fr">
+                        {/* Duży kwadrat podsumowania: na telefonie nad kalendarzem, na PC 3×2 w lewym górnym rogu siatki */}
+                        <div className="col-span-7 mb-2 lg:mb-0 lg:col-span-3 lg:row-span-2 lg:pr-1">
+                          {summaryGrid}
+                        </div>
                         {blankDays.map((_, i) => (
-                          <div key={`blank-${i}`} className="min-h-[4.6rem] sm:min-h-[5.4rem] rounded-xl bg-slate-50 dark:bg-transparent"></div>
+                          <div key={`blank-${i}`} className="min-h-[4.6rem] sm:min-h-[5.4rem] rounded-xl bg-slate-50 dark:bg-transparent lg:hidden"></div>
                         ))}
-                        {monthDays.map(({ d, dayKey, stats }) => {
+                        {monthDays.map(({ d, dayKey, weekdayShort, stats }) => {
+                          const isToday = dayKey === todayKey;
                           const hasData = stats && (
                             stats.carbs > 0 || 
                             stats.insulin > 0 || 
@@ -604,14 +665,20 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                                 "min-h-[4.6rem] sm:min-h-[5.4rem] rounded-xl flex flex-col justify-between items-center relative border p-1 py-1.5 transition-colors shadow-sm select-none",
                                 hasData
                                   ? "bg-white dark:bg-slate-800/60 border-slate-100 dark:border-slate-700/60 hover:border-indigo-300 dark:hover:border-indigo-500/40 cursor-pointer"
-                                  : "bg-slate-50/50 dark:bg-slate-800/10 border-transparent opacity-40"
+                                  : "bg-slate-50/50 dark:bg-slate-800/10 border-transparent opacity-40",
+                                isToday && "ring-2 ring-indigo-500/70 dark:ring-indigo-400/70 opacity-100"
                               )}
                             >
                               <span className={cn(
                                 "text-[10px] sm:text-xs font-black absolute top-1 left-1.5 leading-none", 
-                                hasData ? "text-slate-700 dark:text-slate-300" : "text-slate-400"
+                                isToday
+                                  ? "text-indigo-600 dark:text-indigo-400"
+                                  : hasData
+                                    ? "text-slate-700 dark:text-slate-300"
+                                    : "text-slate-400"
                               )}>
                                 {d}
+                                <span className="hidden lg:inline opacity-55 font-bold text-[9px] ml-1 uppercase">{weekdayShort}</span>
                               </span>
 
                               {/* Wskaźniki wymiany wkłucia i sensora na górze */}
@@ -851,30 +918,47 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
                 {(selectedDay.stats.hypos > 0 || selectedDay.stats.hypers > 0 || selectedDay.stats.siteChange || selectedDay.stats.sensorChange) && (
                   <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-white/5">
                     {selectedDay.stats.hypos > 0 && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-black">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-black">
                         <AlertTriangle size={13} />
                         <span>{t('auto.stat_below_thr', { count: selectedDay.stats.hypos, defaultValue: `Poniżej progu: ${selectedDay.stats.hypos}×` })}</span>
                       </div>
                     )}
                     {selectedDay.stats.hypers > 0 && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 text-xs font-black">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-500/15 text-orange-600 dark:text-orange-400 text-xs font-black">
                         <ActivitySquare size={13} />
                         <span>{t('auto.stat_above_thr', { count: selectedDay.stats.hypers, defaultValue: `Powyżej progu: ${selectedDay.stats.hypers}×` })}</span>
                       </div>
                     )}
                     {selectedDay.stats.siteChange && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 text-xs font-black">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400 text-xs font-black">
                         <Droplets size={13} />
                         <span>{t('auto.wymiana_wkłucia', { defaultValue: 'Wymiana wkłucia' })}</span>
                       </div>
                     )}
                     {selectedDay.stats.sensorChange && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-black">
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-black">
                         <Signal size={13} />
                         <span>{t('auto.wymiana_sensora', { defaultValue: 'Wymiana sensora' })}</span>
                       </div>
                     )}
                   </div>
+                )}
+
+                {onOpenDayLog && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      Haptics.light();
+                      const dayKey = selectedDay.dayKey;
+                      setSelectedDay(null);
+                      onOpenDayLog(dayKey);
+                    }}
+                    className="w-full h-11 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-indigo-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <History size={15} />
+                    <span>{t('auto.stat_open_day_log', { defaultValue: 'Zobacz wpisy z tego dnia' })}</span>
+                    <ChevronRight size={15} />
+                  </button>
                 )}
               </motion.div>
             </motion.div>
@@ -882,6 +966,16 @@ export default function StatisticsView({ settings }: StatisticsViewProps) {
         </AnimatePresence>,
         document.body
       )}
+
+      <AnimatePresence>
+        {showAGP && settings && (
+          <AGPReport
+            settings={settings}
+            onClose={() => setShowAGP(false)}
+            theme={document.documentElement.classList.contains('dark') ? 'dark' : 'light'}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

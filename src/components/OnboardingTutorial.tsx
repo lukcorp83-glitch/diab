@@ -22,7 +22,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  },
  {
  title: i18n.t('auto.glikosense_offline', { defaultValue: 'GlikoSense (Offline)' }),
- description: i18n.t('auto.glikosense_offline_desc', { defaultValue: "Sercem aplikacji jest sieć neuronowa LSTM. Algorytmy analizują Twoje trendy cukrów i dawkowanie całkowicie lokalnie, gwarantując najwyższe bezpieczeństwo danych." }),
+ description: i18n.t('auto.glikosense_offline_desc', { defaultValue: "Sercem aplikacji są lokalne modele GlikoSense Ultra oraz 3.0. Analizują Twoje odczyty i wpisy bezpośrednio na telefonie, chroniąc Twoją prywatność." }),
  icon: <Activity className="w-16 h-16 text-indigo-500" />
  },
  {
@@ -42,13 +42,13 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  },
  {
  id: 'treatment',
- title: i18n.t('auto.wybierz_metode_leczenia', { defaultValue: 'Wybierz metodę leczenia' }),
- description: i18n.t('auto.pozwoli_nam_to_dostosowac', { defaultValue: "Pozwoli nam to dostosować algorytmy AI oraz ukryć zbędne funkcje. Zawsze możesz to zmienić później w swoim Profilu." }),
+ title: i18n.t('auto.wybierz_metode_leczenia', { defaultValue: 'Wybierz sposób korzystania' }),
+ description: i18n.t('auto.pozwoli_nam_to_dostosowac', { defaultValue: "Pozwoli nam to dopasować widoki aplikacji oraz ukryć zbędne funkcje. Zawsze możesz to zmienić później w swoim Profilu." }),
  icon: <Activity className="w-16 h-16 text-emerald-500" />
  },
  {
  title: i18n.t('auto.bezpieczenstwo_i_prywatnos', { defaultValue: "Bezpieczeństwo i RODO" }),
- description: i18n.t('auto.glikocontrol_nie_jest_wyrobem', { defaultValue: "Twoje dane medyczne są święte i nigdy nie opuszczają Twojego urządzenia bez Twojej zgody. Pamiętaj jednak: GlikoControl NIE JEST certyfikowanym wyrobem medycznym. Aplikacja ma charakter wyłącznie informacyjny. Zawsze konsultuj zmiany terapii z lekarzem." }),
+ description: i18n.t('auto.glikocontrol_nie_jest_wyrobem', { defaultValue: "Twoje dane z dziennika są zapisywane lokalnie (na telefonie dodatkowo szyfrowane), a przesyłanie do chmury i funkcji AI działa tylko wtedy, gdy sam się zalogujesz lub z nich korzystasz — zawsze przez szyfrowane połączenie. W każdej chwili możesz trwale usunąć konto i wszystkie dane w Profilu. Pamiętaj: GlikoControl NIE JEST certyfikowanym wyrobem medycznym i ma charakter wyłącznie informacyjny." }),
  icon: <ShieldCheck className="w-16 h-16 text-emerald-500" />
  }
  ];
@@ -97,7 +97,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  animate={{ opacity: 1 }}
  exit={{ opacity: 0 }}
  transition={{ duration: 0.25 }}
- className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4"
+ className="fixed inset-0 pt-safe pb-safe z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4"
  >
  <div className="w-full max-w-md relative overflow-hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl border border-white/20 dark:border-slate-700/50 flex flex-col h-[600px] max-h-[90vh]">
  
@@ -121,7 +121,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  animate="center"
  exit="exit"
  transition={{ type: "spring", stiffness: 300, damping: 30 }}
- className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center"
+ className="absolute inset-0 overflow-y-auto no-scrollbar flex flex-col items-center justify-start sm:justify-center p-6 sm:p-8 text-center"
  >
  <div className="mb-8 relative">
  <div className="absolute inset-0 bg-current opacity-10 blur-2xl rounded-full scale-150" />
@@ -183,7 +183,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  className="mt-1 w-5 h-5 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500 bg-white dark:bg-slate-800"
  />
  <label htmlFor="confirm-disclaimer" className="text-xs font-bold text-slate-700 dark:text-slate-300 leading-relaxed cursor-pointer select-none">
- {i18n.t('auto.akceptuje_polityke_prywatn', { defaultValue: "Akceptuję politykę prywatności RODO oraz oświadczam, że zapoznałem się z klauzulą medyczną wykluczającą odpowiedzialność twórców aplikacji." })}
+ {i18n.t('auto.akceptuje_polityke_prywatn', { defaultValue: "Akceptuję politykę prywatności RODO oraz oświadczam, że zapoznałem się z zastrzeżeniem informacyjnym wykluczającym odpowiedzialność twórców aplikacji." })}
  </label>
  </motion.div>
  )}
@@ -196,7 +196,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  {step > 0 && (
  <button 
  onClick={handlePrev}
- className="w-16 h-14 flex items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold active:scale-95 transition-all hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0"
+ className="px-5 h-14 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm active:scale-95 transition-all hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 whitespace-nowrap cursor-pointer"
  >
  {i18n.t('auto.wstecz', { defaultValue: "Wstecz" })}
  </button>
@@ -205,7 +205,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  onClick={handleNext}
  disabled={isLastStep && !agreed}
  className={cn(
- "flex-1 h-14 font-black uppercase tracking-widest rounded-2xl shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2",
+ "flex-1 h-14 font-black uppercase tracking-widest rounded-full shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer",
  isLastStep 
  ? agreed 
  ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20" 

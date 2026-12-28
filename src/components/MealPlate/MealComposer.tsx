@@ -13,6 +13,7 @@ import { PlateSequenceCard } from './PlateSequenceCard';
 import { CulinaryMatrixCard } from './CulinaryMatrixCard';
 import AnimatedNumber from '../common/AnimatedNumber';
 import { classifyIngredientStep, SEQUENCE_STEPS, isCompositeMealItem, COMPOSITE_STEP_INFO } from '../../lib/foodSequencing';
+import { hasLikelyGluten } from '../../lib/dietHelper';
 
 export const MealComposer = ({
  mode,
@@ -557,6 +558,51 @@ export const MealComposer = ({
  t('meal.diet_alert_plate_protein', { defaultValue: i18n.t('auto.odrobine_za_malo_bialka_w', { defaultValue: "Odrobinę za mało białka w porcji. (Pamiętaj by 1/4 stanowiło białko)." }) })
  );
  }
+
+ if (settings.activeDiet === "gluten" && safePlate.length > 0) {
+ const suspectItems = safePlate.filter((item) => hasLikelyGluten(item.name || ''));
+ if (suspectItems.length > 0) {
+ const names = suspectItems.map((i) => i.name).join(', ');
+ dietAlerts.push({
+ title: t('meal.diet_alert_gluten_title', { defaultValue: 'Możliwy gluten na talerzu' }),
+ text: t('meal.diet_alert_gluten_desc', { items: names, defaultValue: `Sprawdź skład produktów: ${names}. Nazwa może wskazywać na obecność glutenu.` }),
+ type: 'naked_carbs',
+ });
+ }
+ }
+
+ if (settings.activeDiet === "dash" && safePlate.length > 0) {
+ const fatPct = totalKcal > 0 ? Math.round(((totalFat * 9) / totalKcal) * 100) : 0;
+ if (fatPct > 35) {
+ dietAlerts.push({
+ title: t('meal.diet_alert_dash_fat_title', { defaultValue: 'DASH: wyższy udział tłuszczu' }),
+ text: t('meal.diet_alert_dash_fat_desc', { pct: fatPct, defaultValue: `Tłuszcz stanowi ~${fatPct}% kalorii tego posiłku. W diecie DASH lepiej postawić na warzywa, ryby i oliwę w umiarkowanej ilości.` }),
+ type: 'naked_carbs',
+ });
+ }
+ }
+
+ if (settings.activeDiet === "if" && safePlate.length > 0) {
+ let startHour = 10;
+ try {
+ const saved = localStorage.getItem('glikocontrol_if_state');
+ if (saved) {
+ const parsed = JSON.parse(saved);
+ if (typeof parsed.startHour === 'number') startHour = parsed.startHour;
+ }
+ } catch {}
+ const endHour = (startHour + 8) % 24;
+ const nowHour = new Date().getHours();
+ const inWindow = startHour < endHour ? nowHour >= startHour && nowHour < endHour : nowHour >= startHour || nowHour < endHour;
+ if (!inWindow) {
+ const pad = (h: number) => String(h).padStart(2, '0');
+ dietAlerts.push({
+ title: t('meal.diet_alert_if_window_title', { defaultValue: 'IF: poza oknem żywieniowym' }),
+ text: t('meal.diet_alert_if_window_desc', { start: `${pad(startHour)}:00`, end: `${pad(endHour)}:00`, defaultValue: `Twoje ustawione okno jedzenia to ${pad(startHour)}:00–${pad(endHour)}:00. Przy niskich odczytach (<70 mg/dL) priorytetem jest zawsze przerwanie postu.` }),
+ type: 'sauce_info',
+ });
+ }
+ }
  }
 
  // Alert Nagich Węglowodanów (Naked Carbs)
@@ -707,120 +753,140 @@ export const MealComposer = ({
  </span>
  </div>
 
- <div className="grid grid-cols-2 gap-4 mb-6 border-t border-slate-200/80 dark:border-white/10 pt-4">
- <div>
- <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
- {t('meal.exchanges_ww', { defaultValue: 'Wymienniki WW' })}
- </span>
- <span className="text-2xl font-black text-accent-600 dark:text-accent-400">
- {totalWW.toFixed(1)}
- <span className="text-xs font-bold opacity-40 dark:opacity-30 ml-1">{t('auto.ww', { defaultValue: 'WW' })}</span>
- </span>
- </div>
- <div className="text-right">
- <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
- {t('meal.exchanges_wbt', { defaultValue: 'Wymienniki WBT' })}
- </span>
- <span className="text-2xl font-black text-amber-600 dark:text-amber-300">
- {totalWBT.toFixed(1)}
- <span className="text-xs font-bold opacity-40 dark:opacity-30 ml-1">{t('auto.wbt', { defaultValue: 'WBT' })}</span>
- </span>
- </div>
- </div>
+ {/* Bento Grid podsumowania posiłku */}
+ <div className="space-y-2.5 mt-4 mb-5">
+   {/* Rząd 1: Główne wymienniki WW i WBT */}
+   <div className="grid grid-cols-2 gap-2.5">
+     <div className="p-3.5 rounded-[1.75rem] bg-accent-500/10 flex flex-col justify-between">
+       <span className="text-[9px] font-black uppercase text-accent-700/75 dark:text-accent-300/80 tracking-widest mb-1 block">
+         {t('meal.exchanges_ww', { defaultValue: 'Wymienniki WW' })}
+       </span>
+       <div className="flex items-baseline gap-1">
+         <span className="text-2xl font-black text-accent-600 dark:text-accent-400 leading-none tabular-nums">
+           {totalWW.toFixed(1)}
+         </span>
+         <span className="text-xs font-bold opacity-45 dark:opacity-35">{t('auto.ww', { defaultValue: 'WW' })}</span>
+       </div>
+     </div>
+     <div className="p-3.5 rounded-[1.75rem] bg-amber-500/10 flex flex-col justify-between">
+       <span className="text-[9px] font-black uppercase text-amber-700/75 dark:text-amber-300/80 tracking-widest mb-1 block">
+         {t('meal.exchanges_wbt', { defaultValue: 'Wymienniki WBT' })}
+       </span>
+       <div className="flex items-baseline gap-1">
+         <span className="text-2xl font-black text-amber-600 dark:text-amber-300 leading-none tabular-nums">
+           {totalWBT.toFixed(1)}
+         </span>
+         <span className="text-xs font-bold opacity-45 dark:opacity-35">{t('auto.wbt', { defaultValue: 'WBT' })}</span>
+       </div>
+     </div>
+   </div>
 
- <motion.div
-   key={`macros-${safePlate.length}`}
-   initial={{ scale: 0.985 }}
-   animate={{ scale: 1 }}
-   transition={{ type: "spring", stiffness: 450, damping: 24 }}
-   className="grid grid-cols-4 gap-2 mb-6 border-t border-slate-200/80 dark:border-white/10 pt-4"
- >
- <div>
- <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
- {t('meal.carbohydrates', { defaultValue: i18n.t('auto.weglowodany', { defaultValue: "Węglowodany" }) })}
- </span>
- <span className="text-lg font-black text-accent-600 dark:text-accent-300">
- <AnimatedNumber value={totalCarbs} decimals={1} />
- <span className="text-[9px] font-bold opacity-40 dark:opacity-30 ml-1">g</span>
- </span>
- </div>
- <div className="text-center border-l border-slate-200/80 dark:border-white/10">
- <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
- {t('meal.protein', { defaultValue: i18n.t('auto.bialko', { defaultValue: "Białko" }) })}
- </span>
- <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
- <AnimatedNumber value={totalProtein} decimals={1} />
- <span className="text-[9px] font-bold opacity-40 dark:opacity-30 ml-1">g</span>
- </span>
- </div>
- <div className="text-center border-l border-slate-200/80 dark:border-white/10">
- <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
- {t('meal.fats', { defaultValue: i18n.t('auto.tluszcze', { defaultValue: "Tłuszcze" }) })}
- </span>
- <span className="text-lg font-black text-amber-600 dark:text-amber-400">
- <AnimatedNumber value={totalFat} decimals={1} />
- <span className="text-[9px] font-bold opacity-40 dark:opacity-30 ml-1">g</span>
- </span>
- </div>
- <div className="text-right border-l border-slate-200/80 dark:border-white/10">
- <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest mb-1 block">
- {t('meal.glycemic_load_abbr', { defaultValue: i18n.t('auto.ladunek_gl', { defaultValue: "Ładunek Gl." }) })}
- </span>
- <span
- className={cn(
- "text-lg font-black",
- totalGL <= 10
- ? "text-emerald-400"
- : totalGL < 20
- ? "text-amber-400"
- : "text-rose-400",
- )}
- >
- {totalGL.toFixed(1)}
- <span className="text-[9px] font-bold opacity-30 ml-1">{t('auto.łg', { defaultValue: i18n.t('auto.lg', { defaultValue: "ŁG" }) })}</span>
- </span>
- </div>
- </motion.div>
+   {/* Rząd 2: 3 makroskładniki */}
+   <motion.div
+     key={`macros-${safePlate.length}`}
+     initial={{ scale: 0.985 }}
+     animate={{ scale: 1 }}
+     transition={{ type: "spring", stiffness: 450, damping: 24 }}
+     className="grid grid-cols-3 gap-2"
+   >
+     <div className="p-3 rounded-[1.5rem] bg-slate-100/90 dark:bg-slate-800/70">
+       <span className="text-[8px] font-black uppercase text-slate-500 tracking-wider mb-1 block truncate">
+         {t('meal.carbohydrates', { defaultValue: i18n.t('auto.weglowodany', { defaultValue: "Węglowodany" }) })}
+       </span>
+       <span className="text-base sm:text-lg font-black text-accent-600 dark:text-accent-300 tabular-nums">
+         <AnimatedNumber value={totalCarbs} decimals={1} />
+         <span className="text-[9px] font-bold opacity-45 ml-0.5">g</span>
+       </span>
+     </div>
+     <div className="p-3 rounded-[1.5rem] bg-slate-100/90 dark:bg-slate-800/70">
+       <span className="text-[8px] font-black uppercase text-slate-500 tracking-wider mb-1 block truncate">
+         {t('meal.protein', { defaultValue: i18n.t('auto.bialko', { defaultValue: "Białko" }) })}
+       </span>
+       <span className="text-base sm:text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+         <AnimatedNumber value={totalProtein} decimals={1} />
+         <span className="text-[9px] font-bold opacity-45 ml-0.5">g</span>
+       </span>
+     </div>
+     <div className="p-3 rounded-[1.5rem] bg-slate-100/90 dark:bg-slate-800/70">
+       <span className="text-[8px] font-black uppercase text-slate-500 tracking-wider mb-1 block truncate">
+         {t('meal.fats', { defaultValue: i18n.t('auto.tluszcze', { defaultValue: "Tłuszcze" }) })}
+       </span>
+       <span className="text-base sm:text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">
+         <AnimatedNumber value={totalFat} decimals={1} />
+         <span className="text-[9px] font-bold opacity-45 ml-0.5">g</span>
+       </span>
+     </div>
+   </motion.div>
 
- {/* Pigułka wskaźnika błonnika (Fiber Shield) */}
- <div className="mt-4 p-3 rounded-2xl bg-emerald-500/10 border-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
- <div className="flex items-center gap-2.5 min-w-0">
- <div className="p-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 shrink-0">
- <Leaf size={15} />
- </div>
- <div className="min-w-0 flex-1">
- <div className="flex items-center gap-1.5 flex-wrap">
- <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 shrink-0">
- {t('meal.fiber_title', { defaultValue: 'Błonnik pokarmowy' })}:
- </span>
- <span className="text-xs font-black text-slate-900 dark:text-white font-mono">
- {totalFiber.toFixed(1)}g
- </span>
- </div>
- <p className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300/80 line-clamp-1">
- {totalFiber >= 8 
- ? t('meal.fiber_high', { defaultValue: 'Wysoka zawartość • Płaska krzywa wchłaniania' })
- : totalFiber >= 3
- ? t('meal.fiber_medium', { defaultValue: 'Optymalny bilans • Spłaszczony szczyt glikemii' })
- : totalFiber > 0
- ? t('meal.fiber_low', { defaultValue: 'Niski błonnik • Dodaj warzywa dla lepszego profilu' })
- : t('meal.fiber_none', { defaultValue: 'Brak błonnika • Szybkie tempo wchłaniania' })}
- </p>
- </div>
- </div>
+   {/* Rząd 3: Asymetryczne Bento (Ładunek Glikemiczny + Błonnik) */}
+   <div className="grid grid-cols-12 gap-2.5">
+     <div
+       className={cn(
+         "col-span-4 p-3 rounded-[1.5rem] flex flex-col justify-between",
+         totalGL <= 10
+           ? "bg-emerald-500/12"
+           : totalGL < 20
+             ? "bg-amber-500/12"
+             : "bg-rose-500/12"
+       )}
+     >
+       <span className="text-[8px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider mb-1 block leading-tight">
+         {t('meal.glycemic_load_abbr', { defaultValue: i18n.t('auto.ladunek_gl', { defaultValue: "Ładunek Gl." }) })}
+       </span>
+       <div className="flex items-baseline gap-0.5">
+         <span
+           className={cn(
+             "text-xl font-black leading-none tabular-nums",
+             totalGL <= 10
+               ? "text-emerald-600 dark:text-emerald-400"
+               : totalGL < 20
+                 ? "text-amber-600 dark:text-amber-400"
+                 : "text-rose-600 dark:text-rose-400"
+           )}
+         >
+           {totalGL.toFixed(1)}
+         </span>
+         <span className="text-[8.5px] font-bold opacity-45">{t('auto.łg', { defaultValue: i18n.t('auto.lg', { defaultValue: "ŁG" }) })}</span>
+       </div>
+     </div>
 
- <div className="flex sm:block justify-end shrink-0">
- <span className={cn(
- "text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shrink-0 text-center inline-block",
- totalFiber >= 8
- ? "bg-emerald-500 text-white"
- : totalFiber >= 3
- ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
- : "bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-300"
- )}>
- {totalFiber >= 8 ? 'Shield+' : totalFiber >= 3 ? 'Shield' : 'Normal'}
- </span>
- </div>
+     <div className="col-span-8 p-3 rounded-[1.5rem] bg-emerald-500/10 flex flex-col justify-between gap-1.5">
+       <div className="flex items-center justify-between gap-1.5">
+         <div className="flex items-center gap-1.5 min-w-0">
+           <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+             <Leaf size={13} />
+           </div>
+           <span className="text-[9px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">
+             {t('meal.fiber_title', { defaultValue: 'Błonnik' })}
+           </span>
+         </div>
+         <span className={cn(
+           "text-[8.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0",
+           totalFiber >= 8
+             ? "bg-emerald-500 text-white"
+             : totalFiber >= 3
+               ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+               : "bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-300"
+         )}>
+           {totalFiber >= 8 ? 'Shield+' : totalFiber >= 3 ? 'Shield' : 'Normal'}
+         </span>
+       </div>
+       <div className="flex items-baseline gap-2 min-w-0">
+         <span className="text-lg font-black text-slate-900 dark:text-white leading-none font-mono shrink-0">
+           {totalFiber.toFixed(1)}g
+         </span>
+         <p className="text-[9.5px] font-medium text-emerald-700/85 dark:text-emerald-300/80 truncate">
+           {totalFiber >= 8 
+             ? t('meal.fiber_high', { defaultValue: 'Wysoka zawartość • Płaska krzywa wchłaniania' })
+             : totalFiber >= 3
+               ? t('meal.fiber_medium', { defaultValue: 'Optymalny bilans • Spłaszczony szczyt glikemii' })
+               : totalFiber > 0
+                 ? t('meal.fiber_low', { defaultValue: 'Niski błonnik • Dodaj warzywa dla lepszego profilu' })
+                 : t('meal.fiber_none', { defaultValue: 'Brak błonnika • Szybkie tempo wchłaniania' })}
+         </p>
+       </div>
+     </div>
+   </div>
  </div>
 
  {/* Wskaźnik Sytości Posiłku (Satiety Score) */}

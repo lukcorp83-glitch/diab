@@ -102,19 +102,19 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
    animate={{ opacity: 1, y: 0 }}
    exit={{ opacity: 0, y: -6 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className="space-y-4"
+   className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
  >
  {/* Follower Mode (Tryb Obserwatora) */}
  <div
  className={cn(
- "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4",
+ "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4 lg:col-span-4 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
  )}
  >
  <div className="flex items-center gap-4">
- <div className="bg-cyan-500/10 p-3 rounded-2xl text-cyan-500">
+ <div className="bg-sky-500/10 p-3 rounded-2xl text-cyan-500">
  <Activity size={24} />
  </div>
  <div>
@@ -140,7 +140,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
  <PixelSwitch
   checked={Boolean(settings.followerMode)}
-  activeColor="bg-cyan-500"
+  activeColor="bg-sky-500"
   onChange={async (newVal) => {
     const isFollower = newVal;
     const updated = { ...settings, followerMode: isFollower };
@@ -171,7 +171,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* System & Experience Section */}
  <div
  className={cn(
- "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4",
+ "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4 lg:col-span-8 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
@@ -184,7 +184,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  <div className="text-left">
  <h3 className="text-base font-black dark:text-white leading-tight">
  
- {t('auto.system_i_wygląd', { defaultValue: i18n.t('auto.system_i_wyglad', { defaultValue: "System i Wygląd" }) })}
+ {t('auto.system_i_wygląd', { defaultValue: i18n.t('auto.system_i_wyglad', { defaultValue: "System" }) })}
  </h3>
  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
  
@@ -233,7 +233,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {/* Toggles */}
- <div className="grid grid-cols-1 gap-3">
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
  <div className="group flex items-center justify-between p-5 bg-amber-50/90 dark:bg-amber-500/10 rounded-[2rem] border-0 shadow-xs transition-all hover:shadow-md">
  <div className="flex items-center gap-4">
  <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
@@ -640,13 +640,13 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* Visual Appearance Cards */}
  <div
  className={cn(
- "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-5",
+ "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-5 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
  )}
  >
- <div className="space-y-3">
+ <div className="space-y-3 lg:col-span-5 min-w-0">
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
  <Palette size={14} className="text-accent-500" /> {t('auto.akcent_kolorystyczny', { defaultValue: 'Akcent Kolorystyczny' })}
  </div>
@@ -701,9 +701,9 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
  </div>
 
- <div className="h-px bg-slate-200 dark:bg-slate-700" />
+ <div className="h-px bg-slate-200 dark:bg-slate-700 lg:hidden" />
 
- <div className="space-y-3">
+ <div className="space-y-3 lg:col-span-7 min-w-0">
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
  <Moon size={14} className="text-violet-500" /> {t('auto.tryb_jasny_ciemny', { defaultValue: 'Tryb Jasny / Ciemny' })}
  </div>
@@ -757,7 +757,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {(settings.theme === "dark" || settings.theme === "system") && (
- <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+ <div className="space-y-3 lg:col-span-5 min-w-0 animate-in fade-in slide-in-from-top-2 duration-300">
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
  <LucideLock size={18} className="text-slate-400" /> {t('auto.styl_tła_ciemnego', { defaultValue: i18n.t('auto.styl_tla_ciemnego', { defaultValue: "Styl Tła Ciemnego" }) })}
  </div>
@@ -874,7 +874,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
 
           {/* Inset Grouped Settings: Styl i Wydajność */}
           <div className={cn(
-            "pixel-inset-group border mt-4 overflow-hidden",
+            "pixel-inset-group border mt-4 overflow-hidden lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:divide-slate-200/70 dark:lg:divide-slate-700/70",
             settings.glassmorphismEnabled
               ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
               : "bg-white dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/80 shadow-xs"
@@ -996,10 +996,11 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
    className="space-y-4"
  >
- {/* Program Testów Beta OTA */}
+ {/* Program Testów Beta OTA + Ostrzeżenie obok siebie (6/12 + 6/12) */}
+ <div className="space-y-3 lg:grid lg:grid-cols-12 lg:gap-4 lg:space-y-0 lg:items-start mt-4">
  <div
  className={cn(
- "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-4 mt-4 transition-all relative overflow-hidden",
+ "lg:col-span-7 min-w-0 p-4 sm:p-5 rounded-[1.75rem] sm:rounded-[2.25rem] border transition-all relative overflow-hidden",
  settings.betaProgram
  ? "bg-accent-500/10 dark:bg-accent-500/15 border-accent-500/30 shadow-sm"
  : settings.glassmorphismEnabled
@@ -1060,10 +1061,11 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
                 }}
               />
  </div>
+ </div>
 
  {/* Ostrzeżenie o niestabilności */}
  <div className={cn(
- "p-3.5 rounded-2xl border flex items-start gap-2.5 text-[11px] leading-relaxed transition-all",
+ "lg:col-span-5 min-w-0 p-4 rounded-2xl border flex items-start gap-2.5 text-[11px] leading-relaxed transition-all h-full",
  settings.betaProgram
  ? "bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-300"
  : "bg-slate-100/70 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-700/50 text-slate-500 dark:text-slate-400"
@@ -1081,7 +1083,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {/* Data Management Section */}
- <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-6">
+ <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:items-start">
  <CloudPackageSync
  user={user}
  settings={settings}
@@ -1182,9 +1184,10 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {t('auto.administracja', { defaultValue: 'Administracja' })}
  </h3>
 
+ <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
  <div
  className={cn(
- "p-4 rounded-2xl border flex items-center justify-between",
+ "p-4 rounded-2xl border flex items-center justify-between gap-2 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
@@ -1383,6 +1386,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </p>
  )}
  </div>
+ </div>
 
  {/* RODO / Privacy Detail */}
  <div className="pt-6 border-t border-slate-100 dark:border-slate-800">
@@ -1443,8 +1447,9 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </AnimatePresence>
  </div>
 
- {/* Logout Card */}
- <div className="bg-rose-500/10 p-5 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border-0 text-center space-y-4 shadow-xl">
+ {/* Logout Card + Version History — obok siebie (5/12 + 7/12) na PC */}
+ <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-4 lg:space-y-0 lg:items-start">
+ <div className="lg:col-span-5 min-w-0 bg-rose-500/10 p-5 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border-0 text-center space-y-4 shadow-sm">
  <div className="w-16 h-16 bg-rose-500 text-white rounded-[1.5rem] flex items-center justify-center mx-auto shadow-[0_10px_40px_-10px_rgba(244,63,94,0.5)]">
  <LogOut size={32} />
  </div>
@@ -1460,7 +1465,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
  <button
  onClick={() => logoutWithGuestCleanup()}
- className="bg-rose-500 text-white w-full py-5 rounded-[2rem] font-black text-[12px] uppercase tracking-[0.2em] active:scale-95 transition-all shadow-xl shadow-rose-500/20"
+ className="bg-rose-500 hover:bg-rose-600 text-white w-full sm:w-auto px-7 py-3.5 rounded-full font-black text-[11px] uppercase tracking-[0.18em] active:scale-95 transition-all shadow-md shadow-rose-500/20 cursor-pointer"
  >
  
  {t('auto.wyloguj_się_z_glikocontrol', { defaultValue: i18n.t('auto.wyloguj_sie_z_glikocontro', { defaultValue: "Wyloguj się z GlikoControl" }) })}
@@ -1470,7 +1475,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
        {/* Version History */}
       <div
         className={cn(
-          "rounded-[1.75rem] sm:rounded-[2.25rem] p-5 sm:p-6 border shadow-sm opacity-60 hover:opacity-100 transition-opacity",
+          "lg:col-span-7 min-w-0 rounded-[1.75rem] sm:rounded-[2.25rem] p-5 sm:p-6 border shadow-sm opacity-80 hover:opacity-100 transition-opacity",
           settings.glassmorphismEnabled
             ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
             : "bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-800"
@@ -1534,6 +1539,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
             </div>
           ))}
         </div>
+      </div>
       </div>
       </motion.div>
       )}

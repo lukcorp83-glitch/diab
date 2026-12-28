@@ -28,7 +28,7 @@ export default function PrivacyPopup({ onAccept }: { onAccept: () => void }) {
  <span className="text-[8px] font-black uppercase tracking-[0.2em]">{t('auto.bezpieczeństwo_danych', { defaultValue: i18n.t('auto.bezpieczenstwo_danych', { defaultValue: "Bezpieczeństwo danych" }) })}</span>
  </div>
  <h2 className="text-3xl font-black mb-1 leading-tight tracking-tighter font-display uppercase italic">{t('auto.twoja_prywatność', { defaultValue: i18n.t('auto.twoja_prywatnosc', { defaultValue: "Twoja Prywatność" }) })}</h2>
- <p className="text-accent-100 text-[10px] font-black tracking-widest uppercase opacity-90">{t('auto.glikocontrol_respectuje_rodo_i_twoj', { defaultValue: 'GlikoControl respectuje RODO i Twoje prawa' })}</p>
+ <p className="text-accent-100 text-[10px] font-black tracking-widest uppercase opacity-90">{t('auto.glikocontrol_respectuje_rodo_i_twoj', { defaultValue: 'GlikoControl respektuje RODO i Twoje prawa' })}</p>
  </div>
  </div>
 
@@ -41,10 +41,10 @@ export default function PrivacyPopup({ onAccept }: { onAccept: () => void }) {
  </h4>
  <div className="text-[11px] text-slate-600 dark:text-slate-400 space-y-3 leading-relaxed font-bold opacity-80">
  <p>
- <span className="text-accent-500 uppercase tracking-tighter mr-1">{t('auto.01_dane_wrażliwe', { defaultValue: i18n.t('auto.01_dane_wrazliwe', { defaultValue: "01. Dane Wrażliwe:" }) })}</span> {t('auto.korzystając_z_aplikacji_będziesz_wp', { defaultValue: i18n.t('auto.korzystajac_z_aplikacji_b', { defaultValue: "Korzystając z aplikacji, będziesz wprowadzać dane dotyczące Twojego zdrowia (glikemia, insulinoterapia). Są to dane szczególnej kategorii." }) })}
+ <span className="text-accent-500 uppercase tracking-tighter mr-1">{t('auto.01_dane_wrażliwe', { defaultValue: i18n.t('auto.01_dane_wrazliwe', { defaultValue: "01. Dane Wrażliwe:" }) })}</span> {t('auto.korzystając_z_aplikacji_będziesz_wp', { defaultValue: i18n.t('auto.korzystajac_z_aplikacji_b', { defaultValue: "Korzystając z aplikacji, będziesz wprowadzać dane dotyczące Twojego zdrowia (odczyty glikemii, wpisy posiłków i dawek). Są to dane szczególnej kategorii." }) })}
  </p>
  <p>
- <span className="text-accent-500 uppercase tracking-tighter mr-1">{t('auto.02_cel', { defaultValue: '02. Cel:' })}</span> {t('auto.twoje_dane_służą_wyłącznie_do_autom', { defaultValue: i18n.t('auto.twoje_dane_sluza_wylaczni', { defaultValue: "Twoje dane służą wyłącznie do automonitoringu cukrzycy. Nie są profilowane pod kątem reklam ani udostępniane firmom farmaceutycznym." }) })}
+ <span className="text-accent-500 uppercase tracking-tighter mr-1">{t('auto.02_cel', { defaultValue: '02. Cel:' })}</span> {t('auto.twoje_dane_służą_wyłącznie_do_autom', { defaultValue: i18n.t('auto.twoje_dane_sluza_wylaczni', { defaultValue: "Twoje dane służą wyłącznie do prowadzenia prywatnego dziennika. Nie są profilowane pod kątem reklam ani udostępniane firmom trzecim. Funkcje AI wysyłają treść zapytania wyłącznie wtedy, gdy sam z nich korzystasz." }) })}
  </p>
  <p>
  <span className="text-accent-500 uppercase tracking-tighter mr-1">{t('auto.03_pełna_kontrola', { defaultValue: i18n.t('auto.03_pelna_kontrola', { defaultValue: "03. Pełna Kontrola:" }) })}</span> {t('auto.w_dowolnej_chwili_możesz_wyeksporto', { defaultValue: i18n.t('auto.w_dowolnej_chwili_mozesz', { defaultValue: "W dowolnej chwili możesz wyeksportować swoje dane lub usunąć je całkowicie jednym kliknięciem w ustawieniach profilu." }) })}
@@ -58,7 +58,7 @@ export default function PrivacyPopup({ onAccept }: { onAccept: () => void }) {
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  <div className="p-4 rounded-[1.5rem] bg-white/5 dark:bg-white/5 border border-black/5 dark:border-white/5 flex gap-3 items-start group hover:border-emerald-500/30 transition-all">
  <LucideLock size={16} className="text-emerald-500 mt-0.5 shrink-0 group-hover:scale-110 transition-transform" />
- <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-tight">{t('auto.szyfrowanie_certyfikowane_kluczem_t', { defaultValue: 'Szyfrowanie certyfikowane kluczem TLS 1.3.' })}</div>
+ <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 leading-tight">{t('auto.szyfrowanie_certyfikowane_kluczem_t', { defaultValue: 'Szyfrowane połączenie HTTPS (TLS) oraz lokalne szyfrowanie bazy na telefonie.' })}</div>
  </div>
  <div className="p-4 rounded-[1.5rem] bg-white/5 dark:bg-white/5 border border-black/5 dark:border-white/5 flex gap-3 items-start group hover:border-sky-500/30 transition-all">
  <Database size={16} className="text-sky-500 mt-0.5 shrink-0 group-hover:scale-110 transition-transform" />
@@ -89,7 +89,7 @@ export default function PrivacyPopup({ onAccept }: { onAccept: () => void }) {
  onClick={onAccept}
  disabled={!agreed}
  className={cn(
- "w-full font-black py-5 rounded-[1.8rem] uppercase tracking-[0.2em] text-[10px] shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2 group font-display",
+ "w-full font-black py-5 rounded-full uppercase tracking-[0.2em] text-[10px] shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2 group font-display",
  agreed 
  ? "bg-accent-600 hover:bg-accent-500 text-white shadow-accent-600/20 cursor-pointer" 
  : "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed shadow-none"

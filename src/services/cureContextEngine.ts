@@ -1,5 +1,6 @@
 import { LogEntry, UserSettings } from '../types';
 import { getTs } from '../lib/utils';
+import { getDietName, hasLikelyGluten } from '../lib/dietHelper';
 
 export type CureFocusMode =
   | 'equipment'
@@ -20,6 +21,7 @@ export type CureFocusMode =
   | 'stability_streak'
   | 'schedule_drift'
   | 'weekly_trend'
+  | 'weekly_summary'
   | 'review_14d'
   | 'forecast_watch'
   | 'site_wear_comparison'
@@ -943,28 +945,84 @@ export function computeDietAlignmentSummary(
     return ts >= startMs && ts <= now;
   });
 
+  const displayDietName = getDietName(activeDiet) || activeDiet;
   if (todayMeals.length < 2) {
-    return { available: false, dietName: activeDiet, mealsCount: todayMeals.length, todayCarbs: 0, scorePct: 0 };
+    return { available: false, dietName: displayDietName, mealsCount: todayMeals.length, todayCarbs: 0, scorePct: 0 };
   }
 
   let totalCarbs = 0;
   let alignedCount = 0;
+  let evaluatedCount = 0;
   for (const m of todayMeals) {
     const src: any = m.linkedMeal || m;
-    const carbs = Number(src.carbs || m.value || 0);
-    const gi = typeof src.gi === 'number' ? src.gi : 50;
+    const carbs = Number(src.carbs ?? (m.type === 'meal' || m.type === 'carbs' ? m.value : 0) ?? 0);
+    const protein = Number(src.protein || 0);
+    const fat = Number(src.fat || 0);
+    const fiber = Number(src.fiber || 0);
+    const gi = typeof src.gi === 'number' ? src.gi : null;
+    const mealName = String(src.name || src.description || (m as any).note || '').toLowerCase();
+    const ts = getTs(m.eatenAt || m.timestamp);
+    const hour = new Date(ts).getHours();
+    const totalMacroKcal = carbs * 4 + protein * 4 + fat * 9;
     totalCarbs += carbs;
 
-    if (activeDiet === 'keto' && carbs <= 12) alignedCount++;
-    else if (activeDiet === 'low-carb' && carbs <= 25) alignedCount++;
-    else if (activeDiet === 'low-gi' && gi <= 55) alignedCount++;
-    else if (activeDiet !== 'keto' && activeDiet !== 'low-carb' && activeDiet !== 'low-gi') alignedCount++;
+    if (activeDiet === 'keto') {
+      evaluatedCount++;
+      if (carbs <= 12) alignedCount++;
+    } else if (activeDiet === 'low-carb') {
+      evaluatedCount++;
+      if (carbs <= 25) alignedCount++;
+    } else if (activeDiet === 'low-gi') {
+      if (gi !== null) {
+        evaluatedCount++;
+        if (gi <= 55) alignedCount++;
+      } else {
+        evaluatedCount++;
+        if (carbs <= 25 || protein >= 10 || fiber >= 4) alignedCount++;
+      }
+    } else if (activeDiet === 'plate') {
+      evaluatedCount++;
+      if (totalMacroKcal > 0) {
+        const carbPct = (carbs * 4) / totalMacroKcal;
+        const proteinPct = (protein * 4) / totalMacroKcal;
+        if (carbPct <= 0.5 && (proteinPct >= 0.12 || fiber >= 3)) alignedCount++;
+      } else if (carbs <= 45) {
+        alignedCount++;
+      }
+    } else if (activeDiet === 'dash') {
+      evaluatedCount++;
+      const fatPct = totalMacroKcal > 0 ? (fat * 9) / totalMacroKcal : 0;
+      if (fatPct <= 0.35 && (fiber >= 3 || protein >= 8 || carbs <= 50)) alignedCount++;
+    } else if (activeDiet === 'if') {
+      evaluatedCount++;
+      // Check against default IF eating window (10:00 - 18:00), or saved state if available
+      let startHour = 10;
+      let endHour = 18;
+      try {
+        const saved = localStorage.getItem('glikocontrol_if_state');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (typeof parsed.startHour === 'number') {
+            startHour = parsed.startHour;
+            endHour = (startHour + 8) % 24;
+          }
+        }
+      } catch {}
+      const inWindow = startHour < endHour ? hour >= startHour && hour < endHour : hour >= startHour || hour < endHour;
+      if (inWindow) alignedCount++;
+    } else if (activeDiet === 'gluten') {
+      evaluatedCount++;
+      if (!hasLikelyGluten(mealName)) alignedCount++;
+    } else {
+      evaluatedCount++;
+      alignedCount++;
+    }
   }
 
-  const scorePct = Math.round((alignedCount / todayMeals.length) * 100);
+  const scorePct = evaluatedCount > 0 ? Math.round((alignedCount / evaluatedCount) * 100) : 0;
   return {
     available: true,
-    dietName: activeDiet,
+    dietName: displayDietName,
     mealsCount: todayMeals.length,
     todayCarbs: Math.round(totalCarbs),
     scorePct,
@@ -1079,6 +1137,8 @@ export function detectUpcomingTrainingHabit(
 
   for (const l of logs) {
     if (l.type !== 'activity') continue;
+    // GlikoTrening zapisuje osobny wpis startu i końca — zliczamy tylko sesję, nie oba końce
+    if ((l as any).isCompleted === true && (l as any).source === 'glikotrening') continue;
     const ts = getTs(l.timestamp);
     if (ts > now || now - ts > thirtyDaysMs) continue;
     const d = new Date(ts);
@@ -1601,6 +1661,54 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
 
   // 7. Okresowy przegląd 14 dni (gdy dawno nie otwierano statystyk)
   const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  // 7a. Krótkie podsumowanie tygodnia (niedziela wieczór / poniedziałek rano)
+  const nowDate = new Date(now);
+  const dow = nowDate.getDay();
+  const hourNow = nowDate.getHours();
+  const isWeeklyRecapWindow = (dow === 0 && hourNow >= 18) || (dow === 1 && hourNow < 12);
+  if (isWeeklyRecapWindow) {
+    const cutoff7d = now - sevenDaysMs;
+    const minTarget = settings?.targetMin ?? 70;
+    const maxTarget = settings?.targetMax ?? 180;
+    let gTotal = 0;
+    let gInRange = 0;
+    let mealCount = 0;
+    let eqChanges = 0;
+    for (const l of logs) {
+      const ts = getTs(l.timestamp);
+      if (!ts || ts < cutoff7d || ts > now) continue;
+      if (l.type === 'glucose' && typeof l.value === 'number' && l.value > 0) {
+        gTotal += 1;
+        if (l.value >= minTarget && l.value <= maxTarget) gInRange += 1;
+      } else if (l.type === 'meal') {
+        mealCount += 1;
+      } else if (l.type === 'site_change' || l.type === 'sensor_change') {
+        eqChanges += 1;
+      }
+    }
+    if (gTotal >= 12) {
+      const tir7d = Math.round((gInRange / gTotal) * 100);
+      candidates.push({
+        score: 76 * weightOf('weekly_summary'),
+        result: {
+          mode: 'weekly_summary',
+          priority: 'normal',
+          badge: isEn ? 'CURE • WEEKLY SUMMARY' : 'CURE • PODSUMOWANIE TYGODNIA',
+          title: isEn ? 'Last 7 days overview' : 'Bilans ostatnich 7 dni',
+          subtitle: isEn
+            ? 'Quick recap of your weekly entries. Open Statistics or AGP Report for the full breakdown.'
+            : 'Szybkie podsumowanie wpisów z tygodnia. Pełny rozkład znajdziesz w Statystykach i Raporcie AGP.',
+          chips: [
+            { label: 'TIR 7d', value: `${tir7d}%`, tone: tir7d >= 70 ? 'emerald' : 'amber' },
+            { label: isEn ? 'Meals' : 'Posiłki', value: String(mealCount), tone: 'sky' },
+            { label: isEn ? 'Changes' : 'Wymiany', value: String(eqChanges), tone: 'neutral' },
+          ],
+          actionLabel: isEn ? 'Open Statistics' : 'Zobacz Statystyki',
+          actionTab: 'statistics',
+        },
+      });
+    }
+  }
   if (logs.length >= 30 && (!lastStatsVisitMs || now - lastStatsVisitMs >= sevenDaysMs)) {
     candidates.push({
       score: 48 * weightOf('review_14d'),
@@ -1973,7 +2081,7 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
     const isPeakWatch = Boolean(!isDropWatch && typeof peakVal === 'number' && peakVal > targetMax + 40);
 
     if (isDropWatch || isPeakWatch || fc.stackingAlert) {
-      const relaxedModes = new Set<CureFocusMode>(['stability_streak', 'weekly_trend', 'weekend_rhythm', 'review_14d']);
+      const relaxedModes = new Set<CureFocusMode>(['stability_streak', 'weekly_trend', 'weekly_summary', 'weekend_rhythm', 'review_14d']);
       for (const c of candidates) {
         if (relaxedModes.has(c.result.mode)) {
           c.score = Math.max(10, c.score - 25);

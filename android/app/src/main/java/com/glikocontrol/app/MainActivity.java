@@ -214,6 +214,29 @@ public class MainActivity extends BridgeActivity {
                 }
 
                 @android.webkit.JavascriptInterface
+                public void onModelCheckResult(final boolean hasModel) {
+                    webView.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (hasModel) {
+                                android.util.Log.d("GlikoSenseAPK", "Model obecny w IndexedDB. Przywracanie pominiete.");
+                            } else {
+                                importModelFromBackup(webView);
+                            }
+                        }
+                    });
+                }
+
+                @android.webkit.JavascriptInterface
+                public void onModelImportResult(final boolean success) {
+                    if (success) {
+                        android.util.Log.d("GlikoSenseAPK", "Model pomyslnie przywrocony do pamieci WebView!");
+                    } else {
+                        android.util.Log.e("GlikoSenseAPK", "Blad podczas wczytywania modelu do bazy WebView.");
+                    }
+                }
+
+                @android.webkit.JavascriptInterface
                 public String getStartupAction() {
                     Intent intent = getIntent();
                     if (intent != null && intent.getData() != null) {
@@ -249,46 +272,56 @@ public class MainActivity extends BridgeActivity {
         java.io.File backupFile = new java.io.File(getFilesDir(), "glikosense_model_backup.json");
         if (!backupFile.exists()) return;
 
-        try {
-            java.io.FileInputStream fis = new java.io.FileInputStream(backupFile);
-            java.io.InputStreamReader isr = new java.io.InputStreamReader(fis, "UTF-8");
-            java.io.BufferedReader bufferedReader = new java.io.BufferedReader(isr);
+        // Obsluga funkcji async (Promise<boolean>) przez callback JavaScriptInterface zamiast bezposredniego odczytu "{}"
+        String checkJs =
+            "(function(){" +
+            "  if (typeof window.glikosenseHasModel !== 'function') return;" +
+            "  Promise.resolve(window.glikosenseHasModel()).then(function(res){" +
+            "    if (window.AndroidBackupBridge && window.AndroidBackupBridge.onModelCheckResult) {" +
+            "      window.AndroidBackupBridge.onModelCheckResult(Boolean(res));" +
+            "    }" +
+            "  }).catch(function(){" +
+            "    if (window.AndroidBackupBridge && window.AndroidBackupBridge.onModelCheckResult) {" +
+            "      window.AndroidBackupBridge.onModelCheckResult(false);" +
+            "    }" +
+            "  });" +
+            "})();";
+        webView.evaluateJavascript(checkJs, null);
+    }
+
+    private void importModelFromBackup(final WebView webView) {
+        java.io.File backupFile = new java.io.File(getFilesDir(), "glikosense_model_backup.json");
+        if (!backupFile.exists()) return;
+
+        try (java.io.FileInputStream fis = new java.io.FileInputStream(backupFile);
+             java.io.InputStreamReader isr = new java.io.InputStreamReader(fis, "UTF-8");
+             java.io.BufferedReader bufferedReader = new java.io.BufferedReader(isr)) {
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = bufferedReader.readLine()) != null) {
                 sb.append(line);
             }
             final String rawJson = sb.toString();
-
-            webView.evaluateJavascript("typeof window.glikosenseHasModel === 'function' ? window.glikosenseHasModel() : false", new android.webkit.ValueCallback<String>() {
-                @Override
-                public void onReceiveValue(String hasModelResult) {
-                    boolean hasModel = "true".equals(hasModelResult);
-                    if (!hasModel) {
-                        android.util.Log.d("GlikoSenseAPK", "Wykryto pusta baze IndexedDB. Odtwarzam model z telefonu...");
-                        // Uciekanie znakow dla poprawnego sparsowania JS
-                        final String escapedJson = rawJson.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "").replace("\r", "");
-                        
-                        webView.post(new Runnable() {
-                            @Override
-                            public void run() {
-                                webView.evaluateJavascript("typeof window.glikosenseImportModel === 'function' ? window.glikosenseImportModel('" + escapedJson + "') : false", new android.webkit.ValueCallback<String>() {
-                                    @Override
-                                    public void onReceiveValue(String importResult) {
-                                        if ("true".equals(importResult)) {
-                                            android.util.Log.d("GlikoSenseAPK", "Model pomyslnie przywrocony do pamieci WebView!");
-                                        } else {
-                                            android.util.Log.e("GlikoSenseAPK", "Blad podczas wczytywania modelu do bazy WebView.");
-                                        }
-                                    }
-                                });
-                            }
-                        });
-                    } else {
-                        android.util.Log.d("GlikoSenseAPK", "Model obecny w IndexedDB. Przywracanie pominięte.");
-                    }
-                }
-            });
+            android.util.Log.d("GlikoSenseAPK", "Wykryto pusta baze IndexedDB. Odtwarzam model z telefonu...");
+            // Uciekanie znakow dla poprawnego sparsowania JS
+            final String escapedJson = rawJson.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "").replace("\r", "");
+            String importJs =
+                "(function(){" +
+                "  if (typeof window.glikosenseImportModel !== 'function') {" +
+                "    if (window.AndroidBackupBridge && window.AndroidBackupBridge.onModelImportResult) window.AndroidBackupBridge.onModelImportResult(false);" +
+                "    return;" +
+                "  }" +
+                "  Promise.resolve(window.glikosenseImportModel('" + escapedJson + "')).then(function(res){" +
+                "    if (window.AndroidBackupBridge && window.AndroidBackupBridge.onModelImportResult) {" +
+                "      window.AndroidBackupBridge.onModelImportResult(Boolean(res));" +
+                "    }" +
+                "  }).catch(function(){" +
+                "    if (window.AndroidBackupBridge && window.AndroidBackupBridge.onModelImportResult) {" +
+                "      window.AndroidBackupBridge.onModelImportResult(false);" +
+                "    }" +
+                "  });" +
+                "})();";
+            webView.evaluateJavascript(importJs, null);
         } catch (Exception e) {
             android.util.Log.e("GlikoSenseAPK", "Blad podczas przywracania z pliku", e);
         }

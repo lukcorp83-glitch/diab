@@ -25,10 +25,14 @@ import {
 
 interface RecentAiScansBannerProps {
   onResumeScan: (scan: SavedAiMealScan) => void;
+  forceExpanded?: boolean;
+  hideHeader?: boolean;
 }
 
 export default function RecentAiScansBanner({
   onResumeScan,
+  forceExpanded = false,
+  hideHeader = false,
 }: RecentAiScansBannerProps) {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en') ?? false;
@@ -116,9 +120,16 @@ export default function RecentAiScansBanner({
     );
   };
 
+  const expanded = forceExpanded || isExpanded;
+
   return (
-    <div className="mx-2 mb-3 rounded-3xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/5 shadow-xs overflow-hidden">
+    <div className={cn(
+      hideHeader ? "rounded-[2rem]" : "mx-2 mb-3 rounded-3xl",
+      "bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/5 shadow-xs overflow-hidden"
+    )}>
       {/* Główny wiersz: najnowszy skan (obsługuje gest przesunięcia w dół/w górę) */}
+      {!hideHeader && (
+      <>
       <div
         onTouchStart={(e) => {
           touchStartYRef.current = e.touches[0]?.clientY ?? null;
@@ -232,10 +243,12 @@ export default function RecentAiScansBanner({
           {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
         </button>
       )}
+      </>
+      )}
 
       {/* Rozwijana lista pozostałych skanów */}
       <AnimatePresence initial={false}>
-        {isExpanded && allScans.length > 1 && (
+        {expanded && (allScans.length > 1 || forceExpanded) && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}

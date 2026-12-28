@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import BottomSheet from '../common/BottomSheet';
+import { getDietName } from '../../lib/dietHelper';
 import {
   X,
   Utensils,
@@ -87,7 +88,7 @@ export default function CameraModeModal({
       title: t('camera.mode_menu_title', { defaultValue: 'Karta dań i Menu restauracji' }),
       subtitle: t('camera.mode_menu_desc', {
         defaultValue: activeDiet
-          ? `Zrób zdjęcie menu w restauracji – AI przeanalizuje pozycje, profil wchłaniania, zgodność z Twoją dietą (${activeDiet}) i szacowane węglowodany.`
+          ? `Zrób zdjęcie menu w restauracji – AI przeanalizuje pozycje, profil wchłaniania, zgodność z Twoją dietą (${getDietName(activeDiet) || activeDiet}) i szacowane węglowodany.`
           : 'Zrób zdjęcie menu w restauracji – AI przeanalizuje pozycje, profil wchłaniania i szacowane węglowodany.',
       }),
       icon: <BookOpen size={24} className="text-indigo-500" />,

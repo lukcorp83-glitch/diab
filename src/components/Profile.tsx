@@ -127,7 +127,6 @@ import SettingsTransfer from "./SettingsTransfer";
 import LocalSync from "./LocalSync";
 
 import ApiIntegration from "./ApiIntegration";
-const PumpSimulator = React.lazy(() => import("./PumpSimulator"));
 import { dbService } from "../services/databaseService";
 import { purgeUserCloudAndLocalData } from "../lib/authCleanup";
 import ProfileMedications from "./Profile/ProfileMedications";
@@ -221,7 +220,7 @@ const MATERIAL3_CATEGORY_THEMES: Record<string, {
   },
   meds: {
     bg: "bg-cyan-50/70 dark:bg-cyan-950/25",
-    iconBg: "bg-cyan-500/15 dark:bg-cyan-400/20",
+    iconBg: "bg-sky-500/15 dark:bg-cyan-400/20",
     iconColor: "text-cyan-600 dark:text-cyan-300",
     border: "border-cyan-400/40 dark:border-cyan-500/40",
   },
@@ -522,7 +521,7 @@ export default function Profile({
  const [cleaning, setCleaning] = useState(false);
  const [cleaningResult, setCleaningResult] = useState<string | null>(null);
   const [tdiInputValue, setTdiInputValue] = useState<string>("");
-  const [apiSubTab, setApiSubTab] = useState<"cloud" | "local" | "server">("cloud");
+  const [apiSubTab, setApiSubTab] = useState<"cloud" | "local" | "server" | "pairing">("cloud");
   const [devicesSubTab, setDevicesSubTab] = useState<"changes" | "inventory">(() => {
     try {
       return sessionStorage.getItem("gliko_devices_subtab") === "inventory" ? "inventory" : "changes";
@@ -677,31 +676,17 @@ export default function Profile({
  const ALL_CATEGORIES = [
  {
  id: "tutorial",
- label: i18n.t('auto.samouczek', { defaultValue: 'Samouczek' }),
- sub: i18n.t('auto.faq_pomoc', { defaultValue: "FAQ & Pomoc" }),
+ label: i18n.t('auto.baza_wiedzy', { defaultValue: 'Baza Wiedzy' }),
+ sub: i18n.t('sim_demo.tab_knowledge_sub', { defaultValue: "Samouczek, FAQ, Symulator" }),
  icon: <HelpCircle size={24} />,
  color: "bg-indigo-500",
  },
  {
- id: "simulator",
- label: i18n.t('auto.symulator', { defaultValue: 'Symulator' }),
- sub: i18n.t('auto.bolusa', { defaultValue: 'Bolusa' }),
- icon: <Calculator size={24} />,
- color: "bg-orange-500",
- },
- {
  id: "account",
- label: i18n.t('auto.profil', { defaultValue: 'Profil' }),
- sub: i18n.t('auto.zarzadzanie_kontem', { defaultValue: i18n.t('auto.zarzadzanie_kontem', { defaultValue: "Zarządzanie kontem" }) }),
+ label: i18n.t('sim_demo.tab_profile_ranges', { defaultValue: 'Profil i Zakresy' }),
+ sub: i18n.t('sim_demo.tab_profile_ranges_sub', { defaultValue: "Konto, TIR i DIA" }),
  icon: <User size={24} />,
  color: "bg-blue-500",
- },
- {
- id: "therapy",
- label: i18n.t('auto.terapia', { defaultValue: 'Cele i przeliczniki' }),
- sub: i18n.t('auto.cele_i_isf', { defaultValue: 'Cele & ISF' }),
- icon: <Activity size={24} />,
- color: "bg-emerald-500",
  },
  {
  id: "training",
@@ -737,24 +722,10 @@ export default function Profile({
  },
  {
  id: "stats",
- label: i18n.t('auto.statystyki', { defaultValue: 'Statystyki' }),
- sub: i18n.t('auto.miesieczne', { defaultValue: i18n.t('auto.miesieczne', { defaultValue: "Miesięczne" }) }),
+ label: t('auto.statystyki_i_dziennik', { defaultValue: 'Statystyki i Dziennik' }),
+ sub: t('auto.miesieczne_i_wpisy', { defaultValue: 'Miesięczne & Wpisy' }),
  icon: <BarChart2 size={24} />,
  color: "bg-indigo-600",
- },
- {
- id: "history",
- label: t('sidebar.items.history_list', { defaultValue: 'Dziennik' }),
- sub: i18n.t('auto.wpisy_i_historia', { defaultValue: 'Wpisy & Historia' }),
- icon: <History size={24} />,
- color: "bg-sky-500",
- },
- {
- id: "food",
- label: i18n.t('auto.skróty', { defaultValue: i18n.t('auto.skroty', { defaultValue: "Skróty" }) }),
- sub: i18n.t('auto.szybkie_wpisy', { defaultValue: "Szybkie wpisy" }),
- icon: <Utensils size={24} />,
- color: "bg-amber-500",
  },
  {
  id: "meds",
@@ -765,24 +736,17 @@ export default function Profile({
  },
  {
  id: "api",
- label: t('profile.tab_api', { defaultValue: 'Połączenia' }),
+ label: t('auto.polaczenia_i_parowanie', { defaultValue: 'Połączenia i Parowanie' }),
  sub: i18n.t('auto.nightscout_xdrip_health', { defaultValue: "Nightscout, xDrip & API" }),
  icon: <Globe size={24} />,
  color: "bg-sky-500",
- },
- {
- id: "pairing",
- label: i18n.t('auto.parowanie', { defaultValue: 'Parowanie' }),
- sub: i18n.t('auto.zarzadzaj_urzadzeniami', { defaultValue: i18n.t('auto.zarzadzaj_urzadzeniami', { defaultValue: "Zarządzaj urządzeniami" }) }),
- icon: <Share2 size={24} />,
- color: "bg-blue-500",
  },
  {
  id: "android",
  label: i18n.t('auto.aplikacja', { defaultValue: 'Aplikacja' }),
  sub: "Android APK",
  icon: <Smartphone size={24} />,
- color: "bg-green-500",
+ color: "bg-emerald-500",
  },
  {
  id: "system",
@@ -853,9 +817,52 @@ export default function Profile({
  });
  }
  };
+ const [tutorialInitialTab, setTutorialInitialTab] = useState<'faq' | 'compendium' | 'tutorial' | 'simulator' | undefined>(undefined);
+ const [statsSubTab, setStatsSubTab] = useState<'stats' | 'history'>('stats');
+ const [selectedLogDay, setSelectedLogDay] = useState<string | null>(null);
+ const openProfileCat = (cat: string) => {
+   if (cat === 'therapy') {
+     setActiveCategory('account');
+   } else if (cat === 'simulator') {
+     setTutorialInitialTab('simulator');
+     setActiveCategory('tutorial');
+   } else if (cat === 'history') {
+     setStatsSubTab('history');
+     setActiveCategory('stats');
+   } else if (cat === 'pairing') {
+     setApiSubTab('pairing');
+     setActiveCategory('api');
+   } else {
+     if (cat === 'tutorial') setTutorialInitialTab(undefined);
+     if (cat === 'stats') {
+       setSelectedLogDay(null);
+       setStatsSubTab('stats');
+     }
+     if (cat === 'api') setApiSubTab('cloud');
+     setActiveCategory(cat);
+   }
+ };
+
+ useEffect(() => {
+   if (activeCategory === 'therapy') {
+     setActiveCategory('account');
+   } else if (activeCategory === 'simulator') {
+     setTutorialInitialTab('simulator');
+     setActiveCategory('tutorial');
+   } else if (activeCategory === 'history') {
+     setStatsSubTab('history');
+     setActiveCategory('stats');
+   } else if (activeCategory === 'pairing') {
+     setApiSubTab('pairing');
+     setActiveCategory('api');
+   } else if (activeCategory === 'food') {
+     setActiveCategory('account');
+   }
+ }, [activeCategory]);
+
   useEffect(() => {
     if (initialAction) {
-      setActiveCategory(initialAction);
+      openProfileCat(initialAction);
       setTimeout(() => {
         onClearInitialAction && onClearInitialAction();
       }, 100);
@@ -865,7 +872,7 @@ export default function Profile({
   useEffect(() => {
     const handleOpenCat = (e: any) => {
       if (e.detail) {
-        setActiveCategory(e.detail);
+        openProfileCat(e.detail);
       }
     };
     window.addEventListener('openProfileCategory', handleOpenCat);
@@ -1347,7 +1354,7 @@ export default function Profile({
  <h2 className="text-2xl font-black dark:text-white">
  {petData.name || "Gliko"}
  </h2>
- <div className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 opacity-30 group-hover:opacity-100 transition-all">
+ <div className="p-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 opacity-30 group-hover:opacity-100 transition-all">
  <Smartphone size={10} />
  </div>
  </div>
@@ -1401,9 +1408,9 @@ export default function Profile({
    className="pb-6 pt-2"
  >
  {settings.followerMode && (
- <div className="mb-6 bg-cyan-500/10 border-0 rounded-[2.5rem] p-5 shadow-lg flex items-center justify-between">
+ <div className="mb-6 bg-sky-500/10 border-0 rounded-[2.5rem] p-5 shadow-lg flex items-center justify-between">
  <div className="flex items-center gap-4">
- <div className="bg-cyan-500 p-3 text-white rounded-2xl">
+ <div className="bg-sky-500 p-3 text-white rounded-2xl">
  <Activity size={24} />
  </div>
  <div className="text-left">
@@ -1422,7 +1429,7 @@ export default function Profile({
  );
  toast.success(i18n.t('auto.wylaczono_tryb_sledzacy_wrocon', { defaultValue: i18n.t('auto.wylaczono_tryb_sledzacy_w', { defaultValue: "Wyłączono Tryb Śledzący. Wrócono do pełnej wersji." }) }));
  }} 
- className="bg-cyan-500 hover:bg-cyan-600 text-white text-[10px] font-black uppercase px-4 py-3 rounded-xl transition-all shadow-md active:scale-95"
+ className="bg-sky-500 hover:bg-sky-600 text-white text-[10px] font-black uppercase px-4 py-3 rounded-xl transition-all shadow-md active:scale-95"
  >
  {t('auto.wyłącz', { defaultValue: i18n.t('auto.wylacz', { defaultValue: "Wyłącz" }) })}
  </button>
@@ -1591,7 +1598,7 @@ export default function Profile({
                 onClick={() => moveCategory(idx, idx - 1)}
                 disabled={idx === 0}
                 className={cn(
-                  "p-1.5 rounded-lg transition-all cursor-pointer",
+                  "p-1.5 rounded-full transition-all cursor-pointer",
                   idx === 0
                     ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                     : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1605,7 +1612,7 @@ export default function Profile({
                 onClick={() => moveCategory(idx, idx + 1)}
                 disabled={idx === orderedCategories.length - 1}
                 className={cn(
-                  "p-1.5 rounded-lg transition-all cursor-pointer",
+                  "p-1.5 rounded-full transition-all cursor-pointer",
                   idx === orderedCategories.length - 1
                     ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                     : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1709,7 +1716,7 @@ export default function Profile({
                       onClick={() => moveCategoryByOffset(idx, -1)}
                       disabled={idx === 0}
                       className={cn(
-                        "p-1 rounded-md transition-all cursor-pointer",
+                        "p-1 rounded-full transition-all cursor-pointer",
                         idx === 0
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1725,7 +1732,7 @@ export default function Profile({
                       onClick={() => moveCategoryByOffset(idx, -2)}
                       disabled={idx < 2}
                       className={cn(
-                        "p-1 rounded-md transition-all cursor-pointer",
+                        "p-1 rounded-full transition-all cursor-pointer",
                         idx < 2
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1745,7 +1752,7 @@ export default function Profile({
                       onClick={() => moveCategoryByOffset(idx, +2)}
                       disabled={idx >= orderedCategories.length - 2}
                       className={cn(
-                        "p-1 rounded-md transition-all cursor-pointer",
+                        "p-1 rounded-full transition-all cursor-pointer",
                         idx >= orderedCategories.length - 2
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1761,7 +1768,7 @@ export default function Profile({
                       onClick={() => moveCategoryByOffset(idx, +1)}
                       disabled={idx === orderedCategories.length - 1}
                       className={cn(
-                        "p-1 rounded-md transition-all cursor-pointer",
+                        "p-1 rounded-full transition-all cursor-pointer",
                         idx === orderedCategories.length - 1
                           ? "text-slate-300 dark:text-slate-700 cursor-not-allowed"
                           : "text-slate-700 dark:text-slate-200 hover:bg-indigo-500 hover:text-white active:scale-90"
@@ -1827,18 +1834,8 @@ export default function Profile({
    initial={{ opacity: 0, y: 16 }}
    animate={{ opacity: 1, y: 0 }}
    exit={{ opacity: 0, y: -12 }}
-   drag="x"
-   dragDirectionLock
-   dragConstraints={{ left: 0, right: 0 }}
-   dragElastic={{ left: 0.02, right: 0.35 }}
-   onDragEnd={(_e, info) => {
-     if (info.offset.x > 80 || info.velocity.x > 350) {
-       Haptics.light();
-       setActiveCategory(null);
-     }
-   }}
    transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
-   className="pb-20 touch-pan-y"
+   className="pb-20"
  >
  <div className="relative flex items-center gap-1.5 mb-6">
  <button
@@ -1892,23 +1889,11 @@ export default function Profile({
  {[
  {
  id: "tutorial",
- label: i18n.t('auto.samouczek', { defaultValue: 'Samouczek' }),
+ label: i18n.t('auto.baza_wiedzy', { defaultValue: 'Baza Wiedzy' }),
  icon: <HelpCircle size={14} />,
  color: "text-indigo-500 bg-indigo-500/10",
  },
- {
- id: "simulator",
- label: i18n.t('auto.symulator', { defaultValue: 'Symulator' }),
- icon: <Calculator size={14} />,
- color: "text-orange-500 bg-orange-500/10",
- },
- { id: "account", label: i18n.t('auto.profil', { defaultValue: 'Profil' }), icon: <User size={14} />, color: "text-blue-500 bg-blue-500/10" },
- {
- id: "therapy",
- label: i18n.t('auto.terapia', { defaultValue: 'Cele i przeliczniki' }),
- icon: <Activity size={14} />,
- color: "text-emerald-500 bg-emerald-500/10",
- },
+ { id: "account", label: i18n.t('sim_demo.tab_profile_ranges', { defaultValue: 'Profil i Zakresy' }), icon: <User size={14} />, color: "text-blue-500 bg-blue-500/10" },
  {
  id: "training",
  label: i18n.t('auto.trening', { defaultValue: 'Trening' }),
@@ -1928,25 +1913,17 @@ export default function Profile({
  { id: "devices", label: i18n.t('auto.osprzęt', { defaultValue: i18n.t('auto.osprzet', { defaultValue: "Osprzęt" }) }), icon: <Signal size={14} />, color: "text-indigo-500 bg-indigo-500/10" },
  {
  id: "stats",
- label: i18n.t('auto.statystyki', { defaultValue: 'Statystyki' }),
+ label: t('auto.statystyki_i_dziennik', { defaultValue: 'Statystyki i Dziennik' }),
  icon: <BarChart2 size={14} />,
  color: "text-indigo-600 bg-indigo-600/10",
  },
- {
- id: "history",
- label: t('sidebar.items.history_list', { defaultValue: 'Dziennik' }),
- icon: <History size={14} />,
- color: "text-sky-500 bg-sky-500/10",
- },
- { id: "food", label: i18n.t('auto.skróty', { defaultValue: i18n.t('auto.skroty', { defaultValue: "Skróty" }) }), icon: <Utensils size={14} />, color: "text-amber-500 bg-amber-500/10" },
  { id: "meds", label: i18n.t('auto.leki', { defaultValue: 'Leki' }), icon: <Pill size={14} />, color: "text-teal-500 bg-teal-500/10" },
- { id: "api", label: t('profile.tab_api', { defaultValue: 'Połączenia' }), icon: <Globe size={14} />, color: "text-sky-500 bg-sky-500/10" },
- { id: "pairing", label: i18n.t('auto.parowanie', { defaultValue: 'Parowanie' }), icon: <Share2 size={14} />, color: "text-blue-500 bg-blue-500/10" },
+ { id: "api", label: t('auto.polaczenia_i_parowanie', { defaultValue: 'Połączenia i Parowanie' }), icon: <Globe size={14} />, color: "text-sky-500 bg-sky-500/10" },
  {
  id: "android",
  label: i18n.t('auto.aplikacja', { defaultValue: 'Aplikacja' }),
  icon: <Smartphone size={14} />,
- color: "text-green-500 bg-green-500/10",
+ color: "text-green-500 bg-emerald-500/10",
  },
  { id: "notifications", label: i18n.t('auto.centrum_powiadomien', { defaultValue: "Centrum powiadomień" }), icon: <Bell size={14} />, color: "text-amber-500 bg-amber-500/10" },
  { id: "system", label: t('profile.tab_system', { defaultValue: 'Ustawienia' }), icon: <Settings size={14} />, color: "text-slate-500 bg-slate-500/10" },
@@ -2026,9 +2003,9 @@ export default function Profile({
  <motion.div
  initial={{ opacity: 0, y: 20 }}
  animate={{ opacity: 1, y: 0 }}
- className="pb-20 space-y-4"
+ className="pb-6 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
  >
- <div className="relative p-4 rounded-[2.5rem] text-center overflow-hidden group">
+ <div className="relative p-5 rounded-[2.5rem] text-center overflow-hidden group lg:col-span-4 flex flex-col items-center justify-center">
  <div className="absolute inset-0 bg-gradient-to-br from-accent-500/10 via-transparent to-purple-500/5 dark:from-accent-500/20"></div>
  <div className="absolute -top-12 -right-12 w-48 h-48 bg-accent-500/10 dark:bg-accent-500/20 blur-[80px] rounded-full pointer-events-none"></div>
  <div className="relative z-10">
@@ -2062,7 +2039,7 @@ export default function Profile({
  Haptics.medium();
  handleLogout();
  }}
- className="group relative bg-white dark:bg-slate-800 text-rose-500 font-black text-[8px] px-5 py-2.5 rounded-lg uppercase tracking-[0.2em] shadow-md hover:bg-rose-500 hover:text-white transition-all active:scale-95 border border-rose-500/20 overflow-hidden"
+ className="group relative bg-white dark:bg-slate-800 text-rose-500 font-black text-[8px] px-5 py-2.5 rounded-full uppercase tracking-[0.2em] shadow-md hover:bg-rose-500 hover:text-white transition-all active:scale-95 border border-rose-500/20 overflow-hidden cursor-pointer"
  >
  <span className="relative z-10 flex items-center gap-1">
  <LogOut size={10} /> {t('auto.wyloguj', { defaultValue: 'Wyloguj' })}
@@ -2071,18 +2048,383 @@ export default function Profile({
  </div>
  </div>
  </div>
- <div className="bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2.5rem] p-6 space-y-4">
- <div className="flex items-center gap-3">
- <div className="p-2 bg-rose-500 text-white rounded-2xl shadow-lg">
- <Trash size={18} />
+
+ <div className="lg:col-span-8 min-w-0 flex flex-col justify-center">
+   <TreatmentModeSelector user={user} settings={settings} setSettings={setSettings} />
  </div>
- <div>
+
+ {/* Zakresy Docelowe & Czas Insuliny (DIA) — zintegrowane z Profilem */}
+ <div className="space-y-4 lg:col-span-5 min-w-0">
+ <div
+   className={cn(
+     "rounded-[2.25rem] p-5 border shadow-xl space-y-4",
+     settings.glassmorphismEnabled
+       ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
+       : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+   )}
+ >
+   <div className="flex items-center gap-3">
+     <div className="w-11 h-11 rounded-full bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+       <Activity size={20} />
+     </div>
+     <div className="text-left">
+       <h3 className="text-base font-black dark:text-white leading-tight">
+         {t('auto.zakresy_docelowe', { defaultValue: 'Zakresy Docelowe & DIA' })}
+       </h3>
+       <p className="text-[10px] font-bold text-slate-400">
+         {t('auto.cele_i_przeliczniki_opis', { defaultValue: 'Parametry wykresu, podsumowań i obserwacji trendów' })}
+       </p>
+     </div>
+   </div>
+
+   <div className="space-y-3">
+     <div className="p-4 bg-slate-100/85 dark:bg-slate-800/70 rounded-[1.75rem] space-y-3">
+       <div className="flex items-center justify-between">
+         <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">
+           {t('auto.zakres_docelowy_tir', { defaultValue: 'Zakres Cukru w Normie (TIR)' })}
+         </span>
+         <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 tabular-nums">
+           {settings.targetMin || 70} – {settings.targetMax || 140} mg/dL
+         </span>
+       </div>
+
+       <div className="flex items-center gap-3">
+         <div className="flex-1 text-center">
+           <span className="text-[8px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Min</span>
+           <input
+             type="number"
+             disabled={therapyLocked}
+             min={50}
+             max={200}
+             value={settings.targetMin || 70}
+             onChange={(e) => setSettings({ ...settings, targetMin: parseFloat(e.target.value) || 70 })}
+             className="w-full h-11 bg-white dark:bg-slate-900 rounded-full text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/30 tabular-nums"
+           />
+         </div>
+         <div className="text-slate-300 dark:text-slate-600 font-bold pt-4">→</div>
+         <div className="flex-1 text-center">
+           <span className="text-[8px] font-black text-slate-400 block mb-1 uppercase tracking-wider">Max</span>
+           <input
+             type="number"
+             disabled={therapyLocked}
+             min={100}
+             max={300}
+             value={settings.targetMax || 140}
+             onChange={(e) => setSettings({ ...settings, targetMax: parseFloat(e.target.value) || 140 })}
+             className="w-full h-11 bg-white dark:bg-slate-900 rounded-full text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/30 tabular-nums"
+           />
+         </div>
+       </div>
+     </div>
+
+     <div className="p-4 bg-slate-100/85 dark:bg-slate-800/70 rounded-[1.75rem] flex items-center justify-between gap-3">
+       <div className="text-left">
+         <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
+           {t('auto.czas_insuliny_dia', { defaultValue: 'Czas Insuliny (DIA)' })}
+         </span>
+         <span className="text-[9px] font-bold text-slate-400">
+           {t('auto.prof_iob_curve_len', { defaultValue: 'Długość krzywej IOB na wykresie' })}
+         </span>
+       </div>
+
+       <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/80 dark:bg-slate-900/90 shrink-0">
+         <button
+           type="button"
+           onClick={() => setSettings({ ...settings, dia: Math.max(2, (settings.dia || 4) - 0.5) })}
+           disabled={therapyLocked}
+           className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-sm active:scale-90 transition-transform flex items-center justify-center disabled:opacity-50 cursor-pointer"
+         >
+           −
+         </button>
+         <span className="text-sm font-black dark:text-white px-2 tabular-nums">
+           {settings.dia || 4}h
+         </span>
+         <button
+           type="button"
+           onClick={() => setSettings({ ...settings, dia: Math.min(8, (settings.dia || 4) + 0.5) })}
+           disabled={therapyLocked}
+           className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-sm active:scale-90 transition-transform flex items-center justify-center disabled:opacity-50 cursor-pointer"
+         >
+           +
+         </button>
+       </div>
+     </div>
+   </div>
+
+   {therapyLocked && (
+     <div className="bg-rose-500/10 text-rose-500 dark:text-rose-400 p-4 rounded-2xl flex items-center gap-3 text-xs font-bold ring-1 ring-rose-500/20">
+       <LucideLock size={20} /> {t('auto.urządzenie_główne_zablokowało_możli', { defaultValue: "Urządzenie główne zablokowało możliwość edycji tych ustawień." })}
+     </div>
+   )}
+
+   <button
+     onClick={() => {
+       Haptics.medium();
+       saveSettings();
+     }}
+     disabled={settingsLoading || therapyLocked}
+     className="w-full h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full font-black text-xs uppercase tracking-wider shadow-md shadow-accent-600/20 active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+   >
+     {settingsLoading ? (
+       <Loader2 className="animate-spin" size={16} />
+     ) : (
+       <CheckCircle2 size={16} />
+     )}
+     {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz ustawienia' })}
+   </button>
+ </div>
+ </div>
+
+ {/* Szybkie Posiłki — kompaktowo obok Zakresów Docelowych na PC (7/12) */}
+ <div className="lg:col-span-7 min-w-0">
+ <div
+ className={cn(
+ "rounded-[2.25rem] p-5 border shadow-xl",
+ settings.glassmorphismEnabled
+ ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
+ : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ )}
+ >
+ <div className="flex items-center gap-3 mb-4">
+ <div className="p-2.5 bg-amber-500/10 text-amber-500 rounded-2xl">
+ <Utensils size={18} />
+ </div>
+ <div className="text-left">
+ <h3 className="text-base font-black dark:text-white leading-tight">
+ {t('auto.szybkie_posiłki', { defaultValue: i18n.t('auto.szybkie_posilki', { defaultValue: "Szybkie Posiłki" }) })}
+ </h3>
+ <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+ {t('auto.twoje_ulubione_skróty', { defaultValue: i18n.t('auto.twoje_ulubione_skroty', { defaultValue: "Twoje ulubione skróty" }) })}
+ </p>
+ </div>
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+ {shortcuts.map((s) => (
+ <motion.div
+ layout
+ key={s.id}
+ className={cn(
+ "group flex items-center justify-between p-3 rounded-[1.5rem] border hover:shadow-md transition-all min-w-0",
+ settings.glassmorphismEnabled
+ ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset hover:bg-white/10 dark:hover:bg-white/10"
+ : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50 hover:bg-white dark:hover:bg-slate-800",
+ )}
+ >
+ <div className="flex items-center gap-2.5 min-w-0">
+ <div className="w-10 h-10 shrink-0 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-xl shadow-sm transition-transform group-hover:scale-110 glass-target">
+ {s.icon}
+ </div>
+ <div className="text-left min-w-0">
+ <p className="text-xs font-black dark:text-white truncate">
+ {s.name}
+ </p>
+ <p className="text-[9px] font-bold text-amber-500 uppercase tracking-wider truncate">
+ {s.carbs || 0}{t('auto.g_węgli', { defaultValue: i18n.t('auto.g_wegli', { defaultValue: "g węgli •" }) })} {(s.carbs / 10).toFixed(1)} {t('auto.ww', { defaultValue: 'WW' })}
+ </p>
+ </div>
+ </div>
+ <div className="flex items-center gap-0.5 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+ <button
+ type="button"
+ onClick={() =>
+ setNewShortcut({
+ id: s.id,
+ name: s.name,
+ icon: s.icon,
+ type: s.type || "meal",
+ carbs: s.carbs || 0,
+ })
+ }
+ className="p-2 rounded-xl text-slate-400 hover:text-accent-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 active:scale-90 transition-all cursor-pointer"
+ title={t('auto.prof_sc_edit', { defaultValue: "Edytuj skrót" })}
+ >
+ <Settings size={14} />
+ </button>
+ <button
+ type="button"
+ onClick={() => {
+ Haptics.warning();
+ setShortcutToDelete(s);
+ }}
+ className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-90 transition-all cursor-pointer"
+ title={t('auto.prof_sc_delete', { defaultValue: "Usuń skrót" })}
+ >
+ <Trash2 size={14} />
+ </button>
+ </div>
+ </motion.div>
+ ))}
+ <button
+ onClick={() =>
+ setNewShortcut({
+ id: "",
+ name: "",
+ icon: "🥗",
+ type: "meal",
+ carbs: 0,
+ })
+ }
+ className="flex items-center justify-center gap-2 p-3 rounded-[1.5rem] hover:border-accent-500 hover:bg-accent-500/5 text-slate-400 hover:text-accent-500 transition-all font-black text-[10px] uppercase tracking-widest cursor-pointer"
+ >
+ <Plus size={16} /> {t('auto.dodaj_nowy_skrót', { defaultValue: i18n.t('auto.dodaj_nowy_skrot', { defaultValue: "Dodaj nowy skrót" }) })}
+ </button>
+ </div>
+ {newShortcut && (
+ <motion.div
+ initial={{ opacity: 0, height: 0 }}
+ animate={{ opacity: 1, height: "auto" }}
+ className={cn(
+ "p-5 rounded-[2rem] border space-y-4 shadow-inner mt-3",
+ settings.glassmorphismEnabled
+ ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
+ : "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700",
+ )}
+ >
+ <div className="flex items-center justify-between mb-2">
+ <h4 className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest px-2">
+ {newShortcut.id ? i18n.t('auto.edycja_skrotu', { defaultValue: i18n.t('auto.edycja_skrotu', { defaultValue: "Edycja skrótu" }) }) : i18n.t('auto.nowy_skrot', { defaultValue: i18n.t('auto.nowy_skrot', { defaultValue: "Nowy skrót" }) })}
+ </h4>
+ {newShortcut.id && (
+ <button
+ onClick={() =>
+ setNewShortcut({
+ id: "",
+ name: "",
+ icon: "🥗",
+ type: "meal",
+ carbs: 0,
+ })
+ }
+ className="text-rose-500"
+ >
+ <X size={16} />
+ </button>
+ )}
+ </div>
+ <div className="flex flex-wrap gap-2 p-2 bg-white dark:bg-slate-900 rounded-2xl">
+ {icons.map((icon) => (
+ <button
+ key={icon}
+ onClick={() => setNewShortcut({ ...newShortcut, icon })}
+ className={cn(
+ "w-10 h-10 flex items-center justify-center rounded-2xl text-xl transition-all",
+ newShortcut.icon === icon
+ ? "bg-accent-500 shadow-lg scale-110"
+ : "hover:bg-slate-100 dark:hover:bg-slate-800",
+ )}
+ >
+ {icon}
+ </button>
+ ))}
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <div className="space-y-1.5">
+ <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ {t('auto.nazwa_posiłku', { defaultValue: i18n.t('auto.nazwa_posilku', { defaultValue: "Nazwa posiłku" }) })}
+ </label>
+ <input
+ type="text"
+ placeholder={t('auto.np_szybkie_śniadanie', { defaultValue: i18n.t('auto.np_szybkie_sniadanie', { defaultValue: "np. Szybkie Śniadanie" }) })}
+ value={newShortcut.name}
+ onChange={(e) =>
+ setNewShortcut({ ...newShortcut, name: e.target.value })
+ }
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
+ />
+ </div>
+ <div className="space-y-1.5">
+ <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ {t('auto.węglowodany_g', { defaultValue: i18n.t('auto.weglowodany_g', { defaultValue: "Węglowodany (g)" }) })}
+ </label>
+ <div className="relative">
+ <input
+ type="number"
+ placeholder="0"
+ value={newShortcut.carbs || ""}
+ onChange={(e) =>
+ setNewShortcut({
+ ...newShortcut,
+ carbs: Number(e.target.value),
+ })
+ }
+ className="w-full bg-slate-50 dark:bg-slate-800/80 p-3.5 pr-12 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
+ />
+ <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-400 uppercase">
+ G
+ </span>
+ </div>
+ </div>
+ </div>
+ <div className="flex gap-2 pt-2">
+ {newShortcut.id && (
+ <button
+ type="button"
+ onClick={() => {
+ Haptics.warning();
+ setShortcutToDelete(newShortcut);
+ }}
+ className="px-4 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 py-3.5 rounded-full font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+ title={t('auto.prof_sc_delete_this', { defaultValue: "Usuń ten skrót" })}
+ >
+ <Trash2 size={16} />
+ <span>{t('auto.prof_delete', { defaultValue: "Usuń" })}</span>
+ </button>
+ )}
+ <button
+ type="button"
+ onClick={saveShortcut}
+ className="flex-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-3.5 rounded-full font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-xl cursor-pointer"
+ >
+ {newShortcut.id ? t('auto.prof_save_changes', { defaultValue: "Zapisz zmiany" }) : i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: "Zatwierdź i dodaj" }) })}
+ </button>
+ </div>
+ </motion.div>
+ )}
+ </div>
+ </div>
+
+ {/* Auto-Magia + Strefa Niebezpieczeństwa — obok siebie (6/12 + 6/12), bez rozciągania na cały ekran */}
+ <div className="lg:col-span-6 min-w-0 bg-white/95 dark:bg-slate-900/85 rounded-[2rem] p-5 border border-slate-200/70 dark:border-white/10 shadow-sm flex items-center justify-between gap-3">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className="p-2.5 bg-amber-500 text-white rounded-2xl shadow-lg shadow-amber-500/20 shrink-0">
+ <Sparkles size={18} />
+ </div>
+ <div className="text-left min-w-0">
+ <h3 className="text-xs font-black dark:text-white uppercase tracking-tight leading-snug">
+ {t('auto.auto_magia_ig_łg_makro_duplikaty', { defaultValue: i18n.t('auto.auto_magia_ig_lg_makro_du', { defaultValue: "Auto-Magia: IG, ŁG, Makro & Duplikaty" }) })}
+ </h3>
+ <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold leading-snug">
+ {t('auto.automatycznie_sprawdzaj_poprawiaj_w', { defaultValue: i18n.t('auto.automatycznie_sprawdzaj_p', { defaultValue: "Automatycznie sprawdzaj, poprawiaj wartości oraz usuwaj duplikaty produktów." }) })}
+ </p>
+ </div>
+ </div>
+ <button
+ onClick={() => {
+ const val = !settings.autoGIEnabled;
+ setSettings({ ...settings, autoGIEnabled: val });
+ Haptics.medium();
+ if (val)
+ toast.success(i18n.t('auto.automatyczne_pobieranie_ig_lg', { defaultValue: i18n.t('auto.automatyczne_pobieranie_i', { defaultValue: "Automatyczne pobieranie IG/ŁG włączone!" }) }));
+ }}
+ className={cn(
+ "w-10 h-6 pl-1 flex-shrink-0 rounded-full flex items-center transition-all bg-slate-300 dark:bg-slate-700 cursor-pointer",
+ settings.autoGIEnabled && "bg-amber-500 pl-5",
+ )}
+ >
+ <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
+ </button>
+ </div>
+
+ <div className="lg:col-span-6 min-w-0 bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2rem] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className="p-2 bg-rose-500 text-white rounded-2xl shadow-lg shrink-0">
+ <Trash size={16} />
+ </div>
+ <div className="min-w-0">
  <h4 className="text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-[0.1em]">
- 
  {t('auto.strefa_niebezpieczeństwa', { defaultValue: i18n.t('auto.strefa_niebezpieczenstwa', { defaultValue: "Strefa Niebezpieczeństwa" }) })}
  </h4>
- <p className="text-[9px] text-slate-500 dark:text-slate-400 font-medium">
- 
+ <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
  {t('auto.nieodwracalne_usunięcie_konta_i_wsz', { defaultValue: i18n.t('auto.nieodwracalne_usuniecie_k', { defaultValue: "Nieodwracalne usunięcie konta i wszystkich pomiarów" }) })}
  </p>
  </div>
@@ -2090,62 +2432,16 @@ export default function Profile({
  <button
  onClick={() => setNukeConfirmStep(1)}
  disabled={nukeLoading}
- className="w-full bg-rose-600 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2"
+ className="sm:w-auto w-full shrink-0 bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-full font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2 cursor-pointer"
  >
  {nukeLoading ? (
  <Loader2 className="animate-spin" size={14} />
  ) : (
- <LogOut size={16} />
+ <LogOut size={15} />
  )}
- 
  {t('auto.usuń_konto_i_dane', { defaultValue: i18n.t('auto.usun_konto_i_dane', { defaultValue: "Usuń Konto i Dane" }) })}
  </button>
  </div>
- </motion.div>
- )}
- {activeCategory === "pairing" && (
- <motion.div
- initial={{ opacity: 0, y: 20 }}
- animate={{ opacity: 1, y: 0 }}
- className="pb-20 space-y-4"
- >
- <DevicePairing 
- user={user}
- settings={settings}
- setSettings={setSettings}
- wsDevices={wsDevices}
- kickDevice={kickDevice}
- onImport={(s) => {
- setSettings((prev) => ({ ...prev, ...s }));
- setDoc(
- doc(
- db,
- "users",
- getEffectiveUid(user),
- "settings",
- "settings",
- ),
- { ...settings, ...s, updatedAt: serverTimestamp() },
- { merge: true },
- );
- }}
- onUpdateSettings={(partial) => {
- const newSettings = { ...settings, ...partial };
- setSettings(newSettings);
- setDoc(
- doc(
- db,
- "users",
- getEffectiveUid(user),
- "settings",
- "settings",
- ),
- { ...newSettings, updatedAt: serverTimestamp() },
- { merge: true },
- );
- }}
- />
- <RemoteAlertSender />
  </motion.div>
  )}
  {/* Shop Tab Content Padding */}
@@ -2170,13 +2466,13 @@ export default function Profile({
  />
  <button
  onClick={updatePetName}
- className="p-1 hover:bg-white/20 rounded-lg"
+ className="p-1 hover:bg-white/20 rounded-full"
  >
  <Check size={16} />
  </button>
  <button
  onClick={() => setEditingName(false)}
- className="p-1 hover:bg-white/20 rounded-lg"
+ className="p-1 hover:bg-white/20 rounded-full"
  >
  <X size={16} />
  </button>
@@ -2500,488 +2796,10 @@ export default function Profile({
  </div>
  </motion.div>
  )}
- {activeCategory === "therapy" && (
- <motion.div
- initial={{ opacity: 0, y: 20 }}
- animate={{ opacity: 1, y: 0 }}
- className="space-y-4 pb-20"
- >
-        <TreatmentModeSelector user={user} settings={settings} setSettings={setSettings} />
-
-        {/* Main Therapy Parameters - Nowoczesny Design 2026 */}
-        <div
-          className={cn(
-            "rounded-[2.5rem] p-6 border shadow-xl space-y-6",
-            settings.glassmorphismEnabled
-              ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
-              : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
-          )}
-        >
-          {/* Nagłówek sekcji */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-inner">
-                <Activity size={22} />
-              </div>
-              <div className="text-left">
-                <h3 className="text-base font-black dark:text-white leading-tight flex items-center gap-2">
-                  {t('auto.cele_i_przeliczniki', { defaultValue: 'Cele & Przeliczniki' })}
-                  <span className="text-[9px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full">
-                    GlikoSense
-                  </span>
-                </h3>
-                <p className="text-[10px] font-bold text-slate-400">
-                  {t('auto.cele_i_przeliczniki_opis', { defaultValue: 'Podstawa kalkulatora bolusa, korekt i przeliczania wymienników' })}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Kolumna 1: Czułość i Wymienniki Diety */}
-            <div className="p-4 rounded-3xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <h4 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <Zap size={12} className="text-amber-500" />
-                  {t('auto.czułość_dieta', { defaultValue: 'Czułość & Wymienniki' })}
-                </h4>
-              </div>
-
-              <div className="space-y-2.5">
-                {/* ISF */}
-                <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
-                  <div className="text-left">
-                    <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                      {t('auto.wrażliwość_isf', { defaultValue: 'Wrażliwość (ISF)' })}
-                    </span>
-                    <span className="text-[8.5px] font-bold text-slate-400">
-                      {t('auto.wrazliwosc_isf_podpis', { defaultValue: '1 j. insuliny obniża o' })}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <input
-                      type="number"
-                      disabled={therapyLocked}
-                      min={10}
-                      max={300}
-                      value={settings.isf || ""}
-                      onChange={(e) => setSettings({ ...settings, isf: parseFloat(e.target.value) || 0 })}
-                      className="w-16 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                    <span className="text-[9px] font-bold text-slate-400">mg/dL</span>
-                  </div>
-                </div>
-
-                {/* Ratio WW */}
-                <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
-                  <div className="text-left">
-                    <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                      {t('auto.ratio_ww', { defaultValue: 'Ratio WW' })}
-                    </span>
-                    <span className="text-[8.5px] font-bold text-slate-400">
-                      {t('auto.ratio_ww_podpis', { defaultValue: '1 WW (10g węgli) wymaga' })}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <input
-                      type="number"
-                      step="0.1"
-                      disabled={therapyLocked}
-                      min={0.1}
-                      max={50}
-                      value={settings.wwRatio || ""}
-                      onChange={(e) => setSettings({ ...settings, wwRatio: parseFloat(e.target.value) || 0 })}
-                      className="w-16 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                    <span className="text-[9px] font-bold text-slate-400">j. / WW</span>
-                  </div>
-                </div>
-
-                {/* Ratio WBT */}
-                <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
-                  <div className="text-left">
-                    <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                      {t('auto.ratio_wbt', { defaultValue: 'Ratio WBT' })}
-                    </span>
-                    <span className="text-[8.5px] font-bold text-slate-400">
-                      {t('auto.ratio_wbt_podpis', { defaultValue: '1 WBT (100 kcal) wymaga' })}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <input
-                      type="number"
-                      step="0.1"
-                      disabled={therapyLocked}
-                      min={0.1}
-                      max={50}
-                      value={settings.wbtRatio || ""}
-                      onChange={(e) => setSettings({ ...settings, wbtRatio: parseFloat(e.target.value) || 0 })}
-                      className="w-16 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                    <span className="text-[9px] font-bold text-slate-400">j. / WBT</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Kolumna 2: Zakresy Docelowe (TIR) i Czas Insuliny (DIA) */}
-            <div className="p-4 rounded-3xl bg-slate-100/85 dark:bg-slate-800/60 border-0 shadow-xs space-y-3 flex flex-col justify-between">
-              <div className="flex items-center justify-between px-1">
-                <h4 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <Activity size={12} className="text-emerald-500" />
-                  {t('auto.zakresy_docelowe', { defaultValue: 'Zakresy Docelowe & DIA' })}
-                </h4>
-              </div>
-
-              {/* Docelowy Zakres Cukru (TIR Target) */}
-              <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 space-y-2 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider">
-                    {t('auto.zakres_docelowy_tir', { defaultValue: 'Zakres Cukru w Normie (TIR)' })}
-                  </span>
-                  <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
-                    {settings.targetMin || 70} - {settings.targetMax || 140} mg/dL
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 text-center">
-                    <span className="text-[8px] font-bold text-slate-400 block mb-1 uppercase">Min</span>
-                    <input
-                      type="number"
-                      disabled={therapyLocked}
-                      min={50}
-                      max={200}
-                      value={settings.targetMin || 70}
-                      onChange={(e) => setSettings({ ...settings, targetMin: parseFloat(e.target.value) || 70 })}
-                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                  </div>
-                  <div className="text-slate-300 dark:text-slate-600 font-bold pt-4">➔</div>
-                  <div className="flex-1 text-center">
-                    <span className="text-[8px] font-bold text-slate-400 block mb-1 uppercase">Max</span>
-                    <input
-                      type="number"
-                      disabled={therapyLocked}
-                      min={100}
-                      max={300}
-                      value={settings.targetMax || 140}
-                      onChange={(e) => setSettings({ ...settings, targetMax: parseFloat(e.target.value) || 140 })}
-                      className="w-full bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-center font-black text-sm text-slate-900 dark:text-white outline-none focus:ring-2 ring-emerald-500/20"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Czas Działania Insuliny (DIA) */}
-              <div className="p-3 bg-white/95 dark:bg-slate-900/85 rounded-2xl border-0 flex items-center justify-between gap-3 shadow-sm">
-                <div className="text-left">
-                  <span className="text-[10px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-wider block">
-                    {t('auto.czas_insuliny_dia', { defaultValue: 'Czas Insuliny (DIA)' })}
-                  </span>
-                  <span className="text-[8.5px] font-bold text-slate-400">
-                    {t('auto.prof_iob_curve_len', { defaultValue: 'Długość krzywej IOB' })}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, dia: Math.max(2, (settings.dia || 4) - 0.5) })}
-                    disabled={therapyLocked}
-                    className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-colors flex items-center justify-center disabled:opacity-50"
-                  >
-                    -
-                  </button>
-                  <span className="text-sm font-black dark:text-white px-1 tabular-nums">
-                    {settings.dia || 4}h
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, dia: Math.min(8, (settings.dia || 4) + 0.5) })}
-                    disabled={therapyLocked}
-                    className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-colors flex items-center justify-center disabled:opacity-50"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {therapyLocked && (
-            <div className="bg-rose-500/10 text-rose-500 dark:text-rose-400 p-4 rounded-2xl flex items-center gap-3 text-xs font-bold ring-1 ring-rose-500/20">
-              <LucideLock size={20} /> {t('auto.urządzenie_główne_zablokowało_możli', { defaultValue: "Urządzenie główne zablokowało możliwość edycji tych ustawień." })}
-            </div>
-          )}
-
-          <button
-            onClick={() => {
-              Haptics.medium();
-              saveSettings();
-            }}
-            disabled={settingsLoading || therapyLocked}
-            className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-sm active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {settingsLoading ? (
-              <Loader2 className="animate-spin" size={16} />
-            ) : (
-              <CheckCircle2 size={16} />
-            )}
-            {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz parametry profilu' })}
-          </button>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Safe TDI Calculator */}
-          <div
-            className={cn(
-              "rounded-[2.5rem] p-6 border shadow-xl space-y-4",
-              settings.glassmorphismEnabled
-                ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
-                : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
-            )}
-          >
-            <div className="flex items-center gap-2.5 mb-1">
-              <div className="p-2 bg-amber-500/10 text-amber-500 rounded-2xl">
-                <Zap size={18} />
-              </div>
-              <div className="text-left">
-                <h3 className="text-sm font-black dark:text-white uppercase tracking-tight">
-                  {t('auto.kalkulator_tdi', { defaultValue: 'Kalkulator TDI' })}
-                </h3>
-                <p className="text-[9px] text-slate-400 font-bold">
-                  {t('auto.sugerowane_wartosci_tdi', { defaultValue: 'Sugerowane wartości (reguła 1800/500)' })}
-                </p>
-              </div>
-            </div>
-
-            <div className="relative">
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-400 uppercase">
-                {t('auto.jednostek', { defaultValue: 'jednostek / dobę' })}
-              </div>
-              <input
-                type="number"
-                value={tdiInputValue}
-                onChange={(e) => setTdiInputValue(e.target.value)}
-                placeholder={t('auto.np_45', { defaultValue: 'Wpisz dobową dawkę np. 45' })}
-                className="w-full bg-slate-50 dark:bg-slate-800/80 p-3.5 pr-28 rounded-2xl font-black text-sm outline-none dark:text-white focus:ring-2 focus:ring-amber-500/20 shadow-inner text-slate-800"
-              />
-            </div>
-
-            {parseFloat(tdiInputValue) > 0 && (
-              <div className="p-3 bg-amber-500/10 dark:bg-amber-500/15 rounded-2xl border-0 space-y-2.5 animate-in fade-in">
-                <div className="grid grid-cols-2 gap-2 text-center">
-                  <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-xl">
-                    <span className="text-[8px] font-black text-slate-400 uppercase block">
-                      {t('auto.sugerowane_isf', { defaultValue: 'Sugerowane ISF' })}
-                    </span>
-                    <span className="text-sm font-black text-amber-600 dark:text-amber-400">
-                      {Math.round(1800 / parseFloat(tdiInputValue))} mg/dL
-                    </span>
-                  </div>
-                  <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-xl">
-                    <span className="text-[8px] font-black text-slate-400 uppercase block">
-                      {t('auto.sugerowane_ww', { defaultValue: 'Sugerowane WW' })}
-                    </span>
-                    <span className="text-sm font-black text-amber-600 dark:text-amber-400">
-                      {Number((500 / parseFloat(tdiInputValue)).toFixed(1))} j./WW
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const tdi = parseFloat(tdiInputValue);
-                    if (tdi > 0) {
-                      const suggestedIsf = Math.round(1800 / tdi);
-                      const suggestedWw = Number((500 / tdi).toFixed(1));
-                      setSettings((prev) => ({
-                        ...prev,
-                        isf: suggestedIsf,
-                        wwRatio: suggestedWw,
-                      }));
-                      toast.success(t('auto.zastosowano_parametry_tdi', { defaultValue: "Zastosowano parametry z kalkulatora TDI!" }));
-                      Haptics.success();
-                    }
-                  }}
-                  className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-wider active:scale-95 transition-all shadow-md flex items-center justify-center gap-1.5"
-                >
-                  <Sparkles size={12} />
-                  {t('auto.zastosuj_sugerowane', { defaultValue: 'Zastosuj do parametrów' })}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
- <div
- id="hourly-profiles"
- className={cn(
- "rounded-[2.5rem] p-8 border shadow-xl space-y-6",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
- )}
- >
-                  {/* Removed GlikoSense Engine selector - moved to MLAnalysisWidget */}
- <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">
- 
- {t('auto.zaawansowane_profile_godzinowe', { defaultValue: 'Zaawansowane Profile Godzinowe' })}
- </h3>
- <div className="space-y-3">
- {(settings.hourlyProfiles || []).map((hp, idx) => (
- <motion.div
- initial={{ opacity: 0, x: -10 }}
- animate={{ opacity: 1, x: 0 }}
- key={`fav-profile-${idx}-${hp.time}`}
- className={cn(
- "flex items-center gap-3 p-4 rounded-[2rem] border group hover:shadow-md transition-all",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800 border-slate-100 dark:border-slate-700",
- )}
- >
- <div className="relative">
- <input
- type="time"
- value={hp.time}
- onChange={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- newProfiles[idx].time = e.target.value;
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- className="bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl font-black text-xs outline-none dark:text-white"
- />
- </div>
- <div className="flex-1 grid grid-cols-2 gap-2">
- <div className="relative flex flex-col gap-1.5">
- <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">
- {t('auto.wrazliwosc_isf', { defaultValue: 'Wrażliwość (ISF)' })}
- </span>
- <input
- type="number"
- step="0.1"
- min="10"
- max="300"
- value={hp.isf}
- onChange={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- newProfiles[idx].isf = Number(e.target.value);
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- onBlur={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- let val = Number(e.target.value);
- if (isNaN(val)) val = 50;
- if (val < 10) val = 10;
- if (val > 300) val = 300;
- newProfiles[idx].isf = val;
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- className="w-full bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl font-black text-xs text-center dark:text-white"
- />
- </div>
- <div className="relative flex flex-col gap-1.5">
- <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">
- {t('auto.przelicznik_ww', { defaultValue: 'Przelicznik (WW)' })}
- </span>
- <input
- type="number"
- step="0.1"
- min="1"
- max="100"
- value={hp.wwRatio}
- onChange={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- newProfiles[idx].wwRatio = Number(e.target.value);
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- onBlur={(e) => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- ];
- let val = Number(e.target.value);
- if (isNaN(val)) val = 10;
- if (val < 1) val = 1;
- if (val > 100) val = 100;
- newProfiles[idx].wwRatio = val;
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles,
- });
- }}
- className="w-full bg-white dark:bg-slate-900 px-3 py-2 rounded-2xl font-black text-xs text-center dark:text-white"
- />
- </div>
- </div>
- <button
- onClick={() => {
- const newProfiles = (
- settings.hourlyProfiles || []
- ).filter((_, i) => i !== idx);
- setSettings({ ...settings, hourlyProfiles: newProfiles });
- }}
- className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-rose-500 shadow-sm flex items-center justify-center active:scale-90 transition-all"
- >
- <Trash size={14} />
- </button>
- </motion.div>
- ))}
- <button
- onClick={() => {
- const newProfiles = [
- ...(settings.hourlyProfiles || []),
- { time: "12:00", isf: 50, wwRatio: 10 },
- ];
- setSettings({
- ...settings,
- hourlyProfiles: newProfiles.sort((a, b) =>
- a.time.localeCompare(b.time),
- ),
- });
- }}
- className="w-full py-4 bg-accent-50 dark:bg-slate-800/50 text-accent-600 dark:text-accent-400 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.2em] border-2 border-dashed border-accent-200 dark:border-slate-700 hover:bg-accent-100 transition-all flex items-center justify-center gap-2"
- >
- <Plus size={16} /> {t('auto.dodaj_przedział_czasowy', { defaultValue: i18n.t('auto.dodaj_przedzial_czasowy', { defaultValue: "Dodaj przedział czasowy" }) })}
- </button>
- </div>
- <button
- onClick={() => {
- Haptics.impact();
- saveSettings();
- }}
- disabled={settingsLoading}
- className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-[2rem] font-black text-[10px] uppercase tracking-[0.2em] active:scale-95 transition-all shadow-xl"
- >
- 
- {t('auto.zatwierdź_profile_czasowe', { defaultValue: i18n.t('auto.zatwierdz_profile_czasowe', { defaultValue: "Zatwierdź profile czasowe" }) })}
- </button>
- </div>
- </motion.div>
- )}
  {activeCategory === "notifications" && <ProfileNotifications user={user} settings={settings} setSettings={setSettings} />}
  {activeCategory === "devices" && (
          <div className="space-y-6">
+         <div className="lg:hidden">
          <SegmentedButton
            value={devicesSubTab}
            onChange={(val) => setDevicesSubTab(val as "changes" | "inventory")}
@@ -2998,30 +2816,19 @@ export default function Profile({
              },
            ]}
          />
+         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-        {/* Sekcja 1: Apteczka i Magazyn Zapasów */}
-        {devicesSubTab === "inventory" && (
-          <motion.div
-            key="devices-inventory"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <ProfileInventory user={user} settings={settings} setSettings={setSettings} />
-          </motion.div>
-        )}
-
-        {/* Sekcja 2: Wymiana Osprzętu */}
-        {devicesSubTab === "changes" && (
+        <div className="space-y-6 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start">
+        {/* Sekcja 1: Wymiana Osprzętu */}
         <motion.div
           key="devices-changes"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="space-y-6"
+          className={cn(
+            "space-y-6 lg:col-span-5 min-w-0",
+            devicesSubTab !== "changes" && "hidden lg:block"
+          )}
         >
          <div>
            <div className="flex items-center justify-between mb-4">
@@ -3043,7 +2850,7 @@ export default function Profile({
              </div>
            </div>
 
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-20">
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 pb-4 lg:pb-0">
   {(() => {
     const nowTs = Date.now();
     const sensorTotalMs = Math.max(1, settings.sensorDurationDays || 10) * 24 * 60 * 60 * 1000;
@@ -3799,261 +3606,23 @@ export default function Profile({
  {t('auto.zapisz_wszystkie_ustawienia_osprzęt', { defaultValue: i18n.t('auto.zapisz_wszystkie_ustawien', { defaultValue: "Zapisz Wszystkie Ustawienia Osprzętu" }) })}
  </button>
          </motion.div>
-         )}
-         </AnimatePresence>
- </div>
- )}
- {activeCategory === "food" && (
- <motion.div
- initial={{ opacity: 0, y: 20 }}
- animate={{ opacity: 1, y: 0 }}
- className="space-y-4 pb-20"
- >
- {/* Nowość: Auto GI Toggle */}
- <div className="bg-white/95 dark:bg-slate-900/85 rounded-[2.5rem] p-6 border border-slate-200/70 dark:border-white/10 shadow-sm">
- <div className="flex items-center justify-between gap-4">
- <div className="flex items-center gap-3">
- <div className="p-3 bg-amber-500 text-white rounded-2xl shadow-lg shadow-amber-500/20">
- <Sparkles size={20} />
- </div>
- <div className="text-left">
- <h3 className="text-sm font-black dark:text-white uppercase tracking-tight">
- 
- {t('auto.auto_magia_ig_łg_makro_duplikaty', { defaultValue: i18n.t('auto.auto_magia_ig_lg_makro_du', { defaultValue: "Auto-Magia: IG, ŁG, Makro & Duplikaty" }) })}
- </h3>
- <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">
- 
- {t('auto.automatycznie_sprawdzaj_poprawiaj_w', { defaultValue: i18n.t('auto.automatycznie_sprawdzaj_p', { defaultValue: "Automatycznie sprawdzaj, poprawiaj wartości oraz usuwaj duplikaty produktów." }) })}
- </p>
- </div>
- </div>
- <button
- onClick={() => {
- const val = !settings.autoGIEnabled;
- setSettings({ ...settings, autoGIEnabled: val });
- Haptics.medium();
- if (val)
- toast.success(i18n.t('auto.automatyczne_pobieranie_ig_lg', { defaultValue: i18n.t('auto.automatyczne_pobieranie_i', { defaultValue: "Automatyczne pobieranie IG/ŁG włączone!" }) }));
- }}
- className={cn(
- "w-10 h-6 pl-1 flex-shrink-0 rounded-full flex items-center transition-all bg-slate-300 dark:bg-slate-700",
- settings.autoGIEnabled && "bg-amber-500 pl-5",
- )}
- >
- <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
- </button>
- </div>
- </div>
- <div
- className={cn(
- "rounded-[2.5rem] p-6 border shadow-xl",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
- )}
- >
- <div className="flex items-center gap-3 mb-4">
- <div className="p-2.5 bg-amber-500/10 text-amber-500 rounded-2xl">
- <Utensils size={20} />
- </div>
- <div className="text-left">
- <h3 className="text-base font-black dark:text-white leading-tight">
- 
- {t('auto.szybkie_posiłki', { defaultValue: i18n.t('auto.szybkie_posilki', { defaultValue: "Szybkie Posiłki" }) })}
- </h3>
- <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
- 
- {t('auto.twoje_ulubione_skróty', { defaultValue: i18n.t('auto.twoje_ulubione_skroty', { defaultValue: "Twoje ulubione skróty" }) })}
- </p>
- </div>
- </div>
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
- {shortcuts.map((s) => (
- <motion.div
- layout
- key={s.id}
- className={cn(
- "group flex items-center justify-between p-4 rounded-[1.8rem] border hover:shadow-lg transition-all",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset hover:bg-white/10 dark:hover:bg-white/10"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50 hover:bg-white dark:hover:bg-slate-800",
- )}
- >
- <div className="flex items-center gap-3">
- <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-2xl shadow-sm transition-transform group-hover:scale-110 glass-target">
- {s.icon}
- </div>
- <div className="text-left">
- <p className="text-xs font-black dark:text-white">
- {s.name}
- </p>
- <p className="text-[9px] font-bold text-amber-500 uppercase tracking-wider">
- {s.carbs || 0}{t('auto.g_węgli', { defaultValue: i18n.t('auto.g_wegli', { defaultValue: "g węgli •" }) })} {(s.carbs / 10).toFixed(1)} {t('auto.ww', { defaultValue: 'WW' })}
- </p>
- </div>
- </div>
- <div className="flex items-center gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
- <button
- type="button"
- onClick={() =>
- setNewShortcut({
- id: s.id,
- name: s.name,
- icon: s.icon,
- type: s.type || "meal",
- carbs: s.carbs || 0,
- })
- }
- className="p-2.5 rounded-xl text-slate-400 hover:text-accent-500 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 active:scale-90 transition-all cursor-pointer"
- title={t('auto.prof_sc_edit', { defaultValue: "Edytuj skrót" })}
- >
- <Settings size={16} />
- </button>
- <button
- type="button"
- onClick={() => {
-   Haptics.warning();
-   setShortcutToDelete(s);
- }}
- className="p-2.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 active:scale-90 transition-all cursor-pointer"
- title={t('auto.prof_sc_delete', { defaultValue: "Usuń skrót" })}
- >
- <Trash2 size={16} />
- </button>
- </div>
- </motion.div>
- ))}
- <button
- onClick={() =>
- setNewShortcut({
- id: "",
- name: "",
- icon: "🥗",
- type: "meal",
- carbs: 0,
- })
- }
- className="flex items-center justify-center gap-3 p-4 rounded-[1.8rem] hover:border-accent-500 hover:bg-accent-500/5 text-slate-400 hover:text-accent-500 transition-all font-black text-[10px] uppercase tracking-widest"
- >
- <Plus size={18} /> {t('auto.dodaj_nowy_skrót', { defaultValue: i18n.t('auto.dodaj_nowy_skrot', { defaultValue: "Dodaj nowy skrót" }) })}
- </button>
- </div>
- {newShortcut && (
- <motion.div
- initial={{ opacity: 0, height: 0 }}
- animate={{ opacity: 1, height: "auto" }}
- className={cn(
- "p-6 rounded-[2rem] border space-y-4 shadow-inner",
- settings.glassmorphismEnabled
- ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700",
- )}
- >
- <div className="flex items-center justify-between mb-2">
- <h4 className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest px-2">
- {newShortcut.id ? i18n.t('auto.edycja_skrotu', { defaultValue: i18n.t('auto.edycja_skrotu', { defaultValue: "Edycja skrótu" }) }) : i18n.t('auto.nowy_skrot', { defaultValue: i18n.t('auto.nowy_skrot', { defaultValue: "Nowy skrót" }) })}
- </h4>
- {newShortcut.id && (
- <button
- onClick={() =>
- setNewShortcut({
- id: "",
- name: "",
- icon: "📌",
- type: "meal",
- carbs: 0,
- })
- }
- className="text-rose-500"
- >
- <X size={16} />
- </button>
- )}
- </div>
- <div className="flex flex-wrap gap-2 p-2 bg-white dark:bg-slate-900 rounded-2xl">
- {icons.map((icon) => (
- <button
- key={icon}
- onClick={() => setNewShortcut({ ...newShortcut, icon })}
- className={cn(
- "w-10 h-10 flex items-center justify-center rounded-2xl text-xl transition-all",
- newShortcut.icon === icon
- ? "bg-accent-500 shadow-lg scale-110"
- : "hover:bg-slate-100 dark:hover:bg-slate-800",
- )}
- >
- {icon}
- </button>
- ))}
- </div>
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
- <div className="space-y-1.5">
- <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-2">
- 
- {t('auto.nazwa_posiłku', { defaultValue: i18n.t('auto.nazwa_posilku', { defaultValue: "Nazwa posiłku" }) })}
- </label>
- <input
- type="text"
- placeholder={t('auto.np_szybkie_śniadanie', { defaultValue: i18n.t('auto.np_szybkie_sniadanie', { defaultValue: "np. Szybkie Śniadanie" }) })}
- value={newShortcut.name}
- onChange={(e) =>
- setNewShortcut({ ...newShortcut, name: e.target.value })
- }
- className="w-full bg-slate-50 dark:bg-slate-800/80 p-4 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
- />
- </div>
- <div className="space-y-1.5">
- <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest ml-2">
- 
- {t('auto.węglowodany_g', { defaultValue: i18n.t('auto.weglowodany_g', { defaultValue: "Węglowodany (g)" }) })}
- </label>
- <div className="relative">
- <input
- type="number"
- placeholder="0"
- value={newShortcut.carbs || ""}
- onChange={(e) =>
- setNewShortcut({
- ...newShortcut,
- carbs: Number(e.target.value),
- })
- }
- className="w-full bg-slate-50 dark:bg-slate-800/80 p-4 pr-12 rounded-[1.5rem] font-bold text-sm outline-none dark:text-white shadow-inner hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-slate-800"
- />
- <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-400 uppercase">
- G
- </span>
- </div>
- </div>
- </div>
-  <div className="flex gap-2 pt-2">
-    {newShortcut.id && (
-      <button
-        type="button"
-        onClick={() => {
-          Haptics.warning();
-          setShortcutToDelete(newShortcut);
-        }}
-        className="px-5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-        title={t('auto.prof_sc_delete_this', { defaultValue: "Usuń ten skrót" })}
-      >
-        <Trash2 size={16} />
-        <span>{t('auto.prof_delete', { defaultValue: "Usuń" })}</span>
-      </button>
-    )}
-    <button
-      type="button"
-      onClick={saveShortcut}
-      className="flex-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all shadow-xl cursor-pointer"
-    >
-      {newShortcut.id ? t('auto.prof_save_changes', { defaultValue: "Zapisz zmiany" }) : i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: "Zatwierdź i dodaj" }) })}
-    </button>
-  </div>
-  </motion.div>
-  )}
-  </div>
 
-  {/* Okno dialogowe aplikacji potwierdzające usunięcie skrótu */}
+        {/* Sekcja 2: Apteczka i Magazyn Zapasów */}
+        <motion.div
+          key="devices-inventory"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className={cn(
+            "lg:col-span-7 min-w-0",
+            devicesSubTab !== "inventory" && "hidden lg:block"
+          )}
+        >
+          <ProfileInventory user={user} settings={settings} setSettings={setSettings} />
+        </motion.div>
+        </div>
+ </div>
+ )}
   {shortcutToDelete && (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <motion.div
@@ -4108,8 +3677,6 @@ export default function Profile({
       </motion.div>
     </div>
   )}
-  </motion.div>
- )}
   {/* Okno dialogowe aplikacji potwierdzające wymianę sensora (Styl 2.1) */}
   {showSensorReplaceConfirm && (() => {
     const sensorStock = (settings.inventory || [])
@@ -4214,10 +3781,11 @@ export default function Profile({
     );
   })()}
  {activeCategory === "meds" && <ProfileMedications user={user} settings={settings} setSettings={setSettings} />}
- {activeCategory === "simulator" && <React.Suspense fallback={null}><PumpSimulator settings={settings} /></React.Suspense>}
  {activeCategory === "tutorial" && (
  <TutorialView 
  setTab={() => setActiveCategory(null)} 
+ settings={settings}
+ initialSubTab={tutorialInitialTab}
  onComplete={async (mode) => {
  const newVal = mode as 'diet_only' | 'insulin' | 'pump';
  setSettings((prev) => ({ ...prev, treatmentMode: newVal }));
@@ -4250,9 +3818,11 @@ export default function Profile({
  animate={{ opacity: 1, y: 0 }}
  className="pb-20 space-y-4"
  >
+ <div className="lg:hidden">
  <SegmentedButton
+   size="sm"
    value={apiSubTab}
-   onChange={(val) => setApiSubTab(val as "cloud" | "local" | "server")}
+   onChange={(val) => setApiSubTab(val as "cloud" | "local" | "server" | "pairing")}
    options={[
      {
        value: "cloud",
@@ -4269,18 +3839,46 @@ export default function Profile({
        label: t('auto.polaczenia_serwer', { defaultValue: 'Serwer i AI' }),
        icon: <Network size={14} />,
      },
+     {
+       value: "pairing",
+       label: t('auto.parowanie', { defaultValue: 'Parowanie' }),
+       icon: <Share2 size={14} />,
+     },
    ]}
  />
+ </div>
 
- <AnimatePresence mode="wait" initial={false}>
- {apiSubTab === "cloud" && (
+ <div className="hidden lg:block">
+ <SegmentedButton
+   size="sm"
+   value={apiSubTab === "cloud" || apiSubTab === "local" ? "cloud" : "server"}
+   onChange={(val) => setApiSubTab(val as "cloud" | "server")}
+   options={[
+     {
+       value: "cloud",
+       label: `${t('auto.polaczenia_chmura', { defaultValue: 'Chmura' })} & ${t('auto.polaczenia_lokalne', { defaultValue: 'Na telefonie' })}`,
+       icon: <Cloud size={14} />,
+     },
+     {
+       value: "server",
+       label: `${t('auto.polaczenia_serwer', { defaultValue: 'Serwer i AI' })} & ${t('auto.parowanie', { defaultValue: 'Parowanie' })}`,
+       icon: <Share2 size={14} />,
+     },
+   ]}
+ />
+ </div>
+
+ <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
  <motion.div
    key="api-cloud"
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -6 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className="space-y-4"
+   className={cn(
+     "space-y-4 lg:col-span-6 min-w-0",
+     apiSubTab !== "cloud" && "hidden",
+     (apiSubTab === "cloud" || apiSubTab === "local") && "lg:block"
+   )}
  >
  <div
  className={cn(
@@ -4530,29 +4128,31 @@ export default function Profile({
  </div>
  </div>
  </motion.div>
- )}
 
- {apiSubTab === "local" && (
  <motion.div
    key="api-local"
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -6 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className="space-y-4"
+   className={cn(
+     "space-y-4 lg:col-span-6 min-w-0",
+     apiSubTab !== "local" && "hidden",
+     (apiSubTab === "cloud" || apiSubTab === "local") && "lg:block"
+   )}
  >
    <ApiIntegration mode="local" />
  </motion.div>
- )}
 
- {apiSubTab === "server" && (
  <motion.div
    key="api-server"
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -6 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className="space-y-4"
+   className={cn(
+     "space-y-4 lg:col-span-6 min-w-0",
+     apiSubTab !== "server" && "hidden",
+     (apiSubTab === "server" || apiSubTab === "pairing") && "lg:block"
+   )}
  >
  <ApiIntegration mode="server" />
  {/* Health Connect Integration Card */}
@@ -4830,8 +4430,56 @@ export default function Profile({
  </div>
  </div>
  </motion.div>
- )}
- </AnimatePresence>
+ <motion.div
+   key="api-pairing"
+   initial={{ opacity: 0, y: 8 }}
+   animate={{ opacity: 1, y: 0 }}
+   transition={{ duration: 0.16 }}
+   className={cn(
+     "space-y-4 lg:col-span-6 min-w-0",
+     apiSubTab !== "pairing" && "hidden",
+     (apiSubTab === "server" || apiSubTab === "pairing") && "lg:block"
+   )}
+ >
+ <DevicePairing 
+ user={user}
+ settings={settings}
+ setSettings={setSettings}
+ wsDevices={wsDevices}
+ kickDevice={kickDevice}
+ onImport={(s) => {
+ setSettings((prev) => ({ ...prev, ...s }));
+ setDoc(
+ doc(
+ db,
+ "users",
+ getEffectiveUid(user),
+ "settings",
+ "settings",
+ ),
+ { ...settings, ...s, updatedAt: serverTimestamp() },
+ { merge: true },
+ );
+ }}
+ onUpdateSettings={(partial) => {
+ const newSettings = { ...settings, ...partial };
+ setSettings(newSettings);
+ setDoc(
+ doc(
+ db,
+ "users",
+ getEffectiveUid(user),
+ "settings",
+ "settings",
+ ),
+ { ...newSettings, updatedAt: serverTimestamp() },
+ { merge: true },
+ );
+ }}
+ />
+ <RemoteAlertSender />
+ </motion.div>
+ </div>
  </motion.div>
  )}
  {activeCategory === "diets" && (
@@ -4849,58 +4497,95 @@ export default function Profile({
  animate={{ opacity: 1, x: 0 }}
  className="pb-20 space-y-4"
  >
- <StatisticsView settings={settings} />
- </motion.div>
- )}
- {activeCategory === "history" && (
- <motion.div
- initial={{ opacity: 0, x: -20 }}
- animate={{ opacity: 1, x: 0 }}
- className="pb-20 space-y-4"
- >
- <HistoryView onBack={() => setActiveCategory(null)} settings={settings} />
+ <SegmentedButton
+   value={statsSubTab}
+   onChange={(val) => setStatsSubTab(val as 'stats' | 'history')}
+   options={[
+     {
+       value: 'stats',
+       label: t('auto.statystyki', { defaultValue: 'Statystyki' }),
+       icon: <BarChart2 size={14} />,
+     },
+     {
+       value: 'history',
+       label: t('auto.dziennik_tab', { defaultValue: 'Dziennik' }),
+       icon: <History size={14} />,
+     },
+   ]}
+ />
+
+ <AnimatePresence mode="wait" initial={false}>
+   {statsSubTab === 'stats' ? (
+     <motion.div
+       key="stats-overview"
+       initial={{ opacity: 0, y: 8 }}
+       animate={{ opacity: 1, y: 0 }}
+       exit={{ opacity: 0, y: -8 }}
+       transition={{ duration: 0.16 }}
+     >
+       <StatisticsView
+         settings={settings}
+         onOpenDayLog={(dayKey) => {
+           setSelectedLogDay(dayKey);
+           setStatsSubTab('history');
+         }}
+       />
+     </motion.div>
+   ) : (
+     <motion.div
+       key="stats-history"
+       initial={{ opacity: 0, y: 8 }}
+       animate={{ opacity: 1, y: 0 }}
+       exit={{ opacity: 0, y: -8 }}
+       transition={{ duration: 0.16 }}
+     >
+       <HistoryView
+         onBack={() => setActiveCategory(null)}
+         settings={settings}
+         hideHeader
+         selectedDay={selectedLogDay}
+         onClearSelectedDay={() => setSelectedLogDay(null)}
+       />
+     </motion.div>
+   )}
+ </AnimatePresence>
  </motion.div>
  )}
  {activeCategory === "android" && (
  <motion.div
  initial={{ opacity: 0, x: -20 }}
  animate={{ opacity: 1, x: 0 }}
- className="pb-20 space-y-4"
+ className="pb-20 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
  >
  <div
  className={cn(
- "rounded-[2.5rem] p-6 border shadow-xl space-y-4",
+ "rounded-[2.5rem] p-5 sm:p-6 border shadow-xl space-y-4 lg:col-span-7 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
  )}
  >
- <div className="flex items-center gap-3 mb-4">
- <div className="p-2.5 bg-green-500/10 text-green-600 rounded-2xl">
+ <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className="p-2.5 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 rounded-2xl shrink-0">
  <Smartphone size={20} />
  </div>
- <div className="text-left flex-1">
- <div className="flex items-center gap-2">
+ <div className="text-left min-w-0">
+ <div className="flex items-center gap-2 flex-wrap">
  <h3 className="text-base font-black dark:text-white leading-tight">
- 
  {t('auto.instalacja_android', { defaultValue: 'Instalacja Android' })}
  </h3>
- <span className="bg-indigo-500 text-white px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest shadow-sm">
- 
+ <span className="bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest">
  {t('auto.beta', { defaultValue: 'BETA' })}
  </span>
  </div>
  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
- 
  {t('auto.aplikacja_native_wersja', { defaultValue: 'Aplikacja Native • Wersja' })} {CURRENT_VERSION}
  </p>
  </div>
  </div>
- <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
- 
- {t('auto.pobierz_najnowszą_wersję_oficjalnej', { defaultValue: i18n.t('auto.pobierz_najnowsza_wersje', { defaultValue: "Pobierz najnowszą wersję oficjalnej aplikacji na system Android (plik .apk), aby uzyskać najlepsze wrażenia, natywne powiadomienia i mniejsze zużycie baterii." }) })}
- </p>
-  {/* Przycisk pobierania APK */}
+
+  {/* Kompaktowy przycisk pobierania APK */}
   <button
     type="button"
     onClick={() => {
@@ -4915,98 +4600,89 @@ export default function Profile({
         { duration: 5000 }
       );
     }}
-    className="w-full flex items-center justify-center gap-2 bg-green-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-green-500/30 hover:bg-green-700 transition-colors active:scale-95 cursor-pointer mb-3"
+    className="w-full sm:w-auto shrink-0 px-6 py-3 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full font-black text-xs uppercase tracking-wider shadow-md shadow-emerald-600/20 transition-all active:scale-95 cursor-pointer"
   >
-    <Download size={20} />
+    <Download size={16} />
     {t('auto.pobierz_apk', { defaultValue: 'Pobierz APK' })} ({apkVersion})
   </button>
+ </div>
 
-  <ApkDownloadProgressBar active={apkDownloadStarted} className="mb-3" />
+ <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+ {t('auto.pobierz_najnowszą_wersję_oficjalnej', { defaultValue: i18n.t('auto.pobierz_najnowsza_wersje', { defaultValue: "Pobierz najnowszą wersję oficjalnej aplikacji na system Android (plik .apk), aby uzyskać najlepsze wrażenia, natywne powiadomienia i mniejsze zużycie baterii." }) })}
+ </p>
 
-  {/* Wskazówka o instalacji / 99% / Safe Browsing */}
-  <div className="p-3.5 bg-amber-500/10 dark:bg-amber-500/15 rounded-2xl border border-amber-500/25 text-left space-y-2 mb-2">
-    <p className="text-[11px] text-amber-800 dark:text-amber-300 font-bold leading-relaxed">
-      💡 <b>{t('update.tip_title', { defaultValue: 'Wskazówka dla Androida (Chrome):' })}</b>
+  <ApkDownloadProgressBar active={apkDownloadStarted} />
+
+  {/* Zwięzła wskazówka o Chrome Safe Browsing (bez zduplikowanego błędu 99%) */}
+  <div className="p-3.5 bg-amber-500/10 dark:bg-amber-500/12 rounded-2xl border-0 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <p className="text-[11px] text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
+      <b className="font-black">Chrome:</b> {t('auto.prof_apk_tip_1', { defaultValue: 'Po pobraniu wybierz „Pobierz mimo to” lub „Zachowaj” — bez tego Android nie zapisze pliku APK.' })}
     </p>
-    <ul className="list-disc pl-4 text-[10.5px] text-amber-900/90 dark:text-amber-300/90 font-medium leading-relaxed space-y-1">
-      <li>
-        {t('auto.prof_apk_tip_1', { defaultValue: 'Chrome wyświetli na dole ekranu lub w powiadomieniach: „Plik może być szkodliwy”. Kliknij „Pobierz mimo to” lub „Zachowaj” (bez tego Android nie zapisze pliku).' })}
-      </li>
-      <li>
-        {t('auto.prof_apk_tip_2', { defaultValue: 'Jeśli pobieranie zatrzyma się na 99% lub brak pliku w Pobranych: ściągnij górną belkę powiadomień lub otwórz aplikację „Pliki” ➔ folder „Pobrane” i kliknij pobrany plik APK.' })}
-      </li>
-    </ul>
-    <div className="pt-0.5">
-      <a
-        href="https://glikocontrol.pl/pobierz/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
-      >
-        <ExternalLink size={13} />
-        {t('auto.prof_apk_open_site', { defaultValue: 'Otwórz oficjalną stronę pobierania (glikocontrol.pl/pobierz)' })}
-      </a>
-    </div>
+    <a
+      href="https://glikocontrol.pl/pobierz/"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 whitespace-nowrap"
+    >
+      <ExternalLink size={13} />
+      {t('auto.prof_apk_open_site_short', { defaultValue: 'glikocontrol.pl/pobierz' })}
+    </a>
   </div>
 
- <div className="mt-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-900/30">
- <h4 className="text-xs font-bold text-amber-800 dark:text-amber-500 mb-1">
- 
- {t('auto.instrukcja_instalacji_android_pwa', { defaultValue: 'Instrukcja instalacji (Android PWA):' })}
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+ <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60">
+ <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 mb-2">
+ {t('auto.instrukcja_instalacji_plik_apk', { defaultValue: 'Android (APK)' })}
  </h4>
- <ol className="list-decimal pl-4 text-[10px] space-y-1 text-amber-700 dark:text-amber-400/80 mb-3">
- <li>{t('auto.otwórz_tę_stronę_w_przeglądarce', { defaultValue: i18n.t('auto.otworz_te_strone_w_przegl', { defaultValue: "Otwórz tę stronę w przeglądarce" }) })} <b>{t('auto.chrome', { defaultValue: 'Chrome' })}</b>.</li>
- <li>{t('auto.rozwiń_menu_przeglądarki_trzy_kropk', { defaultValue: i18n.t('auto.rozwin_menu_przegladarki', { defaultValue: "Rozwiń menu przeglądarki (trzy kropki prawy górny róg)." }) })}</li>
- <li>{t('auto.wybierz_opcję', { defaultValue: i18n.t('auto.wybierz_opcje', { defaultValue: "Wybierz opcję" }) })} <b>{t('auto.dodaj_do_ekranu_głównego', { defaultValue: i18n.t('auto.dodaj_do_ekranu_glownego', { defaultValue: "Dodaj do ekranu głównego" }) })}</b> {t('auto.lub_zainstaluj_aplikację', { defaultValue: i18n.t('auto.lub_zainstaluj_aplikacje', { defaultValue: "(lub Zainstaluj aplikację)." }) })}</li>
- <li>{t('auto.potwierdź_instalację_aplikacja_pwa_', { defaultValue: i18n.t('auto.potwierdz_instalacje_apli', { defaultValue: "Potwierdź instalację. Aplikacja PWA ma pełne wsparcie offline." }) })}</li>
- </ol>
- <h4 className="text-xs font-bold text-amber-800 dark:text-amber-500 mb-1">
- 
- {t('auto.instrukcja_instalacji_ios_pwa', { defaultValue: 'Instrukcja instalacji (iOS PWA):' })}
- </h4>
- <ol className="list-decimal pl-4 text-[10px] space-y-1 text-amber-700 dark:text-amber-400/80 mb-3">
- <li>{t('auto.otwórz_tę_stronę_w_przeglądarce', { defaultValue: i18n.t('auto.otworz_te_strone_w_przegl', { defaultValue: "Otwórz tę stronę w przeglądarce" }) })} <b>{t('auto.safari', { defaultValue: 'Safari' })}</b>.</li>
- <li>{t('auto.wybierz_przycisk_udostępniania_kwad', { defaultValue: i18n.t('auto.wybierz_przycisk_udostepn', { defaultValue: "Wybierz przycisk udostępniania (kwadrat ze strzałką) na dolnym pasku." }) })}</li>
- <li>{t('auto.przewiń_w_dół_i_wybierz_opcję', { defaultValue: i18n.t('auto.przewin_w_dol_i_wybierz_o', { defaultValue: "Przewiń w dół i wybierz opcję" }) })} <b>{t('auto.do_ekranu_początkowego', { defaultValue: i18n.t('auto.do_ekranu_poczatkowego', { defaultValue: "Do ekranu początkowego" }) })}</b>.</li>
- <li>{t('auto.potwierdź_dodanie', { defaultValue: i18n.t('auto.potwierdz_dodanie', { defaultValue: "Potwierdź dodanie." }) })}</li>
- </ol>
- <h4 className="text-xs font-bold text-amber-800 dark:text-amber-500 mb-1">
- 
- {t('auto.instrukcja_instalacji_plik_apk', { defaultValue: 'Instrukcja instalacji (Plik .apk):' })}
- </h4>
- <ol className="list-decimal pl-4 text-[10px] space-y-1 text-amber-700 dark:text-amber-400/80">
- <li>{t('auto.pobierz_plik_klikając_przycisk_powy', { defaultValue: i18n.t('auto.pobierz_plik_klikajac_prz', { defaultValue: "Pobierz plik klikając przycisk powyżej." }) })}</li>
- <li>
- {t('auto.otwórz_pobrany_plik_apk_z_powiadomi', { defaultValue: i18n.t('auto.otworz_pobrany_plik_apk_z', { defaultValue: "Otwórz pobrany plik .apk z powiadomienia lub menedżera plików" }) })}
- </li>
- <li>
- 
- {t('auto.jeśli_system_zapyta_zezwól_na_quot_', { defaultValue: i18n.t('auto.jesli_system_zapyta_zezwo', { defaultValue: "Jeśli system zapyta, zezwól na \"Instalację z nieznanych źródeł\"." }) })}
- </li>
- <li>
- {t('auto.gdy_pobieranie_stanie_na_99', { defaultValue: "Gdy pobieranie zatrzyma się na 99% lub okno instalatora nie wyskoczy automatycznie: ściągnij górną belkę powiadomień lub otwórz aplikację „Pliki” (folder „Pobrane”) i kliknij pobrany plik APK." })}
- </li>
+ <ol className="list-decimal pl-4 text-[10px] space-y-1 text-slate-600 dark:text-slate-400 leading-relaxed">
+ <li>{t('auto.pobierz_plik_klikając_przycisk_powy', { defaultValue: i18n.t('auto.pobierz_plik_klikajac_prz', { defaultValue: "Pobierz plik przyciskiem powyżej." }) })}</li>
+ <li>{t('auto.otwórz_pobrany_plik_apk_z_powiadomi', { defaultValue: i18n.t('auto.otworz_pobrany_plik_apk_z', { defaultValue: "Otwórz plik .apk z powiadomienia lub aplikacji Pliki." }) })}</li>
+ <li>{t('auto.jeśli_system_zapyta_zezwól_na_quot_', { defaultValue: i18n.t('auto.jesli_system_zapyta_zezwo', { defaultValue: "Zezwól na „Instalację z nieznanych źródeł”." }) })}</li>
  </ol>
  </div>
- 
+
+ <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60">
+ <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 mb-2">
+ {t('auto.instrukcja_instalacji_android_pwa', { defaultValue: 'Android (PWA)' })}
+ </h4>
+ <ol className="list-decimal pl-4 text-[10px] space-y-1 text-slate-600 dark:text-slate-400 leading-relaxed">
+ <li>{t('auto.otwórz_tę_stronę_w_przeglądarce', { defaultValue: i18n.t('auto.otworz_te_strone_w_przegl', { defaultValue: "Otwórz stronę w" }) })} <b>{t('auto.chrome', { defaultValue: 'Chrome' })}</b>.</li>
+ <li>{t('auto.rozwiń_menu_przeglądarki_trzy_kropk', { defaultValue: i18n.t('auto.rozwin_menu_przegladarki', { defaultValue: "Menu (trzy kropki w rogu)." }) })}</li>
+ <li><b>{t('auto.dodaj_do_ekranu_głównego', { defaultValue: i18n.t('auto.dodaj_do_ekranu_glownego', { defaultValue: "Dodaj do ekranu głównego" }) })}</b>.</li>
+ </ol>
+ </div>
+
+ <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60">
+ <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 mb-2">
+ {t('auto.instrukcja_instalacji_ios_pwa', { defaultValue: 'iPhone / iPad (iOS)' })}
+ </h4>
+ <ol className="list-decimal pl-4 text-[10px] space-y-1 text-slate-600 dark:text-slate-400 leading-relaxed">
+ <li>{t('auto.otwórz_tę_stronę_w_przeglądarce', { defaultValue: i18n.t('auto.otworz_te_strone_w_przegl', { defaultValue: "Otwórz stronę w" }) })} <b>{t('auto.safari', { defaultValue: 'Safari' })}</b>.</li>
+ <li>{t('auto.wybierz_przycisk_udostępniania_kwad', { defaultValue: i18n.t('auto.wybierz_przycisk_udostepn', { defaultValue: "Kliknij ikonę Udostępnij na dole." }) })}</li>
+ <li><b>{t('auto.do_ekranu_początkowego', { defaultValue: i18n.t('auto.do_ekranu_poczatkowego', { defaultValue: "Do ekranu początkowego" }) })}</b>.</li>
+ </ol>
+ </div>
+ </div>
+ </div>
+  
  {/* APK Version History */}
  <div
  className={cn(
- "rounded-[2.5rem] p-8 border shadow-sm opacity-60 hover:opacity-100 transition-opacity",
+ "rounded-[2.5rem] p-5 sm:p-6 border shadow-sm opacity-85 hover:opacity-100 transition-opacity lg:col-span-5 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
  )}
  >
- <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">
+ <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-5">
  <History size={14} /> {t('auto.aktualizacje_apk', { defaultValue: 'Aktualizacje APK' })}
  </h4>
- <div className="space-y-6">
+ <div className="space-y-5">
  {APK_VERSIONS.slice(0, 3).map((v, i) => (
  <div
  key={v.version}
  className={cn(
- "relative pl-6 border-l-2",
+ "relative pl-5 border-l-2",
  i === 0
  ? "border-accent-500"
  : "border-slate-200 dark:border-slate-800",
@@ -5014,7 +4690,7 @@ export default function Profile({
  >
  <div
  className={cn(
- "absolute -left-[9px] top-0 w-4 h-4 rounded-full border-4 bg-white dark:bg-slate-900",
+ "absolute -left-[7px] top-0 w-3 h-3 rounded-full border-2 bg-white dark:bg-slate-900",
  i === 0
  ? "border-accent-500"
  : "border-slate-200 dark:border-slate-800",
@@ -5028,16 +4704,16 @@ export default function Profile({
  {v.date}
  </span>
  </div>
- <p className="text-[10px] font-bold text-accent-500 mb-2 truncate">
+ <p className="text-[10px] font-bold text-accent-500 mb-1.5">
  {t(v.title, { defaultValue: v.title })}
  </p>
- <ul className="space-y-2">
+ <ul className="space-y-1.5">
  {v.changes.map((change: any, idx) => {
  const text = typeof change === 'string' ? change : change.descriptionKey;
  return (
  <li
  key={idx}
- className="text-[9px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed"
+ className="text-[9.5px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed"
  >
  • {t(text, { defaultValue: text })}
  </li>
@@ -5045,7 +4721,6 @@ export default function Profile({
  </ul>
  </div>
  ))}
- </div>
  </div>
  </div>
  </motion.div>

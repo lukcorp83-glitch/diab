@@ -14,27 +14,68 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.24';
+export const CURRENT_VERSION = '7.0.28';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
-const ENTRY_7024: VersionEntry = {
-  version: "7.0.24",
-  date: "2026-12-27",
-  title: "Wielka aktualizacja GlikoControl 7.0 (wydanie główne)",
+const ENTRY_7028: VersionEntry = {
+  version: "7.0.28",
+  date: "2026-12-28",
+  title: "Wygodniejszy widok na komputerach oraz poprawione diety, treningi i synchronizacja",
   changes: [
-    "Nowy Pulpit i Strumień dnia z czytelniejszym wykresem, podglądem dnia i znacznie szybszym przełączaniem zakładek",
-    "GlikoSense Ultra — nowy lokalny silnik prognozowania działający od pierwszego uruchomienia i dopasowujący się do Twoich wzorców",
-    "Odświeżony Talerz z podziałem na posiłki gotowe i własne, wygodnym skanowaniem, podpowiedziami ostatnich produktów oraz porządkiem w historii",
-    "Nowe karty wymiany osprzętu z dużym licznikiem czasu, rotacją miejsc wkłucia i zaokrągloną Apteczką (również w stylu Material 3)",
-    "Prawdziwa czerń OLED bez poświaty koloru tapety na kartach, poprawiony tryb automatyczny i ciemny start bez białego błysku",
-    "Więcej informacji na zwiniętym pasku powiadomień, pełne tłumaczenia PL/EN oraz prostsze komunikaty o trendzie odczytów"
+    "Dopracowaliśmy układ na komputerach i tabletach w Pulpicie 2.1, GlikoSense, Profilu, Statystykach, Ustawieniach, Symulatorze, Bazie Produktów, Dietach, Historii posiłków, Asystencie podróży i procedurze awaryjnej",
+    "Połączyliśmy Skróty z Profilem i Zakresami, poprawiliśmy proporcje i zaokrąglenia kart oraz usunęliśmy rozciągnięte na całą szerokość elementy",
+    "Ujednoliciliśmy system diet: dokładniejsze rozpoznawanie glutenu (z naturalnie bezglutenowymi zamiennikami), realną ocenę posiłków w Cure, alerty na Talerzu, brak sztucznych danych startowych w widżetach, działanie podsumowania z wczoraj offline i krótkie przypomnienia o etykietach",
+    "Poprawiliśmy moduł treningów: właściwe rozpoznawanie sportów ruchowych, brak wiszących wpisów na żywo, odliczanie czasu trwania, faktyczny czas w historii, ręczne wpisywanie kroków i lokalną datę po północy",
+    "Usprawniliśmy przenoszenie podsumowań dziennych przez chmurę oraz zapisywanie kopii zapasowej offline"
+  ]
+};
+
+const ENTRY_7027: VersionEntry = {
+  version: "7.0.27",
+  date: "2026-12-28",
+  title: "Lepszy widok na większych ekranach, pastelowe kolory i stabilniejsza kopia modelu",
+  changes: [
+    "Dostosowaliśmy Pulpit 2.1, Talerz, Statystyki, Dziennik, Bazę Produktów, Raporty oraz ustawienia do wygodniejszego układu na tabletach i komputerach",
+    "Wzorce posiłków w zakładce Odżywianie układają się teraz w zwartej siatce 2×2, a wybór Bazy Wiedzy w menu bocznym otwiera pełną zakładkę",
+    "Wygładziliśmy kolory do spokojniejszej pastelowej palety i spójnie zaokrągliliśmy pozostałe przyciski oraz pola",
+    "Usunęliśmy zdublowany przycisk poprawy zdjęcia w Talerzu, poprawiliśmy mieśczenie się czterech podzakładek na telefonie i wyłączyliśmy zbyt czuły gest cofania w ustawieniach",
+    "Poprawiliśmy zapisywanie i przywracanie kopii modelu GlikoSense w aplikacji na Androida (zmiana będzie aktywna po instalacji nowego pliku APK)"
+  ]
+};
+
+const ENTRY_7026: VersionEntry = {
+  version: "7.0.26",
+  date: "2026-12-27",
+  title: "Prostsze menu, nowy układ Talerza i Statystyk oraz stabilniejszy GlikoSense",
+  changes: [
+    "Połączyliśmy powiązane zakładki w Profil i Zakresy, Bazę Wiedzy (razem z Symulatorem), Statystyki i Dziennik oraz Połączenia i Parowanie",
+    "Odświeżyliśmy układ kart w Talerzu — nowe podsumowanie składników, kompaktowy pusty talerz z rozwijaną historią zdjęć z aparatu oraz wygodniejszy widżet wchłaniania",
+    "W Statystykach pojawił się asymetryczny widok miesiąca, wyróżnienie dzisiejszego dnia, szybki przycisk raportu AGP i przejście do wpisów z wybranego dnia",
+    "Sekcja refundacji w Apteczce znajduje się teraz na dole listy, a okna potwierdzeń i przyciski są spójnie zaokrąglone",
+    "Wzmocniliśmy ochronę wyuczonego modelu GlikoSense Ultra przy chwilowych błędach i dodaliśmy podsumowanie tygodnia w niedzielę wieczór oraz poniedziałek rano"
+  ]
+};
+
+const ENTRY_7025: VersionEntry = {
+  version: "7.0.25",
+  date: "2026-12-27",
+  title: "Nowe karty wymiany, zaokrąglona Apteczka i czystsza czerń OLED",
+  changes: [
+    "Odświeżyliśmy wygląd kart wymiany sensora, wkłucia i zbiorniczka — z dużym licznikiem czasu i wygodnymi przyciskami",
+    "Apteczka i okna potwierdzeń zyskały miękkie, zaokrąglone przyciski bez zbędnych pasków postępu",
+    "Pola daty i edycji są teraz w pełni zaokrąglone na telefonie, również w stylu Material 3",
+    "Prawdziwa czerń OLED usuwa teraz niechcianą poświatę koloru tapety z kart na Pulpicie i w Talerzu",
+    "Uprościliśmy komunikaty o trendzie odczytów, poprawiliśmy opis prywatności oraz zdublowaną nazwę GlikoSense Ultra"
   ]
 };
 
 export const PWA_VERSIONS: VersionEntry[] = [
-  ENTRY_7024,
+  ENTRY_7028,
+  ENTRY_7027,
+  ENTRY_7026,
+  ENTRY_7025,
   {
     version: "7.0.23",
     date: "2026-12-27",
@@ -45,48 +86,15 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta",
       "Nazwy w menu bocznym zawijają się czytelnie do dwóch linii zamiast ucinać się w połowie",
       "Zaktualizowaliśmy wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa i zgodności licencji"
-    ]
-  },
-  {
-    version: "7.0.22",
-    date: "2026-12-27",
-    title: "Szybszy pulpit, prawdziwa czerń OLED i porządek w historii",
-    changes: [
-      "Powrót z zakładek na pulpit jest teraz natychmiastowy, a aplikacja działa płynniej na telefonie",
-      "Prawdziwa czerń OLED daje głęboko czarne tło również w stylu Material, a przy uruchomieniu w trybie ciemnym i automatycznym nie ma już białego błysku",
-      "Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu",
-      "Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem",
-      "Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu"
-    ]
-  },
-  {
-    version: "7.0.21",
-    date: "2026-12-23",
-    title: "Ciemny start, chmurka wykresu, ikony i alerty mrozu",
-    changes: [
-      "Ograniczyliśmy biały błysk przy zimnym starcie aplikacji w trybie ciemnym na Androidzie",
-      "Poprawiliśmy działanie chmurki na wykresie przy szybkim stuknięciu na telefonie",
-      "Ujednoliciliśmy okno wpisywania dań z podpowiedziami ostatnich produktów",
-      "Poprawiliśmy powiadomienia o mrozie przypominające o ochronie insuliny przed zamarznięciem",
-      "Dodaliśmy potwierdzenie wymiany sensora, nowe ikony dla modeli GlikoSense oraz lepsze przekierowanie do raportu AGP"
-    ]
-  },
-  {
-    version: "7.0.20",
-    date: "2026-12-22",
-    title: "Pełna lokalizacja PL/EN, Talerz Gotowe/Własne i karta leków",
-    changes: [
-      "Uzupełniliśmy tłumaczenia polskie i angielskie w całej aplikacji",
-      "W Talerzu dodaliśmy wygodny podział na posiłki gotowe i własne",
-      "Poprawiliśmy przeliczanie wartości odżywczych w zapisanych zestawach oraz odświeżanie listy posiłków",
-      "Odświeżyliśmy kartę informacji o wpływie leków na pełną szerokość okna",
-      "Dodaliśmy 30-dniowe podsumowanie wzorców ze wszystkich posiłków"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
-  ENTRY_7024,
+  ENTRY_7028,
+  ENTRY_7027,
+  ENTRY_7026,
+  ENTRY_7025,
   {
     version: "7.0.23",
     date: "2026-12-27",
@@ -97,42 +105,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta",
       "Nazwy w menu bocznym zawijają się czytelnie do dwóch linii zamiast ucinać się w połowie",
       "Zaktualizowaliśmy wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa i zgodności licencji"
-    ]
-  },
-  {
-    version: "7.0.22",
-    date: "2026-12-27",
-    title: "Szybszy pulpit, prawdziwa czerń OLED i porządek w historii",
-    changes: [
-      "Powrót z zakładek na pulpit jest teraz natychmiastowy, a aplikacja działa płynniej na telefonie",
-      "Prawdziwa czerń OLED daje głęboko czarne tło również w stylu Material, a przy uruchomieniu w trybie ciemnym i automatycznym nie ma już białego błysku",
-      "Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu",
-      "Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem",
-      "Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu"
-    ]
-  },
-  {
-    version: "7.0.21",
-    date: "2026-12-23",
-    title: "Ciemny start, chmurka wykresu, ikony i alerty mrozu",
-    changes: [
-      "Ograniczyliśmy biały błysk przy zimnym starcie aplikacji w trybie ciemnym na Androidzie",
-      "Poprawiliśmy działanie chmurki na wykresie przy szybkim stuknięciu na telefonie",
-      "Ujednoliciliśmy okno wpisywania dań z podpowiedziami ostatnich produktów",
-      "Poprawiliśmy powiadomienia o mrozie przypominające o ochronie insuliny przed zamarznięciem",
-      "Dodaliśmy potwierdzenie wymiany sensora, nowe ikony dla modeli GlikoSense oraz lepsze przekierowanie do raportu AGP"
-    ]
-  },
-  {
-    version: "7.0.20",
-    date: "2026-12-22",
-    title: "Pełna lokalizacja PL/EN, Talerz Gotowe/Własne i karta leków",
-    changes: [
-      "Uzupełniliśmy tłumaczenia polskie i angielskie w całej aplikacji",
-      "W Talerzu dodaliśmy wygodny podział na posiłki gotowe i własne",
-      "Poprawiliśmy przeliczanie wartości odżywczych w zapisanych zestawach oraz odświeżanie listy posiłków",
-      "Odświeżyliśmy kartę informacji o wpływie leków na pełną szerokość okna",
-      "Dodaliśmy 30-dniowe podsumowanie wzorców ze wszystkich posiłków"
     ]
   }
 ];

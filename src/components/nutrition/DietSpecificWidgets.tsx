@@ -24,11 +24,9 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
   const [ketoneLog, setKetoneLog] = useState<{ val: number; date: string }[]>(() => {
     try {
       const saved = localStorage.getItem('diacontrol_ketone_logs');
-      return saved ? JSON.parse(saved) : [
-        { val: 1.2, date: 'Dzisiaj, 07:30' }
-      ];
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return [{ val: 1.2, date: 'Dzisiaj, 07:30' }];
+      return [];
     }
   });
 
@@ -36,8 +34,27 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
   const [wbtFat, setWbtFat] = useState<number>(30);
   const [wbtProtein, setWbtProtein] = useState<number>(35);
 
-  // Stan dla timera IF (Post Przerywany)
-  const [isFastingActive, setIsFastingActive] = useState<boolean>(true);
+  // Stan dla timera IF (Post Przerywany) - zapisywany w localStorage
+  const [ifState, setIfState] = useState<{ isFasting: boolean; startHour: number }>(() => {
+    try {
+      const saved = localStorage.getItem('glikocontrol_if_state');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          isFasting: typeof parsed.isFasting === 'boolean' ? parsed.isFasting : true,
+          startHour: typeof parsed.startHour === 'number' ? parsed.startHour : 10,
+        };
+      }
+    } catch {}
+    return { isFasting: true, startHour: 10 };
+  });
+
+  const updateIfState = (next: { isFasting: boolean; startHour: number }) => {
+    setIfState(next);
+    try {
+      localStorage.setItem('glikocontrol_if_state', JSON.stringify(next));
+    } catch {}
+  };
 
   // Obliczenia Kcal i Makro z dzisiejszych logów
   const today = new Date();
@@ -47,6 +64,8 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
   let todayCarbs = 0;
   let todayProtein = 0;
   let todayFat = 0;
+  let todayFiber = 0;
+  let hasFiberData = false;
 
   (logs || []).forEach(l => {
     const ts = l.timestamp || l.createdAt || 0;
@@ -56,6 +75,10 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
         todayCarbs += src.carbs || (l.type === 'meal' ? (l.value || 0) : 0);
         todayProtein += src.protein || 0;
         todayFat += src.fat || 0;
+        if (typeof src.fiber === 'number' && src.fiber > 0) {
+          todayFiber += src.fiber;
+          hasFiberData = true;
+        }
       }
     }
   });
@@ -63,6 +86,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
   todayCarbs = Math.round(todayCarbs);
   todayProtein = Math.round(todayProtein);
   todayFat = Math.round(todayFat);
+  todayFiber = Math.round(todayFiber);
 
   // Zapis ketonów
   const handleAddKetone = () => {
@@ -88,9 +112,9 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
 
   // --- WIDŻET 1: KETO / LOW-CARB ---
   if (activeDietId === 'keto') {
-    const latestKetone = ketoneLog[0]?.val || 1.2;
-    const isOptimalKeto = latestKetone >= 0.5 && latestKetone <= 3.0;
-    const isWarningHigh = latestKetone > 3.0;
+    const latestKetone = ketoneLog.length > 0 ? ketoneLog[0].val : null;
+    const isOptimalKeto = latestKetone !== null && latestKetone >= 0.5 && latestKetone <= 3.0;
+    const isWarningHigh = latestKetone !== null && latestKetone > 3.0;
 
     return (
       <div className="space-y-4">
@@ -98,7 +122,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
         <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-950/30 dark:to-orange-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 bg-red-500 text-white rounded-xl shadow-sm">
+              <div className="p-2 bg-rose-500 text-white rounded-xl shadow-sm">
                 <Flame size={18} />
               </div>
               <div>
@@ -107,13 +131,21 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
               </div>
             </div>
             <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
-              isOptimalKeto ? 'bg-emerald-500 text-white' : isWarningHigh ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+              latestKetone === null
+                ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                : isOptimalKeto
+                  ? 'bg-emerald-500 text-white'
+                  : isWarningHigh
+                    ? 'bg-rose-600 text-white animate-pulse'
+                    : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
             }`}>
-              {isOptimalKeto
-                ? t('auto.diet_keto_optimal', { defaultValue: '🟢 Ketoza Odżywcza' })
-                : isWarningHigh
-                  ? t('auto.diet_keto_high', { defaultValue: '⚠️ Wysokie Ketony' })
-                  : t('auto.diet_keto_adapt', { defaultValue: 'Adaptacja' })}
+              {latestKetone === null
+                ? t('auto.diet_keto_no_data', { defaultValue: 'Brak pomiaru' })
+                : isOptimalKeto
+                  ? t('auto.diet_keto_optimal', { defaultValue: '🟢 Ketoza Odżywcza' })
+                  : isWarningHigh
+                    ? t('auto.diet_keto_high', { defaultValue: '⚠️ Wysokie Ketony' })
+                    : t('auto.diet_keto_adapt', { defaultValue: 'Adaptacja' })}
             </span>
           </div>
 
@@ -128,7 +160,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
             />
             <button 
               onClick={handleAddKetone}
-              className="bg-red-500 hover:bg-red-600 active:scale-95 text-white font-black text-xs px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1"
+              className="bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-black text-xs px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1"
             >
               <Plus size={14} /> {t('auto.qa_add', { defaultValue: 'Dodaj' })}
             </button>
@@ -137,7 +169,11 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
           {/* Ostatni pomiar i norma */}
           <div className="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm rounded-xl p-3 border-0 shadow-xs flex items-center justify-between text-xs">
             <span className="font-bold text-slate-600 dark:text-slate-400">{t('auto.diet_last_reading', { defaultValue: 'Ostatni Pomiar:' })}</span>
-            <span className="font-black text-red-600 dark:text-red-400 text-sm">{latestKetone} mmol/L</span>
+            {latestKetone !== null ? (
+              <span className="font-black text-red-600 dark:text-red-400 text-sm">{latestKetone} mmol/L</span>
+            ) : (
+              <span className="font-bold text-slate-400 text-xs">{t('auto.diet_keto_empty', { defaultValue: 'Brak zapisanych pomiarów' })}</span>
+            )}
             <span className="text-[10px] font-bold text-slate-400">{t('auto.diet_keto_target', { defaultValue: 'Cel: 0.5 – 3.0 mmol/L' })}</span>
           </div>
         </div>
@@ -200,8 +236,8 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
               <Utensils size={18} />
             </div>
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">{t('auto.diet_plate_title', { defaultValue: 'Proporcje Talerza' })}</h4>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('auto.diet_plate_goal', { defaultValue: 'Cel: 50% Warzywa | 25% Białko | 25% Węgle' })}</p>
+              <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">{t('auto.diet_plate_title', { defaultValue: 'Rozkład makroskładników dzisiaj' })}</h4>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('auto.diet_plate_goal', { defaultValue: 'Udział energii z W / B / T (zasada talerza: ½ warzyw, ¼ białka, ¼ węgli złożonych)' })}</p>
             </div>
           </div>
 
@@ -233,10 +269,12 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
 
   // --- WIDŻET 3: INTERMITTENT FASTING (POST PRZERYWANY) ---
   if (activeDietId === 'if') {
+    const endHour = (ifState.startHour + 8) % 24;
+    const pad = (h: number) => String(h).padStart(2, '0');
     return (
       <div className="space-y-4">
         <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/30 dark:to-indigo-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <div className="p-2 bg-purple-500 text-white rounded-xl shadow-sm">
                 <Clock size={18} />
@@ -249,21 +287,34 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
             <button 
               onClick={() => {
                 Haptics.medium();
-                setIsFastingActive(!isFastingActive);
-                toast.success(isFastingActive ? t('auto.diet_if_toast_eat', { defaultValue: 'Rozpoczęto okno jedzenia (8h)' }) : t('auto.diet_if_toast_fast', { defaultValue: 'Rozpoczęto post (16h)' }));
+                const nextFast = !ifState.isFasting;
+                updateIfState({ ...ifState, isFasting: nextFast });
+                toast.success(nextFast ? t('auto.diet_if_toast_fast', { defaultValue: 'Rozpoczęto post (16h)' }) : t('auto.diet_if_toast_eat', { defaultValue: 'Rozpoczęto okno jedzenia (8h)' }));
               }}
-              className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all active:scale-95 ${
-                isFastingActive ? 'bg-purple-600 text-white shadow-sm' : 'bg-emerald-500 text-white shadow-sm'
+              className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all active:scale-95 ${
+                ifState.isFasting ? 'bg-purple-600 text-white shadow-sm' : 'bg-emerald-500 text-white shadow-sm'
               }`}
             >
-              {isFastingActive ? t('auto.diet_if_fast_btn', { defaultValue: '🌙 Post (16h)' }) : t('auto.diet_if_eat_btn', { defaultValue: '🍽️ Okno Jedzenia (8h)' })}
+              {ifState.isFasting ? t('auto.diet_if_fast_btn', { defaultValue: '🌙 Post (16h)' }) : t('auto.diet_if_eat_btn', { defaultValue: '🍽️ Okno Jedzenia (8h)' })}
             </button>
           </div>
 
-          <div className="bg-white/90 dark:bg-slate-900/85 rounded-xl p-3 border-0 shadow-xs text-xs flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-bold text-slate-500 block">{t('auto.diet_if_window_label', { defaultValue: 'Orientacyjne okno jedzenia:' })}</span>
-              <span className="font-black text-purple-600 dark:text-purple-400">10:00 – 18:00</span>
+          <div className="bg-white/90 dark:bg-slate-900/85 rounded-xl p-3 border-0 shadow-xs text-xs flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div>
+                <span className="text-[10px] font-bold text-slate-500 block">{t('auto.diet_if_window_label', { defaultValue: 'Twoje okno jedzenia (8h):' })}</span>
+                <span className="font-black text-purple-600 dark:text-purple-400 tabular-nums">{pad(ifState.startHour)}:00 – {pad(endHour)}:00</span>
+              </div>
+              <select
+                aria-label={t('auto.diet_if_start_hour', { defaultValue: 'Godzina startu okna jedzenia' })}
+                value={ifState.startHour}
+                onChange={(e) => updateIfState({ ...ifState, startHour: Number(e.target.value) })}
+                className="bg-slate-100 dark:bg-slate-800 rounded-lg px-2 py-1 text-[10px] font-bold text-slate-700 dark:text-slate-200 border-0 outline-none"
+              >
+                {[6, 7, 8, 9, 10, 11, 12, 13, 14].map((h) => (
+                  <option key={h} value={h}>{pad(h)}:00</option>
+                ))}
+              </select>
             </div>
             <div className="text-right">
               <span className="text-[10px] font-bold text-slate-500 block">{t('auto.diet_if_safety_label', { defaultValue: 'Uwaga na niskie odczyty:' })}</span>
@@ -279,7 +330,6 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
 
   // --- WIDŻET 4: DASH / ŚRÓDZIEMNOMORSKA ---
   if (activeDietId === 'dash') {
-    const fiberEst = Math.round(todayCarbs * 0.22);
     return (
       <div className="space-y-4">
         <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
@@ -289,20 +339,26 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
             </div>
             <div>
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">{t('auto.diet_dash_title', { defaultValue: 'Licznik Błonnika (DASH)' })}</h4>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('auto.diet_dash_sub', { defaultValue: 'Szacowany Błonnik w Dzisiejszym Dzienniku' })}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('auto.diet_dash_sub', { defaultValue: 'Zapisany błonnik w dzisiejszym dzienniku' })}</p>
             </div>
           </div>
 
-          <div className="bg-white/90 dark:bg-slate-900/85 rounded-xl p-3 border-0 shadow-xs flex items-center justify-between text-xs">
+          <div className="bg-white/90 dark:bg-slate-900/85 rounded-xl p-3 border-0 shadow-xs flex items-center justify-between gap-3 text-xs">
             <div>
-              <span className="text-[10px] font-bold text-slate-500 block">{t('auto.diet_dash_today', { defaultValue: 'Dzisiejszy Błonnik (Szacunek):' })}</span>
-              <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">{t('auto.diet_dash_goal', { val: fiberEst, defaultValue: `${fiberEst}g / 30g celu` })}</span>
+              <span className="text-[10px] font-bold text-slate-500 block">{t('auto.diet_dash_today', { defaultValue: 'Dzisiejszy błonnik:' })}</span>
+              {hasFiberData ? (
+                <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">{t('auto.diet_dash_goal', { val: todayFiber, defaultValue: `${todayFiber}g / 30g celu` })}</span>
+              ) : (
+                <span className="font-bold text-slate-400 text-[11px]">{t('auto.diet_dash_no_fiber', { defaultValue: 'Brak danych o błonniku w dzisiejszych wpisach' })}</span>
+              )}
             </div>
-            <div className="w-1/2">
-              <div className="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div style={{ width: `${Math.min(100, (fiberEst / 30) * 100)}%` }} className="h-full bg-emerald-500 transition-all" />
+            {hasFiberData && (
+              <div className="w-1/2">
+                <div className="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div style={{ width: `${Math.min(100, (todayFiber / 30) * 100)}%` }} className="h-full bg-emerald-500 transition-all" />
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

@@ -11,6 +11,7 @@ import { UserSettings } from '../types';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { dbService } from '../services/databaseService';
+import { dailyStatsService } from '../services/dailyStatsService';
 import { MLAnalyzer } from '../services/mlSugarAnalyzer';
 import * as LZString from 'lz-string';
 
@@ -31,7 +32,9 @@ export const uploadCloudPackage = async (user: any, settings: UserSettings) => {
       if (key && !key.startsWith('firebase') && !key.startsWith('auto_cloud_restore')) {
         const val = localStorage.getItem(key) || '';
         // Pomiń wielkie klucze tymczasowe i pamięci podręcznej powyżej 30 KB
-        if (val.length < 30000 && !key.includes('dataset') && !key.includes('backup_package')) {
+        // Wyjątek: podsumowania dzienne do Statystyk (małe po kompresji, kluczowe między telefonem a PC)
+        const isDailySummaries = key === 'glikocontrol_daily_summaries';
+        if ((isDailySummaries || val.length < 30000) && !key.includes('dataset') && !key.includes('backup_package')) {
           lsData[key] = val;
         }
       }
@@ -229,6 +232,9 @@ export const downloadCloudPackage = async (user: any, onProgress?: (progress: nu
           if (key) localStorage.setItem(key, parsed.localStorage[key]);
         } catch (e) {}
       });
+      if (parsed.localStorage['glikocontrol_daily_summaries']) {
+        dailyStatsService.reloadFromStorage();
+      }
     }
 
     // Przywróć model sieci neuronowej
@@ -322,10 +328,6 @@ export default function CloudPackageSync({
 
  return (
  <div className="flex flex-col gap-2 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 glass-target relative overflow-hidden">
- <div className="absolute top-0 right-0 p-2 bg-sky-500 text-white font-black text-[8px] uppercase tracking-widest rounded-bl-xl shadow-lg z-10">
- 
- {t('auto.eksperymentalne', { defaultValue: 'Eksperymentalne' })}
- </div>
  <div className="flex items-center justify-between mb-2">
  <div className="flex items-center gap-3">
  <Cloud className="text-sky-500" size={20} />
