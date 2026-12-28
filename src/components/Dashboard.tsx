@@ -1561,7 +1561,7 @@ export default function Dashboard({
 
   return (
     <div
-      className="space-y-6 pb-20 will-change-transform relative"
+      className={cn(useV2Layout ? "space-y-3" : "space-y-6", "pb-20 will-change-transform relative")}
     >
       {/* Pixel At a Glance (W skrócie) + przełącznik Klasyczny / 2.1 (obok siebie na PC) */}
       <div className="space-y-2 lg:space-y-0 lg:flex lg:items-start lg:justify-between lg:gap-4">

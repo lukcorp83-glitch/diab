@@ -824,7 +824,7 @@ export default function DashboardV2({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* PIERWSZY EKRAN 2.1: KOKPIT HORIZON (telefon: 1 kolumna, tablet: 2 kolumny, desktop: Bento 8/4) */}
       <div className="min-h-[calc(100dvh-145px)] flex flex-col justify-between gap-2.5 md:min-h-0 md:grid md:grid-cols-12 md:gap-4 md:items-start">
         {/* Lewa kolumna na desktopie (8/12): Ambient Hero + Wykres + Strumień dnia */}
@@ -1499,7 +1499,7 @@ export default function DashboardV2({
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
                   {t('auto.v2_drawer_title', { defaultValue: 'Pompa, Osprzęt i Dzień' })}
                 </span>
-                <div className="hidden sm:flex items-center gap-1">
+                <div className="hidden sm:flex lg:hidden items-center gap-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -1551,7 +1551,7 @@ export default function DashboardV2({
                   setTimeout(() => { hasDraggedWidgetsRef.current = false; }, 40);
                 }}
                 onMouseLeave={() => { isDraggingWidgetsRef.current = false; }}
-                className="flex items-start gap-2 overflow-x-auto scrollbar-none snap-x snap-mandatory pt-1 pb-1 px-3 -mx-3 cursor-grab active:cursor-grabbing select-none"
+                className="flex items-start gap-2 overflow-x-auto scrollbar-none snap-x snap-mandatory pt-1 pb-1 px-3 -mx-3 cursor-grab active:cursor-grabbing select-none lg:flex-wrap lg:overflow-visible lg:cursor-default lg:mx-0 lg:px-0"
               >
                 {/* KARTA POMPY */}
                 {(pumpStatus || isInsulinMode) && (
