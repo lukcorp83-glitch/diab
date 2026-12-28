@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import BottomSheet from '../common/BottomSheet';
+import { getDietName } from '../../lib/dietHelper';
 import { X, BookOpen, Utensils, Zap, Clock, ShieldCheck, AlertTriangle, Sparkles, Filter, Check, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
@@ -137,7 +138,7 @@ export default function RestaurantMenuModal({
                   )}
                 >
                   <span>🥑</span>
-                  <span>{t('menu_advisor.filter_diet', { defaultValue: 'Zgodne z dietą' })} ({activeDiet})</span>
+                  <span>{t('menu_advisor.filter_diet', { defaultValue: 'Zgodne z dietą' })} ({getDietName(activeDiet) || activeDiet})</span>
                 </button>
               )}
 

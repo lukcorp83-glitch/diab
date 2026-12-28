@@ -22,13 +22,76 @@ const GLUTEN_FREE_MARKERS = [
   '(gf)',
 ];
 
+const GLUTEN_FREE_ALTERNATIVES = [
+  'ryżow',
+  'ryzow',
+  'kukurydz',
+  'gryczan',
+  'migdałow',
+  'migdalow',
+  'kokosow',
+  'jaglan',
+  'z ciecierzycy',
+  'z soczewicy',
+  'grochow',
+  'kasztanow',
+  'tapiok',
+  'konjac',
+  'rice',
+  'corn',
+  'maize',
+  'buckwheat',
+  'almond',
+  'coconut',
+  'chickpea',
+  'lentil',
+  'millet',
+];
+
+const GLUTEN_ALT_PRODUCT_WORDS = [
+  'makaron',
+  'mąka',
+  'maka',
+  'tortilla',
+  'chleb',
+  'bułka',
+  'bulka',
+  'pasta',
+  'noodle',
+  'flour',
+];
+
 const GLUTEN_KEYWORDS = [
   // PL
   'chleb',
   'bułka',
   'bulka',
   'bagietk',
+  'kanapk',
+  'tost',
+  'rogal',
+  'croissant',
+  'pącz',
+  'paczek',
+  'paczk',
+  'drożdżówk',
+  'drozdzowk',
+  'gofry',
+  'gofr',
+  'naleśnik',
+  'nalesnik',
+  'pizza',
+  'kebab',
+  'tortilla',
   'makaron',
+  'spaghetti',
+  'lasagn',
+  'ramen',
+  'kluski',
+  'klusk',
+  'kopytk',
+  'knedl',
+  'pierog',
   'pszenic',
   'pszen',
   'żyto',
@@ -45,19 +108,24 @@ const GLUTEN_KEYWORDS = [
   'maka',
   'ciasto',
   'ciastk',
+  'tarta',
   'krakers',
   'paluszk',
   'płatki ows',
   'platki ows',
   'panierk',
+  'panierc',
+  'panierow',
   'bułka tarta',
   'bulka tarta',
   'piwo',
   'sos sojow',
-  'pierog',
+  'burger',
   // EN
   'bread',
   'baguette',
+  'sandwich',
+  'toast',
   'pasta',
   'noodle',
   'wheat',
@@ -81,9 +149,19 @@ export const isExplicitlyGlutenFree = (name: string): boolean => {
   return GLUTEN_FREE_MARKERS.some((m) => lower.includes(m));
 };
 
+export const isNaturallyGlutenFreeVariant = (name: string): boolean => {
+  const lower = (name || '').toLowerCase();
+  if (lower.includes('pszen') || lower.includes('wheat') || lower.includes('żytn') || lower.includes('rye')) {
+    return false;
+  }
+  const hasProductWord = GLUTEN_ALT_PRODUCT_WORDS.some((w) => lower.includes(w));
+  const hasAltGrain = GLUTEN_FREE_ALTERNATIVES.some((a) => lower.includes(a));
+  return hasProductWord && hasAltGrain;
+};
+
 export const hasLikelyGluten = (name: string): boolean => {
   const lower = (name || '').toLowerCase();
-  if (!lower || isExplicitlyGlutenFree(lower)) return false;
+  if (!lower || isExplicitlyGlutenFree(lower) || isNaturallyGlutenFreeVariant(lower)) return false;
   return GLUTEN_KEYWORDS.some((w) => lower.includes(w));
 };
 
