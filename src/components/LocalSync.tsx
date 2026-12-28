@@ -28,9 +28,22 @@ export default function LocalSync({
  const [loading, setLoading] = useState(false);
 
  const getMergedLogs = async () => {
- const local = await loadLocalLogs();
- if (local && local.length > 0) return local;
- return storeLogs || [];
+ const allMap = new Map<string, any>();
+ const addAll = (arr: any[]) => {
+   if (!Array.isArray(arr)) return;
+   arr.forEach((l: any) => {
+     if (l && l.id) allMap.set(l.id, l);
+   });
+ };
+ const local = await loadLocalLogs().catch(() => []);
+ const sqlite = await dbService.getLogs(100000).catch(() => []);
+ addAll(sqlite);
+ addAll(local);
+ addAll(storeLogs || []);
+ if (allMap.size > 0) {
+   return Array.from(allMap.values()).sort((a: any, b: any) => (b.timestamp || 0) - (a.timestamp || 0));
+ }
+ return local && local.length > 0 ? local : (storeLogs || []);
  };
 
  const handleExport = async () => {
@@ -184,7 +197,7 @@ export default function LocalSync({
  </div>
  <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mb-2">
  
- {t('auto.bezpieczny_sposób_na_przeniesienie_', { defaultValue: i18n.t('auto.bezpieczny_sposob_na_prze', { defaultValue: "Bezpieczny sposób na przeniesienie dancyh (ustawień, dziennika, układu kafelków) między przeglądarką (PWA) a aplikacją (APK) bez użycia chmury. Dodatkowo działa to jako lokalny backup w razie awarii." }) })}
+ {t('auto.bezpieczny_sposób_na_przeniesienie_', { defaultValue: i18n.t('auto.bezpieczny_sposob_na_prze', { defaultValue: "Bezpieczny sposób na przeniesienie danych (ustawień, dziennika, układu kafelków) między przeglądarką (PWA) a aplikacją (APK) bez użycia chmury. Dodatkowo działa to jako lokalny backup w razie awarii." }) })}
  </p>
 
  <div className="grid grid-cols-2 gap-2 mt-2">
