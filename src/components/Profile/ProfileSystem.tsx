@@ -640,13 +640,13 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* Visual Appearance Cards */}
  <div
  className={cn(
- "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-5",
+ "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-5 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
  )}
  >
- <div className="space-y-3">
+ <div className="space-y-3 lg:col-span-5 min-w-0">
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
  <Palette size={14} className="text-accent-500" /> {t('auto.akcent_kolorystyczny', { defaultValue: 'Akcent Kolorystyczny' })}
  </div>
@@ -701,9 +701,9 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
  </div>
 
- <div className="h-px bg-slate-200 dark:bg-slate-700" />
+ <div className="h-px bg-slate-200 dark:bg-slate-700 lg:hidden" />
 
- <div className="space-y-3">
+ <div className="space-y-3 lg:col-span-7 min-w-0">
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
  <Moon size={14} className="text-violet-500" /> {t('auto.tryb_jasny_ciemny', { defaultValue: 'Tryb Jasny / Ciemny' })}
  </div>
@@ -1081,7 +1081,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {/* Data Management Section */}
- <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-6">
+ <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:items-start">
  <CloudPackageSync
  user={user}
  settings={settings}
