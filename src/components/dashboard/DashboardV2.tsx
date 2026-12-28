@@ -1491,10 +1491,10 @@ export default function DashboardV2({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className="space-y-2.5 pt-1"
+            className="flex flex-col gap-2.5 pt-1 lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start"
           >
-            {/* 1. POZIOMA KARUZELA: WSZYSTKIE KARTY TEJ SAMEJ WIELKOŚCI (164x84) */}
-            <div className="space-y-1.5">
+            {/* 1. POZIOMA KARUZELA: na telefonie pierwsza, na PC prawa kolumna (4/12) pod „Ukryj karuzelę” */}
+            <div className="space-y-1.5 order-1 lg:order-2 lg:col-span-4 min-w-0">
               <div className="flex items-center justify-between px-1">
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
                   {t('auto.v2_drawer_title', { defaultValue: 'Pompa, Osprzęt i Dzień' })}
@@ -1834,9 +1834,9 @@ export default function DashboardV2({
               </div>
             </div>
 
-            {/* 4. WARUNKOWA KARTA LEKÓW I ZWIERZAK (responsywna siatka Bento na dużych ekranach) */}
+            {/* 4. WARUNKOWA KARTA LEKÓW I ZWIERZAK: na telefonie pod karuzelą, na PC pod „Strumieniem dnia” (8/12) */}
             {((!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0) || settings.childMode) && (
-              <div className="space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 md:gap-3 lg:grid-cols-3 md:items-start">
+              <div className="order-2 lg:order-1 lg:col-span-8 min-w-0 space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 md:gap-3 md:items-start">
                 {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
                   <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer min-w-0">
                     <MedicationsWidget
