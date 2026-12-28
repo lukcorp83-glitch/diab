@@ -14,10 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.1.0';
+export const CURRENT_VERSION = '7.1.1';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7101: VersionEntry = {
+  version: "7.1.1",
+  date: "2026-12-28",
+  title: "Własne animacje cureOS, dokładniejsze obliczenia i lokalne daty po północy",
+  changes: [
+    "Dodaliśmy spójny, sprężysty rytm ruchu w całej aplikacji oraz własną pastelową animację fali podczas ładowania zakładek",
+    "Zabezpieczyliśmy wyliczanie aktywnej insuliny przed wpisami z przyszłości oraz oddzieliliśmy wpisy insuliny bazowej od bolusa",
+    "Stoper przedposiłkowy uruchamia się teraz tylko dla wpisów posiłkowych, a pobieranie pogody nie zawiesza już zapisu przy słabym zasięgu",
+    "Leki, woda, kroki, przypomnienia i statystyki używają już zawsze lokalnej daty po północy",
+    "Poprawiliśmy dokładność oceny skuteczności korekt oraz zapisywanie wszystkich zmian w podsumowaniach dziennych"
+  ]
+};
 
 const ENTRY_7100: VersionEntry = {
   version: "7.1.0",
@@ -73,31 +86,18 @@ const ENTRY_7022: VersionEntry = {
   ]
 };
 
-const ENTRY_7021: VersionEntry = {
-  version: "7.0.21",
-  date: "2026-12-23",
-  title: "Ciemny start, chmurka wykresu, ikony i alerty mrozu",
-  changes: [
-    "Ograniczyliśmy biały błysk przy zimnym starcie aplikacji w trybie ciemnym na Androidzie",
-    "Poprawiliśmy działanie chmurki na wykresie przy szybkim stuknięciu na telefonie",
-    "Ujednoliciliśmy okno wpisywania dań z podpowiedziami ostatnich produktów",
-    "Poprawiliśmy powiadomienia o mrozie przypominające o ochronie insuliny przed zamarznięciem",
-    "Dodaliśmy potwierdzenie wymiany sensora, nowe ikony dla modeli GlikoSense oraz lepsze przekierowanie do raportu AGP"
-  ]
-};
-
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7101,
   ENTRY_7100,
   ENTRY_7024,
   ENTRY_7023,
-  ENTRY_7022,
-  ENTRY_7021
+  ENTRY_7022
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7101,
   ENTRY_7100,
   ENTRY_7024,
   ENTRY_7023,
-  ENTRY_7022,
-  ENTRY_7021
+  ENTRY_7022
 ];
