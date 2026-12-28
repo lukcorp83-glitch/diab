@@ -14,10 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.27';
+export const CURRENT_VERSION = '7.0.28';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7028: VersionEntry = {
+  version: "7.0.28",
+  date: "2026-12-28",
+  title: "Wygodniejszy widok na komputerach oraz poprawione diety, treningi i synchronizacja",
+  changes: [
+    "Dopracowaliśmy układ na komputerach i tabletach w Pulpicie 2.1, GlikoSense, Profilu, Statystykach, Ustawieniach, Symulatorze, Bazie Produktów, Dietach, Historii posiłków, Asystencie podróży i procedurze awaryjnej",
+    "Połączyliśmy Skróty z Profilem i Zakresami, poprawiliśmy proporcje i zaokrąglenia kart oraz usunęliśmy rozciągnięte na całą szerokość elementy",
+    "Ujednoliciliśmy system diet: dokładniejsze rozpoznawanie glutenu (z naturalnie bezglutenowymi zamiennikami), realną ocenę posiłków w Cure, alerty na Talerzu, brak sztucznych danych startowych w widżetach, działanie podsumowania z wczoraj offline i krótkie przypomnienia o etykietach",
+    "Poprawiliśmy moduł treningów: właściwe rozpoznawanie sportów ruchowych, brak wiszących wpisów na żywo, odliczanie czasu trwania, faktyczny czas w historii, ręczne wpisywanie kroków i lokalną datę po północy",
+    "Usprawniliśmy przenoszenie podsumowań dziennych przez chmurę oraz zapisywanie kopii zapasowej offline"
+  ]
+};
 
 const ENTRY_7027: VersionEntry = {
   version: "7.0.27",
@@ -59,6 +72,7 @@ const ENTRY_7025: VersionEntry = {
 };
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7028,
   ENTRY_7027,
   ENTRY_7026,
   ENTRY_7025,
@@ -72,23 +86,12 @@ export const PWA_VERSIONS: VersionEntry[] = [
       "Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta",
       "Nazwy w menu bocznym zawijają się czytelnie do dwóch linii zamiast ucinać się w połowie",
       "Zaktualizowaliśmy wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa i zgodności licencji"
-    ]
-  },
-  {
-    version: "7.0.22",
-    date: "2026-12-27",
-    title: "Szybszy pulpit, prawdziwa czerń OLED i porządek w historii",
-    changes: [
-      "Powrót z zakładek na pulpit jest teraz natychmiastowy, a aplikacja działa płynniej na telefonie",
-      "Prawdziwa czerń OLED daje głęboko czarne tło również w stylu Material, a przy uruchomieniu w trybie ciemnym i automatycznym nie ma już białego błysku",
-      "Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu",
-      "Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem",
-      "Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu"
     ]
   }
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7028,
   ENTRY_7027,
   ENTRY_7026,
   ENTRY_7025,
@@ -102,18 +105,6 @@ export const APK_VERSIONS: VersionEntry[] = [
       "Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta",
       "Nazwy w menu bocznym zawijają się czytelnie do dwóch linii zamiast ucinać się w połowie",
       "Zaktualizowaliśmy wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa i zgodności licencji"
-    ]
-  },
-  {
-    version: "7.0.22",
-    date: "2026-12-27",
-    title: "Szybszy pulpit, prawdziwa czerń OLED i porządek w historii",
-    changes: [
-      "Powrót z zakładek na pulpit jest teraz natychmiastowy, a aplikacja działa płynniej na telefonie",
-      "Prawdziwa czerń OLED daje głęboko czarne tło również w stylu Material, a przy uruchomieniu w trybie ciemnym i automatycznym nie ma już białego błysku",
-      "Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu",
-      "Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem",
-      "Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu"
     ]
   }
 ];
