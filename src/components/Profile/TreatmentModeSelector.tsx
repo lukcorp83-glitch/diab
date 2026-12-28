@@ -155,10 +155,10 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
         isOpen={showEmergencyGuide}
         onClose={() => setShowEmergencyGuide(false)}
         zIndexClass="z-[99999]"
-        maxWidthClass="max-w-lg"
+        maxWidthClass="max-w-lg lg:max-w-5xl"
         variant="solid"
         noPadding
-        className="p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+        className="p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto scrollbar-none"
       >
             
             {/* Header */}
@@ -186,6 +186,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
               </button>
             </div>
 
+            <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 lg:items-start">
             {/* Krok 1: Dawka Bazy i Wyjaśnienie skąd się bierze */}
             <div className="p-4 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border-0 shadow-[0_6px_16px_-6px_rgba(245,158,11,0.15)] space-y-3 text-left">
               <div className="flex items-center justify-between">
@@ -357,12 +358,13 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
                 </a>
               </div>
             </div>
+            </div>
 
             {/* Przycisk zamknięcia */}
             <button
               type="button"
               onClick={() => setShowEmergencyGuide(false)}
-              className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2"
+              className="w-full sm:w-auto sm:px-10 mx-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-3 rounded-full font-black text-xs uppercase tracking-wider active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer"
             >
               <HeartHandshake size={15} />
               {t('auto.zamknij_poradnik', { defaultValue: 'Rozumiem, zamknij' })}
