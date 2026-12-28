@@ -22,6 +22,7 @@ import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { getEffectiveUid, getMealAbsorptionTime, getCumulativeAbsorption, getCarbAbsorptionRate, getWbtAbsorptionRate, pluralize, scrollMainToTop } from "../lib/utils";
+import { cureStaggerDelay } from "../lib/cureMotion";
 import { requireParentalAuth } from "../lib/childPermissions";
 import React, { useState, useEffect, useMemo, useRef, forwardRef, useImperativeHandle } from "react";
 
@@ -1599,13 +1600,15 @@ export default function MealPlate({
  )}>
  {(mode === "plate" || mode === "both") && (!plate || plate.length === 0) && (
  <div className="space-y-2.5">
- <motion.div
- initial={{ opacity: 0, scale: 0.96 }}
- animate={{ opacity: 1, scale: 1 }}
- className="grid grid-cols-12 gap-2.5"
- >
+ <div className="grid grid-cols-12 gap-2.5">
    {/* Lewy kafelek Bento: pusty talerz + przycisk bazy */}
-   <div className="col-span-7 p-4 bg-slate-100/85 dark:bg-slate-900/65 rounded-[2rem] shadow-[0_8px_22px_-12px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.5)] flex flex-col justify-between gap-3">
+   <div
+     style={cureStaggerDelay(0, !settings?.ecoMode).style}
+     className={cn(
+       "col-span-7 p-4 bg-slate-100/85 dark:bg-slate-900/65 rounded-[2rem] shadow-[0_8px_22px_-12px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.5)] flex flex-col justify-between gap-3",
+       cureStaggerDelay(0, !settings?.ecoMode).className
+     )}
+   >
      <div className="flex items-start gap-2.5">
        <div className="w-9 h-9 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shrink-0 shadow-xs">
          <Utensils size={18} className="text-accent-500/80 dark:text-accent-400/80" />
@@ -1657,7 +1660,11 @@ export default function MealPlate({
        }
      }}
      aria-label={hasAiScans ? t('camera.last_scan_badge', { defaultValue: 'Ostatnie skany z aparatu' }) : t('meal.ai_photo_scan', { defaultValue: 'Skaner zdjęć AI' })}
-     className="col-span-5 p-3.5 bg-accent-500/12 dark:bg-accent-500/15 hover:bg-accent-500/18 rounded-[2rem] active:scale-[0.97] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group"
+     style={cureStaggerDelay(120, !settings?.ecoMode).style}
+     className={cn(
+       "col-span-5 p-3.5 bg-accent-500/12 dark:bg-accent-500/15 hover:bg-accent-500/18 rounded-[2rem] active:scale-[0.97] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group",
+       cureStaggerDelay(120, !settings?.ecoMode).className
+     )}
    >
      <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-white dark:bg-slate-800 ring-2 ring-accent-500/40 group-hover:ring-accent-500/75 shadow-sm flex items-center justify-center shrink-0">
        {latestAiPhoto ? (
@@ -1682,7 +1689,7 @@ export default function MealPlate({
        )}
      </span>
    </div>
- </motion.div>
+ </div>
 
  <AnimatePresence initial={false}>
    {showAiScansDropdown && hasAiScans && (
@@ -1710,6 +1717,10 @@ export default function MealPlate({
 
   {/* Plate Stats & Composed Products */}
   {(mode === "plate" || mode === "both") && (
+    <div
+      style={cureStaggerDelay(80, !settings?.ecoMode).style}
+      className={cureStaggerDelay(80, !settings?.ecoMode).className}
+    >
     <MealComposer
       mode={mode}
       plate={plate}
@@ -1739,11 +1750,18 @@ export default function MealPlate({
       analysis={analysis}
       setTab={setTab}
     />
+    </div>
   )}
  </div>
 
   {(mode === "plate" || mode === "both") && activeMeal && (
-  <div className="mt-6 mb-6 space-y-4 lg:mt-0 lg:col-span-5 min-w-0">
+  <div
+    style={cureStaggerDelay(240, !settings?.ecoMode).style}
+    className={cn(
+      "mt-6 mb-6 space-y-4 lg:mt-0 lg:col-span-5 min-w-0",
+      cureStaggerDelay(240, !settings?.ecoMode).className
+    )}
+  >
   <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
   <div className="flex justify-between items-center mb-6">
   <div className="flex items-center gap-3">
