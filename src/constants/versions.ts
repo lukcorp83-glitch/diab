@@ -14,10 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.1.2';
+export const CURRENT_VERSION = '7.1.3';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7103: VersionEntry = {
+  version: "7.1.3",
+  date: "2026-12-28",
+  title: "Fala wejścia Gliko UI na Pulpicie i Talerzu, pełny Strumień dnia i nowe okna aktualizacji",
+  changes: [
+    "Na Pulpicie i w widoku Talerza dodaliśmy miękką, płynną falę wejścia bez mignięcia oraz poziome rozwijanie górnego paska podsumowania",
+    "Na telefonach i tabletach animacje wejścia są lekko przyspieszone, a karty leków i zwierzaka płynnie dołączają do reszty widoku",
+    "Strumień dnia pokazuje teraz wszystkie wpisy od północy niezależnie od powiększenia wykresu, a gruby biały pasek przewijania zastąpiła cienka półprzezroczysta pigułka",
+    "Przełączniki podzakładek otrzymały miękki wygląd bez ramek z płynną zmianą zaznaczenia",
+    "Oba okna aktualizacji i listy nowości zostały odświeżone do spójnego, pastelowego stylu Gliko UI 2.1"
+  ]
+};
 
 const ENTRY_7102: VersionEntry = {
   version: "7.1.2",
@@ -73,31 +86,18 @@ const ENTRY_7024: VersionEntry = {
   ]
 };
 
-const ENTRY_7023: VersionEntry = {
-  version: "7.0.23",
-  date: "2026-12-27",
-  title: "Naprawiony tryb automatyczny, stabilniejszy Talerz i czytelniejsze menu",
-  changes: [
-    "Naprawiliśmy białe tło w trybie automatycznym w głównym widoku oraz w menu bocznym",
-    "Wykres główny i raport AGP dopasowują teraz kolory do trybu ciemnego również w ustawieniu automatycznym",
-    "Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta",
-    "Nazwy w menu bocznym zawijają się czytelnie do dwóch linii zamiast ucinać się w połowie",
-    "Zaktualizowaliśmy wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa i zgodności licencji"
-  ]
-};
-
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7103,
   ENTRY_7102,
   ENTRY_7101,
   ENTRY_7100,
-  ENTRY_7024,
-  ENTRY_7023
+  ENTRY_7024
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7103,
   ENTRY_7102,
   ENTRY_7101,
   ENTRY_7100,
-  ENTRY_7024,
-  ENTRY_7023
+  ENTRY_7024
 ];
