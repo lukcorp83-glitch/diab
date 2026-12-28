@@ -258,7 +258,7 @@ export const AppContent = (props: any) => {
           "assistant",
           "ai",
         ].includes(activeTab) && (
-          <div className="w-full max-w-4xl mx-auto">
+          <div className={cn("w-full mx-auto", activeTab === "profile" ? "max-w-7xl" : "max-w-4xl")}>
             {activeTab === "bolus" && !userSettings?.followerMode && (
               <BolusCalculator
                 setTab={changeTab}

@@ -2009,9 +2009,9 @@ export default function Profile({
  <motion.div
  initial={{ opacity: 0, y: 20 }}
  animate={{ opacity: 1, y: 0 }}
- className="pb-20 space-y-4"
+ className="pb-20 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-stretch"
  >
- <div className="relative p-4 rounded-[2.5rem] text-center overflow-hidden group">
+ <div className="relative p-5 rounded-[2.5rem] text-center overflow-hidden group lg:col-span-4 flex flex-col items-center justify-center">
  <div className="absolute inset-0 bg-gradient-to-br from-accent-500/10 via-transparent to-purple-500/5 dark:from-accent-500/20"></div>
  <div className="absolute -top-12 -right-12 w-48 h-48 bg-accent-500/10 dark:bg-accent-500/20 blur-[80px] rounded-full pointer-events-none"></div>
  <div className="relative z-10">
@@ -2055,12 +2055,14 @@ export default function Profile({
  </div>
  </div>
 
- <TreatmentModeSelector user={user} settings={settings} setSettings={setSettings} />
+ <div className="lg:col-span-8 min-w-0 flex flex-col justify-center">
+   <TreatmentModeSelector user={user} settings={settings} setSettings={setSettings} />
+ </div>
 
  {/* Zakresy Docelowe & Czas Insuliny (DIA) — zintegrowane z Profilem */}
  <div
    className={cn(
-     "rounded-[2.25rem] p-5 sm:p-6 border shadow-xl space-y-5",
+     "rounded-[2.25rem] p-5 sm:p-6 border shadow-xl space-y-5 lg:col-span-7 min-w-0",
      settings.glassmorphismEnabled
        ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
        : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
@@ -2176,7 +2178,7 @@ export default function Profile({
      {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz ustawienia' })}
    </button>
  </div>
- <div className="bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2.5rem] p-6 space-y-4">
+ <div className="bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2.5rem] p-6 space-y-4 lg:col-span-5 min-w-0 flex flex-col justify-between">
  <div className="flex items-center gap-3">
  <div className="p-2 bg-rose-500 text-white rounded-2xl shadow-lg">
  <Trash size={18} />
