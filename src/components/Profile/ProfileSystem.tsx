@@ -996,10 +996,11 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
    className="space-y-4"
  >
- {/* Program Testów Beta OTA */}
+ {/* Program Testów Beta OTA + Ostrzeżenie obok siebie (6/12 + 6/12) */}
+ <div className="space-y-3 lg:grid lg:grid-cols-12 lg:gap-4 lg:space-y-0 lg:items-start mt-4">
  <div
  className={cn(
- "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-4 mt-4 transition-all relative overflow-hidden",
+ "lg:col-span-7 min-w-0 p-4 sm:p-5 rounded-[1.75rem] sm:rounded-[2.25rem] border transition-all relative overflow-hidden",
  settings.betaProgram
  ? "bg-accent-500/10 dark:bg-accent-500/15 border-accent-500/30 shadow-sm"
  : settings.glassmorphismEnabled
@@ -1060,10 +1061,11 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
                 }}
               />
  </div>
+ </div>
 
  {/* Ostrzeżenie o niestabilności */}
  <div className={cn(
- "p-3.5 rounded-2xl border flex items-start gap-2.5 text-[11px] leading-relaxed transition-all",
+ "lg:col-span-5 min-w-0 p-4 rounded-2xl border flex items-start gap-2.5 text-[11px] leading-relaxed transition-all h-full",
  settings.betaProgram
  ? "bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-300"
  : "bg-slate-100/70 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-700/50 text-slate-500 dark:text-slate-400"
