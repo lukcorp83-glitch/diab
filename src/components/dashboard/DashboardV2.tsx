@@ -849,7 +849,7 @@ export default function DashboardV2({
             />
           )}
 
-          <div className="flex items-center justify-between gap-3 relative z-10">
+          <div className="flex items-center justify-between md:justify-start md:gap-8 gap-3 relative z-10">
             {/* Lewa strona: Duża glikemia + nasza Smart Strzałka (klik -> wpis cukru) */}
             <button
               type="button"
@@ -899,7 +899,7 @@ export default function DashboardV2({
             </button>
 
             {/* Prawa strona: 3 zwarte metryki (IOB / COB / TIR) */}
-            <div className="flex flex-col items-end gap-1 shrink-0">
+            <div className="flex flex-col items-end gap-1 md:flex-row md:items-center md:gap-2 shrink-0">
               {isInsulinMode && (
                 <button
                   type="button"
@@ -955,7 +955,7 @@ export default function DashboardV2({
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0 max-w-full">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.94 }}
@@ -988,7 +988,7 @@ export default function DashboardV2({
                   value: h,
                   label: `${h}h`,
                 }))}
-                className="shrink-0"
+                className="w-auto shrink-0 p-1 rounded-xl"
               />
 
               <motion.button
