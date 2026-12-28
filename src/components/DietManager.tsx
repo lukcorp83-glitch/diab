@@ -112,7 +112,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  Haptics.medium();
  setReplacingMeal({ dayIdx, mealIdx });
  
- const newMeal = await geminiService.generateReplacementMeal(activeDietData.name, targetKcal, type, settings.allergies);
+ const newMeal = await geminiService.generateReplacementMeal(activeDietData.name, targetKcal, type, settings?.allergies || allergies);
  
  if (newMeal) {
  const updatedPlan = { ...mealPlan };
@@ -208,7 +208,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  protein: Number((meal.protein || 0).toFixed(1)),
  fat: Number((meal.fat || 0).toFixed(1)),
  calories: Number((meal.kcal || 0).toFixed(0)),
- gi: 45,
+ ...(typeof meal.gi === 'number' ? { gi: meal.gi } : {}),
  category: activeDietData?.name || 'Diety AI',
  recipe: meal.recipe || '',
  description: meal.description || '',

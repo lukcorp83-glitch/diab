@@ -13,6 +13,7 @@ import { PlateSequenceCard } from './PlateSequenceCard';
 import { CulinaryMatrixCard } from './CulinaryMatrixCard';
 import AnimatedNumber from '../common/AnimatedNumber';
 import { classifyIngredientStep, SEQUENCE_STEPS, isCompositeMealItem, COMPOSITE_STEP_INFO } from '../../lib/foodSequencing';
+import { hasLikelyGluten } from '../../lib/dietHelper';
 
 export const MealComposer = ({
  mode,
@@ -556,6 +557,51 @@ export const MealComposer = ({
  dietAlerts.push(
  t('meal.diet_alert_plate_protein', { defaultValue: i18n.t('auto.odrobine_za_malo_bialka_w', { defaultValue: "Odrobinę za mało białka w porcji. (Pamiętaj by 1/4 stanowiło białko)." }) })
  );
+ }
+
+ if (settings.activeDiet === "gluten" && safePlate.length > 0) {
+ const suspectItems = safePlate.filter((item) => hasLikelyGluten(item.name || ''));
+ if (suspectItems.length > 0) {
+ const names = suspectItems.map((i) => i.name).join(', ');
+ dietAlerts.push({
+ title: t('meal.diet_alert_gluten_title', { defaultValue: 'Możliwy gluten na talerzu' }),
+ text: t('meal.diet_alert_gluten_desc', { items: names, defaultValue: `Sprawdź skład produktów: ${names}. Nazwa może wskazywać na obecność glutenu.` }),
+ type: 'naked_carbs',
+ });
+ }
+ }
+
+ if (settings.activeDiet === "dash" && safePlate.length > 0) {
+ const fatPct = totalKcal > 0 ? Math.round(((totalFat * 9) / totalKcal) * 100) : 0;
+ if (fatPct > 35) {
+ dietAlerts.push({
+ title: t('meal.diet_alert_dash_fat_title', { defaultValue: 'DASH: wyższy udział tłuszczu' }),
+ text: t('meal.diet_alert_dash_fat_desc', { pct: fatPct, defaultValue: `Tłuszcz stanowi ~${fatPct}% kalorii tego posiłku. W diecie DASH lepiej postawić na warzywa, ryby i oliwę w umiarkowanej ilości.` }),
+ type: 'naked_carbs',
+ });
+ }
+ }
+
+ if (settings.activeDiet === "if" && safePlate.length > 0) {
+ let startHour = 10;
+ try {
+ const saved = localStorage.getItem('glikocontrol_if_state');
+ if (saved) {
+ const parsed = JSON.parse(saved);
+ if (typeof parsed.startHour === 'number') startHour = parsed.startHour;
+ }
+ } catch {}
+ const endHour = (startHour + 8) % 24;
+ const nowHour = new Date().getHours();
+ const inWindow = startHour < endHour ? nowHour >= startHour && nowHour < endHour : nowHour >= startHour || nowHour < endHour;
+ if (!inWindow) {
+ const pad = (h: number) => String(h).padStart(2, '0');
+ dietAlerts.push({
+ title: t('meal.diet_alert_if_window_title', { defaultValue: 'IF: poza oknem żywieniowym' }),
+ text: t('meal.diet_alert_if_window_desc', { start: `${pad(startHour)}:00`, end: `${pad(endHour)}:00`, defaultValue: `Twoje ustawione okno jedzenia to ${pad(startHour)}:00–${pad(endHour)}:00. Przy niskich odczytach (<70 mg/dL) priorytetem jest zawsze przerwanie postu.` }),
+ type: 'sauce_info',
+ });
+ }
  }
  }
 

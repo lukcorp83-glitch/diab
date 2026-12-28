@@ -12,16 +12,91 @@ export interface DietBadgeInfo {
   icon?: React.ReactNode;
 }
 
-export const getDietName = (activeDiet: string | null): string => {
+const GLUTEN_FREE_MARKERS = [
+  'bezgluten',
+  'bez glutenu',
+  'gluten-free',
+  'gluten free',
+  'no gluten',
+  'gf)',
+  '(gf)',
+];
+
+const GLUTEN_KEYWORDS = [
+  // PL
+  'chleb',
+  'bułka',
+  'bulka',
+  'bagietk',
+  'makaron',
+  'pszenic',
+  'pszen',
+  'żyto',
+  'żytni',
+  'zyto',
+  'zytni',
+  'jęczm',
+  'jeczm',
+  'orkisz',
+  'kuskus',
+  'bulgur',
+  'semolin',
+  'mąka',
+  'maka',
+  'ciasto',
+  'ciastk',
+  'krakers',
+  'paluszk',
+  'płatki ows',
+  'platki ows',
+  'panierk',
+  'bułka tarta',
+  'bulka tarta',
+  'piwo',
+  'sos sojow',
+  'pierog',
+  // EN
+  'bread',
+  'baguette',
+  'pasta',
+  'noodle',
+  'wheat',
+  'rye',
+  'barley',
+  'spelt',
+  'couscous',
+  'flour',
+  'cake',
+  'cookie',
+  'biscuit',
+  'cracker',
+  'pastry',
+  'breadcrumb',
+  'beer',
+  'soy sauce',
+];
+
+export const isExplicitlyGlutenFree = (name: string): boolean => {
+  const lower = (name || '').toLowerCase();
+  return GLUTEN_FREE_MARKERS.some((m) => lower.includes(m));
+};
+
+export const hasLikelyGluten = (name: string): boolean => {
+  const lower = (name || '').toLowerCase();
+  if (!lower || isExplicitlyGlutenFree(lower)) return false;
+  return GLUTEN_KEYWORDS.some((w) => lower.includes(w));
+};
+
+export const getDietName = (activeDiet: string | null | undefined): string => {
   if (!activeDiet) return '';
   switch (activeDiet) {
     case 'keto': return 'Keto / Low-Carb';
     case 'low-carb': return 'Low-Carb';
     case 'low-gi': return 'Niski IG';
-    case 'gluten': return 'Bezglutenowa';
-    case 'plate': return 'Talerz Diabetologiczny';
-    case 'dash': return 'DASH / Śródziemnomorska';
-    case 'if': return 'Post Przerywany (IF)';
+    case 'gluten': return i18n.language === 'en' ? 'Gluten-Free' : 'Bezglutenowa';
+    case 'plate': return i18n.language === 'en' ? 'Diabetes Plate' : 'Talerz Diabetologiczny';
+    case 'dash': return i18n.language === 'en' ? 'DASH / Mediterranean' : 'DASH / Śródziemnomorska';
+    case 'if': return i18n.language === 'en' ? 'Intermittent Fasting (IF)' : 'Post Przerywany (IF)';
     default: return activeDiet;
   }
 };
@@ -33,8 +108,10 @@ export const isProductDietFriendly = (product: Product, activeDiet: string | nul
   if (!activeDiet || activeDiet === 'all') return true;
   const carbs = product.carbs || 0;
   const protein = product.protein || 0;
-  const gi = typeof product.gi === 'number' ? product.gi : 50;
+  const fiber = typeof (product as any).fiber === 'number' ? (product as any).fiber : 0;
+  const gi = typeof product.gi === 'number' ? product.gi : null;
   const pName = getProductName(product, i18n.language).toLowerCase();
+  const cat = (product.category || '').toLowerCase();
 
   switch (activeDiet) {
     case 'keto':
@@ -42,32 +119,40 @@ export const isProductDietFriendly = (product: Product, activeDiet: string | nul
     case 'low-carb':
       return carbs <= 20;
     case 'low-gi':
-      return gi <= 55;
-    case 'gluten': {
-      const glutenWords = ["chleb", "bułka", "bulka", "makaron", "pszenic", "mąka", "maka", "ciasto", "ciastk", "krakers", "paluszk", "płatki", "platki"];
-      return !glutenWords.some((w) => pName.includes(w));
-    }
+      return gi !== null ? gi <= 55 : carbs <= 15;
+    case 'gluten':
+      return !hasLikelyGluten(pName);
     case 'plate':
-      // Talerz diabetologiczny odrzuca same węgle bez białka/błonnika
-      return !(carbs > 40 && protein < 5);
-    case 'dash':
-      return (product.fat || 0) <= 20 || (product.category || '').toLowerCase().includes('ryby') || (product.category || '').toLowerCase().includes('owoce');
+      // Talerz diabetologiczny odrzuca produkty o bardzo wysokiej przewadze węgli bez białka i błonnika
+      return !(carbs > 30 && protein < 5 && fiber < 3);
+    case 'dash': {
+      const isProduceOrFish =
+        cat.includes('ryby') ||
+        cat.includes('fish') ||
+        cat.includes('owoce') ||
+        cat.includes('fruit') ||
+        cat.includes('warzywa') ||
+        cat.includes('veg');
+      return isProduceOrFish || (product.fat || 0) <= 20;
+    }
     case 'if':
-      return gi <= 65;
+      return gi !== null ? gi <= 65 : true;
     default:
       return true;
   }
 };
 
 /**
- * Zwraca czytelny badge zgodności posiłku z aktywną dietą.
+ * Zwraca czytelny badge zgodności produktu z aktywną dietą.
  */
 export const getDietBadge = (product: Product, activeDiet: string | null): React.ReactNode => {
   if (!activeDiet) return null;
   const carbs = product.carbs || 0;
   const protein = product.protein || 0;
-  const gi = typeof product.gi === 'number' ? product.gi : 50;
+  const fiber = typeof (product as any).fiber === 'number' ? (product as any).fiber : 0;
+  const gi = typeof product.gi === 'number' ? product.gi : null;
   const pName = getProductName(product, i18n.language).toLowerCase();
+  const cat = (product.category || '').toLowerCase();
 
   let badge: DietBadgeInfo | null = null;
 
@@ -98,20 +183,20 @@ export const getDietBadge = (product: Product, activeDiet: string | null): React
     } else if (carbs > 20) {
       badge = {
         type: 'warning',
-        text: 'High Carbs',
+        text: i18n.t('auto.wysokie_wegle', { defaultValue: 'Wysokie Węgle' }),
         color: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
         icon: <AlertTriangle size={9} className="text-rose-500" />
       };
     }
   } else if (activeDiet === 'low-gi') {
-    if (gi <= 55) {
+    if (gi !== null && gi <= 55) {
       badge = {
         type: 'success',
         text: 'Niski IG',
         color: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
         icon: <ShieldCheck size={9} className="text-emerald-500" />
       };
-    } else if (gi >= 70) {
+    } else if (gi !== null && gi >= 70) {
       badge = {
         type: 'warning',
         text: 'Wysoki IG',
@@ -120,41 +205,46 @@ export const getDietBadge = (product: Product, activeDiet: string | null): React
       };
     }
   } else if (activeDiet === 'gluten') {
-    const glutenWords = ["chleb", "bułka", "bulka", "makaron", "pszenic", "mąka", "maka", "ciasto", "ciastk", "krakers", "paluszk", "płatki", "platki"];
-    if (glutenWords.some((w) => pName.includes(w))) {
+    if (hasLikelyGluten(pName)) {
       badge = {
         type: 'warning',
-        text: 'Gluten?',
+        text: i18n.language === 'en' ? 'Possible gluten' : 'Możliwy gluten',
         color: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
         icon: <AlertTriangle size={9} className="text-rose-500" />
       };
-    } else {
+    } else if (isExplicitlyGlutenFree(pName)) {
       badge = {
         type: 'success',
-        text: 'Bez glutenu',
+        text: i18n.language === 'en' ? 'Gluten-free' : 'Bez glutenu',
         color: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
         icon: <CheckCircle2 size={9} className="text-emerald-500" />
       };
     }
   } else if (activeDiet === 'plate') {
-    if (carbs > 40 && protein < 5) {
+    if (carbs > 30 && protein < 5 && fiber < 3) {
       badge = {
         type: 'warning',
         text: i18n.t('auto.same_wegle', { defaultValue: 'Same węgle' }),
         color: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
         icon: <AlertTriangle size={9} className="text-amber-500" />
       };
-    } else if (protein >= 15 || ((product as any).fiber || 0) >= 4) {
+    } else if (protein >= 15 || fiber >= 4) {
       badge = {
         type: 'success',
-        text: 'Zbilansowane',
+        text: i18n.language === 'en' ? 'Balanced' : 'Zbilansowane',
         color: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
         icon: <ShieldCheck size={9} className="text-emerald-500" />
       };
     }
   } else if (activeDiet === 'dash') {
-    const cat = (product.category || '').toLowerCase();
-    if (cat.includes('owoce') || cat.includes('warzywa') || cat.includes('ryby')) {
+    if (
+      cat.includes('owoce') ||
+      cat.includes('fruit') ||
+      cat.includes('warzywa') ||
+      cat.includes('veg') ||
+      cat.includes('ryby') ||
+      cat.includes('fish')
+    ) {
       badge = {
         type: 'success',
         text: 'DASH Friendly',
@@ -163,17 +253,17 @@ export const getDietBadge = (product: Product, activeDiet: string | null): React
       };
     }
   } else if (activeDiet === 'if') {
-    if (gi <= 55) {
+    if (gi !== null && gi <= 55) {
       badge = {
         type: 'success',
-        text: 'Przyjazne IF',
+        text: i18n.language === 'en' ? 'IF Friendly' : 'Przyjazne IF',
         color: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
         icon: <ShieldCheck size={9} className="text-emerald-500" />
       };
-    } else if (gi > 70) {
+    } else if (gi !== null && gi > 70) {
       badge = {
         type: 'warning',
-        text: 'Wysoki IG',
+        text: i18n.language === 'en' ? 'High GI' : 'Wysoki IG',
         color: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
         icon: <AlertTriangle size={9} className="text-amber-500" />
       };

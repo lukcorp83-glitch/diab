@@ -1,5 +1,6 @@
 import { LogEntry, UserSettings } from '../types';
 import { getTs } from '../lib/utils';
+import { getDietName, hasLikelyGluten } from '../lib/dietHelper';
 
 export type CureFocusMode =
   | 'equipment'
@@ -944,28 +945,84 @@ export function computeDietAlignmentSummary(
     return ts >= startMs && ts <= now;
   });
 
+  const displayDietName = getDietName(activeDiet) || activeDiet;
   if (todayMeals.length < 2) {
-    return { available: false, dietName: activeDiet, mealsCount: todayMeals.length, todayCarbs: 0, scorePct: 0 };
+    return { available: false, dietName: displayDietName, mealsCount: todayMeals.length, todayCarbs: 0, scorePct: 0 };
   }
 
   let totalCarbs = 0;
   let alignedCount = 0;
+  let evaluatedCount = 0;
   for (const m of todayMeals) {
     const src: any = m.linkedMeal || m;
-    const carbs = Number(src.carbs || m.value || 0);
-    const gi = typeof src.gi === 'number' ? src.gi : 50;
+    const carbs = Number(src.carbs ?? (m.type === 'meal' || m.type === 'carbs' ? m.value : 0) ?? 0);
+    const protein = Number(src.protein || 0);
+    const fat = Number(src.fat || 0);
+    const fiber = Number(src.fiber || 0);
+    const gi = typeof src.gi === 'number' ? src.gi : null;
+    const mealName = String(src.name || src.description || (m as any).note || '').toLowerCase();
+    const ts = getTs(m.eatenAt || m.timestamp);
+    const hour = new Date(ts).getHours();
+    const totalMacroKcal = carbs * 4 + protein * 4 + fat * 9;
     totalCarbs += carbs;
 
-    if (activeDiet === 'keto' && carbs <= 12) alignedCount++;
-    else if (activeDiet === 'low-carb' && carbs <= 25) alignedCount++;
-    else if (activeDiet === 'low-gi' && gi <= 55) alignedCount++;
-    else if (activeDiet !== 'keto' && activeDiet !== 'low-carb' && activeDiet !== 'low-gi') alignedCount++;
+    if (activeDiet === 'keto') {
+      evaluatedCount++;
+      if (carbs <= 12) alignedCount++;
+    } else if (activeDiet === 'low-carb') {
+      evaluatedCount++;
+      if (carbs <= 25) alignedCount++;
+    } else if (activeDiet === 'low-gi') {
+      if (gi !== null) {
+        evaluatedCount++;
+        if (gi <= 55) alignedCount++;
+      } else {
+        evaluatedCount++;
+        if (carbs <= 25 || protein >= 10 || fiber >= 4) alignedCount++;
+      }
+    } else if (activeDiet === 'plate') {
+      evaluatedCount++;
+      if (totalMacroKcal > 0) {
+        const carbPct = (carbs * 4) / totalMacroKcal;
+        const proteinPct = (protein * 4) / totalMacroKcal;
+        if (carbPct <= 0.5 && (proteinPct >= 0.12 || fiber >= 3)) alignedCount++;
+      } else if (carbs <= 45) {
+        alignedCount++;
+      }
+    } else if (activeDiet === 'dash') {
+      evaluatedCount++;
+      const fatPct = totalMacroKcal > 0 ? (fat * 9) / totalMacroKcal : 0;
+      if (fatPct <= 0.35 && (fiber >= 3 || protein >= 8 || carbs <= 50)) alignedCount++;
+    } else if (activeDiet === 'if') {
+      evaluatedCount++;
+      // Check against default IF eating window (10:00 - 18:00), or saved state if available
+      let startHour = 10;
+      let endHour = 18;
+      try {
+        const saved = localStorage.getItem('glikocontrol_if_state');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (typeof parsed.startHour === 'number') {
+            startHour = parsed.startHour;
+            endHour = (startHour + 8) % 24;
+          }
+        }
+      } catch {}
+      const inWindow = startHour < endHour ? hour >= startHour && hour < endHour : hour >= startHour || hour < endHour;
+      if (inWindow) alignedCount++;
+    } else if (activeDiet === 'gluten') {
+      evaluatedCount++;
+      if (!hasLikelyGluten(mealName)) alignedCount++;
+    } else {
+      evaluatedCount++;
+      alignedCount++;
+    }
   }
 
-  const scorePct = Math.round((alignedCount / todayMeals.length) * 100);
+  const scorePct = evaluatedCount > 0 ? Math.round((alignedCount / evaluatedCount) * 100) : 0;
   return {
     available: true,
-    dietName: activeDiet,
+    dietName: displayDietName,
     mealsCount: todayMeals.length,
     todayCarbs: Math.round(totalCarbs),
     scorePct,

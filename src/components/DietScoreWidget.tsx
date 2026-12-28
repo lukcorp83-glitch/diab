@@ -8,6 +8,7 @@ import { getEffectiveUid, cn } from '../lib/utils';
 import { Activity, Award, TrendingUp } from 'lucide-react';
 import { UserSettings } from '../types';
 import { useTranslation } from "react-i18next";
+import { hasLikelyGluten } from '../lib/dietHelper';
 
 export default function DietScoreWidget({ activeDiet, settings, user: propUser }: { user?: any, activeDiet: string, settings?: UserSettings }) {
   const storeUser = useAuthStore(state => state.user);
@@ -42,6 +43,19 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser }
  let totalCarbs = 0;
  let totalProtein = 0;
  let totalFat = 0;
+ let totalFiber = 0;
+ let glutenSuspectCount = 0;
+ let outsideIfWindowCount = 0;
+
+ let ifStartHour = 10;
+ try {
+ const saved = localStorage.getItem('glikocontrol_if_state');
+ if (saved) {
+ const parsed = JSON.parse(saved);
+ if (typeof parsed.startHour === 'number') ifStartHour = parsed.startHour;
+ }
+ } catch {}
+ const ifEndHour = (ifStartHour + 8) % 24;
 
  snapshot.forEach(docSnap => {
  const data = docSnap.data();
@@ -52,6 +66,17 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser }
  totalCarbs += (mealData.value || mealData.carbs) || 0;
  totalProtein += mealData.protein || 0;
  totalFat += mealData.fat || 0;
+ totalFiber += mealData.fiber || 0;
+ const mealName = String(mealData.name || mealData.description || data.note || '');
+ if (mealName && hasLikelyGluten(mealName)) glutenSuspectCount++;
+ const ts = data.eatenAt || data.timestamp || 0;
+ if (ts) {
+ const hour = new Date(ts).getHours();
+ const inWindow = ifStartHour < ifEndHour
+ ? hour >= ifStartHour && hour < ifEndHour
+ : hour >= ifStartHour || hour < ifEndHour;
+ if (!inWindow) outsideIfWindowCount++;
+ }
  }
  }
  });
@@ -65,7 +90,6 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser }
  } else if (totalCals === 0) {
  targetScore = 0;
  }
- setScore(targetScore);
 
  // Convert macros to estimated calories if totalCals is too low but macros exist
  if (totalCals < (totalCarbs * 4 + totalProtein * 4 + totalFat * 9) * 0.8) {
@@ -77,51 +101,77 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser }
  const proteinPct = totalCals > 0 ? (totalProtein * 4) / totalCals : 0;
  const fatPct = totalCals > 0 ? (totalFat * 9) / totalCals : 0;
 
- let recommendation = "";
+ const notes: string[] = [];
 
  if (totalCals === 0) {
- recommendation = i18n.t('diet.no_data', { defaultValue: "Brak danych z wczoraj. Zapisuj posiłki, by uzyskać analizę!" });
- } else if (totalCals < tdee - 300) {
- recommendation = i18n.t('diet.too_few_calories', { defaultValue: "Zbyt niska podaż kalorii wczoraj. Uważaj na spadki wagi i niedobory energii!" });
- targetScore = Math.max(10, targetScore - 20);
+ notes.push(i18n.t('diet.no_data', { defaultValue: "Brak danych z wczoraj. Zapisuj posiłki, by uzyskać analizę!" }));
+ } else {
+ if (totalCals < tdee - 300) {
+ notes.push(i18n.t('diet.too_few_calories', { defaultValue: "Zbyt niska podaż kalorii wczoraj. Uważaj na spadki energii." }));
+ targetScore = Math.max(10, targetScore - 15);
  } else if (totalCals > tdee + 300) {
- recommendation = i18n.t('diet.too_many_calories', { defaultValue: "Wczoraj przekroczyłeś swój limit kalorii. Zwróć uwagę na wielkość porcji." });
- targetScore = Math.max(10, targetScore - 20);
- } else {
- // Dynamic macro check based on activeDiet
+ notes.push(i18n.t('diet.too_many_calories', { defaultValue: "Wczoraj przekroczyłeś swój cel kalorii." }));
+ targetScore = Math.max(10, targetScore - 15);
+ }
+
+ // Zawsze sprawdzaj zasady aktywnej diety niezależnie od bilansu kalorii
  switch (activeDiet) {
- case 'keto': 
+ case 'keto':
  if (totalCarbs > 40) {
- recommendation = i18n.t('auto.zbyt_duzo_wegli_w_keto', { defaultValue: "Przekroczono limit węglowodanów dla diety Keto. Zmniejsz ich ilość!" });
- targetScore = Math.max(10, targetScore - 30);
+ notes.push(i18n.t('auto.zbyt_duzo_wegli_w_keto', { defaultValue: "Przekroczono limit węglowodanów dla diety Keto (>40g)." }));
+ targetScore = Math.max(10, targetScore - 25);
  } else {
- recommendation = i18n.t('auto.utrzymujesz_swietnie_weglowoda', { defaultValue: "Utrzymujesz świetnie węglowodany, zjedz nieco więcej zdrowych tłuszczy np. awokado." });
+ notes.push(i18n.t('auto.utrzymujesz_swietnie_weglowoda', { defaultValue: "Węglowodany w ryzach dla diety Keto." }));
  }
  break;
- case 'dash': 
- recommendation = i18n.t('auto.uwaga_na_sod_wczorajsze_posilk', { defaultValue: "Pamiętaj o sodzie! Wczorajsze posiłki mogły zawierać sól. Zwiększ potas." });
+ case 'dash':
+ if (fatPct > 0.35) {
+ notes.push(i18n.t('diet.dash_high_fat', { defaultValue: "DASH: wczorajsze posiłki miały wyższy udział tłuszczu." }));
+ targetScore = Math.max(10, targetScore - 15);
+ } else if (totalFiber > 0 && totalFiber < 20) {
+ notes.push(i18n.t('diet.dash_low_fiber', { defaultValue: "DASH: warto dodać więcej warzyw i produktów pełnoziarnistych (błonnik)." }));
+ targetScore = Math.max(10, targetScore - 10);
+ } else {
+ notes.push(i18n.t('auto.uwaga_na_sod_wczorajsze_posilk', { defaultValue: "DASH: dobry balans makro. Zwracaj uwagę na ilość soli w gotowych produktach." }));
+ }
  break;
- case 'plate': 
+ case 'plate':
  if (carbPct > 0.45) {
- recommendation = i18n.t('auto.za_duzo_wegli_plate', { defaultValue: "Zbyt duży udział węglowodanów we wczorajszych posiłkach. Pamiętaj o warzywach!" });
+ notes.push(i18n.t('auto.za_duzo_wegli_plate', { defaultValue: "Zbyt duży udział węglowodanów we wczorajszych posiłkach. Pamiętaj o warzywach!" }));
  targetScore = Math.max(10, targetScore - 15);
  } else if (proteinPct < 0.15) {
- recommendation = i18n.t('auto.za_malo_bialka_plate', { defaultValue: "Wczorajsze posiłki miały za mało białka. Dodaj chude mięso lub strączkowe." });
+ notes.push(i18n.t('auto.za_malo_bialka_plate', { defaultValue: "Wczorajsze posiłki miały za mało białka. Dodaj chude mięso lub strączkowe." }));
  targetScore = Math.max(10, targetScore - 15);
  } else if (fatPct > 0.40) {
- recommendation = i18n.t('auto.za_duzo_tluszczu_plate', { defaultValue: "Wczorajsze posiłki były zbyt tłuste względem zaleceń zdrowego talerza." });
+ notes.push(i18n.t('auto.za_duzo_tluszczu_plate', { defaultValue: "Wczorajsze posiłki były zbyt tłuste względem zasad talerza." }));
  targetScore = Math.max(10, targetScore - 15);
  } else {
- recommendation = i18n.t('diet.macros_perfect', { defaultValue: "Wczorajsze proporcje makroskładników i kalorii są wzorowe!" });
+ notes.push(i18n.t('diet.macros_perfect', { defaultValue: "Wczorajsze proporcje makroskładników są dobrze zbilansowane!" }));
  }
  break;
- default: 
- recommendation = i18n.t('auto.trzymasz_sie_planu_tak_trzymaj', { defaultValue: "Trzymasz się planu. Tak trzymaj!" });
+ case 'if':
+ if (outsideIfWindowCount > 0) {
+ notes.push(i18n.t('diet.if_outside_window', { count: outsideIfWindowCount, defaultValue: `IF: ${outsideIfWindowCount} posiłek/posiłki poza ustawionym oknem żywieniowym.` }));
+ targetScore = Math.max(10, targetScore - Math.min(25, outsideIfWindowCount * 10));
+ } else {
+ notes.push(i18n.t('diet.if_on_track', { defaultValue: "IF: wczorajsze posiłki mieściły się w Twoim oknie jedzenia." }));
+ }
+ break;
+ case 'gluten':
+ if (glutenSuspectCount > 0) {
+ notes.push(i18n.t('diet.gluten_suspect', { count: glutenSuspectCount, defaultValue: `Gluten: sprawdź ${glutenSuspectCount} wpis/y — nazwa mogła sugerować składnik z glutenem.` }));
+ targetScore = Math.max(10, targetScore - Math.min(30, glutenSuspectCount * 15));
+ } else {
+ notes.push(i18n.t('diet.gluten_ok', { defaultValue: "Gluten: brak podejrzanych nazw w wczorajszych wpisach." }));
+ }
+ break;
+ default:
+ notes.push(i18n.t('auto.trzymasz_sie_planu_tak_trzymaj', { defaultValue: "Trzymasz się planu. Tak trzymaj!" }));
  break;
  }
  }
  
- setRecommendationStr(recommendation);
+ setRecommendationStr(notes.join(' '));
  setScore(Math.round(targetScore));
  setLoading(false);
  } catch (err) {
@@ -155,7 +205,7 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser }
  {t('auto.zgodność_compliance', { defaultValue: i18n.t('auto.zgodnosc_compliance', { defaultValue: "Zgodność (Compliance)" }) })}
  </h3>
  <p className="text-[10px] text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
- {t('auto.tygodniowy_wskaźnik_adherencji', { defaultValue: i18n.t('auto.tygodniowy_wskaznik_adher', { defaultValue: "Tygodniowy wskaźnik adherencji" }) })}
+ {t('diet.yesterday_compliance_sub', { defaultValue: 'Podsumowanie zgodności z wczorajszego dnia' })}
  </p>
  </div>
  </div>
