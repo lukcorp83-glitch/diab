@@ -60,3 +60,16 @@ Te reguły definiują specyficzne procedury i standardy pracy w tym projekcie. Z
   - Przy dodawaniu, aktualizacji lub usuwaniu paczki npm w `package.json` ZAWSZE od razu zaktualizuj jej wpis (wersję i licencję) w `public/THIRD_PARTY_LICENSES.txt` (oraz sprawdź, czy nie wprowadza licencji typu GPL/AGPL).
   - W głównym `.gitignore` obowiązuje reguła `*.txt` — tworząc nowy plik `.txt`, który ma trafić do repozytorium (np. do `public/`), ZAWSZE od razu dopisuj wyjątek `!<ścieżka>` w `.gitignore`, aby był widoczny w GitHub Desktop i git.
 
+- **Standard Projektowy `cureOS` (UI/UX, styl 2.1 & Bento)**:
+  - Cały interfejs aplikacji rozwijamy w spójnym systemie **`cureOS`**:
+    - **Bez twardych ramek, ale wyraźnie podzielony**: unikamy ostrych `border` oraz linii podziału (`border-t`/`border-l`) — sekcje oddzielamy przestrzenią (`gap`), miękkimi powierzchniami tła (`bg-slate-100/85`, `dark:bg-slate-900/75`), delikatnymi cieniami i zaokrągleniami (`rounded-[1.5rem]`, `rounded-[1.75rem]`, `rounded-[2rem]`).
+    - **Pastelowa paleta kolorów**: używamy delikatnych, półprzezroczystych akcentów w tle (`bg-emerald-500/10`, `bg-teal-500/10`, `bg-amber-500/10`, `bg-indigo-500/10`, `bg-sky-500/10`, `bg-rose-500/10`) z wyraźnym kontrastem tekstu i liczb (`tabular-nums`).
+    - **Kafelki typu Bento (gdzie ma to sens)**: kluczowe metryki i podsumowania układamy asymetrycznie (np. większa karta główna + mniejsze kafelki obok lub pod spodem, siatka `4/8`, `5/7`, `7/5`, `1/2 + 1/2` w Statystykach, `2×2` we wzorcach posiłków na telefonie).
+    - **Pełne pigułki i pułapka Material 3**: przyciski, przełączniki, badge i pola daty mają styl `rounded-full`. **Uwaga:** w `src/index.css` reguła Material 3 wymusza `border-radius: 9999px !important` na tagach `<button>`, dlatego duże kafelki Bento będące przyciskami (jak karta `Skaner AI` w pustym talerzu) renderujemy jako `<div role="button" tabIndex={0} onKeyDown={...}>`.
+    - **Prawdziwa czerń OLED i szkło**: w trybie OLED (`true-black`) karty nie mogą dostawać zafarbu z koloru tapety Material 3; nie ruszamy efektów rozmycia powiązanych z `glassmorphismEnabled`.
+    - **Spójne dialogi i nawigacja**: zamiast natywnych `window.alert`/`confirm` zawsze używamy `PixelAlertDialog` lub `BottomSheet`; do przełączania podzakładek używamy `SegmentedButton` (dla 4 opcji na telefonie ikona nad etykietą z `min-w-0`, `truncate` i `overflow-hidden`).
+    - **Responsywność na wszystkie ekrany**: projektujemy „mobile-first” (1 kolumna na telefonie lub zwarte `2×2` tam, gdzie ma to sens), a dla tabletu (`md:`) i desktopu (`lg:`) zawsze dokładamy układy wielokolumnowe (`md:grid-cols-2`, `lg:grid-cols-3`, `lg:grid-cols-12`).
+    - **Brak agresywnego `drag="x"` na całych widokach**: nie owijamy całych ekranów ustawień w poziome gesty cofania (konfliktują ze scrollowaniem, suwakami i `SwipeableItem`).
+    - **Lokalizacja i płynność**: daty i godziny zawsze formatujemy według aktywnego języka (`en-US` / `pl-PL`), a nie na sztywno `'pl-PL'`; utrzymujemy lekkie, sprężyste animacje (`motion/react`) i haptykę (`Haptics.light()` / `Haptics.medium()`).
+
+
