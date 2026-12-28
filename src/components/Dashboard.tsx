@@ -1563,8 +1563,10 @@ export default function Dashboard({
     <div
       className="space-y-6 pb-20 will-change-transform relative"
     >
-      {/* Pixel At a Glance (W skrócie) Header */}
+      {/* Pixel At a Glance (W skrócie) + przełącznik Klasyczny / 2.1 (obok siebie na PC) */}
+      <div className="space-y-2 lg:space-y-0 lg:flex lg:items-start lg:justify-between lg:gap-4">
       {(settings.atAGlanceEnabled ?? true) && (
+        <div className="lg:flex-1 lg:max-w-3xl min-w-0">
         <AtAGlance
           userSettings={settings}
           logs={logs}
@@ -1573,10 +1575,11 @@ export default function Dashboard({
           pumpStatus={pumpStatus}
           onOpenBedsideClock={() => useAppStore.getState().setShowBedsideClock(true)}
         />
+        </div>
       )}
 
       {/* Przełącznik Klasyczny / Dashboard 2.0 (dyskretny) */}
-      <div className="px-2 flex justify-end mb-1">
+      <div className="px-2 flex justify-end shrink-0 lg:pt-2">
         <div className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-200/60 dark:bg-white/[0.06]">
           <button
             type="button"
@@ -1619,6 +1622,7 @@ export default function Dashboard({
             <span className="relative z-10">Nowy 2.1</span>
           </button>
         </div>
+      </div>
       </div>
 
       {/* Pasek Pigułek (wyłącznie dla klasycznego Pulpitu; w 2.1 przeniesione do zwijanej karuzeli na dole) */}

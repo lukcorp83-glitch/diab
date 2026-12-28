@@ -988,7 +988,7 @@ export default function DashboardV2({
                   value: h,
                   label: `${h}h`,
                 }))}
-                className="w-auto shrink-0 p-1 rounded-xl"
+                className="w-[188px] sm:w-[208px] shrink-0 p-1 rounded-xl"
               />
 
               <motion.button
