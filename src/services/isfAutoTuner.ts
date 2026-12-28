@@ -98,18 +98,27 @@ export const detectIsfChanges = (logs: LogEntry[], currentIsf: number, hourlyPro
       const bolusVal = getInsulinVal(bolus);
       if (bolusVal <= 0) return;
 
-      const glucoseAtBolus = recentLogs.find(l => 
-        (l.type === 'glucose' || (l.type as any) === 'cgm' || (l.type as any) === 'sgv') && 
-        Math.abs(Number(l.timestamp) - bolusTime) < 20 * 60 * 1000
-      );
+      const findClosestGlucose = (targetTs: number, maxDiffMs: number): LogEntry | undefined => {
+        let best: LogEntry | undefined;
+        let bestDiff = maxDiffMs;
+        for (const l of recentLogs) {
+          if (l.type !== 'glucose' && (l.type as any) !== 'cgm' && (l.type as any) !== 'sgv') continue;
+          const diff = Math.abs(Number(l.timestamp) - targetTs);
+          if (diff < bestDiff && getGlucoseVal(l) > 0) {
+            bestDiff = diff;
+            best = l;
+          }
+        }
+        return best;
+      };
+
+      const glucoseAtBolus = findClosestGlucose(bolusTime, 20 * 60 * 1000);
       const threeHoursLater = bolusTime + (3 * 60 * 60 * 1000);
-      const glucoseAfter = recentLogs.find(l => 
-        (l.type === 'glucose' || (l.type as any) === 'cgm' || (l.type as any) === 'sgv') && 
-        Math.abs(Number(l.timestamp) - threeHoursLater) < 35 * 60 * 1000
-      );
+      const glucoseAfter = findClosestGlucose(threeHoursLater, 35 * 60 * 1000);
+      // Uwzględniamy również posiłki z 30 min przed korektą (nadal się wchłaniają)
       const mealsDuringWindow = recentLogs.some(l => 
         hasCarbs(l) && 
-        Number(l.timestamp) >= bolusTime && 
+        Number(l.timestamp) >= bolusTime - (30 * 60 * 1000) && 
         Number(l.timestamp) <= threeHoursLater
       );
 

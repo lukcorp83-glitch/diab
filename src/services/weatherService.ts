@@ -17,6 +17,17 @@ interface CachedWeather {
 
 let weatherCache: CachedWeather | null = null;
 const CACHE_DURATION_MS = 30 * 60 * 1000; // 30 minutes
+const WEATHER_FETCH_TIMEOUT_MS = 3500;
+
+async function fetchWithTimeout(url: string, timeoutMs: number = WEATHER_FETCH_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export async function fetchCurrentWeather(lat?: number, lon?: number, force: boolean = false) {
   try {
@@ -33,7 +44,7 @@ export async function fetchCurrentWeather(lat?: number, lon?: number, force: boo
     // Use geojs to get approximate location if not provided
     if (finalLat === undefined || finalLon === undefined) {
       try {
-        const geoResponse = await fetch('https://get.geojs.io/v1/ip/geo.json');
+        const geoResponse = await fetchWithTimeout('https://get.geojs.io/v1/ip/geo.json');
         if (geoResponse.ok) {
           const geoData = await geoResponse.json();
           finalLat = parseFloat(geoData.latitude);
@@ -46,7 +57,7 @@ export async function fetchCurrentWeather(lat?: number, lon?: number, force: boo
     } else {
       // If lat/lon provided (e.g. from GPS), use reverse geocoding to get city
       try {
-        const reverseResponse = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${finalLat}&longitude=${finalLon}&localityLanguage=pl`);
+        const reverseResponse = await fetchWithTimeout(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${finalLat}&longitude=${finalLon}&localityLanguage=pl`);
         if (reverseResponse.ok) {
           const reverseData = await reverseResponse.json();
           finalCity = reverseData.city || reverseData.locality || undefined;
@@ -62,7 +73,7 @@ export async function fetchCurrentWeather(lat?: number, lon?: number, force: boo
     }
 
     // Open-Meteo is free and doesn't require an API key
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${finalLat}&longitude=${finalLon}&current=temperature_2m,surface_pressure,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto`);
+    const response = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${finalLat}&longitude=${finalLon}&current=temperature_2m,surface_pressure,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto`);
     
     if (!response.ok) {
       throw new Error('Network response was not ok');
