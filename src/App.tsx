@@ -1760,7 +1760,7 @@ export default function App() {
     try {
       await sendPasswordResetEmail(auth, cleanEmail);
       setAuthError("");
-      alert("Wysłano link do zresetowania hasła na podany adres e-mail.");
+      toast.success(i18n.t('auth.reset_link_sent', { defaultValue: 'Wysłano link do zresetowania hasła na podany adres e-mail.' }));
     } catch (e: any) {
       setAuthError(getFriendlyAuthErrorMessage(e, 'reset'));
     }

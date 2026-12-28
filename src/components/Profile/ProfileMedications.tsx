@@ -7,6 +7,7 @@ import { healthService } from "../../services/healthService";
 import { toast } from "react-hot-toast";
 import { getEffectiveUid, cn, isNativeApp, getLocalDateKey } from "../../lib/utils";
 import { recordMedicationTaken } from "../../lib/medicationManager";
+import { PixelAlertDialog } from "../common/PixelAlertDialog";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, Reorder } from "motion/react";
 import {
@@ -195,6 +196,7 @@ export default function ProfileMedications({ user, settings, setSettings }: any)
   const [newInventoryItem, setNewInventoryItem] =
     useState<InventoryItem | null>(null);
   const [showBarcodeScanner, setShowBarcodeScanner] = useState(false);
+const [medToDelete, setMedToDelete] = useState<{ id: string; name: string } | null>(null);
 
   const handleBarcodeScan = async (scannedBarcodeRaw: string) => {
     setShowBarcodeScanner(false);
@@ -723,9 +725,7 @@ const saveInventoryItem = async () => {
         type="button"
         onClick={() => {
           Haptics.medium();
-          if (confirm(t('auto.med_del_confirm', { name: med.name, defaultValue: `Czy na pewno chcesz usunąć lek "${med.name}"?` }))) {
-            deleteMedication(med.id);
-          }
+          setMedToDelete({ id: med.id, name: med.name });
         }}
         className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-all border border-rose-200 dark:border-rose-900/40 active:scale-95"
       >
@@ -1180,6 +1180,23 @@ const saveInventoryItem = async () => {
  onScan={handleBarcodeScan}
  />
  )}
+
+ <PixelAlertDialog
+ isOpen={!!medToDelete}
+ onClose={() => setMedToDelete(null)}
+ onConfirm={() => {
+ if (medToDelete) {
+ deleteMedication(medToDelete.id);
+ setMedToDelete(null);
+ }
+ }}
+ title={t('auto.usun_lek_title', { defaultValue: 'Usuń lek' })}
+ description={medToDelete ? t('auto.med_del_confirm', { name: medToDelete.name, defaultValue: `Czy na pewno chcesz usunąć lek "${medToDelete.name}"?` }) : ''}
+ confirmLabel={t('auto.usun', { defaultValue: 'Usuń' })}
+ cancelLabel={t('auto.anuluj', { defaultValue: 'Anuluj' })}
+ icon={Trash}
+ variant="danger"
+ />
  </motion.div>
  );
 }

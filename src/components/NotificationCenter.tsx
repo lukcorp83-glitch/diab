@@ -480,7 +480,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                   "w-full max-w-[360px] h-full shadow-2xl relative flex flex-col border-l z-10",
                   "bg-slate-50 dark:bg-slate-950/95 border-slate-200 dark:border-white/10 text-slate-900 dark:text-white"
                 )}
-                style={{ backdropFilter: 'blur(32px) saturate(150%)' }}
+                style={{ backdropFilter: 'blur(16px) saturate(150%)' }}
               >
                 {/* Header */}
                 <div className="p-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">

@@ -8,7 +8,7 @@ import { dbService } from '../services/databaseService';
 
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { getEffectiveUid } from '../lib/utils';
+import { getEffectiveUid, getLocalDateKey } from '../lib/utils';
 import { UserSettings } from '../types';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
@@ -97,7 +97,7 @@ export default function LocalSync({
  };
 
  const dataStr = JSON.stringify(exportData);
- const filename = `GlikoControl_Kopia_${new Date().toISOString().split('T')[0]}.json`;
+ const filename = `GlikoControl_Kopia_${getLocalDateKey()}.json`;
  const outcome = await saveJsonFile(filename, dataStr);
  if (outcome !== 'cancelled') {
    toast.success(i18n.t('auto.zapisano_kopie_zapasowa', { defaultValue: "Zapisano kopię zapasową" }));
@@ -140,7 +140,7 @@ export default function LocalSync({
  count: sanitizedLogs.length,
  logs: sanitizedLogs,
  };
- const filename = `GlikoControl_Trening_${new Date().toISOString().split('T')[0]}.json`;
+ const filename = `GlikoControl_Trening_${getLocalDateKey()}.json`;
  const outcome = await saveJsonFile(filename, JSON.stringify(payload));
  if (outcome !== 'cancelled') {
    toast.success(t('local_sync.training_export_ok', { defaultValue: `Wyeksportowano ${sanitizedLogs.length} wpisów do treningu AI` }));

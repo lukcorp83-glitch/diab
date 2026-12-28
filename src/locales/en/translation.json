@@ -1362,7 +1362,8 @@
     "diet_keto_empty": "No saved readings",
     "diet_if_start_hour": "Eating window start hour",
     "diet_dash_no_fiber": "No fiber data in today's entries",
-    "trw_click_edit_steps": "Click to enter steps manually"
+    "trw_click_edit_steps": "Click to enter steps manually",
+    "usun_lek_title": "Delete medication"
   },
   "Przejście do zakładki": {
     "": {
@@ -3913,5 +3914,8 @@
     "gluten_suspect": "Gluten: review {{count}} entry/entries — the name may suggest gluten.",
     "gluten_ok": "Gluten: no suspect names in yesterday's entries.",
     "ai_estimate_disclaimer": "AI-generated meal suggestions and macros are estimates — always verify ingredients and allergens on product labels."
+  },
+  "auth": {
+    "reset_link_sent": "A password reset link has been sent to the provided email address."
   }
 }
