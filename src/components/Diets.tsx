@@ -252,14 +252,13 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  {t('auto.asystent_ai_uwzględnia_dietę', { defaultValue: i18n.t('auto.asystent_ai_uwzglednia_di', { defaultValue: "Asystent AI uwzględnia dietę" }) })} {activeDietData.name} {t('auto.podczas_swoich_analiz_i_rekomendacj', { defaultValue: i18n.t('auto.podczas_swoich_analiz_i_r', { defaultValue: "podczas swoich analiz i rekomendacji posiłków. Otwórz czat aby zapytać o poradę!" }) })}
  </p>
  </div>
+ <HydrationWidget tdee={settings.tdee} />
+
+ <DietScoreWidget activeDiet={settings.activeDiet} settings={settings} />
  </div>
 
  <div className="space-y-5 lg:col-span-6 min-w-0">
- <HydrationWidget tdee={settings.tdee} />
- 
  <DietSpecificWidgets activeDietId={activeDietData.id} settings={settings} logs={logs} />
-
- <DietScoreWidget activeDiet={settings.activeDiet} settings={settings} />
 
  <DietManager user={user} settings={settings} activeDietData={activeDietData} />
  </div>
