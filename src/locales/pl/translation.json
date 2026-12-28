@@ -675,7 +675,13 @@
     "fiber_low": "Niski błonnik • Dodaj warzywa dla lepszego profilu",
     "fiber_none": "Brak błonnika • Szybkie tempo wchłaniania",
     "quick_time_label": "Szybki czas:",
-    "time_now": "Teraz"
+    "time_now": "Teraz",
+    "diet_alert_gluten_title": "Możliwy gluten na talerzu",
+    "diet_alert_gluten_desc": "Sprawdź skład produktów: {{items}}. Nazwa może wskazywać na obecność glutenu.",
+    "diet_alert_dash_fat_title": "DASH: wyższy udział tłuszczu",
+    "diet_alert_dash_fat_desc": "Tłuszcz stanowi ~{{pct}}% kalorii tego posiłku. W diecie DASH lepiej postawić na warzywa, ryby i oliwę w umiarkowanej ilości.",
+    "diet_alert_if_window_title": "IF: poza oknem żywieniowym",
+    "diet_alert_if_window_desc": "Twoje ustawione okno jedzenia to {{start}}–{{end}}. Przy niskich odczytach (<70 mg/dL) priorytetem jest zawsze przerwanie postu."
   },
   "chart": {
     "zone_hypo": "Poniżej normy",
@@ -1350,7 +1356,11 @@
     "w_normie_tir": "W normie (TIR)",
     "norma": "W normie",
     "hipo": "Hipo",
-    "hiper": "Hiper"
+    "hiper": "Hiper",
+    "diet_keto_no_data": "Brak pomiaru",
+    "diet_keto_empty": "Brak zapisanych pomiarów",
+    "diet_if_start_hour": "Godzina startu okna jedzenia",
+    "diet_dash_no_fiber": "Brak danych o błonniku w dzisiejszych wpisach"
   },
   "Przejście do zakładki": {
     "": {
@@ -3466,7 +3476,7 @@
     "cuisine": "Kuchnia:",
     "diet_match": "Zgodne z Twoją dietą",
     "diet_modify": "Wymaga drobnej modyfikacji pod dietę",
-    "waiter_tip": "Wskazówka u kelnera:",
+    "waiter_tip": "Wskazówka do zamówienia:",
     "select_dish": "Wybieram to danie",
     "absorption_label": "Wchłanianie:",
     "approximate_note": "Wartości węglowodanów i wagi dań z karty menu są szacunkami poglądowymi i mogą różnić się w zależności od porcji kucharza.",
@@ -3477,8 +3487,6 @@
     "detected_success": "Rozpoznano {{count}} dań z karty menu!",
     "no_dishes_found": "Nie udało się rozpoznać dań z tego zdjęcia menu. Spróbuj zrobić wyraźniejsze ujęcie.",
     "err_analysis": "Błąd analizy karty menu. Spróbuj ponownie.",
-    "select_dish": "Wybieram to danie",
-    "waiter_tip": "Wskazówka do zamówienia:",
     "bolus_tip": "Wskazówka bolusowa:",
     "absorption": "Profil wchłaniania:"
   },
@@ -3893,5 +3901,14 @@
     "ultra_last_train": "Trening",
     "ultra_active_meta": "Baza CGM: {{count}} odczytów • bufor pamięci aktywny",
     "sessions_short": "sesji"
+  },
+  "diet": {
+    "yesterday_compliance_sub": "Podsumowanie zgodności z wczorajszego dnia",
+    "dash_high_fat": "DASH: wczorajsze posiłki miały wyższy udział tłuszczu.",
+    "dash_low_fiber": "DASH: warto dodać więcej warzyw i produktów pełnoziarnistych (błonnik).",
+    "if_outside_window": "IF: {{count}} posiłek/posiłki poza ustawionym oknem żywieniowym.",
+    "if_on_track": "IF: wczorajsze posiłki mieściły się w Twoim oknie jedzenia.",
+    "gluten_suspect": "Gluten: sprawdź {{count}} wpis/y — nazwa mogła sugerować składnik z glutenem.",
+    "gluten_ok": "Gluten: brak podejrzanych nazw w wczorajszych wpisach."
   }
 }

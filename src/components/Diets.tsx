@@ -254,7 +254,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  <HydrationWidget tdee={settings.tdee} />
 
- <DietScoreWidget activeDiet={settings.activeDiet} settings={settings} />
+ <DietScoreWidget activeDiet={settings.activeDiet} settings={settings} logs={logs} />
  </div>
 
  <div className="space-y-5 lg:col-span-6 min-w-0">

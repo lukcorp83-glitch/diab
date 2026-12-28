@@ -10,7 +10,7 @@ import { UserSettings } from '../types';
 import { useTranslation } from "react-i18next";
 import { hasLikelyGluten } from '../lib/dietHelper';
 
-export default function DietScoreWidget({ activeDiet, settings, user: propUser }: { user?: any, activeDiet: string, settings?: UserSettings }) {
+export default function DietScoreWidget({ activeDiet, settings, user: propUser, logs }: { user?: any, activeDiet: string, settings?: UserSettings, logs?: any[] }) {
   const storeUser = useAuthStore(state => state.user);
   const user = propUser || storeUser;
 
@@ -31,13 +31,25 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser }
  endOfYesterday.setDate(endOfYesterday.getDate() - 1);
  endOfYesterday.setHours(23, 59, 59, 999);
 
+ const startMs = startOfYesterday.getTime();
+ const endMs = endOfYesterday.getTime();
+
+ let yesterdayEntries: any[] = [];
+ if (Array.isArray(logs)) {
+ yesterdayEntries = logs.filter((entry) => {
+ const ts = entry.eatenAt || entry.timestamp || 0;
+ return ts >= startMs && ts <= endMs;
+ });
+ } else {
  const logsRef = collection(db, "users", getEffectiveUid(user), "logs");
  const q = query(
  logsRef,
- where("timestamp", ">=", startOfYesterday.getTime()),
- where("timestamp", "<=", endOfYesterday.getTime())
+ where("timestamp", ">=", startMs),
+ where("timestamp", "<=", endMs)
  );
  const snapshot = await getDocs(q);
+ snapshot.forEach(docSnap => yesterdayEntries.push(docSnap.data()));
+ }
 
  let totalCals = 0;
  let totalCarbs = 0;
@@ -57,8 +69,7 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser }
  } catch {}
  const ifEndHour = (ifStartHour + 8) % 24;
 
- snapshot.forEach(docSnap => {
- const data = docSnap.data();
+ yesterdayEntries.forEach(data => {
  if (data.type === "meal" || data.type === "bolus") {
  const mealData = data.type === "bolus" ? data.linkedMeal : data;
  if (mealData) {
@@ -180,7 +191,7 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser }
  }
  };
  fetchYesterdayLogs();
- }, [user, activeDiet, settings]);
+ }, [user, activeDiet, settings, logs]);
 
  if (loading) {
  return <div className="animate-pulse bg-slate-100 dark:bg-slate-800 h-32 rounded-2xl"></div>;

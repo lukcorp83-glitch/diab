@@ -675,7 +675,13 @@
     "fiber_low": "Low fiber • Add vegetables for a smoother profile",
     "fiber_none": "No fiber • Rapid absorption rate",
     "quick_time_label": "Quick time:",
-    "time_now": "Now"
+    "time_now": "Now",
+    "diet_alert_gluten_title": "Possible gluten on plate",
+    "diet_alert_gluten_desc": "Check ingredients for: {{items}}. The name may suggest gluten.",
+    "diet_alert_dash_fat_title": "DASH: higher fat share",
+    "diet_alert_dash_fat_desc": "Fat makes up ~{{pct}}% of this meal's calories. DASH favors vegetables, fish, and moderate olive oil.",
+    "diet_alert_if_window_title": "IF: outside eating window",
+    "diet_alert_if_window_desc": "Your configured eating window is {{start}}–{{end}}. For low readings (<70 mg/dL), breaking the fast always comes first."
   },
   "chart": {
     "zone_hypo": "Below range",
@@ -1350,7 +1356,11 @@
     "w_normie_tir": "In Range (TIR)",
     "norma": "In Range",
     "hipo": "Hypo",
-    "hiper": "Hyper"
+    "hiper": "Hyper",
+    "diet_keto_no_data": "No reading",
+    "diet_keto_empty": "No saved readings",
+    "diet_if_start_hour": "Eating window start hour",
+    "diet_dash_no_fiber": "No fiber data in today's entries"
   },
   "Przejście do zakładki": {
     "": {
@@ -2194,7 +2204,7 @@
     "cuisine": "Cuisine:",
     "diet_match": "Matches your diet",
     "diet_modify": "Needs minor adjustment for your diet",
-    "waiter_tip": "Waiter tip:",
+    "waiter_tip": "Waiter order tip:",
     "select_dish": "Select this dish",
     "absorption_label": "Absorption:",
     "approximate_note": "Carbohydrate and weight values of menu dishes are purely approximate estimates and may vary depending on chef portions.",
@@ -2205,8 +2215,6 @@
     "detected_success": "Detected {{count}} dishes from the menu card!",
     "no_dishes_found": "Could not recognize dishes from this menu image. Please try taking a clearer photo.",
     "err_analysis": "Failed to analyze menu card. Please try again.",
-    "select_dish": "Select this dish",
-    "waiter_tip": "Waiter order tip:",
     "bolus_tip": "Bolus recommendation:",
     "absorption": "Absorption profile:"
   },
@@ -3893,5 +3901,14 @@
     "ultra_last_train": "Last train",
     "ultra_active_meta": "CGM base: {{count}} readings • replay buffer active",
     "sessions_short": "sessions"
+  },
+  "diet": {
+    "yesterday_compliance_sub": "Summary of yesterday's alignment",
+    "dash_high_fat": "DASH: yesterday's meals had a higher fat share.",
+    "dash_low_fiber": "DASH: consider adding more vegetables and whole grains (fiber).",
+    "if_outside_window": "IF: {{count}} meal(s) outside your configured eating window.",
+    "if_on_track": "IF: yesterday's meals stayed within your eating window.",
+    "gluten_suspect": "Gluten: review {{count}} entry/entries — the name may suggest gluten.",
+    "gluten_ok": "Gluten: no suspect names in yesterday's entries."
   }
 }
