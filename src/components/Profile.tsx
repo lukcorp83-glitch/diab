@@ -2172,7 +2172,42 @@ export default function Profile({
      {t('auto.zapisz_parametry_terapii', { defaultValue: 'Zapisz ustawienia' })}
    </button>
  </div>
- <div className="bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2.5rem] p-6 space-y-4 lg:col-span-5 min-w-0">
+ <div className="space-y-4 lg:col-span-5 min-w-0">
+ {/* Auto GI Toggle — kompaktowa karta obok Zakresów Docelowych */}
+ <div className="bg-white/95 dark:bg-slate-900/85 rounded-[2.5rem] p-5 border border-slate-200/70 dark:border-white/10 shadow-sm">
+ <div className="flex items-center justify-between gap-3">
+ <div className="flex items-center gap-3 min-w-0">
+ <div className="p-2.5 bg-amber-500 text-white rounded-2xl shadow-lg shadow-amber-500/20 shrink-0">
+ <Sparkles size={18} />
+ </div>
+ <div className="text-left min-w-0">
+ <h3 className="text-xs font-black dark:text-white uppercase tracking-tight leading-snug">
+ {t('auto.auto_magia_ig_łg_makro_duplikaty', { defaultValue: i18n.t('auto.auto_magia_ig_lg_makro_du', { defaultValue: "Auto-Magia: IG, ŁG, Makro & Duplikaty" }) })}
+ </h3>
+ <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold leading-snug">
+ {t('auto.automatycznie_sprawdzaj_poprawiaj_w', { defaultValue: i18n.t('auto.automatycznie_sprawdzaj_p', { defaultValue: "Automatycznie sprawdzaj, poprawiaj wartości oraz usuwaj duplikaty produktów." }) })}
+ </p>
+ </div>
+ </div>
+ <button
+ onClick={() => {
+ const val = !settings.autoGIEnabled;
+ setSettings({ ...settings, autoGIEnabled: val });
+ Haptics.medium();
+ if (val)
+ toast.success(i18n.t('auto.automatyczne_pobieranie_ig_lg', { defaultValue: i18n.t('auto.automatyczne_pobieranie_i', { defaultValue: "Automatyczne pobieranie IG/ŁG włączone!" }) }));
+ }}
+ className={cn(
+ "w-10 h-6 pl-1 flex-shrink-0 rounded-full flex items-center transition-all bg-slate-300 dark:bg-slate-700 cursor-pointer",
+ settings.autoGIEnabled && "bg-amber-500 pl-5",
+ )}
+ >
+ <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
+ </button>
+ </div>
+ </div>
+
+ <div className="bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2.5rem] p-6 space-y-4">
  <div className="flex items-center gap-3">
  <div className="p-2 bg-rose-500 text-white rounded-2xl shadow-lg">
  <Trash size={18} />
@@ -2201,6 +2236,7 @@ export default function Profile({
  
  {t('auto.usuń_konto_i_dane', { defaultValue: i18n.t('auto.usun_konto_i_dane', { defaultValue: "Usuń Konto i Dane" }) })}
  </button>
+ </div>
  </div>
  </motion.div>
  )}
@@ -3389,41 +3425,6 @@ export default function Profile({
  animate={{ opacity: 1, y: 0 }}
  className="space-y-4 pb-20"
  >
- {/* Nowość: Auto GI Toggle */}
- <div className="bg-white/95 dark:bg-slate-900/85 rounded-[2.5rem] p-6 border border-slate-200/70 dark:border-white/10 shadow-sm">
- <div className="flex items-center justify-between gap-4">
- <div className="flex items-center gap-3">
- <div className="p-3 bg-amber-500 text-white rounded-2xl shadow-lg shadow-amber-500/20">
- <Sparkles size={20} />
- </div>
- <div className="text-left">
- <h3 className="text-sm font-black dark:text-white uppercase tracking-tight">
- 
- {t('auto.auto_magia_ig_łg_makro_duplikaty', { defaultValue: i18n.t('auto.auto_magia_ig_lg_makro_du', { defaultValue: "Auto-Magia: IG, ŁG, Makro & Duplikaty" }) })}
- </h3>
- <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">
- 
- {t('auto.automatycznie_sprawdzaj_poprawiaj_w', { defaultValue: i18n.t('auto.automatycznie_sprawdzaj_p', { defaultValue: "Automatycznie sprawdzaj, poprawiaj wartości oraz usuwaj duplikaty produktów." }) })}
- </p>
- </div>
- </div>
- <button
- onClick={() => {
- const val = !settings.autoGIEnabled;
- setSettings({ ...settings, autoGIEnabled: val });
- Haptics.medium();
- if (val)
- toast.success(i18n.t('auto.automatyczne_pobieranie_ig_lg', { defaultValue: i18n.t('auto.automatyczne_pobieranie_i', { defaultValue: "Automatyczne pobieranie IG/ŁG włączone!" }) }));
- }}
- className={cn(
- "w-10 h-6 pl-1 flex-shrink-0 rounded-full flex items-center transition-all bg-slate-300 dark:bg-slate-700",
- settings.autoGIEnabled && "bg-amber-500 pl-5",
- )}
- >
- <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
- </button>
- </div>
- </div>
  <div
  className={cn(
  "rounded-[2.5rem] p-6 border shadow-xl",
