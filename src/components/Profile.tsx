@@ -3818,6 +3818,7 @@ export default function Profile({
  animate={{ opacity: 1, y: 0 }}
  className="pb-20 space-y-4"
  >
+ <div className="lg:hidden">
  <SegmentedButton
    size="sm"
    value={apiSubTab}
@@ -3845,16 +3846,15 @@ export default function Profile({
      },
    ]}
  />
+ </div>
 
- <AnimatePresence mode="wait" initial={false}>
- {apiSubTab === "cloud" && (
+ <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
  <motion.div
    key="api-cloud"
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -6 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className="space-y-4"
+   className={cn("space-y-4 lg:col-span-6 min-w-0", apiSubTab !== "cloud" && "hidden lg:block")}
  >
  <div
  className={cn(
@@ -4104,29 +4104,23 @@ export default function Profile({
  </div>
  </div>
  </motion.div>
- )}
 
- {apiSubTab === "local" && (
  <motion.div
    key="api-local"
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -6 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className="space-y-4"
+   className={cn("space-y-4 lg:col-span-6 min-w-0", apiSubTab !== "local" && "hidden lg:block")}
  >
    <ApiIntegration mode="local" />
  </motion.div>
- )}
 
- {apiSubTab === "server" && (
  <motion.div
    key="api-server"
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -6 }}
    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-   className="space-y-4"
+   className={cn("space-y-4 lg:col-span-6 min-w-0", apiSubTab !== "server" && "hidden lg:block")}
  >
  <ApiIntegration mode="server" />
  {/* Health Connect Integration Card */}
@@ -4404,15 +4398,12 @@ export default function Profile({
  </div>
  </div>
  </motion.div>
- )}
- {apiSubTab === "pairing" && (
  <motion.div
    key="api-pairing"
    initial={{ opacity: 0, y: 8 }}
    animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -8 }}
    transition={{ duration: 0.16 }}
-   className="space-y-4"
+   className={cn("space-y-4 lg:col-span-6 min-w-0", apiSubTab !== "pairing" && "hidden lg:block")}
  >
  <DevicePairing 
  user={user}
@@ -4452,8 +4443,7 @@ export default function Profile({
  />
  <RemoteAlertSender />
  </motion.div>
- )}
- </AnimatePresence>
+ </div>
  </motion.div>
  )}
  {activeCategory === "diets" && (
