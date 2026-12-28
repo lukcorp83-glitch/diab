@@ -69,6 +69,16 @@ class DailyStatsService {
   }
 
   /**
+   * Przeładowuje podsumowania z localStorage (np. po pobraniu Paczki Chmurowej).
+   */
+  reloadFromStorage(): Record<string, DailySummary> {
+    this.memoryCache.clear();
+    this.isLoadedFromStorage = false;
+    this.loadFromLocalStorage();
+    return this.getLocalSummaries();
+  }
+
+  /**
    * Zapisuje zagregowane statystyki dzienne w trwałej pamięci telefonu (localStorage)
    */
   saveSummaries(summaries: DailySummary[]): void {
