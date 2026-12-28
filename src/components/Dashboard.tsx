@@ -1,7 +1,7 @@
 import { Cylinder, FlaskConical, Layers } from 'lucide-react';
 import { getEffectiveUid, scrollMainToTop, getLocalDateKey } from '../lib/utils';
 import { cureStaggerDelay } from '../lib/cureMotion';
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useAppStore } from '../stores/useAppStore';
 import { motion, AnimatePresence } from "motion/react";
 import { Capacitor } from '@capacitor/core';
@@ -1561,13 +1561,19 @@ export default function Dashboard({
   };
 
   const activeDashTab = useAppStore((s) => s.activeTab);
-  const [glanceAnimate, setGlanceAnimate] = useState<boolean>(false);
+  const [glanceAnimate, setGlanceAnimate] = useState<boolean>(() => !settings.ecoMode);
   const glanceEnabled = glanceAnimate && !settings.ecoMode;
-  useEffect(() => {
+  const didMountGlanceRef = useRef(false);
+  useLayoutEffect(() => {
     if (activeDashTab !== 'dashboard' || settings.ecoMode) return;
+    if (!didMountGlanceRef.current) {
+      didMountGlanceRef.current = true;
+      setGlanceAnimate(true);
+      return;
+    }
     setGlanceAnimate(false);
-    const t = setTimeout(() => setGlanceAnimate(true), 220);
-    return () => clearTimeout(t);
+    const raf = requestAnimationFrame(() => setGlanceAnimate(true));
+    return () => cancelAnimationFrame(raf);
   }, [activeDashTab, settings.ecoMode]);
 
   return (

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { cureBentoEnter, cureStaggerDelay } from '../../lib/cureMotion';
@@ -193,13 +193,19 @@ export default function DashboardV2({
     try { return localStorage.getItem('gliko_v2_drawer_expanded') === 'true'; } catch { return false; }
   });
   const activeTab = useAppStore((s) => s.activeTab);
-  const [bentoAnimate, setBentoAnimate] = useState<boolean>(false);
+  const [bentoAnimate, setBentoAnimate] = useState<boolean>(() => !settings.ecoMode);
   const bentoEnabled = bentoAnimate && !settings.ecoMode;
-  useEffect(() => {
+  const didMountBentoRef = useRef(false);
+  useLayoutEffect(() => {
     if (activeTab !== 'dashboard' || settings.ecoMode) return;
+    if (!didMountBentoRef.current) {
+      didMountBentoRef.current = true;
+      setBentoAnimate(true);
+      return;
+    }
     setBentoAnimate(false);
-    const timer = setTimeout(() => setBentoAnimate(true), 220);
-    return () => clearTimeout(timer);
+    const raf = requestAnimationFrame(() => setBentoAnimate(true));
+    return () => cancelAnimationFrame(raf);
   }, [activeTab, settings.ecoMode]);
 
   const [isStreamExpanded, setIsStreamExpanded] = useState<boolean>(() => {
