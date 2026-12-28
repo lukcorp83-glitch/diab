@@ -177,7 +177,8 @@ Zasady formatowania:
               />
             </div>
 
-            <div className="space-y-1.5 md:col-span-2">
+            <div className="space-y-1.5 md:col-span-2 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pt-1">
+              <div className="space-y-1.5 sm:w-56">
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">
                 {t('auto.godzina_wylotu_czasu_lokalnego', { defaultValue: 'Godzina wylotu (czasu lokalnego)' })}
               </label>
@@ -185,34 +186,33 @@ Zasady formatowania:
                 type="time"
                 value={departureTime}
                 onChange={(e) => setDepartureTime(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-black focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-full px-4 py-2.5 text-xs font-black focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               />
-            </div>
-          </div>
+              </div>
 
-          <div className="pt-2 flex justify-end">
-            <button
-              onClick={handleGenerate}
-              disabled={isGenerating || !isValid}
-              className={cn(
-                "w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider transition-all",
-                isGenerating || !isValid
-                  ? "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
-                  : "bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/30 active:scale-95"
-              )}
-            >
-              {isGenerating ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  <span>{t('auto.jetlag_generating', { defaultValue: 'Opracowywanie planu...' })}</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles size={16} />
-                  <span>{t('auto.opracuj_plan_rozpiski', { defaultValue: 'Opracuj Plan Podróży AI' })}</span>
-                </>
-              )}
-            </button>
+              <button
+                onClick={handleGenerate}
+                disabled={isGenerating || !isValid}
+                className={cn(
+                  "w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-full font-black text-xs uppercase tracking-wider transition-all shrink-0",
+                  isGenerating || !isValid
+                    ? "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
+                    : "bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 active:scale-95 cursor-pointer"
+                )}
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    <span>{t('auto.jetlag_generating', { defaultValue: 'Opracowywanie planu...' })}</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={16} />
+                    <span>{t('auto.opracuj_plan_rozpiski', { defaultValue: 'Opracuj Plan Podróży AI' })}</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
