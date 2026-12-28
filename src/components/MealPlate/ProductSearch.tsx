@@ -682,6 +682,7 @@ export const ProductSearch = ({
               )}
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {browseResults.slice(0, visibleCount).map((p, i) => {
               const isFav = favoriteKeys.has(p.id || p.name) || Boolean(p.isFavorite);
               return (
@@ -763,6 +764,7 @@ export const ProductSearch = ({
                 </div>
               );
             })}
+            </div>
 
             {visibleCount < browseResults.length && (
               <div className="pt-2 pb-4 text-center">
@@ -771,7 +773,7 @@ export const ProductSearch = ({
                     Haptics.light();
                     setVisibleCount((prev) => Math.min(prev + 30, browseResults.length));
                   }}
-                  className="w-full py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
+                  className="w-full sm:w-auto sm:px-8 py-3 rounded-full bg-slate-100 dark:bg-slate-800/80 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 cursor-pointer"
                 >
                   {t('common.loadMore', { defaultValue: 'Pokaż więcej produktów' })} ({browseResults.length - visibleCount} {t('auto.ps_left_suffix', { defaultValue: 'pozostało' })})
                 </button>
