@@ -432,28 +432,14 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
         
         const daysWithInsulin = Object.values(month.days).filter(d => d.insulin > 0).length || 1;
         const avgInsulin = month.totalInsulin / daysWithInsulin;
+        const weekdayLabels = i18n.language?.startsWith('en')
+          ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+          : ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];
 
-        return (
-          <div key={month.monthKey} className="bg-white/95 dark:bg-slate-900/80 border-0 rounded-[2rem] overflow-hidden transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
-            {/* Nagłówek i podsumowanie miesiąca */}
-            <div 
-              onClick={() => {
-                Haptics.light();
-                setExpandedMonth(isExpanded ? null : month.monthKey);
-              }}
-              className="p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-            >
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-black text-lg capitalize flex items-center gap-2 dark:text-white">
-                  <Calendar size={18} className="text-indigo-500" />
-                  {month.monthName}
-                </h3>
-                {isExpanded ? <ChevronUp size={20} className="text-slate-400" /> : <ChevronDown size={20} className="text-slate-400" />}
-              </div>
-              
-              <div className="space-y-2.5">
+        const summaryGrid = (
+          <div className="space-y-2.5 h-full flex flex-col justify-between">
                 {/* Asymetryczne Bento: lewa połowa (1/2) = główna karta miesiąca, prawa połowa (1/2) = 2x2 mniejsze statystyki */}
-                <div className="grid grid-cols-12 gap-2.5">
+                <div className="grid grid-cols-12 gap-2.5 flex-1">
                   <div className="col-span-6 rounded-[1.75rem] bg-gradient-to-br from-emerald-500/14 via-teal-500/10 to-indigo-500/10 p-3.5 sm:p-4 flex flex-col justify-between min-w-0 overflow-hidden">
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 min-w-0">
@@ -558,10 +544,41 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                     <span className="text-sm font-black text-indigo-700 dark:text-indigo-300 tabular-nums shrink-0">{month.sensorChanges}</span>
                   </div>
                 </div>
+          </div>
+        );
+
+        return (
+          <div key={month.monthKey} className="bg-white/95 dark:bg-slate-900/80 border-0 rounded-[2rem] overflow-hidden transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
+            {/* Nagłówek miesiąca */}
+            <div 
+              onClick={() => {
+                Haptics.light();
+                setExpandedMonth(isExpanded ? null : month.monthKey);
+              }}
+              className="px-5 pt-5 pb-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+            >
+              <div className="flex justify-between items-center">
+                <h3 className="font-black text-lg capitalize flex items-center gap-2 dark:text-white">
+                  <Calendar size={18} className="text-indigo-500" />
+                  {month.monthName}
+                </h3>
+                {isExpanded ? <ChevronUp size={20} className="text-slate-400" /> : <ChevronDown size={20} className="text-slate-400" />}
               </div>
             </div>
 
-            {/* Zestawienie dzienne (Kalendarz) */}
+            {!isExpanded && (
+              <div
+                onClick={() => {
+                  Haptics.light();
+                  setExpandedMonth(month.monthKey);
+                }}
+                className="px-5 pb-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              >
+                {summaryGrid}
+              </div>
+            )}
+
+            {/* Zestawienie dzienne (Kalendarz) + na PC duży kwadrat podsumowania wtopiony w lewy górny róg siatki Bento */}
             <AnimatePresence>
               {isExpanded && (() => {
                 const [yearStr, monthStr] = month.monthKey.split('-');
@@ -575,7 +592,9 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                 const monthDays = Array.from({length: daysInMonth}, (_, i) => {
                   const d = i + 1;
                   const dayKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                  return { d, dayKey, stats: month.days[dayKey] };
+                  const jsDay = new Date(year, monthIdx, d).getDay();
+                  const weekdayShort = weekdayLabels[jsDay === 0 ? 6 : jsDay - 1];
+                  return { d, dayKey, weekdayShort, stats: month.days[dayKey] };
                 });
 
                 return (
@@ -583,10 +602,10 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="px-4 sm:px-5 pb-5 border-t border-slate-100 dark:border-slate-800"
+                    className="px-4 sm:px-5 pb-5"
                   >
-                    <div className="pt-4 space-y-2">
-                      <div className="flex justify-between items-center mb-3">
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center mb-2">
                         <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">
                           {t('auto.zestawienie_dzienne', { defaultValue: 'Zestawienie Dzienne' })}
                         </h4>
@@ -606,20 +625,21 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                         </div>
                       </div>
                       
-                      <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-1">
-                        {(i18n.language?.startsWith('en') 
-                          ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-                          : ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd']
-                        ).map(day => (
+                      <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-1 lg:hidden">
+                        {weekdayLabels.map(day => (
                           <div key={day} className="text-[9px] font-black uppercase text-slate-400">{day}</div>
                         ))}
                       </div>
                       
-                      <div className="grid grid-cols-7 gap-1">
+                      <div className="grid grid-cols-7 gap-1 lg:gap-1.5 lg:auto-rows-fr">
+                        {/* Duży kwadrat podsumowania: na telefonie nad kalendarzem, na PC 3×2 w lewym górnym rogu siatki */}
+                        <div className="col-span-7 mb-2 lg:mb-0 lg:col-span-3 lg:row-span-2 lg:pr-1">
+                          {summaryGrid}
+                        </div>
                         {blankDays.map((_, i) => (
-                          <div key={`blank-${i}`} className="min-h-[4.6rem] sm:min-h-[5.4rem] rounded-xl bg-slate-50 dark:bg-transparent"></div>
+                          <div key={`blank-${i}`} className="min-h-[4.6rem] sm:min-h-[5.4rem] rounded-xl bg-slate-50 dark:bg-transparent lg:hidden"></div>
                         ))}
-                        {monthDays.map(({ d, dayKey, stats }) => {
+                        {monthDays.map(({ d, dayKey, weekdayShort, stats }) => {
                           const isToday = dayKey === todayKey;
                           const hasData = stats && (
                             stats.carbs > 0 || 
@@ -658,6 +678,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                                     : "text-slate-400"
                               )}>
                                 {d}
+                                <span className="hidden lg:inline opacity-55 font-bold text-[9px] ml-1 uppercase">{weekdayShort}</span>
                               </span>
 
                               {/* Wskaźniki wymiany wkłucia i sensora na górze */}
