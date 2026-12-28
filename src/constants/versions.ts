@@ -14,10 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.0.28';
+export const CURRENT_VERSION = '7.1.0';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7100: VersionEntry = {
+  version: "7.1.0",
+  date: "2026-12-28",
+  title: "Nowy układ na komputerach i tabletach, ulepszone diety, treningi i synchronizacja",
+  changes: [
+    "Odświeżony układ na dużych ekranach dla Pulpitu 2.1, GlikoSense, Profilu, Statystyk z kalendarzem, Ustawień, Symulatora, Bazy Produktów, Diet, Historii posiłków, Asystenta podróży i procedury awaryjnej",
+    "Pastelowa paleta kolorów, miękkie zaokrąglenia, czystsza czerń OLED oraz połączenie powiązanych zakładek (m.in. Skróty w Profilu i Zakresach)",
+    "Ujednolicone diety: dokładniejsze rozpoznawanie glutenu (w tym naturalnie bezglutenowe zamienniki), realna ocena posiłków w Cure, alerty na Talerzu, podsumowanie z wczoraj offline i krótkie przypomnienia o etykietach",
+    "Poprawione treningi: właściwa klasyfikacja sportów ruchowych, odliczanie czasu na żywo, faktyczny czas w historii, ręczne wpisywanie kroków i lokalna data po północy",
+    "Niezawodniejsze pobieranie podsumowań dziennych z chmury, eksport kopii zapasowej offline oraz stabilniejszy zapis kopii modelu GlikoSense na Androidzie"
+  ]
+};
 
 const ENTRY_7028: VersionEntry = {
   version: "7.0.28",
@@ -72,39 +85,17 @@ const ENTRY_7025: VersionEntry = {
 };
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7100,
   ENTRY_7028,
   ENTRY_7027,
   ENTRY_7026,
-  ENTRY_7025,
-  {
-    version: "7.0.23",
-    date: "2026-12-27",
-    title: "Naprawiony tryb automatyczny, stabilniejszy Talerz i czytelniejsze menu",
-    changes: [
-      "Naprawiliśmy białe tło w trybie automatycznym w głównym widoku oraz w menu bocznym",
-      "Wykres główny i raport AGP dopasowują teraz kolory do trybu ciemnego również w ustawieniu automatycznym",
-      "Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta",
-      "Nazwy w menu bocznym zawijają się czytelnie do dwóch linii zamiast ucinać się w połowie",
-      "Zaktualizowaliśmy wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa i zgodności licencji"
-    ]
-  }
+  ENTRY_7025
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7100,
   ENTRY_7028,
   ENTRY_7027,
   ENTRY_7026,
-  ENTRY_7025,
-  {
-    version: "7.0.23",
-    date: "2026-12-27",
-    title: "Naprawiony tryb automatyczny, stabilniejszy Talerz i czytelniejsze menu",
-    changes: [
-      "Naprawiliśmy białe tło w trybie automatycznym w głównym widoku oraz w menu bocznym",
-      "Wykres główny i raport AGP dopasowują teraz kolory do trybu ciemnego również w ustawieniu automatycznym",
-      "Usunęliśmy błąd, który potrafił zawiesić ekran Talerza podczas ładowania konta",
-      "Nazwy w menu bocznym zawijają się czytelnie do dwóch linii zamiast ucinać się w połowie",
-      "Zaktualizowaliśmy wewnętrzne składniki aplikacji dla lepszego bezpieczeństwa i zgodności licencji"
-    ]
-  }
+  ENTRY_7025
 ];
