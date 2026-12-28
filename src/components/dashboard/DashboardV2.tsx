@@ -827,12 +827,14 @@ export default function DashboardV2({
     <div className="space-y-6">
       {/* PIERWSZY EKRAN 2.1: KOKPIT HORIZON (telefon: 1 kolumna, tablet: 2 kolumny, desktop: Bento 8/4) */}
       <div className="min-h-[calc(100dvh-145px)] flex flex-col justify-between gap-2.5 md:min-h-0 md:grid md:grid-cols-12 md:gap-4 md:items-start">
+        {/* Lewa kolumna na desktopie (8/12): Ambient Hero + Wykres + Strumień dnia */}
+        <div className="space-y-2.5 md:col-span-12 lg:col-span-8 min-w-0">
         {/* 1. KOMPAKTOWY AMBIENT HERO (POZIOMY) */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-          className="px-1 pt-0.5 relative overflow-visible md:col-span-12"
+          className="px-1 pt-0.5 relative overflow-visible"
         >
           {!settings.ecoMode && (
             <motion.div
@@ -941,7 +943,7 @@ export default function DashboardV2({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.04 }}
-          className="space-y-1.5 md:col-span-12 lg:col-span-8 min-w-0"
+          className="space-y-1.5 min-w-0"
         >
           <div className="flex items-center justify-between gap-2 px-1">
             <div className="min-w-0">
@@ -1376,6 +1378,7 @@ export default function DashboardV2({
             </AnimatePresence>
           </div>
         </motion.div>
+        </div>
 
         {/* Prawa kolumna na desktopie (4/12) / dwa kafle obok siebie na tablecie */}
         <div className="flex flex-col gap-2.5 md:col-span-12 md:grid md:grid-cols-2 md:gap-3 lg:col-span-4 lg:flex lg:flex-col lg:gap-3 min-w-0">
