@@ -43,7 +43,7 @@ const DIET_TYPES = [
  id: 'keto',
  name: i18n.t('auto.dieta_niskoweglowodanowa_keto', { defaultValue: i18n.t('auto.dieta_niskoweglowodanowa', { defaultValue: "Dieta Niskowęglowodanowa / Keto" }) }),
  icon: <Heart size={24} className="text-red-500" />,
- color: 'bg-red-500',
+ color: 'bg-rose-500',
  description: i18n.t('auto.minimalizuje_spozycie_weglowod', { defaultValue: i18n.t('auto.minimalizuje_spozycie_weg', { defaultValue: "Minimalizuje spożycie węglowodanów, zmuszając organizm do czerpania energii z tłuszczu i ułatwiając płaskie wykresy." }) }),
  principles: [
  i18n.t('auto.weglowodany_ponizej_50_100g_lo', { defaultValue: i18n.t('auto.weglowodany_ponizej_50_10', { defaultValue: "Węglowodany poniżej 50-100g (Low-Carb) lub 20-30g (Keto) na dobę" }) }),
@@ -58,7 +58,7 @@ const DIET_TYPES = [
  id: 'dash',
  name: i18n.t('auto.dash_srodziemnomorska', { defaultValue: i18n.t('auto.dash_srodziemnomorska', { defaultValue: "DASH / Śródziemnomorska" }) }),
  icon: <BookOpen size={24} className="text-green-500" />,
- color: 'bg-green-500',
+ color: 'bg-emerald-500',
  description: i18n.t('auto.diety_ukierunkowane_na_zdrowie', { defaultValue: i18n.t('auto.diety_ukierunkowane_na_zd', { defaultValue: "Diety ukierunkowane na zdrowie sercowo-naczyniowe, często polecane w cukrzycy jako ogólny złoty standard." }) }),
  principles: [
  i18n.t('auto.duzo_warzyw_owocow_szczegolnie', { defaultValue: i18n.t('auto.duzo_warzyw_owocow_szczeg', { defaultValue: "Dużo warzyw, owoców (szczególnie jagodowych ze względu na niski reżim GI)" }) }),

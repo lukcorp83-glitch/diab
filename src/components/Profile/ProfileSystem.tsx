@@ -114,7 +114,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  )}
  >
  <div className="flex items-center gap-4">
- <div className="bg-cyan-500/10 p-3 rounded-2xl text-cyan-500">
+ <div className="bg-sky-500/10 p-3 rounded-2xl text-cyan-500">
  <Activity size={24} />
  </div>
  <div>
@@ -140,7 +140,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
  <PixelSwitch
   checked={Boolean(settings.followerMode)}
-  activeColor="bg-cyan-500"
+  activeColor="bg-sky-500"
   onChange={async (newVal) => {
     const isFollower = newVal;
     const updated = { ...settings, followerMode: isFollower };

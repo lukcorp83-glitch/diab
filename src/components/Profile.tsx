@@ -220,7 +220,7 @@ const MATERIAL3_CATEGORY_THEMES: Record<string, {
   },
   meds: {
     bg: "bg-cyan-50/70 dark:bg-cyan-950/25",
-    iconBg: "bg-cyan-500/15 dark:bg-cyan-400/20",
+    iconBg: "bg-sky-500/15 dark:bg-cyan-400/20",
     iconColor: "text-cyan-600 dark:text-cyan-300",
     border: "border-cyan-400/40 dark:border-cyan-500/40",
   },
@@ -753,7 +753,7 @@ export default function Profile({
  label: i18n.t('auto.aplikacja', { defaultValue: 'Aplikacja' }),
  sub: "Android APK",
  icon: <Smartphone size={24} />,
- color: "bg-green-500",
+ color: "bg-emerald-500",
  },
  {
  id: "system",
@@ -1413,9 +1413,9 @@ export default function Profile({
    className="pb-6 pt-2"
  >
  {settings.followerMode && (
- <div className="mb-6 bg-cyan-500/10 border-0 rounded-[2.5rem] p-5 shadow-lg flex items-center justify-between">
+ <div className="mb-6 bg-sky-500/10 border-0 rounded-[2.5rem] p-5 shadow-lg flex items-center justify-between">
  <div className="flex items-center gap-4">
- <div className="bg-cyan-500 p-3 text-white rounded-2xl">
+ <div className="bg-sky-500 p-3 text-white rounded-2xl">
  <Activity size={24} />
  </div>
  <div className="text-left">
@@ -1434,7 +1434,7 @@ export default function Profile({
  );
  toast.success(i18n.t('auto.wylaczono_tryb_sledzacy_wrocon', { defaultValue: i18n.t('auto.wylaczono_tryb_sledzacy_w', { defaultValue: "Wyłączono Tryb Śledzący. Wrócono do pełnej wersji." }) }));
  }} 
- className="bg-cyan-500 hover:bg-cyan-600 text-white text-[10px] font-black uppercase px-4 py-3 rounded-xl transition-all shadow-md active:scale-95"
+ className="bg-sky-500 hover:bg-sky-600 text-white text-[10px] font-black uppercase px-4 py-3 rounded-xl transition-all shadow-md active:scale-95"
  >
  {t('auto.wyłącz', { defaultValue: i18n.t('auto.wylacz', { defaultValue: "Wyłącz" }) })}
  </button>
@@ -1929,7 +1929,7 @@ export default function Profile({
  id: "android",
  label: i18n.t('auto.aplikacja', { defaultValue: 'Aplikacja' }),
  icon: <Smartphone size={14} />,
- color: "text-green-500 bg-green-500/10",
+ color: "text-green-500 bg-emerald-500/10",
  },
  { id: "notifications", label: i18n.t('auto.centrum_powiadomien', { defaultValue: "Centrum powiadomień" }), icon: <Bell size={14} />, color: "text-amber-500 bg-amber-500/10" },
  { id: "system", label: t('profile.tab_system', { defaultValue: 'Ustawienia' }), icon: <Settings size={14} />, color: "text-slate-500 bg-slate-500/10" },
@@ -4554,7 +4554,7 @@ export default function Profile({
  )}
  >
  <div className="flex items-center gap-3 mb-4">
- <div className="p-2.5 bg-green-500/10 text-green-600 rounded-2xl">
+ <div className="p-2.5 bg-emerald-500/10 text-green-600 rounded-2xl">
  <Smartphone size={20} />
  </div>
  <div className="text-left flex-1">

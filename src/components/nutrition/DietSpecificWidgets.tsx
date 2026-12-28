@@ -98,7 +98,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
         <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-950/30 dark:to-orange-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 bg-red-500 text-white rounded-xl shadow-sm">
+              <div className="p-2 bg-rose-500 text-white rounded-xl shadow-sm">
                 <Flame size={18} />
               </div>
               <div>
@@ -128,7 +128,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
             />
             <button 
               onClick={handleAddKetone}
-              className="bg-red-500 hover:bg-red-600 active:scale-95 text-white font-black text-xs px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1"
+              className="bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-black text-xs px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1"
             >
               <Plus size={14} /> {t('auto.qa_add', { defaultValue: 'Dodaj' })}
             </button>
