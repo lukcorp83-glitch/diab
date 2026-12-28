@@ -89,6 +89,34 @@ export const AppContent = (props: any) => {
   const sharedPlate = Array.isArray(rawSharedPlate) ? rawSharedPlate : [];
   const setSharedPlate = useMealPlateStore((state) => state.setPlate);
   const isDesktop = useIsDesktop();
+  const [useV2Layout, setUseV2Layout] = React.useState<boolean>(() => {
+    try {
+      return localStorage.getItem('gliko_dashboard_v2') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  React.useEffect(() => {
+    const onV2Change = (e: Event) => {
+      const detail = (e as CustomEvent<boolean>).detail;
+      if (typeof detail === 'boolean') {
+        setUseV2Layout(detail);
+      } else {
+        try {
+          setUseV2Layout(localStorage.getItem('gliko_dashboard_v2') === 'true');
+        } catch {}
+      }
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'gliko_dashboard_v2') setUseV2Layout(e.newValue === 'true');
+    };
+    window.addEventListener('gliko_dashboard_v2_change', onV2Change);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('gliko_dashboard_v2_change', onV2Change);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
   const [hasMountedDashboard, setHasMountedDashboard] = React.useState(
     () => activeTab === "dashboard" || activeTab === "chart"
   );
@@ -113,7 +141,7 @@ export const AppContent = (props: any) => {
         {/* 1. Grupa 1: Wykres i Pulpit (utrzymujemy Pulpit w pamięci, by powrót był natychmiastowy) */}
         {hasMountedDashboard && (
           <div className={cn("w-full", !isDashboardGroupActive && "hidden")}>
-            {!isDesktop ? (
+            {(!isDesktop || useV2Layout) ? (
               <div className="w-full">
                 <div className={cn("w-full", activeTab !== "dashboard" && "hidden")}>
                   <Dashboard
