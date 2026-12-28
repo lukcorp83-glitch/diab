@@ -1182,9 +1182,10 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {t('auto.administracja', { defaultValue: 'Administracja' })}
  </h3>
 
+ <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
  <div
  className={cn(
- "p-4 rounded-2xl border flex items-center justify-between",
+ "p-4 rounded-2xl border flex items-center justify-between gap-2 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
@@ -1383,6 +1384,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </p>
  )}
  </div>
+ </div>
 
  {/* RODO / Privacy Detail */}
  <div className="pt-6 border-t border-slate-100 dark:border-slate-800">
@@ -1443,8 +1445,9 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </AnimatePresence>
  </div>
 
- {/* Logout Card */}
- <div className="bg-rose-500/10 p-5 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border-0 text-center space-y-4 shadow-xl">
+ {/* Logout Card + Version History — obok siebie (5/12 + 7/12) na PC */}
+ <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-4 lg:space-y-0 lg:items-start">
+ <div className="lg:col-span-5 min-w-0 bg-rose-500/10 p-5 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border-0 text-center space-y-4 shadow-sm">
  <div className="w-16 h-16 bg-rose-500 text-white rounded-[1.5rem] flex items-center justify-center mx-auto shadow-[0_10px_40px_-10px_rgba(244,63,94,0.5)]">
  <LogOut size={32} />
  </div>
@@ -1460,7 +1463,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
  <button
  onClick={() => logoutWithGuestCleanup()}
- className="bg-rose-500 text-white w-full py-5 rounded-[2rem] font-black text-[12px] uppercase tracking-[0.2em] active:scale-95 transition-all shadow-xl shadow-rose-500/20"
+ className="bg-rose-500 hover:bg-rose-600 text-white w-full sm:w-auto px-7 py-3.5 rounded-full font-black text-[11px] uppercase tracking-[0.18em] active:scale-95 transition-all shadow-md shadow-rose-500/20 cursor-pointer"
  >
  
  {t('auto.wyloguj_się_z_glikocontrol', { defaultValue: i18n.t('auto.wyloguj_sie_z_glikocontro', { defaultValue: "Wyloguj się z GlikoControl" }) })}
@@ -1470,7 +1473,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
        {/* Version History */}
       <div
         className={cn(
-          "rounded-[1.75rem] sm:rounded-[2.25rem] p-5 sm:p-6 border shadow-sm opacity-60 hover:opacity-100 transition-opacity",
+          "lg:col-span-7 min-w-0 rounded-[1.75rem] sm:rounded-[2.25rem] p-5 sm:p-6 border shadow-sm opacity-80 hover:opacity-100 transition-opacity",
           settings.glassmorphismEnabled
             ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
             : "bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-800"
@@ -1534,6 +1537,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
             </div>
           ))}
         </div>
+      </div>
       </div>
       </motion.div>
       )}
