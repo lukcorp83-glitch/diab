@@ -434,14 +434,14 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
         const avgInsulin = month.totalInsulin / daysWithInsulin;
 
         return (
-          <div key={month.monthKey} className="bg-white/95 dark:bg-slate-900/80 border-0 rounded-[2rem] overflow-hidden transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] lg:grid lg:grid-cols-12 lg:items-start">
+          <div key={month.monthKey} className="bg-white/95 dark:bg-slate-900/80 border-0 rounded-[2rem] overflow-hidden transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
             {/* Nagłówek i podsumowanie miesiąca */}
             <div 
               onClick={() => {
                 Haptics.light();
                 setExpandedMonth(isExpanded ? null : month.monthKey);
               }}
-              className="p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors lg:col-span-5"
+              className="p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
             >
               <div className="flex justify-between items-center mb-4">
                 <h3 className="font-black text-lg capitalize flex items-center gap-2 dark:text-white">
@@ -583,7 +583,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="px-4 sm:px-5 pb-5 border-t border-slate-100 dark:border-slate-800 lg:col-span-7 lg:border-t-0 lg:border-l lg:border-slate-100/80 lg:dark:border-slate-800/80 lg:pt-1"
+                    className="px-4 sm:px-5 pb-5 border-t border-slate-100 dark:border-slate-800"
                   >
                     <div className="pt-4 space-y-2">
                       <div className="flex justify-between items-center mb-3">
