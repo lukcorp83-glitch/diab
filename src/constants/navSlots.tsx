@@ -138,7 +138,7 @@ export const NAV_SLOT_OPTIONS: NavSlotOption[] = [
   {
     id: 'profile:food',
     tab: 'profile',
-    category: 'food',
+    category: 'account',
     labelKey: 'profile.tab_food',
     defaultLabel: 'Skróty',
     iconName: 'Utensils',

@@ -2258,7 +2258,7 @@ export default function Dashboard({
               <button 
                 onClick={() => {
                   Haptics.light();
-                  useAppStore.getState().setInitialAction("food");
+                  useAppStore.getState().setInitialAction("account");
                   setTab("profile");
                 }}
                 className="text-[9px] font-black text-accent-500 uppercase tracking-tight"

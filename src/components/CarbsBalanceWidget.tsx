@@ -95,7 +95,7 @@ export default function CarbsBalanceWidget({ settings, size, onAction, setTab }:
  onClick={() => {
  Haptics.light();
  setTab("profile");
- useAppStore.getState().setInitialAction('food');
+ useAppStore.getState().setInitialAction('account');
  }}
  className={cn(
  "glass-card w-full h-full p-4 flex flex-col relative overflow-hidden transition-all active:scale-[0.98]",

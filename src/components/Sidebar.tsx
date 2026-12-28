@@ -128,14 +128,6 @@ export default function Sidebar({
       accentClass: 'bg-indigo-600/12 text-indigo-500',
     },
     {
-      id: 'food',
-      label: t('auto.skróty', { defaultValue: 'Skróty' }),
-      tab: 'profile',
-      action: 'food',
-      icon: <Utensils size={16} />,
-      accentClass: 'bg-amber-500/12 text-amber-500',
-    },
-    {
       id: 'meds',
       label: t('auto.leki', { defaultValue: 'Leki' }),
       tab: 'profile',

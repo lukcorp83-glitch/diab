@@ -728,13 +728,6 @@ export default function Profile({
  color: "bg-indigo-600",
  },
  {
- id: "food",
- label: i18n.t('auto.skróty', { defaultValue: i18n.t('auto.skroty', { defaultValue: "Skróty" }) }),
- sub: i18n.t('auto.szybkie_wpisy', { defaultValue: "Szybkie wpisy" }),
- icon: <Utensils size={24} />,
- color: "bg-amber-500",
- },
- {
  id: "meds",
  label: i18n.t('auto.leki', { defaultValue: 'Leki' }),
  sub: i18n.t('auto.przypomnienia', { defaultValue: "Przypomnienia" }),
@@ -862,6 +855,8 @@ export default function Profile({
    } else if (activeCategory === 'pairing') {
      setApiSubTab('pairing');
      setActiveCategory('api');
+   } else if (activeCategory === 'food') {
+     setActiveCategory('account');
    }
  }, [activeCategory]);
 
@@ -1922,7 +1917,6 @@ export default function Profile({
  icon: <BarChart2 size={14} />,
  color: "text-indigo-600 bg-indigo-600/10",
  },
- { id: "food", label: i18n.t('auto.skróty', { defaultValue: i18n.t('auto.skroty', { defaultValue: "Skróty" }) }), icon: <Utensils size={14} />, color: "text-amber-500 bg-amber-500/10" },
  { id: "meds", label: i18n.t('auto.leki', { defaultValue: 'Leki' }), icon: <Pill size={14} />, color: "text-teal-500 bg-teal-500/10" },
  { id: "api", label: t('auto.polaczenia_i_parowanie', { defaultValue: 'Połączenia i Parowanie' }), icon: <Globe size={14} />, color: "text-sky-500 bg-sky-500/10" },
  {
@@ -2009,7 +2003,7 @@ export default function Profile({
  <motion.div
  initial={{ opacity: 0, y: 20 }}
  animate={{ opacity: 1, y: 0 }}
- className="pb-20 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
+ className="pb-6 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
  >
  <div className="relative p-5 rounded-[2.5rem] text-center overflow-hidden group lg:col-span-4 flex flex-col items-center justify-center">
  <div className="absolute inset-0 bg-gradient-to-br from-accent-500/10 via-transparent to-purple-500/5 dark:from-accent-500/20"></div>
@@ -3389,7 +3383,7 @@ export default function Profile({
         </div>
  </div>
  )}
- {activeCategory === "food" && (
+ {activeCategory === "account" && (
  <motion.div
  initial={{ opacity: 0, y: 20 }}
  animate={{ opacity: 1, y: 0 }}
@@ -3453,7 +3447,7 @@ export default function Profile({
  </p>
  </div>
  </div>
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+ <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6">
  {shortcuts.map((s) => (
  <motion.div
  layout
