@@ -37,23 +37,23 @@ export const CURE_TAP = {
  */
 const BENTO_DELAY_STEPS = [0, 0.22, 0.1, 0.34, 0.16, 0.44, 0.28, 0.52];
 
-export function cureBentoEnter(slot: number, enabled: boolean = true) {
+export function cureBentoEnter(slot: number, enabled: boolean = true, cycle: number = 0) {
   if (!enabled) {
     return { className: '', style: undefined };
   }
   const delayMs = Math.round((BENTO_DELAY_STEPS[slot % BENTO_DELAY_STEPS.length] ?? 0) * 1000);
   return {
-    className: 'cure-bento-in',
+    className: cycle % 2 === 0 ? 'cure-bento-in-a' : 'cure-bento-in-b',
     style: { animationDelay: `${delayMs}ms` } as React.CSSProperties,
   };
 }
 
-export function cureStaggerDelay(delayMs: number, enabled: boolean = true) {
+export function cureStaggerDelay(delayMs: number, enabled: boolean = true, cycle: number = 0) {
   if (!enabled) {
     return { className: '', style: undefined };
   }
   return {
-    className: 'cure-bento-in',
+    className: cycle % 2 === 0 ? 'cure-bento-in-a' : 'cure-bento-in-b',
     style: { animationDelay: `${delayMs}ms` } as React.CSSProperties,
   };
 }

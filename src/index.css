@@ -337,8 +337,8 @@ body {
   display: none !important;
 }
 
-/* Gliko UI — smooth, unhurried Bento entrance wave */
-@keyframes cure-bento-enter {
+/* Gliko UI — smooth, unhurried Bento entrance wave (a/b pairs prevent 1-frame flash on replay) */
+@keyframes cure-bento-enter-a {
   0% {
     opacity: 0;
     transform: translate3d(0, 12px, 0);
@@ -349,11 +349,27 @@ body {
   }
 }
 
-.cure-bento-in {
-  animation: cure-bento-enter 0.85s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+@keyframes cure-bento-enter-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-@keyframes cure-glance-unroll {
+.cure-bento-in,
+.cure-bento-in-a {
+  animation: cure-bento-enter-a 0.85s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+.cure-bento-in-b {
+  animation: cure-bento-enter-b 0.85s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+@keyframes cure-glance-unroll-a {
   0% {
     opacity: 0;
     clip-path: inset(0 100% 0 0 round 1.5rem);
@@ -366,13 +382,35 @@ body {
   }
 }
 
-.cure-glance-unroll {
-  animation: cure-glance-unroll 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes cure-glance-unroll-b {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0 round 1.5rem);
+    transform: translate3d(-10px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0 round 1.5rem);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cure-glance-unroll,
+.cure-glance-unroll-a {
+  animation: cure-glance-unroll-a 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cure-glance-unroll-b {
+  animation: cure-glance-unroll-b 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cure-bento-in,
-  .cure-glance-unroll {
+  .cure-bento-in-a,
+  .cure-bento-in-b,
+  .cure-glance-unroll,
+  .cure-glance-unroll-a,
+  .cure-glance-unroll-b {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

@@ -1561,19 +1561,16 @@ export default function Dashboard({
   };
 
   const activeDashTab = useAppStore((s) => s.activeTab);
-  const [glanceAnimate, setGlanceAnimate] = useState<boolean>(() => !settings.ecoMode);
-  const glanceEnabled = glanceAnimate && !settings.ecoMode;
+  const [glanceCycle, setGlanceCycle] = useState<number>(0);
+  const glanceEnabled = !settings.ecoMode;
   const didMountGlanceRef = useRef(false);
   useLayoutEffect(() => {
     if (activeDashTab !== 'dashboard' || settings.ecoMode) return;
     if (!didMountGlanceRef.current) {
       didMountGlanceRef.current = true;
-      setGlanceAnimate(true);
       return;
     }
-    setGlanceAnimate(false);
-    const raf = requestAnimationFrame(() => setGlanceAnimate(true));
-    return () => cancelAnimationFrame(raf);
+    setGlanceCycle((c) => c + 1);
   }, [activeDashTab, settings.ecoMode]);
 
   return (
@@ -1585,7 +1582,10 @@ export default function Dashboard({
       {(settings.atAGlanceEnabled ?? true) && (
         <div
           style={glanceEnabled ? { animationDelay: '120ms' } : undefined}
-          className={cn("lg:flex-1 lg:max-w-3xl min-w-0", glanceEnabled && "cure-glance-unroll")}
+          className={cn(
+            "lg:flex-1 lg:max-w-3xl min-w-0",
+            glanceEnabled && (glanceCycle % 2 === 0 ? "cure-glance-unroll-a" : "cure-glance-unroll-b")
+          )}
         >
         <AtAGlance
           userSettings={settings}
@@ -1600,8 +1600,8 @@ export default function Dashboard({
 
       {/* Przełącznik Klasyczny / Dashboard 2.0 (dyskretny) */}
       <div
-        style={cureStaggerDelay(120, glanceEnabled).style}
-        className={cn("px-2 flex justify-end shrink-0 lg:pt-2", cureStaggerDelay(120, glanceEnabled).className)}
+        style={cureStaggerDelay(120, glanceEnabled, glanceCycle).style}
+        className={cn("px-2 flex justify-end shrink-0 lg:pt-2", cureStaggerDelay(120, glanceEnabled, glanceCycle).className)}
       >
         <div className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-200/60 dark:bg-white/[0.06]">
           <button
