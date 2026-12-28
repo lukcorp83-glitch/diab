@@ -337,11 +337,11 @@ body {
   display: none !important;
 }
 
-/* Gliko UI — calm, velvety Bento entrance (no jerky scale/jump) */
+/* Gliko UI — calm, clearly visible Bento entrance */
 @keyframes cure-bento-enter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
@@ -350,7 +350,7 @@ body {
 }
 
 .cure-bento-in {
-  animation: cure-bento-enter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cure-bento-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
