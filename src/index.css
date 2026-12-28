@@ -337,20 +337,20 @@ body {
   display: none !important;
 }
 
-/* Gliko UI — organic Bento tile entrance (CSS-only, replays cleanly on tab return) */
+/* Gliko UI — calm, velvety Bento entrance (no jerky scale/jump) */
 @keyframes cure-bento-enter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 20px, 0) scale(0.975);
+    transform: translate3d(0, 6px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .cure-bento-in {
-  animation: cure-bento-enter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cure-bento-enter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
