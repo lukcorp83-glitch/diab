@@ -7,6 +7,7 @@ import { Haptics } from "../../../lib/haptics";
 import { cn } from "../../../lib/utils";
 import toast from "react-hot-toast";
 import { useBackButton } from "../../../hooks/useBackButton";
+import { CureWaveLoader } from "../../common/CureSkeleton";
 
 interface SavedMealsWidgetProps {
   user: any;
@@ -120,7 +121,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
   if (isLoading) {
     return (
       <div className="glass-card !p-5 flex items-center justify-center min-h-[140px] w-full h-full border-0 shadow-lg">
-        <div className="w-5 h-5 border-2 border-sky-500 border-t-transparent rounded-full animate-spin" />
+        <CureWaveLoader />
       </div>
     );
   }

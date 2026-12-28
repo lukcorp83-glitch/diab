@@ -5,6 +5,7 @@ import { cn } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
 import GlikoPetAvatar from '../GlikoPetAvatar';
 import { useTranslation } from 'react-i18next';
+import { CureWaveLoader } from './CureSkeleton';
 
 const GlikoAssistant = React.lazy(() => import('../GlikoAssistant'));
 
@@ -157,7 +158,7 @@ export default function FloatingChatCapsule({
                 <React.Suspense
                   fallback={
                     <div className="w-full h-full flex items-center justify-center">
-                      <div className="w-6 h-6 rounded-full border-2 border-accent-500/30 border-t-accent-500 animate-spin" />
+                      <CureWaveLoader />
                     </div>
                   }
                 >

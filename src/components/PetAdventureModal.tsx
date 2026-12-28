@@ -5,6 +5,7 @@ import GlikoQuiz, { QuizPetAppearance } from './GlikoQuiz';
 import { GlikoExpeditionsView, ActiveExpeditionState } from './GlikoWorldModals';
 import { PetExpedition } from '../data/petWorldData';
 import { cn } from '../lib/utils';
+import { CureWaveLoader } from './common/CureSkeleton';
 
 const GlikoGames = React.lazy(() => import('./GlikoGames'));
 
@@ -95,7 +96,7 @@ export default function PetAdventureModal({
           <React.Suspense
             fallback={
               <div className="w-full min-h-[220px] flex items-center justify-center">
-                <div className="w-6 h-6 rounded-full border-2 border-accent-500/30 border-t-accent-500 animate-spin" />
+                <CureWaveLoader />
               </div>
             }
           >
