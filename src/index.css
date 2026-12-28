@@ -249,6 +249,54 @@ body {
   100% { transform: translateX(150%); }
 }
 
+/* cureOS Shimmer — GPU-friendly pastel loading wave (no layout thrashing) */
+.cure-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(226, 232, 240, 0.72);
+}
+
+.dark .cure-shimmer {
+  background-color: rgba(30, 41, 59, 0.72);
+}
+
+.true-black .cure-shimmer {
+  background-color: rgba(24, 24, 27, 0.85);
+}
+
+.cure-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-150%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(209, 250, 229, 0.35) 55%,
+    transparent 100%
+  );
+  animation: shimmer 1.65s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.dark .cure-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(16, 185, 129, 0.1) 55%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cure-shimmer::after {
+    animation: none;
+    display: none;
+  }
+}
+
 /* Custom scrollbar for horizontal lists & hide scrollbars */
 .scrollbar-none::-webkit-scrollbar,
 .no-scrollbar::-webkit-scrollbar,

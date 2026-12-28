@@ -44,11 +44,9 @@ function useIsDesktop(): boolean {
   return isDesktop;
 }
 
-const TabLoadingFallback = () => (
-  <div className="w-full min-h-[240px] flex items-center justify-center">
-    <div className="w-7 h-7 rounded-full border-2 border-accent-500/30 border-t-accent-500 animate-spin" />
-  </div>
-);
+import { CureViewFallback } from "../common/CureSkeleton";
+
+const TabLoadingFallback = () => <CureViewFallback />;
 
 export const AppContent = (props: any) => {
   const {

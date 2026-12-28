@@ -68,6 +68,8 @@ import { DynamicActionCapsule } from "./DynamicActionCapsule";
 import { useMealPlateStore } from "../../stores/useMealPlateStore";
 import { resolveNavSlot, getNavSlotIcon } from "../../constants/navSlots";
 import { prefetchTab } from "../../lib/tabPrefetch";
+import { CURE_SPRING_SOFT } from "../../lib/cureMotion";
+import { CureSkeleton } from "../common/CureSkeleton";
 
 export function AppLayout({
   children,
@@ -293,7 +295,10 @@ export function AppLayout({
   };
 
   return (
-    <MotionConfig reducedMotion={userSettings?.ecoMode ? "always" : "user"}>
+    <MotionConfig
+      reducedMotion={userSettings?.ecoMode ? "always" : "user"}
+      transition={CURE_SPRING_SOFT}
+    >
       <div
         className={cn(
           "h-full h-[100dvh] max-h-[100dvh] flex flex-col transition-colors duration-500 overflow-hidden relative z-10",
@@ -397,7 +402,7 @@ export function AppLayout({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <React.Suspense fallback={<div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />}>
+                <React.Suspense fallback={<CureSkeleton className="w-8 h-8" />}>
                   <NotebookManager />
                 </React.Suspense>
                 <NotificationCenter userSettings={userSettings} theme={theme} setUserSettings={setUserSettings} />
