@@ -1044,6 +1044,10 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
                   const isBeta = newVal;
                   setSettings(prev => ({ ...prev, betaProgram: isBeta }));
                   localStorage.setItem("betaProgramEnabled", String(isBeta));
+                  if (!isBeta) {
+                    localStorage.removeItem("gliko_beta_channel");
+                    localStorage.removeItem("is_beta_channel");
+                  }
                   try {
                     if (Capacitor.isNativePlatform() && NotificationBridge?.syncAlertPreferences) {
                       NotificationBridge.syncAlertPreferences({ betaProgramEnabled: isBeta });

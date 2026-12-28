@@ -23,13 +23,6 @@ const checkIsBeta = (): boolean => {
   if (typeof window !== 'undefined') {
     try {
       if (
-        localStorage.getItem('betaProgramEnabled') === 'true' ||
-        localStorage.getItem('gliko_beta_channel') === 'true' ||
-        localStorage.getItem('is_beta_channel') === 'true'
-      ) {
-        return true;
-      }
-      if (
         window.location.hostname.includes('beta') ||
         window.location.pathname.includes('beta') ||
         window.location.search.includes('beta')
