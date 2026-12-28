@@ -1831,25 +1831,30 @@ export default function DashboardV2({
               </div>
             </div>
 
-            {/* 4. WARUNKOWA KARTA LEKÓW */}
-            {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
-              <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer">
-                <MedicationsWidget
-                  medications={settings.medications}
-                  size="2x1"
-                  borderless
-                />
-              </div>
-            )}
+            {/* 4. WARUNKOWA KARTA LEKÓW I ZWIERZAK (responsywna siatka Bento na dużych ekranach) */}
+            {((!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0) || settings.childMode) && (
+              <div className="space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 md:gap-3 lg:grid-cols-3 md:items-start">
+                {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
+                  <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer min-w-0">
+                    <MedicationsWidget
+                      medications={settings.medications}
+                      size="2x1"
+                      borderless
+                    />
+                  </div>
+                )}
 
-            {/* 5. ZWIERZAK (TRYB DZIECKA) */}
-            {settings.childMode && (
-              <VirtualPet
-                user={user}
-                glucose={lastG ? Math.round(lastG.value) : null}
-                setTab={setTab}
-                embedded={true}
-              />
+                {settings.childMode && (
+                  <div className="min-w-0">
+                    <VirtualPet
+                      user={user}
+                      glucose={lastG ? Math.round(lastG.value) : null}
+                      setTab={setTab}
+                      embedded={true}
+                    />
+                  </div>
+                )}
+              </div>
             )}
           </motion.div>
         )}

@@ -15,7 +15,6 @@ import ChartFullView from "../ChartFullView";
 import FloatingChatCapsule from "../common/FloatingChatCapsule";
 
 const BolusCalculator = React.lazy(TAB_LOADERS.bolus);
-const MealPlate = React.lazy(TAB_LOADERS.meal);
 const NutritionHub = React.lazy(TAB_LOADERS.nutrition);
 const AiReports = React.lazy(TAB_LOADERS.ai);
 const Profile = React.lazy(TAB_LOADERS.profile);
@@ -199,108 +198,54 @@ export const AppContent = (props: any) => {
           </div>
         )}
 
-        {/* 2. Grupa 2: Baza i Talerz (Centrum Żywienia) */}
+        {/* 2. Grupa 2: Baza i Talerz (Centrum Żywienia — własna siatka responsywna, bez dublowania widoku na PC) */}
         {["database", "meal"].includes(activeTab) && !userSettings?.followerMode && (
-          !isDesktop ? (
-            <div className="w-full">
-              <NutritionHub
-                key="nutrition-hub"
-                user={user}
-                setTab={changeTab}
-                sharedPlate={sharedPlate}
-                setSharedPlate={setSharedPlate}
-                settings={userSettings || undefined}
-                logs={logs}
-                initialSubTab={activeTab === "database" ? "database" : "creator"}
-              />
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-6 w-full items-start">
-              <div>
-                <MealPlate
-                  key="db-plate-desktop"
-                  setTab={changeTab}
-                  sharedPlate={sharedPlate}
-                  setSharedPlate={setSharedPlate}
-                  mode="search"
-                  openHistory={() => changeTab("history")}
-                  settings={userSettings || undefined}
-                />
-              </div>
-              <div>
-                <NutritionHub
-                  key="nutrition-hub-desktop"
-                  user={user}
-                  setTab={changeTab}
-                  sharedPlate={sharedPlate}
-                  setSharedPlate={setSharedPlate}
-                  settings={userSettings || undefined}
-                  logs={logs}
-                />
-              </div>
-            </div>
-          )
+          <div className="w-full">
+            <NutritionHub
+              key="nutrition-hub"
+              user={user}
+              setTab={changeTab}
+              sharedPlate={sharedPlate}
+              setSharedPlate={setSharedPlate}
+              settings={userSettings || undefined}
+              logs={logs}
+              initialSubTab={activeTab === "database" ? "database" : "creator"}
+            />
+          </div>
         )}
 
-        {/* 3. Grupa 3: Czat i GlikoSense */}
+        {/* 3. Grupa 3: Czat, Asystent i GlikoSense (każda zakładka osobno — GlikoSense w pełnym Bento na PC) */}
         {["chat", "assistant", "ai"].includes(activeTab) && !userSettings?.followerMode && (
-          !isDesktop ? (
-            <div
-              className={cn(
-                "w-full",
-                (activeTab === "chat" || activeTab === "assistant") && "flex-1 flex flex-col h-full",
-              )}
-            >
-              {activeTab === "chat" && <GlikoChat petData={petData} settings={userSettings || undefined} />}
-              {activeTab === "assistant" && (
-                <GlikoAssistant
-                  settings={userSettings || undefined}
-                  petData={petData}
-                  onAddToPlate={(item) =>
-                    setSharedPlate((prev) => [
-                      ...prev,
-                      {
-                        ...item,
-                        plateItemId: Math.random().toString(36).substr(2, 9),
-                      },
-                    ])
-                  }
-                  messages={assistantMessages}
-                  setMessages={setAssistantMessages}
-                  isTyping={isAssistantTyping}
-                  onSend={(text) => sendAssistantMessage(text, petData)}
-                />
-              )}
-              {activeTab === "ai" && (
-                <AiReports settings={userSettings} setTab={changeTab} />
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-6 w-full items-start">
-              <div>
-                <GlikoAssistant
-                  settings={userSettings || undefined}
-                  petData={petData}
-                  onAddToPlate={(item) =>
-                    setSharedPlate((prev) => [
-                      ...prev,
-                      {
-                        ...item,
-                        plateItemId: Math.random().toString(36).substr(2, 9),
-                      },
-                    ])
-                  }
-                  messages={assistantMessages}
-                  setMessages={setAssistantMessages}
-                  isTyping={isAssistantTyping}
-                  onSend={(text) => sendAssistantMessage(text, petData)}
-                />
-              </div>
-              <div>
-                <AiReports settings={userSettings} setTab={changeTab} />
-              </div>
-            </div>
-          )
+          <div
+            className={cn(
+              "w-full",
+              (activeTab === "chat" || activeTab === "assistant") && "flex-1 flex flex-col h-full max-w-4xl mx-auto",
+            )}
+          >
+            {activeTab === "chat" && <GlikoChat petData={petData} settings={userSettings || undefined} />}
+            {activeTab === "assistant" && (
+              <GlikoAssistant
+                settings={userSettings || undefined}
+                petData={petData}
+                onAddToPlate={(item) =>
+                  setSharedPlate((prev) => [
+                    ...prev,
+                    {
+                      ...item,
+                      plateItemId: Math.random().toString(36).substr(2, 9),
+                    },
+                  ])
+                }
+                messages={assistantMessages}
+                setMessages={setAssistantMessages}
+                isTyping={isAssistantTyping}
+                onSend={(text) => sendAssistantMessage(text, petData)}
+              />
+            )}
+            {activeTab === "ai" && (
+              <AiReports settings={userSettings} setTab={changeTab} />
+            )}
+          </div>
         )}
 
         {/* 4. Inne zakładki */}

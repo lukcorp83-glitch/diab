@@ -197,13 +197,8 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
  <InsulinDetectiveAlert />
  <div className="space-y-6 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
-   <div className="lg:col-span-7 min-w-0">
+   <div className="space-y-6 lg:col-span-7 min-w-0">
      <MLAnalysisWidget user={user} settings={settings} setTab={setTab} />
-   </div>
-   <div className="lg:col-span-5 min-w-0">
-     <InfusionPerformanceWidget settings={settings} />
-   </div>
- </div>
  
  {/* Glucose Trend Chart - Theme-Compliant & Redesigned */}
  {chartData.length > 0 && stats30d && (
@@ -400,6 +395,10 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </div>
  </div>
  )}
+   </div>
+
+   <div className="space-y-6 lg:col-span-5 min-w-0">
+     <InfusionPerformanceWidget settings={settings} />
 
  <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border-0 flex flex-col gap-5 transition-colors">
  <div className="flex items-center justify-between gap-3">
@@ -469,10 +468,12 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </div>
  </div>
  </div>
+   </div>
+ </div>
 
  <div className="space-y-4">
  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">{t('auto.historia_raportów', { defaultValue: i18n.t('auto.historia_raportow', { defaultValue: "Historia Raportów" }) })}</h3>
- <div className="space-y-1 md:grid md:grid-cols-2 md:gap-2.5 md:space-y-0">
+ <div className="space-y-1 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-3 md:space-y-0">
  {reports.map((report) => (
  <SwipeableItem
  key={report.id}
@@ -517,7 +518,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </SwipeableItem>
  ))}
  {reports.length === 0 && !loading && (
- <div className="flex flex-col items-center justify-center py-16 bg-white/95 dark:bg-slate-900/75 rounded-[2rem] border-0 shadow-sm">
+ <div className="md:col-span-2 lg:col-span-3 flex flex-col items-center justify-center py-16 bg-white/95 dark:bg-slate-900/75 rounded-[2rem] border-0 shadow-sm">
  <EmptyStateIllustration variant="reports" className="mb-4" />
  <p className="text-[11px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest text-center">
  
