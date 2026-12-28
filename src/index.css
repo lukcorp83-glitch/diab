@@ -295,6 +295,41 @@ body {
     animation: none;
     display: none;
   }
+  .cure-wave-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .cure-halo-drift {
+    animation: none !important;
+  }
+}
+
+/* cureOS Signature Animation — soft glucose-wave line draw & organic halo drift */
+@keyframes cure-wave-draw {
+  0% { stroke-dashoffset: 180; opacity: 0.25; }
+  45% { stroke-dashoffset: 0; opacity: 1; }
+  75% { stroke-dashoffset: -40; opacity: 0.85; }
+  100% { stroke-dashoffset: -180; opacity: 0.2; }
+}
+
+.cure-wave-draw {
+  stroke-dasharray: 90 120;
+  stroke-dashoffset: 180;
+  animation: cure-wave-draw 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes cure-halo-drift {
+  0%, 100% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: 0.55; }
+  50% { transform: translate3d(4%, 3%, 0) scale(1.06); opacity: 0.82; }
+}
+
+.cure-halo-drift {
+  animation: cure-halo-drift 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.true-black .cure-halo-drift {
+  display: none !important;
 }
 
 /* Custom scrollbar for horizontal lists & hide scrollbars */

@@ -51,6 +51,38 @@ export function CureListSkeleton({ rows = 3, className }: { rows?: number; class
   );
 }
 
+export function CureWaveLoader({ className }: CureSkeletonProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn('inline-flex items-center gap-2', className)}
+    >
+      <svg
+        viewBox="0 0 120 28"
+        fill="none"
+        className="w-24 h-7 overflow-visible"
+      >
+        <path
+          d="M2 18 C 18 18, 22 6, 36 8 C 48 10, 52 22, 66 19 C 80 16, 86 4, 102 10 C 110 13, 114 15, 118 14"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="text-emerald-500/20 dark:text-emerald-400/20"
+        />
+        <path
+          d="M2 18 C 18 18, 22 6, 36 8 C 48 10, 52 22, 66 19 C 80 16, 86 4, 102 10 C 110 13, 114 15, 118 14"
+          stroke="currentColor"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="text-emerald-500 dark:text-emerald-400 cure-wave-draw"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export function CureViewFallback() {
   return (
     <div
@@ -58,6 +90,9 @@ export function CureViewFallback() {
       aria-label="Loading"
       className="w-full space-y-4 py-2 px-1"
     >
+      <div className="flex items-center justify-center py-1">
+        <CureWaveLoader />
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <CureCardSkeleton className="lg:col-span-7 min-h-[156px]" />
         <CureCardSkeleton className="lg:col-span-5 min-h-[156px]" />
