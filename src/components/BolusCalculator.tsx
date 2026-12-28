@@ -102,8 +102,8 @@ export default function BolusCalculator({
         else if (['SingleDown', 'DoubleDown', 'FortyFiveDown'].includes(lastG.direction)) setTrend('down');
         else setTrend('stable');
       } else if (lastG.delta !== undefined) {
-        if (lastG.delta >= 1) setTrend('up');
-        else if (lastG.delta <= -1) setTrend('down');
+        if (lastG.delta >= 5) setTrend('up');
+        else if (lastG.delta <= -5) setTrend('down');
         else setTrend('stable');
       }
     }
@@ -183,10 +183,11 @@ export default function BolusCalculator({
           else if (bolusType === "baza") finalDescription = "Insulina bazowa";
           else if (customNote.trim()) finalDescription = customNote.trim();
 
-          // 1. Zapis Bolusa (jeśli podano dawkę)
+          // 1. Zapis Insuliny (baza jako 'basal', aby nie zawyżała IOB)
           if (doseValue > 0) {
+            const isBasalEntry = bolusType === "baza";
             const bolusPayload: any = {
-              type: "bolus",
+              type: isBasalEntry ? "basal" : "bolus",
               value: Math.round(doseValue * 10) / 10,
               timestamp,
               description: finalDescription,
@@ -224,8 +225,8 @@ export default function BolusCalculator({
               }
             }
 
-            // Uruchomienie stopera pre-bolusa jeśli włączony i czas > 0
-            if (launchTimer && timingInfo.waitMinutes > 0) {
+            // Uruchomienie stopera pre-bolusa tylko dla bolusa posiłkowego
+            if (launchTimer && bolusType === "posiłkowy" && timingInfo.waitMinutes > 0) {
               markBolusAsHandled(timestamp);
               startPreBolusTimer(timingInfo.waitMinutes, doseValue, timestamp);
             }

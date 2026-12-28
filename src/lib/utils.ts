@@ -244,7 +244,15 @@ export function calculateIOB(logs: LogEntry[], diaHours: number = 4) {
   const processedTimestamps = new Set<string>();
 
   return logs
-    .filter(l => l.type === 'bolus' && (now - getTs(l.timestamp)) < diaMs)
+    .filter(l => {
+      if (l.type !== 'bolus') return false;
+      // Ochrona przed starymi wpisami bazy zapisanymi jako bolus
+      const desc = String(l.description || '').toLowerCase();
+      if (desc === 'insulina bazowa') return false;
+      const ts = getTs(l.timestamp);
+      const timeSince = now - ts;
+      return timeSince >= 0 && timeSince < diaMs;
+    })
     .sort((a, b) => getTs(b.timestamp) - getTs(a.timestamp))
     .reduce((sum, b) => {
       const ts = getTs(b.timestamp);
@@ -252,10 +260,10 @@ export function calculateIOB(logs: LogEntry[], diaHours: number = 4) {
       if (processedTimestamps.has(tsKey)) return sum;
       processedTimestamps.add(tsKey);
 
-      const timeSince = now - ts;
-      const x = timeSince / diaMs;
+      const timeSince = Math.max(0, now - ts);
+      const x = Math.max(0, Math.min(1, timeSince / diaMs));
       
-      const decay = Math.max(0, 1 - (3 * Math.pow(x, 2) - 2 * Math.pow(x, 3)));
+      const decay = Math.max(0, Math.min(1, 1 - (3 * Math.pow(x, 2) - 2 * Math.pow(x, 3))));
       
       return sum + (b.value * decay);
     }, 0);

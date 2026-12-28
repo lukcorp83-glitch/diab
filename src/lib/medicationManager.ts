@@ -14,7 +14,8 @@ import { Medication } from '../types';
 export async function recordMedicationTaken(medicationId: string, customPills?: number): Promise<boolean> {
   try {
     const user = auth.currentUser;
-    const todayStr = new Date().toISOString().split('T')[0];
+    const nowLocal = new Date();
+    const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
 
     // 1. Zapisz w pamięci lokalnej (dla natychmiastowej reakcji UI widgetów)
     try {

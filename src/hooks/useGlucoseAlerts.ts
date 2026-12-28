@@ -44,6 +44,34 @@ const getStoredSettings = () => {
 };
 
 export function useGlucoseAlerts(logs: LogEntry[] = [], settings?: UserSettings | null) {
+  // Synchronizuj preferencje alertów z natywnym Androidem tylko przy zmianie ustawień (nie przy każdym odczycie CGM)
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const stored = getStoredSettings();
+    const effectiveNotificationsEnabled = settings?.notificationsEnabled !== undefined
+      ? settings.notificationsEnabled
+      : stored.notifsEnabled;
+    const effectiveHypoEnabled = (settings?.notificationPrefs?.hypo !== undefined
+      ? settings.notificationPrefs.hypo
+      : stored.hypoPref) && (settings?.notificationPrefs?.hypoProtection !== undefined
+      ? settings.notificationPrefs.hypoProtection
+      : stored.hypoProtectionPref);
+    const effectiveHyperEnabled = settings?.notificationPrefs?.hyper !== undefined
+      ? settings.notificationPrefs.hyper
+      : stored.hyperPref;
+    const targetMin = settings?.targetMin || stored.targetMin || 70;
+    const targetMax = settings?.targetMax || stored.targetMax || 180;
+    const discreetHapticsEnabled = settings?.discreetHapticsEnabled ?? (localStorage.getItem('discreet_haptics_enabled') === 'true');
+
+    NotificationBridge.syncAlertPreferences({
+      hypoEnabled: effectiveNotificationsEnabled && effectiveHypoEnabled,
+      hyperEnabled: effectiveNotificationsEnabled && effectiveHyperEnabled,
+      targetMin,
+      targetMax,
+      discreetHapticsEnabled
+    }).catch(() => {});
+  }, [settings]);
+
   useEffect(() => {
     const checkAlerts = async () => {
       const stored = getStoredSettings();
@@ -64,17 +92,6 @@ export function useGlucoseAlerts(logs: LogEntry[] = [], settings?: UserSettings 
       const targetMin = settings?.targetMin || stored.targetMin || 70;
       const targetMax = settings?.targetMax || stored.targetMax || 180;
       const discreetHapticsEnabled = settings?.discreetHapticsEnabled ?? (localStorage.getItem('discreet_haptics_enabled') === 'true');
-
-      // Sync alert preferences with native Android SharedPreferences
-      if (Capacitor.isNativePlatform()) {
-        NotificationBridge.syncAlertPreferences({
-          hypoEnabled: effectiveNotificationsEnabled && effectiveHypoEnabled,
-          hyperEnabled: effectiveNotificationsEnabled && effectiveHyperEnabled,
-          targetMin,
-          targetMax,
-          discreetHapticsEnabled
-        }).catch(() => {});
-      }
 
       // Check if user disabled notifications in settings
       if (!effectiveNotificationsEnabled) return;
