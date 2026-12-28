@@ -1888,7 +1888,11 @@ export default function DashboardV2({
             {((!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0) || settings.childMode) && (
               <div className="order-2 lg:hidden min-w-0 space-y-2.5 md:space-y-0 md:grid md:grid-cols-2 md:gap-3 md:items-start">
                 {!settings.followerMode && Array.isArray(settings.medications) && settings.medications.length > 0 && (
-                  <div onClick={() => navigateToProfileSection('meds')} className="cursor-pointer min-w-0">
+                  <div
+                    onClick={() => navigateToProfileSection('meds')}
+                    style={cureBentoEnter(5, bentoEnabled, bentoCycle).style}
+                    className={cn("cursor-pointer min-w-0", cureBentoEnter(5, bentoEnabled, bentoCycle).className)}
+                  >
                     <MedicationsWidget
                       medications={settings.medications}
                       size="2x1"
@@ -1898,7 +1902,10 @@ export default function DashboardV2({
                 )}
 
                 {settings.childMode && (
-                  <div className="min-w-0">
+                  <div
+                    style={cureBentoEnter(6, bentoEnabled, bentoCycle).style}
+                    className={cn("min-w-0", cureBentoEnter(6, bentoEnabled, bentoCycle).className)}
+                  >
                     <VirtualPet
                       user={user}
                       glucose={lastG ? Math.round(lastG.value) : null}

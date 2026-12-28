@@ -404,6 +404,21 @@ body {
   animation: cure-glance-unroll-b 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Tablet & phone: keep the Gliko UI wave soft, ~20% brisker for smaller viewports */
+@media (max-width: 1023px) {
+  .cure-bento-in,
+  .cure-bento-in-a,
+  .cure-bento-in-b {
+    animation-duration: 0.68s;
+  }
+
+  .cure-glance-unroll,
+  .cure-glance-unroll-a,
+  .cure-glance-unroll-b {
+    animation-duration: 0.62s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cure-bento-in,
   .cure-bento-in-a,
