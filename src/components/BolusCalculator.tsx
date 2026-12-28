@@ -336,7 +336,7 @@ export default function BolusCalculator({
               placeholder="---"
               value={bg}
               onChange={(e) => setBg(e.target.value)}
-              className="text-2xl font-black bg-transparent text-slate-900 dark:text-white w-20 outline-none tabular-nums"
+              className="text-2xl font-black !bg-transparent !border-0 !ring-0 !shadow-none !p-0 text-slate-900 dark:text-white w-20 outline-none tabular-nums"
             />
             <span className="text-[10px] font-bold text-slate-400">mg/dL</span>
           </div>
