@@ -12,6 +12,36 @@ import { getEffectiveUid } from '../lib/utils';
 import { UserSettings } from '../types';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import { Capacitor } from '@capacitor/core';
+
+async function saveJsonFile(filename: string, jsonStr: string): Promise<'shared' | 'saved' | 'cancelled'> {
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+
+  // 1. Natywny arkusz udostępniania / zapisu (najlepszy na Androidzie APK i iOS)
+  if (Capacitor.isNativePlatform() && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      const file = new File([blob], filename, { type: 'application/json' });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return 'shared';
+      }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return 'cancelled';
+    }
+  }
+
+  // 2. Fallback: przeglądarkowe pobieranie pliku z opóźnionym revokeObjectURL (bezpieczniejsze dla WebView/Safari)
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  return 'saved';
+}
 
 export default function LocalSync({ 
  settings,
@@ -67,18 +97,11 @@ export default function LocalSync({
  };
 
  const dataStr = JSON.stringify(exportData);
- const dataBlob = new Blob([dataStr], { type: 'application/json' });
- const url = URL.createObjectURL(dataBlob);
- 
- const link = document.createElement('a');
- link.href = url;
- link.download = `GlikoControl_Kopia_${new Date().toISOString().split('T')[0]}.json`;
- document.body.appendChild(link);
- link.click();
- document.body.removeChild(link);
- URL.revokeObjectURL(url);
- 
- toast.success(i18n.t('auto.zapisano_kopie_zapasowa', { defaultValue: i18n.t('auto.zapisano_kopie_zapasowa', { defaultValue: "Zapisano kopię zapasową" }) }));
+ const filename = `GlikoControl_Kopia_${new Date().toISOString().split('T')[0]}.json`;
+ const outcome = await saveJsonFile(filename, dataStr);
+ if (outcome !== 'cancelled') {
+   toast.success(i18n.t('auto.zapisano_kopie_zapasowa', { defaultValue: "Zapisano kopię zapasową" }));
+ }
  } catch (e) {
  console.error(e);
  toast.error(i18n.t('auto.blad_podczas_eksportu', { defaultValue: i18n.t('auto.blad_podczas_eksportu', { defaultValue: "Błąd podczas eksportu." }) }));
@@ -117,17 +140,11 @@ export default function LocalSync({
  count: sanitizedLogs.length,
  logs: sanitizedLogs,
  };
- const dataBlob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
- const url = URL.createObjectURL(dataBlob);
- const link = document.createElement('a');
- link.href = url;
- link.download = `GlikoControl_Trening_${new Date().toISOString().split('T')[0]}.json`;
- document.body.appendChild(link);
- link.click();
- document.body.removeChild(link);
- URL.revokeObjectURL(url);
-
- toast.success(t('local_sync.training_export_ok', { defaultValue: `Wyeksportowano ${sanitizedLogs.length} wpisów do treningu AI` }));
+ const filename = `GlikoControl_Trening_${new Date().toISOString().split('T')[0]}.json`;
+ const outcome = await saveJsonFile(filename, JSON.stringify(payload));
+ if (outcome !== 'cancelled') {
+   toast.success(t('local_sync.training_export_ok', { defaultValue: `Wyeksportowano ${sanitizedLogs.length} wpisów do treningu AI` }));
+ }
  } catch (e) {
  console.error(e);
  toast.error(i18n.t('auto.blad_podczas_eksportu', { defaultValue: "Błąd podczas eksportu." }));
