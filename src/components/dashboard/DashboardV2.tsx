@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
+import { cureBentoEnter } from '../../lib/cureMotion';
 import {
   Droplet,
   Utensils,
@@ -834,9 +835,7 @@ export default function DashboardV2({
         <div className="space-y-2.5 md:col-span-12 lg:col-span-8 lg:row-span-2 min-w-0">
         {/* 1. KOMPAKTOWY AMBIENT HERO (POZIOMY) */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+          {...cureBentoEnter(0, !settings.ecoMode)}
           className="px-1 pt-0.5 relative overflow-visible"
         >
           {!settings.ecoMode && (
@@ -942,9 +941,7 @@ export default function DashboardV2({
 
         {/* 2. WYKRES EDGE-TO-EDGE (MAKSYMALNA CZYTELNOŚĆ BEZ RAMKI) */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 360, damping: 28, delay: 0.04 }}
+          {...cureBentoEnter(2, !settings.ecoMode)}
           className="space-y-1.5 min-w-0"
         >
           <div className="flex items-center justify-between gap-2 px-1">
@@ -1082,7 +1079,10 @@ export default function DashboardV2({
           </div>
 
           {/* ROZWIJANY STRUMIEŃ DNIA POD WYKRESEM */}
-          <div className="px-1 pt-0.5 space-y-2">
+          <motion.div
+            {...cureBentoEnter(3, !settings.ecoMode)}
+            className="px-1 pt-0.5 space-y-2"
+          >
             <div className="flex items-center gap-1.5">
               <motion.button
                 type="button"
@@ -1378,7 +1378,7 @@ export default function DashboardV2({
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
+          </motion.div>
         </motion.div>
 
         {/* Leki i Zwierzak na PC: wewnątrz lewej kolumny, więc rozwijanie Cure nie przesuwa ich w dół */}
@@ -1411,6 +1411,7 @@ export default function DashboardV2({
         <div className="flex flex-col gap-2.5 md:col-span-12 md:grid md:grid-cols-2 md:gap-3 lg:col-span-4 lg:flex lg:flex-col lg:gap-3 min-w-0">
         {/* 3. KONTEKSTOWA KARTA CURE */}
         {(settings.cureEnabled ?? (localStorage.getItem('cureEnabled') !== 'false')) && (
+          <motion.div {...cureBentoEnter(1, !settings.ecoMode)} className="min-w-0">
           <CureNowCard
             logs={logs}
             settings={settings}
@@ -1459,10 +1460,11 @@ export default function DashboardV2({
               setTab(actionTab);
             }}
           />
+          </motion.div>
         )}
 
         {/* 4. STREFA KCIUKA: 4 SZYBKIE AKCJE (CUKIER, BOLUS, TALERZ, APARAT) + UCHWYT DANYCH */}
-        <div className="space-y-2.5 pt-0.5">
+        <motion.div {...cureBentoEnter(4, !settings.ecoMode)} className="space-y-2.5 pt-0.5">
           {!settings.followerMode && (
             <div className="grid grid-cols-4 gap-2">
               {quickActions.map((act) => (
@@ -1505,7 +1507,7 @@ export default function DashboardV2({
             <span>{isDrawerExpanded ? t('auto.v2_hide_drawer', { defaultValue: 'Ukryj karuzelę i dane' }) : t('auto.v2_show_drawer', { defaultValue: 'Pompa · Osprzęt · Dane dnia' })}</span>
             {isDrawerExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
           </button>
-        </div>
+        </motion.div>
         </div>
 
       {/* ZWIJANA SZUFLADA DANYCH I KARUZELA: na PC lg:contents wpina Karuzelę prosto pod przycisk „Ukryj karuzelę” */}

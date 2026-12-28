@@ -28,3 +28,21 @@ export const CURE_DURATION = {
 export const CURE_TAP = {
   scale: 0.97,
 };
+
+/**
+ * Organiczne, lekko nieregularne opóźnienia wejścia kafelków Bento (Gliko UI)
+ * — daje naturalne wrażenie głębi zamiast mechanicznego pojawiania się po kolei.
+ */
+const BENTO_DELAY_STEPS = [0, 0.09, 0.035, 0.13, 0.065, 0.165, 0.11, 0.195];
+
+export function cureBentoEnter(slot: number, enabled: boolean = true) {
+  if (!enabled) {
+    return { initial: false as const, animate: { opacity: 1, y: 0 } };
+  }
+  const delay = BENTO_DELAY_STEPS[slot % BENTO_DELAY_STEPS.length] ?? 0;
+  return {
+    initial: { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+    transition: { ...CURE_SPRING_SOFT, delay },
+  };
+}
