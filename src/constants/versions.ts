@@ -14,10 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.1.1';
+export const CURRENT_VERSION = '7.1.2';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7102: VersionEntry = {
+  version: "7.1.2",
+  date: "2026-12-28",
+  title: "Pastelowe motywy, poświata na Pulpicie, płynniejsze szkło i synchronizacja diet",
+  changes: [
+    "Na Pulpicie 2.1 pojawiła się delikatna pastelowa poświata zmieniająca ton zależnie od odczytu (wyłączana w trybie czerni OLED)",
+    "Złagodziliśmy automatyczne kolory motywów na komputerach i w przeglądarce do spokojniejszej pastelowej palety",
+    "Odchudziliśmy efekty rozmycia szkła, zamieniliśmy ostatnie kółka ładowania na animację fali oraz ujednoliciliśmy okna potwierdzeń i powiadomienia",
+    "Plany posiłków, pomiary ketonów i okno postu przerywanego synchronizują się teraz przez chmurę między urządzeniami",
+    "Nazwy sportów zmieniają się na żywo po przełączeniu języka, a angielskie słownictwo diabetologiczne i opisy edukacyjne zostały doprecyzowane"
+  ]
+};
 
 const ENTRY_7101: VersionEntry = {
   version: "7.1.1",
@@ -73,31 +86,18 @@ const ENTRY_7023: VersionEntry = {
   ]
 };
 
-const ENTRY_7022: VersionEntry = {
-  version: "7.0.22",
-  date: "2026-12-27",
-  title: "Szybszy pulpit, prawdziwa czerń OLED i porządek w historii",
-  changes: [
-    "Powrót z zakładek na pulpit jest teraz natychmiastowy, a aplikacja działa płynniej na telefonie",
-    "Prawdziwa czerń OLED daje głęboko czarne tło również w stylu Material, a przy uruchomieniu w trybie ciemnym i automatycznym nie ma już białego błysku",
-    "Na zwiniętym pasku powiadomień od razu widać aktywną insulinę, węglowodany, zmianę i godzinę odczytu",
-    "Usunęliśmy powielanie posiłków i zawyżone węglowodany po połączeniu wpisu z pompy z talerzem",
-    "Poprawiliśmy czytelność ikon paska systemowego w jasnym motywie, odstępy liczb na osi wykresu oraz wygląd Celów i przeliczników, Parowania i nowego pulpitu"
-  ]
-};
-
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7102,
   ENTRY_7101,
   ENTRY_7100,
   ENTRY_7024,
-  ENTRY_7023,
-  ENTRY_7022
+  ENTRY_7023
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7102,
   ENTRY_7101,
   ENTRY_7100,
   ENTRY_7024,
-  ENTRY_7023,
-  ENTRY_7022
+  ENTRY_7023
 ];
