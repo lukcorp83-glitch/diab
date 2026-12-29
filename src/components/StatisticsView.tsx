@@ -7,6 +7,7 @@ import { UserSettings } from '../types';
 import { Calendar, Droplets, Utensils, Syringe, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ActivitySquare, AlertTriangle, Signal, CheckCircle2, X, History } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
+import { cureBentoDirectional } from '../lib/cureMotion';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import AnimatedNumber from './common/AnimatedNumber';
@@ -396,12 +397,19 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
 
   const targetMin = settings?.targetMin || 70;
   const targetMax = settings?.targetMax || 180;
+  const motionEnabled = !settings?.ecoMode;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {daysOfData > 0 && (
-          <div className="flex-1 min-w-[200px] bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400 px-3.5 py-2.5 rounded-full text-xs font-medium text-center flex items-center justify-center gap-2">
+          <div
+            style={cureBentoDirectional('left', 0, motionEnabled).style}
+            className={cn(
+              "flex-1 min-w-[200px] bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400 px-3.5 py-2.5 rounded-full text-xs font-medium text-center flex items-center justify-center gap-2",
+              cureBentoDirectional('left', 0, motionEnabled).className
+            )}
+          >
             <Calendar size={14} className="shrink-0" />
             <span>
               {t('auto.statystyki_wygenerowane_na_podstaw', { defaultValue: "Statystyki wygenerowane na podstawie" })}{" "}
@@ -417,14 +425,18 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
               Haptics.light();
               setShowAGP(true);
             }}
-            className="px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider shadow-sm shadow-indigo-600/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+            style={cureBentoDirectional('right', 80, motionEnabled).style}
+            className={cn(
+              "px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider shadow-sm shadow-indigo-600/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shrink-0",
+              cureBentoDirectional('right', 80, motionEnabled).className
+            )}
           >
             <ActivitySquare size={14} />
             <span>{t('auto.stat_open_agp', { defaultValue: 'Raport AGP' })}</span>
           </button>
         )}
       </div>
-      {monthsData.map((month) => {
+      {monthsData.map((month, monthIdx) => {
         const isExpanded = expandedMonth === month.monthKey;
         
         const daysWithCarbs = Object.values(month.days).filter(d => d.carbs > 0).length || 1;
@@ -547,8 +559,16 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
           </div>
         );
 
+        const monthAnim = cureBentoDirectional(monthIdx % 2 === 0 ? 'left' : 'right', 110 + Math.min(monthIdx, 6) * 70, motionEnabled);
         return (
-          <div key={month.monthKey} className="bg-white/95 dark:bg-slate-900/80 border-0 rounded-[2rem] overflow-hidden transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]">
+          <div
+            key={month.monthKey}
+            style={monthAnim.style}
+            className={cn(
+              "bg-white/95 dark:bg-slate-900/80 border-0 rounded-[2rem] overflow-hidden transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)]",
+              monthAnim.className
+            )}
+          >
             {/* Nagłówek miesiąca */}
             <div 
               onClick={() => {

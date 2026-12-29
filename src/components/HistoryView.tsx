@@ -1,6 +1,7 @@
 import i18n from '../i18n';
 import { useLogsStore } from "../stores/useLogsStore";
 import { getEffectiveUid, extractInfusionSite, scrollMainToTop } from "../lib/utils";
+import { cureBentoDirectional } from "../lib/cureMotion";
 import { requireParentalAuth } from "../lib/childPermissions";
 import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -339,13 +340,10 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
    }
  };
 
+ const motionEnabled = !settings?.ecoMode;
+
  return (
- <motion.div
- initial={{ opacity: 0, x: 20 }}
- animate={{ opacity: 1, x: 0 }}
- exit={{ opacity: 0, x: -20 }}
- className="space-y-6"
- >
+ <div className="space-y-6">
  <AnimatePresence>
  {editingLog && (
  <DoseEditModal
@@ -420,7 +418,10 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
 
   {/* Wyszukiwarka + szybki filtr zakresu dat */}
   <div className="space-y-2.5 mb-3">
-    <div className="relative flex items-center">
+    <div
+      style={cureBentoDirectional('left', 40, motionEnabled).style}
+      className={cn("relative flex items-center", cureBentoDirectional('left', 40, motionEnabled).className)}
+    >
       <Search size={16} className="absolute left-3.5 text-slate-400 pointer-events-none" />
       <input
         type="text"
@@ -465,6 +466,10 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
       </div>
     )}
 
+    <div
+      style={cureBentoDirectional('right', 120, motionEnabled).style}
+      className={cureBentoDirectional('right', 120, motionEnabled).className}
+    >
     <SegmentedButton
       size="sm"
       value={dateRange}
@@ -481,6 +486,7 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
       ]}
       className="w-full"
     />
+    </div>
   </div>
 
   <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-4 no-scrollbar">
@@ -521,7 +527,10 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
   })}
   </div>
 
-  <div className="space-y-1 will-change-transform md:grid md:grid-cols-2 md:gap-2.5 md:space-y-0">
+  <div
+    style={cureBentoDirectional('scale', 200, motionEnabled).style}
+    className={cn("space-y-1 will-change-transform md:grid md:grid-cols-2 md:gap-2.5 md:space-y-0", cureBentoDirectional('scale', 200, motionEnabled).className)}
+  >
   <AnimatePresence initial={false}>
   {displayedLogs.map((log, idx) => {
   const currentDayLabel = formatDayHeader(log.timestamp);
@@ -841,7 +850,7 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
  </div>
  )}
  </div>
- </motion.div>
+ </div>
  );
 }
 

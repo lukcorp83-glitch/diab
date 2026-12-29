@@ -4540,10 +4540,10 @@ export default function Profile({
    {statsSubTab === 'stats' ? (
      <motion.div
        key="stats-overview"
-       initial={{ opacity: 0, y: 8 }}
-       animate={{ opacity: 1, y: 0 }}
-       exit={{ opacity: 0, y: -8 }}
-       transition={{ duration: 0.16 }}
+       initial={false}
+       animate={{ opacity: 1 }}
+       exit={{ opacity: 0 }}
+       transition={{ duration: 0.12 }}
      >
        <StatisticsView
          settings={settings}
@@ -4556,10 +4556,10 @@ export default function Profile({
    ) : (
      <motion.div
        key="stats-history"
-       initial={{ opacity: 0, y: 8 }}
-       animate={{ opacity: 1, y: 0 }}
-       exit={{ opacity: 0, y: -8 }}
-       transition={{ duration: 0.16 }}
+       initial={false}
+       animate={{ opacity: 1 }}
+       exit={{ opacity: 0 }}
+       transition={{ duration: 0.12 }}
      >
        <HistoryView
          onBack={() => setActiveCategory(null)}
