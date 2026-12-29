@@ -4566,17 +4566,15 @@ export default function Profile({
  </motion.div>
  )}
  {activeCategory === "android" && (
- <motion.div
- initial={{ opacity: 0, x: -20 }}
- animate={{ opacity: 1, x: 0 }}
- className="pb-20 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
- >
+ <div className="pb-20 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
  <div
+ style={cureBentoDirectional('left', 40, !settings?.ecoMode).style}
  className={cn(
  "rounded-[2.5rem] p-5 sm:p-6 border shadow-xl space-y-4 lg:col-span-7 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ cureBentoDirectional('left', 40, !settings?.ecoMode).className
  )}
  >
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -4644,7 +4642,10 @@ export default function Profile({
   </div>
 
  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
- <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60">
+ <div
+   style={cureBentoDirectional('left', 160, !settings?.ecoMode).style}
+   className={cn("p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60", cureBentoDirectional('left', 160, !settings?.ecoMode).className)}
+ >
  <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 mb-2">
  {t('auto.instrukcja_instalacji_plik_apk', { defaultValue: 'Android (APK)' })}
  </h4>
@@ -4655,7 +4656,10 @@ export default function Profile({
  </ol>
  </div>
 
- <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60">
+ <div
+   style={cureBentoDirectional('scale', 210, !settings?.ecoMode).style}
+   className={cn("p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60", cureBentoDirectional('scale', 210, !settings?.ecoMode).className)}
+ >
  <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 mb-2">
  {t('auto.instrukcja_instalacji_android_pwa', { defaultValue: 'Android (PWA)' })}
  </h4>
@@ -4666,7 +4670,10 @@ export default function Profile({
  </ol>
  </div>
 
- <div className="p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60">
+ <div
+   style={cureBentoDirectional('right', 260, !settings?.ecoMode).style}
+   className={cn("p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/60", cureBentoDirectional('right', 260, !settings?.ecoMode).className)}
+ >
  <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 mb-2">
  {t('auto.instrukcja_instalacji_ios_pwa', { defaultValue: 'iPhone / iPad (iOS)' })}
  </h4>
@@ -4681,11 +4688,13 @@ export default function Profile({
   
  {/* APK Version History */}
  <div
+ style={cureBentoDirectional('right', 130, !settings?.ecoMode).style}
  className={cn(
  "rounded-[2.5rem] p-5 sm:p-6 border shadow-sm opacity-85 hover:opacity-100 transition-opacity lg:col-span-5 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ cureBentoDirectional('right', 130, !settings?.ecoMode).className
  )}
  >
  <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-5">
@@ -4737,7 +4746,7 @@ export default function Profile({
  ))}
  </div>
  </div>
- </motion.div>
+ </div>
  )}
  {activeCategory === "system" && <ProfileSystem user={user} settings={settings} setSettings={setSettings} />}
  </motion.div>
