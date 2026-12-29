@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { geminiService } from '../services/gemini';
 import { cn, sanitizeHtml } from '../lib/utils';
+import { cureBentoDirectional } from '../lib/cureMotion';
 import { useTranslation } from "react-i18next";
 import i18n from '../i18n';
 
@@ -73,7 +74,13 @@ Zasady formatowania:
   return (
     <div className="flex flex-col text-slate-900 dark:text-slate-100 pb-24 max-w-3xl mx-auto w-full space-y-5">
       {/* Header */}
-      <div className="p-5 sm:p-6 bg-white/95 dark:bg-slate-900/75 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]">
+      <div
+        style={cureBentoDirectional('scale', 0).style}
+        className={cn(
+          "p-5 sm:p-6 bg-white/95 dark:bg-slate-900/75 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]",
+          cureBentoDirectional('scale', 0).className
+        )}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             {onClose && (
@@ -101,7 +108,13 @@ Zasady formatowania:
 
       <div className="w-full space-y-5">
         {/* Intro Card */}
-        <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left">
+        <div
+          style={cureBentoDirectional('left', 90).style}
+          className={cn(
+            "bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left",
+            cureBentoDirectional('left', 90).className
+          )}
+        >
           <div className="flex items-start gap-4">
             <div className="mt-1 p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
               <ShieldCheck size={22} />
@@ -120,7 +133,10 @@ Zasady formatowania:
         </div>
 
         {/* Quick Presets */}
-        <div className="space-y-2 text-left">
+        <div
+          style={cureBentoDirectional('right', 160).style}
+          className={cn("space-y-2 text-left", cureBentoDirectional('right', 160).className)}
+        >
           <label className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5 ml-1">
             <Compass size={14} className="text-accent-500" />
             {t('auto.jetlag_presets', { defaultValue: 'Szybkie szablony tras:' })}
@@ -144,7 +160,13 @@ Zasady formatowania:
         </div>
 
         {/* Input Form */}
-        <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-7 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left space-y-4">
+        <div
+          style={cureBentoDirectional('scale', 230).style}
+          className={cn(
+            "bg-white/95 dark:bg-slate-900/75 p-5 sm:p-7 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] text-left space-y-4",
+            cureBentoDirectional('scale', 230).className
+          )}
+        >
           <h2 className="font-black text-sm uppercase tracking-wide flex items-center gap-2 text-accent-600 dark:text-accent-400">
             <MapPin size={16} />
             {t('auto.szczegóły_lotu', { defaultValue: 'Szczegóły Twojej podróży' })}

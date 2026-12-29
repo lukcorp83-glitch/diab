@@ -2473,12 +2473,18 @@ export default function Profile({
  {/* Shop Tab Content Padding */}
  {activeCategory === "shop" && (
  <motion.div
- initial={{ opacity: 0, y: 20 }}
- animate={{ opacity: 1, y: 0 }}
+ initial={false}
+ animate={{ opacity: 1 }}
  className="space-y-4 pb-20"
  >
  {/* Balance Card */}
- <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-[2.5rem] p-6 text-white shadow-xl relative overflow-hidden">
+ <div
+   style={cureBentoDirectional('scale', 0, !settings?.ecoMode).style}
+   className={cn(
+     "bg-gradient-to-br from-amber-500 to-orange-600 rounded-[2.5rem] p-6 text-white shadow-xl relative overflow-hidden",
+     cureBentoDirectional('scale', 0, !settings?.ecoMode).className
+   )}
+ >
  <Sparkles className="absolute -right-4 -bottom-4 w-24 h-24 opacity-20 rotate-12" />
  <div className="relative z-10 text-left">
  <div className="flex items-center justify-between mb-2">

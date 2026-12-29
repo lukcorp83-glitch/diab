@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { AlertTriangle, Loader2, Sparkles, Thermometer, Clock, Syringe, Search, Activity } from 'lucide-react';
 import { geminiService } from '../services/gemini';
 import { cn, sanitizeHtml } from '../lib/utils';
+import { cureBentoDirectional } from '../lib/cureMotion';
 import { LogEntry } from '../types';
 import { useTranslation } from "react-i18next";
 
@@ -50,7 +51,13 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  return (
  <div className="flex flex-col text-slate-900 dark:text-slate-100 space-y-5 pb-24 max-w-3xl mx-auto w-full">
  {/* Header */}
- <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] flex items-center justify-between">
+ <div
+   style={cureBentoDirectional('scale', 0).style}
+   className={cn(
+     "bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] flex items-center justify-between",
+     cureBentoDirectional('scale', 0).className
+   )}
+ >
  <div className="flex items-center gap-3">
  <div className="w-10 h-10 rounded-2xl bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
  <Search size={20} />
@@ -71,7 +78,13 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  </div>
 
  {/* Intro */}
- <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]">
+ <div
+   style={cureBentoDirectional('left', 90).style}
+   className={cn(
+     "bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]",
+     cureBentoDirectional('left', 90).className
+   )}
+ >
  <div className="flex items-start gap-3.5">
  <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
  <AlertTriangle size={18} />
@@ -87,7 +100,13 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  </div>
 
  {/* Input Form */}
- <div className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]">
+ <div
+   style={cureBentoDirectional('right', 170).style}
+   className={cn(
+     "bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)]",
+     cureBentoDirectional('right', 170).className
+   )}
+ >
  <h2 className="font-semibold text-lg flex items-center gap-2 mb-6">
  <Activity size={18} className="text-rose-500" />
  

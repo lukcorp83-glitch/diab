@@ -5,6 +5,7 @@ import { Haptics } from "../lib/haptics";
 import GlikoSenseIcon from "./GlikoSenseIcon";
 import { Activity, Apple, Droplets, Signal, Syringe, Waves } from "lucide-react";
 import { cn, safeJsonParse } from "../lib/utils";
+import { cureBentoDirectional } from "../lib/cureMotion";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -58,9 +59,14 @@ export default function ChartFullView({ settings,
    } catch (_) {}
  }, [showBasal]);
 
+ const motionEnabled = !settings?.ecoMode;
+
  return (
  <div className="flex flex-col h-full w-full min-h-[600px] gap-6">
- <div className="flex flex-col gap-2">
+ <div
+   style={cureBentoDirectional('scale', 0, motionEnabled).style}
+   className={cn("flex flex-col gap-2", cureBentoDirectional('scale', 0, motionEnabled).className)}
+ >
  <h2 className="text-2xl font-black text-slate-800 dark:text-white px-2 italic tracking-tighter">
  
  {t('auto.szczegóły_glikemii', { defaultValue: i18n.t('auto.szczegoly_glikemii', { defaultValue: "Szczegóły Glikemii" }) })}
@@ -68,7 +74,10 @@ export default function ChartFullView({ settings,
  <p className="text-[10px] font-black text-slate-400 px-2 uppercase tracking-widest">{t('auto.pełny_podgląd_danych_z_ostatnich_go', { defaultValue: i18n.t('auto.pelny_podglad_danych_z_os', { defaultValue: "Pełny podgląd danych z ostatnich godzin" }) })}</p>
  </div>
 
-    <div className="flex flex-col gap-3 px-2">
+    <div
+      style={cureBentoDirectional('left', 90, motionEnabled).style}
+      className={cn("flex flex-col gap-3 px-2", cureBentoDirectional('left', 90, motionEnabled).className)}
+    >
       <SegmentedButton
         value={range}
         onChange={(h) => setRange(h)}
@@ -133,7 +142,13 @@ export default function ChartFullView({ settings,
  </div>
  </div>
 
- <div className="flex-1 w-full bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-3.5 sm:p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0 flex flex-col relative min-h-[400px] glass-target">
+ <div
+   style={cureBentoDirectional('right', 160, motionEnabled).style}
+   className={cn(
+     "flex-1 w-full bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-3.5 sm:p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0 flex flex-col relative min-h-[400px] glass-target",
+     cureBentoDirectional('right', 160, motionEnabled).className
+   )}
+ >
  <div className="flex-1 w-full relative min-h-0 h-full">
  <GlucoseChart
  hours={range}

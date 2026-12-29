@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Cpu, Zap, Shield, TrendingUp, TrendingDown, AlertCircle, Heart, Sparkles, Activity, CheckCircle2, Utensils, ShieldCheck, ShieldAlert } from 'lucide-react';
 import GlikoSenseIcon from './GlikoSenseIcon';
 import { cn } from '../lib/utils';
+import { cureBentoDirectional } from '../lib/cureMotion';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { useLogsStore } from '../stores/useLogsStore';
@@ -276,7 +277,14 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
   }
 
   return (
-    <div className={cn("relative w-full p-4 md:p-6 rounded-[2rem] overflow-hidden shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] transition-colors text-slate-800 dark:text-slate-100", dynamicBg)}>
+    <div
+      style={cureBentoDirectional('scale', 0).style}
+      className={cn(
+        "relative w-full p-4 md:p-6 rounded-[2rem] overflow-hidden shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] transition-colors text-slate-800 dark:text-slate-100",
+        dynamicBg,
+        cureBentoDirectional('scale', 0).className
+      )}
+    >
 
       <div className="relative z-10">
         <div className="flex items-center justify-between gap-2 mb-3 md:mb-4 min-w-0">
@@ -294,7 +302,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
             </div>
           </div>
           
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-wider border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0 whitespace-nowrap">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-wider bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 shrink-0 whitespace-nowrap">
             <TrendingUp size={11} className="shrink-0" />
             <span className="hidden sm:inline">{t('auto.predykcja_30m', { defaultValue: 'Predykcja 30m' })}: </span>
             <span className="sm:hidden">{t('auto.30m', { defaultValue: '30m' })}: </span>
