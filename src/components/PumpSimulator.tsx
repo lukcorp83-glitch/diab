@@ -1,8 +1,8 @@
 import i18n from '../i18n';
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import { UserSettings } from '../types';
 import { cn } from '../lib/utils';
+import { cureBentoEnter } from '../lib/cureMotion';
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, LabelList, Area } from 'recharts';
 import { useTranslation } from "react-i18next";
 import SegmentedButton from './common/SegmentedButton';
@@ -78,22 +78,36 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  return () => clearInterval(interval);
  }, [simResult]);
 
+ const motionEnabled = !settings?.ecoMode;
+
  return (
- <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
- <div className="glass p-5 sm:p-6 rounded-[2.5rem] space-y-4">
+ <div className="space-y-6">
+ <div
+   style={cureBentoEnter(0, motionEnabled).style}
+   className={cn(
+     "bg-white/95 dark:bg-slate-900/80 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] border-0 space-y-4",
+     cureBentoEnter(0, motionEnabled).className
+   )}
+ >
  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">{t('auto.symulator_bolusa', { defaultValue: 'Symulator Bolusa' })}</h3>
- <p className="text-[10px] text-slate-500 leading-relaxed font-medium bg-slate-50 dark:bg-slate-800 p-3.5 rounded-2xl">
+ <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium bg-slate-100/85 dark:bg-slate-800/65 p-3.5 rounded-[1.5rem]">
  
  {t('sim_demo.intro', { defaultValue: "Symulator ma charakter wyłącznie edukacyjny i działa na przykładowych, stałych parametrach (10g W / j., 100 kcal WBT / j., ISF 40) — nie pobiera ustawień z Twojego profilu. Pokazuje ogólną zależność między rodzajem posiłku a rozłożeniem insuliny w czasie." })}
  </p>
  
- <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+ <div
+   style={cureBentoEnter(2, motionEnabled).style}
+   className={cn("grid grid-cols-1 sm:grid-cols-3 gap-3", cureBentoEnter(2, motionEnabled).className)}
+ >
  <SettingInput label={t('auto.glukoza_początkowa_mg_dl', { defaultValue: i18n.t('auto.glukoza_poczatkowa_mg_dl', { defaultValue: "Glukoza początkowa (mg/dL)" }) })} value={simBg} onChange={(v) => { setSimBg(Number(v)); setSimResult(false); }} />
  <SettingInput label={t('auto.węglowodany_g', { defaultValue: i18n.t('auto.weglowodany_g', { defaultValue: "Węglowodany (g)" }) })} value={simCarbs} onChange={(v) => setSimCarbs(Number(v))} />
  <SettingInput label={t('auto.wbt_1wbt_100kcal_tłuszczu', { defaultValue: i18n.t('auto.wbt_1wbt_100kcal_tluszczu', { defaultValue: "WBT (1WBT=100kcal tłuszczu)" }) })} value={simFat} onChange={(v) => setSimFat(Number(v))} />
  </div>
 
- <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+ <div
+   style={cureBentoEnter(1, motionEnabled).style}
+   className={cn("grid grid-cols-1 md:grid-cols-2 gap-3 pt-1", cureBentoEnter(1, motionEnabled).className)}
+ >
  <div className="space-y-2 p-3 rounded-[1.5rem] bg-slate-100/70 dark:bg-slate-900/65 min-w-0">
  <label className="text-[9px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest px-1 block truncate">{t('auto.indeks_glikemiczny_szybkość_wchłani', { defaultValue: i18n.t('auto.indeks_glikemiczny_szybko', { defaultValue: "Indeks Glikemiczny (Szybkość wchłaniania)" }) })}</label>
  <SegmentedButton
@@ -225,7 +239,13 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </button>
 
  {simResult && (
- <div className="bg-slate-100/85 dark:bg-slate-800/70 p-6 rounded-[2rem] border-0 shadow-xs mt-4 space-y-4">
+ <div
+   style={cureBentoEnter(0, motionEnabled).style}
+   className={cn(
+     "bg-slate-100/85 dark:bg-slate-800/70 p-6 rounded-[2rem] border-0 shadow-xs mt-4 space-y-4",
+     cureBentoEnter(0, motionEnabled).className
+   )}
+ >
  <h4 className="text-xs font-bold text-accent-500">{t('auto.wynik_symulacji', { defaultValue: 'Wynik Symulacji:' })}</h4>
  <div className="text-[10px] text-slate-500 font-medium space-y-3">
  <p className="text-sm">{t('sim_demo.total_label', { defaultValue: 'Przykładowa wartość (demo):' })} <strong className="text-accent-500 text-lg">{((simCarbs / 10) + (simFat / 10)).toFixed(2)} {t('auto.j', { defaultValue: 'j.' })}</strong></p>
@@ -433,6 +453,6 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  )}
 
  </div>
- </motion.div>
+ </div>
  );
 }

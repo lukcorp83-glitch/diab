@@ -3,10 +3,14 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
  BookOpen, 
  Lightbulb, 
- ChevronLeft
+ PlayCircle,
+ HelpCircle,
+ Activity
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
+import { cureBentoEnter, cureStaggerDelay } from '../lib/cureMotion';
+import SegmentedButton from './common/SegmentedButton';
 import { UserSettings } from '../types';
 const OnboardingTutorial = React.lazy(() => import('./OnboardingTutorial'));
 const PumpSimulator = React.lazy(() => import('./PumpSimulator'));
@@ -185,106 +189,103 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  }
  ];
 
+ const motionEnabled = !settings?.ecoMode;
+
  return (
- <motion.div 
- initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
- className="pb-20 space-y-4"
+ <div className="pb-20 space-y-4">
+ <div
+   style={cureBentoEnter(0, motionEnabled).style}
+   className={cn(
+     "bg-white/95 dark:bg-slate-900/80 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] border-0 space-y-5",
+     cureBentoEnter(0, motionEnabled).className
+   )}
  >
- <div className="bg-white/95 dark:bg-slate-900/80 rounded-[2.5rem] p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] border-0">
  <div className="flex items-center gap-3">
+ <div className="w-10 h-10 rounded-2xl bg-indigo-500/12 dark:bg-indigo-500/15 flex items-center justify-center shrink-0">
+ <BookOpen size={20} className="text-indigo-600 dark:text-indigo-400" />
+ </div>
  <div>
- <h1 className="text-xl font-black text-slate-900 dark:text-white font-display tracking-tight flex items-center gap-2">
- <BookOpen size={20} className="text-indigo-500" />
- 
+ <h1 className="text-xl font-black text-slate-900 dark:text-white font-display tracking-tight">
  {t('auto.baza_wiedzy', { defaultValue: 'Baza Wiedzy' })}
  </h1>
  </div>
  </div>
- <div className="flex mt-6 bg-slate-100 dark:bg-slate-950 p-1 rounded-full">
- <button 
- onClick={() => setActiveList('tutorial')}
- className={cn(
- "flex-1 py-2 text-xs font-bold rounded-full transition-all text-center cursor-pointer",
- activeList === 'tutorial' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
- )}
- >
- 
- {t('auto.samouczek', { defaultValue: 'Samouczek' })}
- </button>
- <button 
- onClick={() => setActiveList('faq')}
- className={cn(
- "flex-1 py-2 text-xs font-bold rounded-full transition-all text-center cursor-pointer",
- activeList === 'faq' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
- )}
- >
- 
- {t('auto.faq_aplikacja', { defaultValue: 'FAQ (Aplikacja)' })}
- </button>
- <button 
- onClick={() => setActiveList('compendium')}
- className={cn(
- "flex-1 py-2 text-[11px] font-bold rounded-full transition-all text-center cursor-pointer whitespace-nowrap px-2",
- activeList === 'compendium' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
- )}
- >
- 
- {t('auto.kompendium', { defaultValue: 'Kompendium' })}
- </button>
- <button 
- onClick={() => setActiveList('simulator')}
- className={cn(
- "flex-1 py-2 text-[11px] font-bold rounded-full transition-all text-center cursor-pointer whitespace-nowrap px-2",
- activeList === 'simulator' ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
- )}
- >
- {t('auto.symulator', { defaultValue: 'Symulator' })}
- </button>
- </div>
+ <SegmentedButton
+   size="sm"
+   value={activeList}
+   onChange={(val) => {
+     Haptics.selection();
+     setActiveList(val as 'faq' | 'compendium' | 'tutorial' | 'simulator');
+   }}
+   options={[
+     { value: 'tutorial', label: t('auto.samouczek', { defaultValue: 'Samouczek' }), icon: <PlayCircle size={14} /> },
+     { value: 'faq', label: t('auto.faq_aplikacja', { defaultValue: 'FAQ' }), icon: <HelpCircle size={14} /> },
+     { value: 'compendium', label: t('auto.kompendium', { defaultValue: 'Kompendium' }), icon: <BookOpen size={14} /> },
+     { value: 'simulator', label: t('auto.symulator', { defaultValue: 'Symulator' }), icon: <Activity size={14} /> },
+   ]}
+ />
  </div>
 
  <div>
  <AnimatePresence mode="wait">
  {activeList === 'tutorial' ? (
- <motion.div key="tutorial" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">
- <div className="mb-6 rounded-3xl bg-indigo-50/90 dark:bg-indigo-500/15 p-6 border-0 shadow-xs text-center">
- <h2 className="text-xl font-black text-indigo-900 dark:text-indigo-400 mb-2 font-display">{t('auto.przewodnik_po_aplikacji', { defaultValue: 'Przewodnik po Aplikacji' })}</h2>
- <p className="text-xs font-medium text-indigo-700/80 dark:text-indigo-300 leading-relaxed mb-6">
+ <motion.div key="tutorial" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="space-y-4">
+ <div
+   style={cureBentoEnter(2, motionEnabled).style}
+   className={cn(
+     "mb-4 rounded-[2rem] bg-indigo-500/10 dark:bg-indigo-500/12 p-6 border-0 text-center",
+     cureBentoEnter(2, motionEnabled).className
+   )}
+ >
+ <h2 className="text-xl font-black text-indigo-900 dark:text-indigo-300 mb-2 font-display">{t('auto.przewodnik_po_aplikacji', { defaultValue: 'Przewodnik po Aplikacji' })}</h2>
+ <p className="text-xs font-medium text-indigo-700/80 dark:text-indigo-200/85 leading-relaxed mb-6 max-w-xl mx-auto">
  
  {t('auto.uruchom_nasz_interaktywny_samouczek', { defaultValue: i18n.t('auto.uruchom_nasz_interaktywny', { defaultValue: "Uruchom nasz interaktywny samouczek krok po kroku, który oprowadzi Cię po podstawach obsługi GlikoControl. Idealny dla nowych użytkowników!" }) })}
  </p>
  <button 
  onClick={() => setShowTutorial(true)}
- className="px-6 py-3 bg-indigo-600 text-white rounded-full font-black text-[10px] uppercase tracking-widest shadow-lg shadow-indigo-500/30 active:scale-95 transition-all cursor-pointer"
+ className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full font-black text-[10px] uppercase tracking-widest shadow-lg shadow-indigo-500/25 active:scale-95 transition-all cursor-pointer"
  >
  
  {t('auto.odtwórz_samouczek', { defaultValue: i18n.t('auto.odtworz_samouczek', { defaultValue: "Odtwórz Samouczek" }) })}
  </button>
  </div>
  
- <div className="mt-8 p-6 bg-slate-100/85 dark:bg-slate-800/60 rounded-[2.5rem] border-0 shadow-xs">
+ <div
+   style={cureBentoEnter(1, motionEnabled).style}
+   className={cn(
+     "p-6 bg-slate-100/85 dark:bg-slate-900/75 rounded-[2rem] border-0 shadow-[0_8px_22px_-12px_rgba(15,23,42,0.08)]",
+     cureBentoEnter(1, motionEnabled).className
+   )}
+ >
  <h3 className="font-black text-slate-800 dark:text-white mb-4 text-sm font-display">{t('auto.przydatne_porady', { defaultValue: 'Przydatne porady:' })}</h3>
- <ul className="text-xs font-medium text-slate-600 dark:text-slate-400 space-y-4">
+ <ul className="text-xs font-medium text-slate-600 dark:text-slate-300 space-y-4">
  <li className="flex items-start gap-3">
- <span className="bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">1</span>
+ <span className="bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">1</span>
  <div>{t('faq_v2.tip1', { defaultValue: "Zacznij od uzupełnienia zakresu docelowego (TIR) i czasu insuliny (DIA) w menu bocznym → Profil i Zakresy." })}</div>
  </li>
  <li className="flex items-start gap-3">
- <span className="bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">2</span>
+ <span className="bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">2</span>
  <div>{t('faq_v2.tip2', { defaultValue: "Rejestrator wpisów oraz podgląd aktywnej insuliny (IOB) korzystają z ustawień w profilu — im dokładniej je uzupełnisz, tym czytelniejsze będą podsumowania." })}</div>
  </li>
  <li className="flex items-start gap-3">
- <span className="bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">3</span>
+ <span className="bg-indigo-500/12 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-black">3</span>
  <div>{t('faq_v2.tip3', { defaultValue: "Jeśli używasz Nightscout, wpisz adres swojego serwera i token odczytu w menu bocznym → Połączenia, aby automatycznie pobierać nowe odczyty." })}</div>
  </li>
  </ul>
  </div>
  </motion.div>
  ) : activeList === 'faq' ? (
- <motion.div key="faq" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">
- <div className="mb-6 rounded-3xl bg-indigo-50/90 dark:bg-indigo-500/15 p-6 border-0 shadow-xs">
- <h2 className="text-sm font-black text-indigo-900 dark:text-indigo-400 mb-2">{t('auto.jak_korzystać_z_aplikacji', { defaultValue: i18n.t('auto.jak_korzystac_z_aplikacji', { defaultValue: "Jak korzystać z aplikacji?" }) })}</h2>
- <p className="text-xs font-medium text-indigo-700/80 dark:text-indigo-300 leading-relaxed">
+ <motion.div key="faq" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="space-y-4">
+ <div
+   style={cureBentoEnter(0, motionEnabled).style}
+   className={cn(
+     "rounded-[2rem] bg-indigo-500/10 dark:bg-indigo-500/12 p-5 sm:p-6 border-0",
+     cureBentoEnter(0, motionEnabled).className
+   )}
+ >
+ <h2 className="text-sm font-black text-indigo-900 dark:text-indigo-300 mb-1.5">{t('auto.jak_korzystać_z_aplikacji', { defaultValue: i18n.t('auto.jak_korzystac_z_aplikacji', { defaultValue: "Jak korzystać z aplikacji?" }) })}</h2>
+ <p className="text-xs font-medium text-indigo-700/80 dark:text-indigo-200/85 leading-relaxed">
  
  {t('auto.zestawienie_najczęściej_zadawanych_', { defaultValue: i18n.t('auto.zestawienie_najczesciej_z', { defaultValue: "Zestawienie najczęściej zadawanych pytań dotyczących działania funkcji systemu, asystenta dietetycznego AI oraz pobierania danych z CGM." }) })}
  </p>
@@ -292,19 +293,20 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
 
  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
  {faqs.map((faq, i) => (
- <motion.div 
+ <div 
  key={i} 
- initial={{ opacity: 0, y: 10 }}
- animate={{ opacity: 1, y: 0 }}
- transition={{ delay: i * 0.05 }}
- className="glass p-5 rounded-3xl"
+ style={cureStaggerDelay(100 + Math.min(i, 8) * 55, motionEnabled).style}
+ className={cn(
+   "bg-white/95 dark:bg-slate-900/75 p-5 rounded-[1.75rem] border-0 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.45)]",
+   cureStaggerDelay(100 + Math.min(i, 8) * 55, motionEnabled).className
+ )}
  >
- <div className="flex items-start gap-4">
- <div className="mt-1 min-w-[24px] h-[24px] rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[10px] font-black text-slate-400">
+ <div className="flex items-start gap-3.5">
+ <div className="mt-0.5 min-w-[26px] h-[26px] rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-[10px] font-black shrink-0">
  Q
  </div>
- <div>
- <h3 className="text-sm font-black text-slate-900 dark:text-white leading-tight mb-2">
+ <div className="min-w-0">
+ <h3 className="text-sm font-black text-slate-900 dark:text-white leading-tight mb-1.5">
  {faq.q}
  </h3>
  <p className="text-xs font-medium text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -312,32 +314,44 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  </p>
  </div>
  </div>
- </motion.div>
+ </div>
  ))}
  </div>
 
- <div className="mt-8 p-6 bg-indigo-50/90 dark:bg-indigo-500/10 rounded-[2.5rem] border-0 text-center">
- <div className="w-12 h-12 bg-white dark:bg-indigo-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
- <Lightbulb className="text-indigo-500" size={24} />
+ <div
+   style={cureStaggerDelay(320, motionEnabled).style}
+   className={cn(
+     "mt-6 p-6 bg-indigo-500/10 dark:bg-indigo-500/12 rounded-[2rem] border-0 text-center",
+     cureStaggerDelay(320, motionEnabled).className
+   )}
+ >
+ <div className="w-12 h-12 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-xs">
+ <Lightbulb className="text-indigo-500" size={22} />
  </div>
- <h4 className="text-sm font-black text-indigo-900 dark:text-indigo-400 mb-2">{t('auto.masz_więcej_pytań', { defaultValue: i18n.t('auto.masz_wiecej_pytan', { defaultValue: "Masz więcej pytań?" }) })}</h4>
- <p className="text-[10px] font-medium text-indigo-700/70 dark:text-indigo-400/70">
+ <h4 className="text-sm font-black text-indigo-900 dark:text-indigo-300 mb-1.5">{t('auto.masz_więcej_pytań', { defaultValue: i18n.t('auto.masz_wiecej_pytan', { defaultValue: "Masz więcej pytań?" }) })}</h4>
+ <p className="text-[11px] font-medium text-indigo-700/80 dark:text-indigo-200/80">
  
  {t('auto.twój_prywatny_asystent_w_zakładce_g', { defaultValue: i18n.t('auto.twoj_prywatny_asystent_w', { defaultValue: "Twój prywatny Asystent w zakładce GlikoCzatu bardzo chętnie wszystko doprecyzuje i odciąży Cię w sprawach cukrzycowych!" }) })}
  </p>
  </div>
  </motion.div>
  ) : activeList === 'simulator' ? (
- <motion.div key="simulator" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+ <motion.div key="simulator" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
    <Suspense fallback={null}>
      <PumpSimulator settings={(settings || {}) as UserSettings} />
    </Suspense>
  </motion.div>
  ) : (
- <motion.div key="compendium" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-4">
- <div className="mb-6 rounded-3xl bg-indigo-50/90 dark:bg-indigo-500/15 p-6 border-0 shadow-xs">
- <h2 className="text-sm font-black text-indigo-900 dark:text-indigo-400 mb-2">{t('auto.wiedza_o_cukrzycy_ptd', { defaultValue: 'Wiedza o cukrzycy (PTD)' })}</h2>
- <p className="text-xs font-medium text-indigo-700/80 dark:text-indigo-300 leading-relaxed">
+ <motion.div key="compendium" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="space-y-4">
+ <div
+   style={cureBentoEnter(0, motionEnabled).style}
+   className={cn(
+     "rounded-[2rem] bg-indigo-500/10 dark:bg-indigo-500/12 p-5 sm:p-6 border-0",
+     cureBentoEnter(0, motionEnabled).className
+   )}
+ >
+ <h2 className="text-sm font-black text-indigo-900 dark:text-indigo-300 mb-1.5">{t('auto.wiedza_o_cukrzycy_ptd', { defaultValue: 'Wiedza o cukrzycy (PTD)' })}</h2>
+ <p className="text-xs font-medium text-indigo-700/80 dark:text-indigo-200/85 leading-relaxed">
  
  {t('auto.krótkie_przypomnienie_najważniejszy', { defaultValue: i18n.t('auto.krotkie_przypomnienie_naj', { defaultValue: "Krótkie przypomnienie najważniejszych zasad i pojęć edukacyjnych z wiarygodnych źródeł medycznych." }) })}
  </p>
@@ -345,16 +359,17 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
 
  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
  {compendium.map((item, i) => (
- <motion.div 
+ <div 
  key={`comp-${i}`} 
- initial={{ opacity: 0, y: 10 }}
- animate={{ opacity: 1, y: 0 }}
- transition={{ delay: i * 0.05 }}
- className="glass p-5 rounded-3xl"
+ style={cureStaggerDelay(100 + Math.min(i, 8) * 55, motionEnabled).style}
+ className={cn(
+   "bg-white/95 dark:bg-slate-900/75 p-5 rounded-[1.75rem] border-0 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.45)]",
+   cureStaggerDelay(100 + Math.min(i, 8) * 55, motionEnabled).className
+ )}
  >
  <h5 className="font-black text-slate-800 dark:text-slate-100 text-sm mb-2">{item.title}</h5>
  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed whitespace-pre-wrap">{item.content}</p>
- </motion.div>
+ </div>
  ))}
  </div>
  </motion.div>
@@ -372,7 +387,7 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
    </Suspense>
  )}
  </AnimatePresence>
- </motion.div>
+ </div>
  );
 }
 
