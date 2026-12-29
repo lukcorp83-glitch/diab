@@ -471,6 +471,27 @@ body {
   animation: cure-bento-scale-in 0.76s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Gliko UI — calm ambient aura ring for DynamicActionCapsule (GPU-only) */
+@keyframes cure-capsule-aura {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+.cure-capsule-aura {
+  animation: cure-capsule-aura 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cure-bento-in,
   .cure-bento-in-a,
@@ -480,7 +501,8 @@ body {
   .cure-glance-unroll-b,
   .cure-bento-left,
   .cure-bento-right,
-  .cure-bento-scale {
+  .cure-bento-scale,
+  .cure-capsule-aura {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

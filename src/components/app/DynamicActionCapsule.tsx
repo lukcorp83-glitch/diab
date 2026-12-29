@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Utensils, AlertTriangle, Plus, X, Signal, Droplet, Merge, Sparkles, Clock, Check, CheckCircle2, TrendingDown } from 'lucide-react';
 import { cn, getEffectiveUid } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
+import { CURE_SPRING_SOFT } from '../../lib/cureMotion';
 import { useTranslation } from 'react-i18next';
 import { useLogsStore } from '../../stores/useLogsStore';
 import UnlinkedCarbsWidget from '../UnlinkedCarbsWidget';
@@ -226,13 +227,17 @@ export function DynamicActionCapsule({
   }, [shortcuts]);
 
   const isAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+  const ecoMode = Boolean(userSettings?.ecoMode);
 
-  // Wersja Android (Google Pixel): płynna sprężyna bez szarpnięć przy szerokim rozsuwaniu
+  // Spójna, płynna sprężyna bez szarpnięć (tryb Eko wyłącza sprężynę dla natychmiastowej reakcji)
   const springTransition = useMemo(() => {
+    if (ecoMode) {
+      return { duration: 0.14, ease: [0.22, 1, 0.36, 1] as const };
+    }
     return isAndroid
-      ? { type: 'spring' as const, stiffness: 380, damping: 34, mass: 0.75 }
-      : { type: 'spring' as const, stiffness: 340, damping: 30, mass: 0.75 };
-  }, [isAndroid]);
+      ? { type: 'spring' as const, stiffness: 360, damping: 32, mass: 0.78 }
+      : { ...CURE_SPRING_SOFT, stiffness: 330, damping: 30, mass: 0.78 };
+  }, [isAndroid, ecoMode]);
 
   const hasUnlinked = latestUnlinked !== null && unlinkedCarbs > 0 && !isLow;
   
@@ -314,19 +319,22 @@ export function DynamicActionCapsule({
         : capsuleState === 'unlinked'
           ? 285
           : 56;
+  // Stałe wartości liczbowe wysokości eliminują przeliczanie układu (`height: 'auto'` reflow) powodujące zacięcia
   const targetHeight =
     capsuleState === 'hypo'
-      ? v2Mode
-        ? quickCarbs.length > 0
-          ? 124
-          : 64
-        : 'auto'
+      ? quickCarbs.length > 0
+        ? 124
+        : 64
       : isExpanded
         ? v2Mode
           ? 56
-          : 48
+          : 50
         : 56;
   const targetRadius = capsuleState === 'hypo' ? 24 : v2Mode ? 28 : 9999;
+  const ringProgress = Math.max(0, Math.min(1, mealProgress || 0));
+  const ringRadius = 25;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringDashOffset = ringCircumference * (1 - ringProgress);
 
   return (
     <div ref={wrapperRef} className={cn("w-14 h-14 flex items-center justify-center pointer-events-auto", !v2Mode && "relative")}>
@@ -375,7 +383,7 @@ export function DynamicActionCapsule({
         style={{
           maxWidth: v2Mode ? '100%' : '90vw',
           transformOrigin: v2Mode ? 'left center' : 'bottom center',
-          willChange: 'transform, width',
+          willChange: 'transform, width, height',
           ...(capsuleState === 'default' && !hardwareWarning
             ? {
                 backgroundColor: 'color-mix(in srgb, var(--app-accent-600, #4f46e5) 84%, #0f172a)',
@@ -406,34 +414,67 @@ export function DynamicActionCapsule({
           </motion.span>
         )}
 
-        {/* Wewnętrzny kontener tła i progresu - ściśle przycięty do kształtu zaokrąglenia kapsuły */}
-        <div className="absolute inset-0 rounded-[inherit] overflow-hidden pointer-events-none">
-          {capsuleState === 'absorbing' && (
-            <div 
-              className="absolute top-0 left-0 right-0 bg-black/30 transition-all duration-1000 ease-linear"
-              style={{ height: ((mealProgress || 0) * 100) + '%' }}
-            />
-          )}
-        </div>
-
-        {capsuleState === 'absorbing' && (
-          <div className="absolute inset-0 border-[3px] border-amber-400 rounded-full z-20 pointer-events-none" />
+        {/* Spokojna aura świetlna Gliko UI (czysty CSS na GPU, wyłączana w trybie Eko) */}
+        {!ecoMode && (capsuleState === 'hypo' || (capsuleState === 'prebolus' && preBolusState.isReady) || capsuleState === 'absorbing') && (
+          <div
+            aria-hidden="true"
+            className={cn(
+              "cure-capsule-aura absolute inset-0 rounded-[inherit] -z-10",
+              capsuleState === 'hypo'
+                ? "bg-red-500/45"
+                : capsuleState === 'prebolus'
+                  ? "bg-emerald-400/45"
+                  : "bg-amber-400/35"
+            )}
+          />
         )}
 
-        {/* Zawartość wewnętrzna z płynnym cross-fadem */}
-        <AnimatePresence initial={false}>
+        {/* Pierścień postępu wchłaniania (SVG) zamiast płaskiej ciemnej kurtyny */}
+        {capsuleState === 'absorbing' && (
+          <svg
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full -rotate-90 z-20 pointer-events-none"
+            viewBox="0 0 56 56"
+          >
+            <circle
+              cx="28"
+              cy="28"
+              r={ringRadius}
+              fill="none"
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="3.2"
+            />
+            <circle
+              cx="28"
+              cy="28"
+              r={ringRadius}
+              fill="none"
+              stroke="rgba(254,243,199,0.95)"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeDasharray={ringCircumference}
+              strokeDashoffset={ringDashOffset}
+              style={{
+                transition: ecoMode ? 'none' : 'stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            />
+          </svg>
+        )}
+
+        {/* Zawartość wewnętrzna: mode="wait" eliminuje nakładanie się wychodzącego i wchodzącego widoku (zero zacięć) */}
+        <AnimatePresence mode="wait" initial={false}>
           {capsuleState === 'hypo' ? (
             <motion.div
               key="hypo-content"
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.15 }}
+              transition={{ duration: ecoMode ? 0.08 : 0.16, delay: ecoMode ? 0 : 0.05, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-col w-full p-2.5 space-y-2 z-10"
             >
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
-                  <div className="bg-white/20 p-1.5 rounded-full animate-bounce">
+                  <div className="bg-white/20 p-1.5 rounded-full">
                     <AlertTriangle size={16} className="text-white" />
                   </div>
                   <div>
@@ -477,10 +518,10 @@ export function DynamicActionCapsule({
             /* Kompaktowy widok aktywnego stopera przedposiłkowego unoszący się nad paskiem */
             <motion.div
               key="prebolus-content"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: ecoMode ? 0.08 : 0.16, delay: ecoMode ? 0 : 0.05, ease: [0.22, 1, 0.36, 1] }}
               className="flex items-center justify-between w-full h-full px-2.5 z-10 select-none overflow-hidden"
             >
               <div 
@@ -493,12 +534,12 @@ export function DynamicActionCapsule({
                 )}>
                   {preBolusState.remainingSeconds > 0 && !preBolusState.isReady ? (
                     preBolusState.trendDropDetected ? (
-                      <TrendingDown size={14} className="text-sky-200 animate-pulse" />
+                      <TrendingDown size={14} className="text-sky-200" />
                     ) : (
-                      <Clock size={14} className="text-amber-200 animate-pulse" />
+                      <Clock size={14} className="text-amber-200" />
                     )
                   ) : (
-                    <CheckCircle2 size={14} className="text-emerald-200 animate-bounce" />
+                    <CheckCircle2 size={14} className="text-emerald-200" />
                   )}
                 </div>
                 <div className="flex flex-col justify-center min-w-0">
@@ -569,10 +610,10 @@ export function DynamicActionCapsule({
           ) : capsuleState === 'unlinked' ? (
             <motion.div
               key="unlinked-content"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: ecoMode ? 0.08 : 0.16, delay: ecoMode ? 0 : 0.05, ease: [0.22, 1, 0.36, 1] }}
               className="flex items-center justify-between w-full h-full px-2.5 z-10 select-none overflow-hidden"
             >
               <div 
@@ -581,7 +622,7 @@ export function DynamicActionCapsule({
                 title={t('auto.dac_go_plate', { defaultValue: "Przejdź do talerza" })}
               >
                 <div className="bg-white/20 p-1.5 rounded-full shrink-0 flex items-center justify-center shadow-inner">
-                  <Merge size={14} className="text-amber-300 animate-pulse" />
+                  <Merge size={14} className="text-amber-300" />
                 </div>
                 <div className="flex flex-col justify-center min-w-0">
                   <span className="text-[8px] font-black text-indigo-200 uppercase tracking-widest leading-none mb-0.5 truncate">
@@ -636,30 +677,32 @@ export function DynamicActionCapsule({
           ) : (
             <motion.div
               key="default-content"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.92 }}
+              transition={{ duration: ecoMode ? 0.08 : 0.15, ease: [0.22, 1, 0.36, 1] }}
               className="flex items-center justify-center w-full h-full relative"
             >
               {isAbsorbing ? (
-                <div className="flex flex-col items-center justify-center">
-                  <Utensils className="text-white relative z-10" size={20} />
-                  <span className="text-[7px] font-black text-white/90 uppercase tracking-tighter mt-0.5 z-10">
-                    {Math.round((mealProgress || 0) * 100)}%
+                <div className="flex flex-col items-center justify-center leading-none">
+                  <Utensils className="text-white relative z-10" size={18} />
+                  <span className="text-[8px] font-black text-amber-50 tabular-nums mt-0.5 z-10">
+                    {Math.round(ringProgress * 100)}%
                   </span>
                 </div>
               ) : (
                 <div className="flex items-center justify-center relative">
                   <motion.div
-                    animate={plateCount > 0 ? { scale: [1, 1.1, 1], rotate: [0, -4, 4, 0] } : { scale: 1, rotate: 0 }}
-                    transition={{ repeat: Infinity, duration: 2.6, ease: "easeInOut" }}
+                    key={`utensils-pop-${plateCount}`}
+                    initial={plateCount > 0 && !ecoMode ? { scale: 0.85, rotate: -10 } : false}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={ecoMode ? { duration: 0.08 } : { type: 'spring', stiffness: 460, damping: 18 }}
                     className="flex items-center justify-center"
                   >
                     <Utensils className="text-white relative z-10" size={24} />
                   </motion.div>
                   {hardwareWarning && (
-                    <div className="absolute -top-2 -right-2.5 bg-amber-500 text-white rounded-full px-1 py-0.5 border border-white dark:border-slate-900 shadow-md flex items-center gap-0.5 text-[8px] font-black z-20 animate-pulse">
+                    <div className="absolute -top-2 -right-2.5 bg-amber-500 text-white rounded-full px-1 py-0.5 border border-white dark:border-slate-900 shadow-md flex items-center gap-0.5 text-[8px] font-black z-20">
                       {hardwareWarning.type === 'sensor' ? <Signal size={8} /> : <Droplet size={8} />}
                       <span>{hardwareWarning.text}</span>
                     </div>
