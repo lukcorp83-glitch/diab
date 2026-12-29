@@ -3,6 +3,7 @@ import { geminiService } from "../../services/gemini";
 import { Capacitor } from '@capacitor/core';
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 import { Haptics } from "../../lib/haptics";
+import { cureBentoDirectional } from "../../lib/cureMotion";
 import { healthService } from "../../services/healthService";
 import { toast } from "react-hot-toast";
 import { PixelAlertDialog } from "../common/PixelAlertDialog";
@@ -848,13 +849,15 @@ const saveInventoryItem = async () => {
 
  return (
 
- <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      className="space-y-4"
-    >
+ <div className="space-y-4">
 
-      <div className="bg-slate-100/85 dark:bg-slate-900/75 rounded-[2rem] p-4 sm:p-5 border-0 shadow-xs">
+      <div
+        style={cureBentoDirectional('scale', 80, !settings?.ecoMode).style}
+        className={cn(
+          "bg-slate-100/85 dark:bg-slate-900/75 rounded-[2rem] p-4 sm:p-5 border-0 shadow-xs",
+          cureBentoDirectional('scale', 80, !settings?.ecoMode).className
+        )}
+      >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 bg-accent-500/15 text-accent-500 rounded-full flex items-center justify-center shrink-0">
@@ -883,11 +886,13 @@ const saveInventoryItem = async () => {
         </div>
       </div>
  <div
+ style={cureBentoDirectional('right', 180, !settings?.ecoMode).style}
  className={cn(
  "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-5 mt-3",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ cureBentoDirectional('right', 180, !settings?.ecoMode).className
  )}
  >
  <div className="flex items-center justify-between mb-1">
@@ -1424,7 +1429,10 @@ const saveInventoryItem = async () => {
  </div>
  
  {/* Globalne zlecenie na zaopatrzenie / refundacja NFZ */}
- <div className="p-4 sm:p-5 rounded-[2rem] bg-indigo-500/10 border-0 shadow-xs space-y-3">
+ <div
+   style={cureBentoDirectional('left', 280, !settings?.ecoMode).style}
+   className={cn("p-4 sm:p-5 rounded-[2rem] bg-indigo-500/10 border-0 shadow-xs space-y-3", cureBentoDirectional('left', 280, !settings?.ecoMode).className)}
+ >
    <div className="flex items-center justify-between">
      <div className="flex items-center gap-2.5">
        <div className="w-9 h-9 bg-indigo-500/20 text-indigo-400 rounded-full flex items-center justify-center shrink-0">
@@ -1699,7 +1707,7 @@ const saveInventoryItem = async () => {
    confirmLabel={t('common.confirm', { defaultValue: 'Potwierdź' })}
    cancelLabel={t('common.cancel', { defaultValue: 'Anuluj' })}
  />
- </motion.div>
+ </div>
  );
 }
 

@@ -2846,14 +2846,12 @@ export default function Profile({
 
         <div className="space-y-6 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start">
         {/* Sekcja 1: Wymiana Osprzętu */}
-        <motion.div
-          key="devices-changes"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          style={cureBentoDirectional('left', 90, !settings?.ecoMode).style}
           className={cn(
             "space-y-6 lg:col-span-5 min-w-0",
-            devicesSubTab !== "changes" && "hidden lg:block"
+            devicesSubTab !== "changes" && "hidden lg:block",
+            cureBentoDirectional('left', 90, !settings?.ecoMode).className
           )}
         >
          <div>
@@ -3631,21 +3629,19 @@ export default function Profile({
  
  {t('auto.zapisz_wszystkie_ustawienia_osprzęt', { defaultValue: i18n.t('auto.zapisz_wszystkie_ustawien', { defaultValue: "Zapisz Wszystkie Ustawienia Osprzętu" }) })}
  </button>
-         </motion.div>
+         </div>
 
         {/* Sekcja 2: Apteczka i Magazyn Zapasów */}
-        <motion.div
-          key="devices-inventory"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          style={cureBentoDirectional('right', 160, !settings?.ecoMode).style}
           className={cn(
             "lg:col-span-7 min-w-0",
-            devicesSubTab !== "inventory" && "hidden lg:block"
+            devicesSubTab !== "inventory" && "hidden lg:block",
+            cureBentoDirectional('right', 160, !settings?.ecoMode).className
           )}
         >
           <ProfileInventory user={user} settings={settings} setSettings={setSettings} />
-        </motion.div>
+        </div>
         </div>
  </div>
  )}
