@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Settings2, Bell, AlertTriangle, AlertCircle, Clock, Volume2, Shield, Activity, Pizza, Zap, Sparkles, Moon, Sun, Bot, Utensils, Battery, BatteryCharging, Headphones, Power, Music, Check, Vibrate } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { cureBentoDirectional } from '../../lib/cureMotion';
 import { updateDoc, doc, setDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { getEffectiveUid } from '../../lib/utils';
@@ -67,7 +68,10 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  <>
  
  <div className="space-y-4">
- <div className="glass p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] space-y-4">
+ <div
+   style={cureBentoDirectional('scale', 0, !settings?.ecoMode).style}
+   className={cn("glass p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] space-y-4", cureBentoDirectional('scale', 0, !settings?.ecoMode).className)}
+ >
  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">
  
  {t('auto.centrum_powiadomien', { defaultValue: "Centrum powiadomień" })}
@@ -78,7 +82,13 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  </p>
 
  <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
- <div className="flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700 min-w-0">
+ <div
+   style={cureBentoDirectional('left', 60, !settings?.ecoMode).style}
+   className={cn(
+     "flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700 min-w-0",
+     cureBentoDirectional('left', 60, !settings?.ecoMode).className
+   )}
+ >
  <div className="flex items-center gap-2.5">
  <Bell className="text-accent-500" size={18} />
  <div>
@@ -204,7 +214,13 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   />
  </div>
 
- <div className="flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700 min-w-0">
+ <div
+   style={cureBentoDirectional('scale', 120, !settings?.ecoMode).style}
+   className={cn(
+     "flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700 min-w-0",
+     cureBentoDirectional('scale', 120, !settings?.ecoMode).className
+   )}
+ >
     <div className="flex items-center gap-2.5">
       <Activity className="text-accent-500" size={18} />
       <div>
@@ -281,7 +297,13 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
     />
   </div>
 
-  <div className="p-3.5 bg-indigo-50/50 dark:bg-slate-800/60 rounded-2xl border border-indigo-100 dark:border-slate-700 flex items-center justify-between gap-3 min-w-0">
+  <div
+    style={cureBentoDirectional('right', 180, !settings?.ecoMode).style}
+    className={cn(
+      "p-3.5 bg-indigo-50/50 dark:bg-slate-800/60 rounded-2xl border border-indigo-100 dark:border-slate-700 flex items-center justify-between gap-3 min-w-0",
+      cureBentoDirectional('right', 180, !settings?.ecoMode).className
+    )}
+  >
     <div className="flex items-center gap-2.5 min-w-0">
       <Volume2 className="text-indigo-500 shrink-0" size={18} />
       <div className="min-w-0">
@@ -306,7 +328,13 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   </div>
 
   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:items-start">
-  <div className="p-3.5 bg-sky-50/50 dark:bg-slate-800/60 rounded-2xl border border-sky-100 dark:border-slate-700 space-y-3 min-w-0">
+  <div
+    style={cureBentoDirectional('left', 220, !settings?.ecoMode).style}
+    className={cn(
+      "p-3.5 bg-sky-50/50 dark:bg-slate-800/60 rounded-2xl border border-sky-100 dark:border-slate-700 space-y-3 min-w-0",
+      cureBentoDirectional('left', 220, !settings?.ecoMode).className
+    )}
+  >
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
         <Headphones className="text-sky-500" size={18} />
@@ -453,7 +481,13 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   </div>
 
   {/* Dyskretne wibracje kieszonkowe */}
-  <div className="p-3.5 bg-violet-50/50 dark:bg-slate-800/60 rounded-2xl border border-violet-100 dark:border-slate-700 space-y-3 min-w-0">
+  <div
+    style={cureBentoDirectional('right', 280, !settings?.ecoMode).style}
+    className={cn(
+      "p-3.5 bg-violet-50/50 dark:bg-slate-800/60 rounded-2xl border border-violet-100 dark:border-slate-700 space-y-3 min-w-0",
+      cureBentoDirectional('right', 280, !settings?.ecoMode).className
+    )}
+  >
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
         <Vibrate className="text-violet-500 shrink-0" size={18} />
@@ -636,15 +670,18 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  label: t('notif.pref_meal_detected_title', { defaultValue: 'Posiłki (dla opiekuna)' }),
  icon: <Utensils size={14} className="text-amber-500" />,
  },
- ].map((pref) => {
+ ].map((pref, prefIdx) => {
     const prefs = {
       ...DEFAULT_NOTIFICATION_PREFS,
       ...(settings.notificationPrefs || {})
     };
     const isActive = prefs[pref.id as keyof typeof prefs] ?? true;
+    const prefDir = prefIdx % 3 === 0 ? 'left' : prefIdx % 3 === 2 ? 'right' : 'scale';
+    const prefAnim = cureBentoDirectional(prefDir, 260 + (prefIdx % 3) * 60 + Math.floor(prefIdx / 3) * 65, !settings?.ecoMode);
     return (
       <div
         key={pref.id}
+        style={prefAnim.style}
         onClick={async () => {
           Haptics.selection();
           const newPrefs = { ...prefs, [pref.id]: !isActive };
@@ -700,6 +737,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
           isActive
             ? "bg-white dark:bg-slate-800 border-accent-500/40 text-slate-800 dark:text-white shadow-sm ring-1 ring-accent-500/20"
             : "bg-slate-100/60 dark:bg-slate-900/40 border-transparent text-slate-400 opacity-60 hover:opacity-100",
+          prefAnim.className,
         )}
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -787,7 +825,10 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  <p className="text-[10px] font-black text-accent-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
  <Sparkles size={12} className="animate-pulse" /> {t('auto.inteligentne_reguły_glikosense', { defaultValue: i18n.t('auto.inteligentne_reguly_gliko', { defaultValue: "Inteligentne reguły GlikoSense" }) })}
  </p>
- <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+ <div
+   style={cureBentoDirectional('left', 360, !settings?.ecoMode).style}
+   className={cn("grid grid-cols-1 md:grid-cols-2 gap-3", cureBentoDirectional('left', 360, !settings?.ecoMode).className)}
+ >
  {[
  {
  id: "nightSnackReminder",
@@ -930,7 +971,10 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
  <Bot size={12} /> {t('auto.odkryte_wzorce_wyuczone_przez', { defaultValue: "Odkryte Wzorce (Wyuczone przez GlikoSense)" })}
  </p>
- <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+ <div
+   style={cureBentoDirectional('right', 420, !settings?.ecoMode).style}
+   className={cn("grid grid-cols-1 md:grid-cols-2 gap-3", cureBentoDirectional('right', 420, !settings?.ecoMode).className)}
+ >
  {[
  {
  id: "dawnPhenomenonEnabled",
