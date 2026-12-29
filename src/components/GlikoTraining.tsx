@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import { cn, getEffectiveUid } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
+import { cureBentoDirectional } from '../lib/cureMotion';
+import SegmentedButton from './common/SegmentedButton';
 import { db } from '../lib/firebase';
 import { doc, setDoc, collection, addDoc, serverTimestamp, query, orderBy, limit, deleteDoc, getDocs } from 'firebase/firestore';
 import { useQueryClient } from '@tanstack/react-query';
@@ -608,14 +610,14 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
 
  if (isOpen === false) return null;
 
+ const motionEnabled = !settings?.ecoMode;
+
  return (
- <motion.div 
- initial={{ opacity: 0, y: 20 }}
- animate={{ opacity: 1, y: 0 }}
- exit={{ opacity: 0 }}
- className="pb-20 space-y-4"
+ <div className="pb-20 space-y-4">
+ <div
+   style={cureBentoDirectional('scale', 0, motionEnabled).style}
+   className={cn("flex items-center justify-between mb-2 mt-2 px-2", cureBentoDirectional('scale', 0, motionEnabled).className)}
  >
- <div className="flex items-center justify-between mb-2 mt-2 px-2">
  <div>
  <h2 className="text-xl font-black text-slate-800 dark:text-white flex items-center gap-2">
  <Activity className="text-emerald-500" size={24} /> {t('auto.glikotrening', { defaultValue: 'GlikoTrening' })}
@@ -636,41 +638,40 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
 
  {/* MDR_DISCLAIMER_TRAINING */}
-      <div className="mx-2 mb-2 p-3 rounded-2xl bg-sky-500/10 border-0 text-[9.5px] text-sky-800 dark:text-sky-200 flex items-start gap-2.5">
+      <div
+        style={cureBentoDirectional('left', 70, motionEnabled).style}
+        className={cn("mx-2 mb-2 p-3 rounded-2xl bg-sky-500/10 border-0 text-[9.5px] text-sky-800 dark:text-sky-200 flex items-start gap-2.5", cureBentoDirectional('left', 70, motionEnabled).className)}
+      >
         <Info size={15} className="text-sky-500 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
           <strong>{t('mdr.educational_module', { defaultValue: 'Moduł edukacyjno-rejestracyjny' })}:</strong> {t('mdr.training_disclaimer', { defaultValue: 'Porady dotyczące sportu mają charakter wyłącznie ogólnoinformacyjny. Aplikacja nie oblicza dawek leków ani nie instruuje o zmianach terapii. Zawsze stosuj się do indywidualnych zaleceń Twojego diabetologa.' })}
         </p>
       </div>
-      <div className="flex bg-slate-100 dark:bg-slate-800/50 p-1 rounded-2xl mx-2 shadow-inner">
- <button
- onClick={() => { Haptics.selection(); setActiveTab('log'); }}
- className={cn("flex-1 py-2.5 text-[11px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2", activeTab === 'log' ? "bg-white dark:bg-slate-700 shadow-sm text-emerald-500" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")}
- >
- <Play size={14} /> {t('auto.rejestruj', { defaultValue: 'Rejestruj' })}
- </button>
- <button
- onClick={() => { Haptics.selection(); setActiveTab('info'); }}
- className={cn("flex-1 py-2.5 text-[11px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2", activeTab === 'info' ? "bg-white dark:bg-slate-700 shadow-sm text-emerald-500" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")}
- >
- <Info size={14} /> {t('auto.wiedza', { defaultValue: 'Wiedza' })}
- </button>
- <button
- onClick={() => { Haptics.selection(); setActiveTab('history'); }}
- className={cn("flex-1 py-2.5 text-[11px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2", activeTab === 'history' ? "bg-white dark:bg-slate-700 shadow-sm text-emerald-500" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300")}
- >
- <History size={14} /> {t('auto.historia', { defaultValue: 'Historia' })}
- </button>
- </div>
+      <div
+        style={cureBentoDirectional('right', 110, motionEnabled).style}
+        className={cn("px-2", cureBentoDirectional('right', 110, motionEnabled).className)}
+      >
+        <SegmentedButton
+          size="sm"
+          value={activeTab}
+          onChange={(val) => { Haptics.selection(); setActiveTab(val as 'log' | 'info' | 'history'); }}
+          options={[
+            { value: 'log', label: t('auto.rejestruj', { defaultValue: 'Rejestruj' }), icon: <Play size={14} /> },
+            { value: 'info', label: t('auto.wiedza', { defaultValue: 'Wiedza' }), icon: <Info size={14} /> },
+            { value: 'history', label: t('auto.historia', { defaultValue: 'Historia' }), icon: <History size={14} /> },
+          ]}
+        />
+      </div>
 
  <div className="px-2">
  <AnimatePresence mode="wait">
  {activeTab === 'log' && (
  <motion.div
  key="log"
- initial={{ opacity: 0, x: -20 }}
- animate={{ opacity: 1, x: 0 }}
- exit={{ opacity: 0, x: 20 }}
+ initial={false}
+ animate={{ opacity: 1 }}
+ exit={{ opacity: 0 }}
+ transition={{ duration: 0.12 }}
  className="space-y-6"
  >
  {activeTraining ? (
@@ -712,7 +713,13 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  ) : (
  <>
  <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
- <div className="lg:col-span-7 min-w-0 glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
+ <div
+   style={cureBentoDirectional('left', 140, motionEnabled).style}
+   className={cn(
+     "lg:col-span-7 min-w-0 glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4",
+     cureBentoDirectional('left', 140, motionEnabled).className
+   )}
+ >
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight">{t('auto.wybierz_dyscyplinę', { defaultValue: i18n.t('auto.wybierz_dyscypline', { defaultValue: "Wybierz dyscyplinę" }) })}</h3>
  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
  {sportsList.map(sport => {
@@ -740,7 +747,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  </div>
 
- <div className="lg:col-span-5 min-w-0 space-y-4">
+ <div
+   style={cureBentoDirectional('right', 220, motionEnabled).style}
+   className={cn("lg:col-span-5 min-w-0 space-y-4", cureBentoDirectional('right', 220, motionEnabled).className)}
+ >
  <div className="glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
  <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight flex items-center gap-2">
  <Clock size={16} className="text-slate-400" /> {t('auto.czas_trwania', { defaultValue: 'Czas trwania' })}
@@ -814,9 +824,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  {activeTab === 'history' && (
  <motion.div
  key="history"
- initial={{ opacity: 0, x: 20 }}
- animate={{ opacity: 1, x: 0 }}
- exit={{ opacity: 0, x: -20 }}
+ initial={false}
+ animate={{ opacity: 1 }}
+ exit={{ opacity: 0 }}
+ transition={{ duration: 0.12 }}
  className="space-y-4 pb-12 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 md:items-start"
  >
  {trainingHistory.length === 0 ? (
@@ -827,14 +838,17 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <p className="text-sm font-bold uppercase tracking-tight">{t('auto.brak_zapisanych_treningów', { defaultValue: i18n.t('auto.brak_zapisanych_treningow', { defaultValue: "Brak zapisanych treningów" }) })}</p>
  </div>
  ) : (
- trainingHistory.map((item) => {
+ trainingHistory.map((item, idx) => {
  const sport = sportsList.find(s => s.id === item.sportId);
  const Icon = sport?.icon || Activity;
+ const dir = idx % 2 === 0 ? 'left' : 'right';
+ const anim = cureBentoDirectional(dir, 80 + Math.min(idx, 8) * 55, motionEnabled);
  return (
  <motion.div 
  layout
  key={item.id} 
- className="glass p-4 rounded-3xl border-0 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-8px_rgba(0,0,0,0.5)] relative overflow-hidden"
+ style={anim.style}
+ className={cn("glass p-4 rounded-3xl border-0 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-8px_rgba(0,0,0,0.5)] relative overflow-hidden", anim.className)}
  >
  <div className="flex items-center gap-4">
  <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm", sport?.bg || "bg-slate-100")}>
@@ -899,23 +913,20 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  {activeTab === 'info' && (
  <motion.div
  key="info"
- initial={{ opacity: 0, x: 20 }}
- animate={{ opacity: 1, x: 0 }}
- exit={{ opacity: 0, x: -20 }}
+ initial={false}
+ animate={{ opacity: 1 }}
+ exit={{ opacity: 0 }}
+ transition={{ duration: 0.12 }}
  className="space-y-4"
  >
  {selectedSportInfo ? (
- <motion.div 
- initial={{ opacity: 0, x: 20 }}
- animate={{ opacity: 1, x: 0 }}
- className="space-y-6"
- >
+ <div className="space-y-6">
  <button 
  onClick={() => {
  Haptics.light();
  setSelectedSportInfo(null);
  }}
- className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-white/10 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20 transition-all active:scale-95 uppercase tracking-wider"
+ className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20 transition-all active:scale-95 uppercase tracking-wider cursor-pointer"
  >
  <ArrowLeft size={16} />
  <span>{t('auto.wroc_do_listy', { defaultValue: "Wróć do dyscyplin" })}</span>
@@ -928,8 +939,11 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  
  return (
  <div>
- <div className="flex items-center gap-4 mb-6">
- <div className={cn("p-4 rounded-3xl border drop-shadow-md", sport.bg, sport.color, sport.border, isGlassmorphic ? "backdrop-blur-md" : "")}>
+ <div
+   style={cureBentoDirectional('scale', 0, motionEnabled).style}
+   className={cn("flex items-center gap-4 mb-6", cureBentoDirectional('scale', 0, motionEnabled).className)}
+ >
+ <div className={cn("p-4 rounded-3xl border-0 drop-shadow-md", sport.bg, sport.color, isGlassmorphic ? "backdrop-blur-md" : "")}>
  <Icon size={32} />
  </div>
  <div>
@@ -939,14 +953,20 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
 
  <div className="space-y-6">
- <div className={cn("p-5 rounded-3xl", isGlassmorphic ? "bg-white/40 dark:bg-white/5" : "bg-slate-50 dark:bg-slate-800/50")}>
+ <div
+   style={cureBentoDirectional('left', 110, motionEnabled).style}
+   className={cn("p-5 rounded-3xl", isGlassmorphic ? "bg-white/40 dark:bg-white/5" : "bg-slate-100/85 dark:bg-slate-800/60", cureBentoDirectional('left', 110, motionEnabled).className)}
+ >
  <h4 className="text-[10px] font-black uppercase text-slate-500 mb-2 tracking-wider">{t('auto.mechanizm_działania', { defaultValue: i18n.t('auto.mechanizm_dzialania', { defaultValue: "Mechanizm Działania" }) })}</h4>
  <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
  {sport.description}
  </p>
  </div>
 
- <div className={cn("p-5 rounded-3xl border", sport.bg, sport.border)}>
+ <div
+   style={cureBentoDirectional('right', 200, motionEnabled).style}
+   className={cn("p-5 rounded-3xl border-0", sport.bg, cureBentoDirectional('right', 200, motionEnabled).className)}
+ >
  <h4 className={cn("text-[10px] font-black uppercase mb-3 tracking-wider", sport.color)}>{t('auto.praktyczne_wskazówki', { defaultValue: i18n.t('auto.praktyczne_wskazowki', { defaultValue: "Praktyczne Wskazówki" }) })}</h4>
  <ul className="space-y-3">
  {sport.tips.map((tip, idx) => (
@@ -963,22 +983,23 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  );
  })()}
- </motion.div>
+ </div>
  ) : (
- <motion.div 
- initial={{ opacity: 0, x: -20 }}
- animate={{ opacity: 1, x: 0 }}
- className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+ <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+ <div
+   style={cureBentoDirectional('scale', 0, motionEnabled).style}
+   className={cn("col-span-full mb-2", cureBentoDirectional('scale', 0, motionEnabled).className)}
  >
- <div className="col-span-full mb-2">
  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
  
  {t('auto.rozmaite_wysiłki_fizyczne_mają_różn', { defaultValue: i18n.t('auto.rozmaite_wysilki_fizyczne', { defaultValue: "Rozmaite wysiłki fizyczne mają różny wpływ na poziom glukozy. Wybierz dyscyplinę, aby dowiedzieć się na co uważać." }) })}
  </p>
  </div>
  
- {sportsList.map(sport => {
+ {sportsList.map((sport, idx) => {
  const Icon = sport.icon;
+ const colDir = idx % 3 === 0 ? 'left' : idx % 3 === 2 ? 'right' : 'scale';
+ const anim = cureBentoDirectional(colDir, 90 + (idx % 3) * 65 + Math.floor(idx / 3) * 80, motionEnabled);
  return (
  <div 
  key={sport.id}
@@ -986,9 +1007,11 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  Haptics.light();
  setSelectedSportInfo(sport.id);
  }}
+ style={anim.style}
  className={cn(
- "p-4 rounded-3xl border cursor-pointer group transition-all duration-300 hover:scale-[1.02]",
- isGlassmorphic ? "bg-white/40 dark:bg-white/5 border-white/20 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/10" : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-700",
+ "p-4 rounded-3xl border-0 cursor-pointer group transition-all duration-300 hover:scale-[1.02] shadow-[0_8px_20px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.45)]",
+ isGlassmorphic ? "bg-white/40 dark:bg-white/5 hover:bg-white/60 dark:hover:bg-white/10" : "bg-white/95 dark:bg-slate-900/75 hover:bg-slate-100/90 dark:hover:bg-slate-800/80",
+ anim.className
  )}
  >
  <div className="flex items-start gap-3">
@@ -1007,13 +1030,13 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  )
  })}
- </motion.div>
+ </div>
  )}
  </motion.div>
  )}
  </AnimatePresence>
  </div>
 
- </motion.div>
+ </div>
  );
 }
