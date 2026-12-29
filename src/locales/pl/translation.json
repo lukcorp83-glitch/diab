@@ -44,7 +44,11 @@
     "filter_high_protein": "Wysokobiałkowe (≥15g B)",
     "filter_high_fiber": "Bogate w błonnik (≥5g Bł)",
     "filter_fast_carbs": "Szybka energia",
-    "diet_match_disclaimer": "Oznaczenia zgodności są orientacyjne (na podstawie nazwy i wartości odżywczych) — przy alergiach lub celiakii zawsze sprawdzaj etykietę."
+    "diet_match_disclaimer": "Oznaczenia zgodności są orientacyjne (na podstawie nazwy i wartości odżywczych) — przy alergiach lub celiakii zawsze sprawdzaj etykietę.",
+    "searching_online": "Szukam w bazie online AI...",
+    "no_results": "Nie znaleziono pasujących produktów",
+    "reset_filters": "Wyczyść filtry",
+    "search_ai_online": "Szukaj w Internecie (AI)"
   },
   "sidebar": {
     "items": {

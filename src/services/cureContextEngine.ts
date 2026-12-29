@@ -446,6 +446,7 @@ export function detectLearnedMealHabit(
 
   const mealLogs = logs.filter((l) => {
     if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) return false;
+    if (l.type === 'carbs' && !l.linkedMeal && Number(l.value || 0) < 12) return false;
     const ts = getTs(l.eatenAt || l.timestamp);
     return ts >= fourteenDaysAgo && ts <= now;
   });
@@ -457,25 +458,33 @@ export function detectLearnedMealHabit(
 
   const matchingDays = new Set<string>();
   const mealNameCounts = new Map<string, { label: string; count: number }>();
-  let minutesSum = 0;
+  let diffSum = 0;
   let matchCount = 0;
 
   for (const m of mealLogs) {
     const ts = getTs(m.eatenAt || m.timestamp);
     const d = new Date(ts);
     const mins = d.getHours() * 60 + d.getMinutes();
-    const diff = Math.abs(mins - nowMinutesOfDay);
-    const wrappedDiff = Math.min(diff, 1440 - diff);
-    if (wrappedDiff <= 45) {
+    let signedDiff = mins - nowMinutesOfDay;
+    if (signedDiff > 720) signedDiff -= 1440;
+    else if (signedDiff < -720) signedDiff += 1440;
+    const wrappedDiff = Math.abs(signedDiff);
+    if (wrappedDiff <= 30) {
       const dayKey = getLocalDateKey(d);
       if (!matchingDays.has(dayKey)) {
         matchingDays.add(dayKey);
-        minutesSum += mins;
+        diffSum += signedDiff;
         matchCount++;
       }
 
-      const rawName = String((m as any).linkedMeal?.description || m.description || '').trim();
-      const cleanName = rawName.replace(/\(\d+g.*?\)/gi, '').trim();
+      const rawName = String(
+        m.linkedMeal?.name ||
+          (m.linkedMeal as any)?.description ||
+          m.notes ||
+          m.description ||
+          ''
+      ).trim();
+      const cleanName = rawName.replace(/\(.*?\)/g, '').trim();
       if (cleanName && cleanName.length >= 3 && !/^posiłek$|^meal$/i.test(cleanName)) {
         const key = cleanName.toLowerCase();
         const prev = mealNameCounts.get(key);
@@ -497,7 +506,7 @@ export function detectLearnedMealHabit(
     }
   }
 
-  const avgMins = Math.round(minutesSum / matchCount) % 1440;
+  const avgMins = (nowMinutesOfDay + Math.round(diffSum / matchCount) + 1440) % 1440;
   const hh = String(Math.floor(avgMins / 60)).padStart(2, '0');
   const mm = String(avgMins % 60).padStart(2, '0');
   return {
@@ -659,7 +668,7 @@ export function computeMealHistoryEffect(
 
 /**
  * Wykrywa sytuację, gdy użytkownik w ostatnich 14 dniach regularnie rejestrował posiłek
- * w bieżącej porze dnia (±45 min), ale dzisiaj w tym oknie brakuje jeszcze wpisu.
+ * w bieżącej porze dnia (±30 min), ale dzisiaj w tym oknie brakuje jeszcze wpisu.
  */
 export function detectMissingMealWindow(
   logs: LogEntry[],
@@ -671,40 +680,41 @@ export function detectMissingMealWindow(
   const fourteenDaysMs = 14 * 24 * 60 * 60 * 1000;
 
   const matchedDays = new Set<string>();
-  let minutesSum = 0;
-  let minutesCount = 0;
+  let diffSum = 0;
   let hasMealTodayNearNow = false;
 
   for (const l of logs) {
     if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) continue;
+    if (l.type === 'carbs' && !l.linkedMeal && Number(l.value || 0) < 12) continue;
     const ts = getTs(l.eatenAt || l.timestamp);
     if (ts > now || now - ts > fourteenDaysMs) continue;
 
     const d = new Date(ts);
     const dayKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
     const mins = d.getHours() * 60 + d.getMinutes();
-    const diff = Math.abs(mins - nowMinutes);
-    const wrapDiff = Math.min(diff, 1440 - diff);
+    let signedDiff = mins - nowMinutes;
+    if (signedDiff > 720) signedDiff -= 1440;
+    else if (signedDiff < -720) signedDiff += 1440;
+    const wrapDiff = Math.abs(signedDiff);
 
     if (dayKey === nowDayKey) {
-      if (wrapDiff <= 75) {
+      if (wrapDiff <= 60) {
         hasMealTodayNearNow = true;
       }
       continue;
     }
 
-    if (wrapDiff <= 45) {
+    if (wrapDiff <= 30 && !matchedDays.has(dayKey)) {
       matchedDays.add(dayKey);
-      minutesSum += mins;
-      minutesCount++;
+      diffSum += signedDiff;
     }
   }
 
-  if (hasMealTodayNearNow || matchedDays.size < 4 || minutesCount === 0) {
+  if (hasMealTodayNearNow || matchedDays.size < 4) {
     return { missing: false, typicalHourLabel: '', sampleDays: matchedDays.size };
   }
 
-  const avgMins = Math.round(minutesSum / minutesCount) % 1440;
+  const avgMins = (nowMinutes + Math.round(diffSum / matchedDays.size) + 1440) % 1440;
   const hh = String(Math.floor(avgMins / 60)).padStart(2, '0');
   const mm = String(avgMins % 60).padStart(2, '0');
   return {
@@ -902,6 +912,7 @@ export function detect7DayPattern(
   for (const pts of byDay.values()) {
     if (pts.length < 2) continue;
     pts.sort((a, b) => a.ts - b.ts);
+    if (pts[pts.length - 1].ts - pts[0].ts < 25 * 60_000) continue;
     const delta = pts[pts.length - 1].val - pts[0].val;
     if (delta >= 28) {
       riseDays++;
@@ -913,7 +924,8 @@ export function detect7DayPattern(
   }
 
   const hh = String(nowDate.getHours()).padStart(2, '0');
-  const hourLabel = `${hh}:00`;
+  const mm = nowDate.getMinutes() >= 30 ? '30' : '00';
+  const hourLabel = `${hh}:${mm}`;
 
   if (riseDays >= 4) {
     return { available: true, direction: 'rise', daysMatched: riseDays, avgDelta: Math.round(riseSum / riseDays), hourLabel };
@@ -1132,7 +1144,7 @@ export function detectUpcomingTrainingHabit(
   const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
 
   let hasActivityToday = false;
-  let matchCount = 0;
+  const matchedDays = new Set<string>();
   let minsSum = 0;
 
   for (const l of logs) {
@@ -1149,12 +1161,13 @@ export function detectUpcomingTrainingHabit(
     }
     if (d.getDay() !== todayDow) continue;
     const mins = d.getHours() * 60 + d.getMinutes();
-    if (mins >= nowMins - 15 && mins <= nowMins + 90) {
-      matchCount++;
+    if (mins >= nowMins - 15 && mins <= nowMins + 90 && !matchedDays.has(dk)) {
+      matchedDays.add(dk);
       minsSum += mins;
     }
   }
 
+  const matchCount = matchedDays.size;
   if (hasActivityToday || matchCount < 2) {
     return { upcoming: false, typicalHourLabel: '', sampleCount: matchCount };
   }
@@ -1220,7 +1233,7 @@ export function computeStabilityStreak(
 }
 
 /**
- * Wykrywa przesunięcie rytmu dnia (ostatnie 7 dni vs poprzednie 21 dni) na podstawie godzin posiłków.
+ * Wykrywa przesunięcie rytmu dnia (ostatnie 7 dni vs poprzednie 21 dni) na podstawie pory pierwszego posiłku dnia (04:00–14:00).
  */
 export function detectScheduleDrift(
   logs: LogEntry[],
@@ -1230,27 +1243,39 @@ export function detectScheduleDrift(
   const sevenAgo = now - 7 * dayMs;
   const twentyEightAgo = now - 28 * dayMs;
 
+  const firstMealByDay = new Map<string, { mins: number; isRecent: boolean }>();
+
+  for (const l of logs) {
+    if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) continue;
+    if (l.type === 'carbs' && !l.linkedMeal && Number(l.value || 0) < 12) continue;
+    const ts = getTs(l.eatenAt || l.timestamp);
+    if (ts > now || ts < twentyEightAgo) continue;
+    const d = new Date(ts);
+    const mins = d.getHours() * 60 + d.getMinutes();
+    if (mins < 4 * 60 || mins > 14 * 60) continue;
+    const dk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const existing = firstMealByDay.get(dk);
+    if (!existing || mins < existing.mins) {
+      firstMealByDay.set(dk, { mins, isRecent: ts >= sevenAgo });
+    }
+  }
+
   let recentSum = 0;
   let recentCount = 0;
   let prevSum = 0;
   let prevCount = 0;
 
-  for (const l of logs) {
-    if (l.type !== 'meal' && l.type !== 'carbs' && !l.linkedMeal) continue;
-    const ts = getTs(l.eatenAt || l.timestamp);
-    if (ts > now || ts < twentyEightAgo) continue;
-    const d = new Date(ts);
-    const mins = d.getHours() * 60 + d.getMinutes();
-    if (ts >= sevenAgo) {
-      recentSum += mins;
+  for (const entry of firstMealByDay.values()) {
+    if (entry.isRecent) {
+      recentSum += entry.mins;
       recentCount++;
     } else {
-      prevSum += mins;
+      prevSum += entry.mins;
       prevCount++;
     }
   }
 
-  if (recentCount < 5 || prevCount < 5) {
+  if (recentCount < 4 || prevCount < 6) {
     return { shifted: false, shiftMinutes: 0, direction: 'later' };
   }
 
@@ -1621,11 +1646,11 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
             : `Zwykle o tej porze (~${habit.typicalHourLabel}) zapisujesz posiłek`,
         subtitle: habitNutri
           ? isEn
-            ? `Learned from ${habit.sampleCount} recent days • GlikoSense stability: ${Math.round(habitNutri.toleranceScore)}/100 (${habitNutri.count} logs).`
-            : `Wzorzec z ${habit.sampleCount} ostatnich dni • stabilność GlikoSense: ${Math.round(habitNutri.toleranceScore)}/100 (${habitNutri.count} wpisów).`
+            ? `${habit.sampleCount}× in the last 14 days • GlikoSense stability: ${Math.round(habitNutri.toleranceScore)}/100 (${habitNutri.count} logs).`
+            : `${habit.sampleCount}× w ostatnich 14 dniach • stabilność GlikoSense: ${Math.round(habitNutri.toleranceScore)}/100 (${habitNutri.count} wpisów).`
           : isEn
-            ? `Learned from ${habit.sampleCount} recent days in your logbook.`
-            : `Model wyuczył ten wzorzec z ${habit.sampleCount} ostatnich dni w dzienniku.`,
+            ? `Logged ${habit.sampleCount}× around this time in the last 14 days.`
+            : `Zapisywano ${habit.sampleCount}× o tej porze w ostatnich 14 dniach.`,
         chips: habitChips,
         actionLabel: isEn ? 'Log like before' : 'Otwórz Talerz',
         actionTab: 'meal-plate',
@@ -1677,10 +1702,10 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
     for (const l of logs) {
       const ts = getTs(l.timestamp);
       if (!ts || ts < cutoff7d || ts > now) continue;
-      if (l.type === 'glucose' && typeof l.value === 'number' && l.value > 0) {
+      if ((l.type === 'glucose' || (l.type as any) === 'sgv') && typeof l.value === 'number' && l.value > 0) {
         gTotal += 1;
         if (l.value >= minTarget && l.value <= maxTarget) gInRange += 1;
-      } else if (l.type === 'meal') {
+      } else if (l.type === 'meal' || l.linkedMeal) {
         mealCount += 1;
       } else if (l.type === 'site_change' || l.type === 'sensor_change') {
         eqChanges += 1;
@@ -1806,8 +1831,8 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
           9
         ),
         subtitle: isEn
-          ? `No meal entry recorded today yet (pattern seen on ${missingMeal.sampleDays} recent days).`
-          : `Dzisiaj nie ma jeszcze wpisu w tej porze (wzorzec z ${missingMeal.sampleDays} ostatnich dni).`,
+          ? `No meal entry recorded today yet (${missingMeal.sampleDays}× in the last 14 days).`
+          : `Dzisiaj brak jeszcze wpisu o tej porze (${missingMeal.sampleDays}× w ostatnich 14 dniach).`,
         chips: [
           { label: isEn ? 'Glucose' : 'Odczyt', value: glucoseLabel, tone: 'neutral' },
           { label: 'COB', value: cobLabel, tone: 'neutral' },
@@ -2054,8 +2079,8 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
         priority: 'normal',
         badge: isEn ? 'CURE • RHYTHM SHIFT' : 'CURE • ZMIANA RYTMU',
         title: isEn
-          ? `Meals shifted ~${drift.shiftMinutes} min ${dirEn} this week`
-          : `Pory posiłków przesunęły się o ~${drift.shiftMinutes} min ${dirPl}`,
+          ? `First meal shifted ~${drift.shiftMinutes} min ${dirEn} this week`
+          : `Pierwszy posiłek dnia przesunął się o ~${drift.shiftMinutes} min ${dirPl}`,
         subtitle: isEn
           ? 'Compared last 7 days against the preceding 3 weeks.'
           : 'Porównanie ostatnich 7 dni z wcześniejszymi 3 tygodniami.',

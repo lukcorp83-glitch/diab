@@ -3,7 +3,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { User } from 'firebase/auth';
 import { doc, setDoc, getDoc, collection, addDoc } from 'firebase/firestore';
 import { db, auth } from '../lib/firebase';
-import { getEffectiveUid } from '../lib/utils';
+import { getEffectiveUid, cn } from '../lib/utils';
+import { CURE_SPRING_SOFT, cureStaggerDelay } from '../lib/cureMotion';
+import { CureCardSkeleton, CureWaveLoader } from './common/CureSkeleton';
 import { UserSettings } from '../types';
 import { geminiService } from '../services/gemini';
 import { Loader2, Zap, Target, Edit2, ChevronDown, ChevronUp, Sparkles, Heart, RefreshCw, ChefHat, Info, Bookmark, Check, Trash2, BookOpen, Utensils } from 'lucide-react';
@@ -280,7 +282,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  
  <button
  onClick={saveTdeeAndAllergies}
- className="w-full py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-bold text-sm"
+ className="w-full py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full font-bold text-sm active:scale-95 transition-all cursor-pointer shadow-xs"
  >
  
  {t('auto.zapisz_i_kontynuuj', { defaultValue: 'Zapisz i kontynuuj' })}
@@ -324,7 +326,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  <button
  onClick={generatePlan}
  disabled={isLoadingPlan}
- className="text-[10px] px-3 py-1.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-widest rounded-lg flex items-center gap-1 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 transition-colors"
+ className="text-[10px] px-3.5 py-1.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-widest rounded-full flex items-center gap-1 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 active:scale-95 transition-all cursor-pointer disabled:opacity-60"
  >
  {isLoadingPlan ? <Loader2 size={12} className="animate-spin" /> : <Zap size={12} />}
  {mealPlan ? 'Generuj nowe' : 'Wygeneruj 3 dni'}
@@ -332,11 +334,10 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  </div>
  
  {isLoadingPlan ? (
- <div className="space-y-4 animate-pulse pt-2 w-full">
- <div className="w-full h-16 bg-slate-200 dark:bg-slate-800 rounded-xl" />
- <div className="w-full h-14 bg-slate-200 dark:bg-slate-800 rounded-xl opacity-80" />
- <div className="w-full h-14 bg-slate-200 dark:bg-slate-800 rounded-xl opacity-60" />
- <div className="w-full h-14 bg-slate-200 dark:bg-slate-800 rounded-xl opacity-40" />
+ <div className="space-y-3 pt-2 w-full">
+ <div className="flex justify-center py-1"><CureWaveLoader /></div>
+ <CureCardSkeleton className="min-h-[88px]" />
+ <CureCardSkeleton className="min-h-[88px]" />
  </div>
  ) : mealPlan ? (
  <div className="space-y-4">
@@ -347,10 +348,16 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  )}
  
  <div className="space-y-2">
- {mealPlan.days?.map((day: any) => (
- <div key={day.dayNumber} className="bg-white/95 dark:bg-slate-900/85 rounded-xl overflow-hidden shadow-sm border-0 cursor-pointer">
+ {mealPlan.days?.map((day: any, dIdx: number) => {
+ const dayEnter = cureStaggerDelay(dIdx * 65, !settings?.ecoMode);
+ return (
+ <div
+   key={day.dayNumber}
+   style={dayEnter.style}
+   className={cn("bg-white/95 dark:bg-slate-900/85 rounded-2xl overflow-hidden shadow-sm border-0", dayEnter.className)}
+ >
  <div 
- className="px-4 py-3 flex items-center justify-between"
+ className="px-4 py-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform"
  onClick={() => {
  setExpandedDay(expandedDay === day.dayNumber ? null : day.dayNumber);
  Haptics.light();
@@ -369,7 +376,8 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  initial={{ height: 0, opacity: 0 }}
  animate={{ height: 'auto', opacity: 1 }}
  exit={{ height: 0, opacity: 0 }}
- className="bg-slate-50 dark:bg-slate-800/30 px-3 pb-3 pt-1 space-y-2 border-t border-slate-100 dark:border-slate-800"
+ transition={CURE_SPRING_SOFT}
+ className="bg-slate-50/80 dark:bg-slate-800/35 px-3 pb-3 pt-2 space-y-2 overflow-hidden"
  >
  {day.meals?.map((m: any, idx: number) => (
  <div key={idx} className="bg-white/95 dark:bg-slate-800/85 rounded-lg p-3 shadow-sm border-0">
@@ -451,7 +459,8 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  )}
  </AnimatePresence>
  </div>
- ))}
+ );
+ })}
  </div>
  </div>
  ) : (
@@ -481,11 +490,14 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  {[i18n.t('auto.sniadanie', { defaultValue: i18n.t('auto.sniadanie', { defaultValue: "Śniadanie" }) }), 'Obiad', 'Kolacja', i18n.t('auto.przekaska', { defaultValue: i18n.t('auto.przekaska', { defaultValue: "Przekąska" }) })].map(type => (
  <button
  key={type}
- onClick={() => setSingleMealType(type)}
- className={`flex-1 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-colors ${
+ onClick={() => {
+ Haptics.tick();
+ setSingleMealType(type);
+ }}
+ className={`flex-1 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest transition-all active:scale-95 cursor-pointer ${
  singleMealType === type 
  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm' 
- : 'bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+ : 'bg-white/90 dark:bg-slate-800/90 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700'
  }`}
  >
  {type}
@@ -496,7 +508,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  <button
  onClick={generateSingleMeal}
  disabled={isLoadingSingleMeal}
- className="w-full py-2.5 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-500/20 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+ className="w-full py-2.5 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-full font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-60"
  >
  {isLoadingSingleMeal ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
  
@@ -505,9 +517,9 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  </div>
 
  {isLoadingSingleMeal && (
- <div className="w-full space-y-3 animate-pulse pt-2">
- <div className="w-full h-12 bg-slate-200 dark:bg-slate-800 rounded-xl" />
- <div className="w-full h-12 bg-slate-200 dark:bg-slate-800 rounded-xl opacity-60" />
+ <div className="w-full space-y-2.5 pt-2">
+ <div className="flex justify-center py-1"><CureWaveLoader /></div>
+ <CureCardSkeleton className="min-h-[84px]" />
  </div>
  )}
 

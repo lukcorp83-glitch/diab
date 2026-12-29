@@ -561,6 +561,16 @@ Ten dokument służy optymalizacji pamięci (tokenów) sztucznej inteligencji. Z
   - `src/stores/useMealPlateStore.ts`: dodano akcję `removeRecentAiScan(idOrTimestamp)` usuwającą pojedynczy skan z `recentAiScans` z automatycznym przeliczeniem `lastAiMealScan` na kolejny najnowszy skan `plate`.
   - `src/components/MealPlate/aiScanHelpers.tsx`: wydzielono wspólne metadane typów skanów (`AI_SCAN_SOURCE_META`), `mergeRecentScans`, `getAiScanTitle` i `getAiScanSummary` używane przez `RecentAiScansBanner.tsx` i `CameraModeModal.tsx`.
   - `src/components/MealPlate/RecentAiScansBanner.tsx` & `src/components/MealPlate.tsx`: zastąpiono pojedynczy baner `lastAiMealScan` rozwijanym banerem `RecentAiScansBanner` (najnowszy skan na wierzchu + przycisk rozwijania listy do 10 ostatnich skanów z filtrami typów `plate`/`menu`/`label`/`barcode`, usuwaniem pojedynczych pozycji i czyszczeniem historii) oraz ujednolicono `handleResumeAiScan`.
+- **Poprawa Analizy Okna Posiłku (`cureContextEngine.ts`)**:
+  - `detectMissingMealWindow`: zawężono okno dopasowania do `±30 min`, dodano deduplikację na dzień (`!matchedDays.has(dayKey)`), filtrowanie drobnych węglowodanów ratunkowych (`carbs < 12g`) oraz poprawne uśrednianie z obsługą przejścia przez północ (`signedDiff`).
+  - `detectLearnedMealHabit`, `detect7DayPattern`, `detectUpcomingTrainingHabit`, `detectScheduleDrift`: dodano deduplikację dni w `detectUpcomingTrainingHabit`, obsługę północy i `±30 min` + filtr `carbs < 12g` w `detectLearnedMealHabit`, próg min. `25 min` rozpiętości próbek i dokładniejszą etykietę godziny (co 30 min) w `detect7DayPattern` oraz porównanie pierwszego posiłku dnia (`04:00–14:00`) w `detectScheduleDrift` zamiast mieszania wszystkich posiłków z doby.
+  - Zaktualizowano komunikaty kart `missing_meal_window`, `meal_habit` i `schedule_drift` (PL/EN) na jednoznaczny zapis `X× w ostatnich 14 dniach`.
+- **Animacje Gliko UI w Bazie Produktów (`FoodDatabase.tsx`)**:
+  - Zastąpiono ciężkie `<AnimatePresence>` + 40× `<motion.div>` lekką kaskadą CSS `cureStaggerDelay` (z poszanowaniem `ecoMode`) dla paska wyszukiwania, szybkich chipów, paska akcji, filtrów i pierwszych 12 kafelków produktów.
+  - Dodano `CureWaveLoader` dla wyszukiwania AI i analizy zdjęcia, miękkie pigułki bez twardych obramowań (`rounded-full`) oraz pusty stan Bento z resetem filtrów / wyszukiwaniem AI.
+- **Dopełnienie Animacji Gliko UI w Zakładce Diety (`Diets.tsx`, `DietManager.tsx`, `HydrationWidget.tsx`)**:
+  - `Diets.tsx`: pełna kaskada `cureStaggerDelay` w widoku szczegółów diety (`selectedDiet`: karta, opis, zasady, zalety, wady, porada, przycisk akcji) oraz sprężyste `active:scale-95` bez twardych obramowań.
+  - `DietManager.tsx` & `HydrationWidget.tsx`: kaskada dni jadłospisu `cureStaggerDelay`, `CURE_SPRING_SOFT` przy rozwijaniu dni, `CureWaveLoader` + `CureCardSkeleton` zamiast starych szkieletów `animate-pulse`, oraz spójne pigułki przycisków `rounded-full` z `active:scale-95`.
 
 
 

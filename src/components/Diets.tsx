@@ -218,7 +218,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  Haptics.selection();
  setTab('meal');
  }}
- className="bg-sky-50/90 dark:bg-sky-900/20 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors rounded-2xl p-4 border-0 flex flex-col items-center justify-center text-center group cursor-pointer"
+ className="bg-sky-50/90 dark:bg-sky-900/20 hover:bg-sky-100 dark:hover:bg-sky-900/40 active:scale-95 transition-all rounded-2xl p-4 border-0 flex flex-col items-center justify-center text-center group cursor-pointer"
  >
  <Utensils size={20} className="text-sky-500 mb-2 group-hover:scale-110 transition-transform" />
  <span className="text-[9px] font-black uppercase tracking-widest text-sky-600 dark:text-sky-400">{t('auto.talerz_i_baza', { defaultValue: 'Talerz i Baza' })}</span>
@@ -259,7 +259,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  setTab('chat');
  }}
  style={cureStaggerDelay(320, motionEnabled).style}
- className={cn("bg-indigo-50/90 dark:bg-indigo-900/20 rounded-2xl p-4 border-0 cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors", cureStaggerDelay(320, motionEnabled).className)}
+ className={cn("bg-indigo-50/90 dark:bg-indigo-900/20 rounded-2xl p-4 border-0 cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/40 active:scale-[0.98] transition-all", cureStaggerDelay(320, motionEnabled).className)}
  >
  <h4 className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
  <Info size={12} /> {t('auto.wsparcie_gliko_ai', { defaultValue: 'Wsparcie Gliko AI' })}
@@ -319,7 +319,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  Haptics.light();
  setSelectedDiet(null);
  }} 
- className="p-2 bg-white dark:bg-slate-800 rounded-full shadow-sm hover:scale-105 transition-transform border border-slate-200 dark:border-slate-700"
+ className="p-2.5 bg-slate-100/90 dark:bg-slate-800/80 rounded-full shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
  >
  <ArrowLeft size={20} className="text-slate-600 dark:text-slate-300" />
  </button>
@@ -329,11 +329,20 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  </div>
 
- <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0 relative overflow-hidden">
+ <div
+   style={cureStaggerDelay(100, motionEnabled).style}
+   className={cn(
+     "bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0 relative overflow-hidden",
+     cureStaggerDelay(100, motionEnabled).className
+   )}
+ >
  <div className={`absolute -right-12 -top-12 w-48 h-48 rounded-full opacity-[0.03] dark:opacity-[0.08] ${selectedDiet.color}`} />
  
- <div className="flex items-center gap-4 mb-6">
- <div className={`p-4 rounded-2xl bg-white dark:bg-slate-800 shadow-xl border border-slate-100 dark:border-slate-700/50 ${selectedDiet.color.replace('bg-', 'text-')}`}>
+ <div
+   style={cureStaggerDelay(150, motionEnabled).style}
+   className={cn("flex items-center gap-4 mb-6", cureStaggerDelay(150, motionEnabled).className)}
+ >
+ <div className={`p-4 rounded-2xl bg-slate-100/90 dark:bg-slate-800 shadow-sm ${selectedDiet.color.replace('bg-', 'text-')}`}>
  {selectedDiet.icon}
  </div>
  <p className="text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -342,7 +351,10 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
 
  <div className="space-y-5 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start">
- <div className="lg:col-span-6 min-w-0">
+ <div
+   style={cureStaggerDelay(200, motionEnabled).style}
+   className={cn("lg:col-span-6 min-w-0", cureStaggerDelay(200, motionEnabled).className)}
+ >
  <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
  <div className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
  
@@ -357,9 +369,15 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </ul>
  </div>
 
- <div className="space-y-4 lg:col-span-6 min-w-0">
+ <div
+   style={cureStaggerDelay(260, motionEnabled).style}
+   className={cn("space-y-4 lg:col-span-6 min-w-0", cureStaggerDelay(260, motionEnabled).className)}
+ >
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
- <div className="bg-emerald-50/90 dark:bg-emerald-950/30 rounded-2xl p-4 border-0">
+ <div
+   style={cureStaggerDelay(260, motionEnabled).style}
+   className={cn("bg-emerald-50/90 dark:bg-emerald-950/30 rounded-2xl p-4 border-0", cureStaggerDelay(260, motionEnabled).className)}
+ >
  <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-2">{t('auto.zalety_dla_diabetyka', { defaultValue: 'Zalety dla Diabetyka' })}</h3>
  <ul className="space-y-1">
  {selectedDiet.pros.map((p, i) => (
@@ -370,7 +388,10 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </ul>
  </div>
 
- <div className="bg-rose-50/90 dark:bg-rose-950/30 rounded-2xl p-4 border-0">
+ <div
+   style={cureStaggerDelay(310, motionEnabled).style}
+   className={cn("bg-rose-50/90 dark:bg-rose-950/30 rounded-2xl p-4 border-0", cureStaggerDelay(310, motionEnabled).className)}
+ >
  <h3 className="text-[10px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-400 mb-2">{t('auto.wady_pułapki', { defaultValue: i18n.t('auto.wady_pulapki', { defaultValue: "Wady / Pułapki" }) })}</h3>
  <ul className="space-y-1">
  {selectedDiet.cons.map((p, i) => (
@@ -382,7 +403,10 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  </div>
 
- <div className="bg-indigo-50/90 dark:bg-indigo-950/30 rounded-2xl p-4 border-0">
+ <div
+   style={cureStaggerDelay(360, motionEnabled).style}
+   className={cn("bg-indigo-50/90 dark:bg-indigo-950/30 rounded-2xl p-4 border-0", cureStaggerDelay(360, motionEnabled).className)}
+ >
  <h3 className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
  <Info size={12} />
  
@@ -393,7 +417,10 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </p>
  </div>
  
- <div className="pt-1 flex justify-end">
+ <div
+   style={cureStaggerDelay(410, motionEnabled).style}
+   className={cn("pt-1 flex justify-end", cureStaggerDelay(410, motionEnabled).className)}
+ >
  <button
  onClick={() => toggleDiet(selectedDiet.id)}
  className="w-full sm:w-auto sm:px-8 py-3.5 rounded-full font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md bg-indigo-600 text-white hover:bg-indigo-500 shadow-indigo-600/20 cursor-pointer"

@@ -7,9 +7,10 @@ import { useSavedMeals } from '../hooks/queries/useSavedMeals';
 import { LIB_BASE } from '../data/foodDatabase';
 import { dbService } from '../services/databaseService';
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "motion/react";
 import { Product } from "../types";
 import { Search, Plus, Trash2, Tag, Info, X, ArrowUpDown, Globe, Mic, Scan, Camera, Loader2, Sparkles, Barcode, ChevronLeft, ChevronRight } from "lucide-react";
+import { cureStaggerDelay } from "../lib/cureMotion";
+import { CureWaveLoader } from "./common/CureSkeleton";
 import { Camera as CapCamera, CameraResultType, CameraSource } from "@capacitor/camera";
 import { SpeechRecognition as CapSpeechRecognition } from "@capacitor-community/speech-recognition";
 import { Capacitor } from "@capacitor/core";
@@ -60,14 +61,23 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   const [sortBy, setSortBy] = useState<'date_desc' | 'name_asc' | 'carbs_desc' | 'carbs_asc'>('name_asc');
   const [visibleCount, setVisibleCount] = useState(40);
 
-  const activeDiet = React.useMemo(() => {
+  const { activeDiet, ecoMode } = React.useMemo(() => {
     try {
       const s = localStorage.getItem('glikocontrol_user_settings');
-      return s ? JSON.parse(s)?.activeDiet : null;
+      const parsed = s ? JSON.parse(s) : null;
+      return {
+        activeDiet: parsed?.activeDiet || null,
+        ecoMode: Boolean(parsed?.ecoMode),
+      };
     } catch {
-      return null;
+      return { activeDiet: null, ecoMode: false };
     }
   }, []);
+  const motionEnabled = !ecoMode;
+  const searchEnter = cureStaggerDelay(0, motionEnabled);
+  const chipsEnter = cureStaggerDelay(60, motionEnabled);
+  const actionsEnter = cureStaggerDelay(120, motionEnabled);
+  const filtersEnter = cureStaggerDelay(170, motionEnabled);
 
  const handleOnlineSearch = async () => {
    if (!searchTerm.trim()) return;
@@ -378,13 +388,12 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   }, [uniqueProducts, deferredSearchTerm, activeCategory, activeNutrientFilter, activeDiet, sortBy, i18n.language]);
 
  return (
- <motion.div
- initial={{ opacity: 0 }}
- animate={{ opacity: 1 }}
- className="space-y-6"
- >
+ <div className="space-y-6">
   <div className="flex flex-col gap-3 mb-4">
-  <div className="flex flex-wrap sm:flex-nowrap gap-2">
+  <div
+    style={searchEnter.style}
+    className={cn("flex flex-wrap sm:flex-nowrap gap-2", searchEnter.className)}
+  >
   <div className="relative flex-1 min-w-[200px]">
   <Search
   className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400"
@@ -431,8 +440,11 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   </button>
   </div>
 
-  {/* Szybkie pigułki kategorii w stylu Pixel Search Chips */}
-  <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none select-none">
+  {/* Szybkie pigułki kategorii w stylu Gliko UI */}
+  <div
+    style={chipsEnter.style}
+    className={cn("flex gap-1.5 overflow-x-auto pb-1 scrollbar-none select-none", chipsEnter.className)}
+  >
     {[
       { label: t('auto.food_chip_fruits', { defaultValue: '🍎 Owoce' }), q: 'jabłko' },
       { label: t('auto.food_chip_bread', { defaultValue: '🍞 Pieczywo' }), q: 'chleb' },
@@ -449,10 +461,10 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
           setSearchTerm(chip.q);
         }}
         className={cn(
-          "px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all shrink-0 cursor-pointer active:scale-95",
+          "px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 cursor-pointer active:scale-95",
           searchTerm.toLowerCase() === chip.q.toLowerCase()
-            ? "bg-accent-500/20 text-accent-700 dark:text-accent-300 border-accent-500/40 shadow-xs"
-            : "bg-white/70 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800"
+            ? "bg-accent-500/20 text-accent-700 dark:text-accent-300 shadow-xs"
+            : "bg-slate-100/85 dark:bg-slate-900/75 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800/80"
         )}
       >
         {chip.label}
@@ -461,7 +473,10 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   </div>
 
   {/* Quick Action Search Bar */}
-  <div className="flex gap-2 pb-1 overflow-x-auto hide-scrollbar snap-x snap-mandatory">
+  <div
+    style={actionsEnter.style}
+    className={cn("flex gap-2 pb-1 overflow-x-auto hide-scrollbar snap-x snap-mandatory", actionsEnter.className)}
+  >
   <button
   onClick={() => {
   window.dispatchEvent(new CustomEvent('open_barcode_scanner'));
@@ -670,7 +685,10 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  </div>
  </BottomSheet>
 
- <div className="flex flex-col gap-3">
+ <div
+   style={filtersEnter.style}
+   className={cn("flex flex-col gap-3", filtersEnter.className)}
+ >
  <SegmentedButton
    size="sm"
    value={activeSource}
@@ -788,10 +806,10 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
            }
          }}
          className={cn(
-           "shrink-0 px-3.5 py-2 rounded-2xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border active:scale-95 cursor-pointer",
+           "shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer",
            activeNutrientFilter === f.id
-             ? "bg-accent-500 text-white border-accent-600 shadow-md shadow-accent-500/20"
-             : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+             ? "bg-accent-500 text-white shadow-md shadow-accent-500/20"
+             : "bg-slate-100/85 dark:bg-slate-900/75 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800/80"
          )}
        >
          {f.icon && <span className="text-xs">{f.icon}</span>}
@@ -811,12 +829,65 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  </div>
  </div>
 
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 will-change-transform pixel-stretch-scroll">
- <AnimatePresence>
+ {(isSearchingOnline || isAnalyzingPhoto) && (
+   <div className="flex items-center justify-center gap-3 py-3 px-4 rounded-[1.5rem] bg-slate-100/85 dark:bg-slate-900/75">
+     <CureWaveLoader />
+     <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+       {isAnalyzingPhoto
+         ? t('camera.scanning_food_subtitle', { defaultValue: 'Rozpoznawanie produktu w bazie AI...' })
+         : t('food.searching_online', { defaultValue: 'Szukam w bazie online AI...' })}
+     </span>
+   </div>
+ )}
+
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 will-change-transform pixel-stretch-scroll">
+ {filtered.length === 0 && !isSearchingOnline && !isAnalyzingPhoto && (
+   <div
+     style={cureStaggerDelay(180, motionEnabled).style}
+     className={cn(
+       "col-span-full p-8 rounded-[2rem] bg-slate-100/85 dark:bg-slate-900/65 text-center space-y-3",
+       cureStaggerDelay(180, motionEnabled).className
+     )}
+   >
+     <p className="text-sm font-black text-slate-700 dark:text-slate-200">
+       {t('food.no_results', { defaultValue: 'Nie znaleziono pasujących produktów' })}
+     </p>
+     <div className="flex items-center justify-center gap-2 flex-wrap">
+       {(searchTerm || activeCategory !== 'Wszystko' || activeNutrientFilter !== 'all') && (
+         <button
+           type="button"
+           onClick={() => {
+             Haptics.light();
+             setSearchTerm('');
+             setActiveCategory('Wszystko');
+             setActiveNutrientFilter('all');
+           }}
+           className="px-4 py-2 rounded-full bg-white dark:bg-slate-800 text-xs font-black text-slate-700 dark:text-slate-200 shadow-xs active:scale-95 transition-all cursor-pointer"
+         >
+           {t('food.reset_filters', { defaultValue: 'Wyczyść filtry' })}
+         </button>
+       )}
+       {searchTerm.trim() && (
+         <button
+           type="button"
+           onClick={() => {
+             Haptics.medium();
+             handleOnlineSearch();
+           }}
+           className="px-4 py-2 rounded-full bg-accent-600 text-white text-xs font-black shadow-xs active:scale-95 transition-all cursor-pointer inline-flex items-center gap-1.5"
+         >
+           <Globe size={14} />
+           <span>{t('food.search_ai_online', { defaultValue: 'Szukaj w Internecie (AI)' })}</span>
+         </button>
+       )}
+     </div>
+   </div>
+ )}
  {filtered.slice(0, visibleCount).map((p, idx) => {
  const isCustom = p.author === user?.uid && !p.isCommunity;
  const isOwnCommunity = p.author === user?.uid && p.isCommunity;
  const itemKey = p.id || p.name || `food-item-${idx}`;
+ const cardEnter = idx < 12 ? cureStaggerDelay(190 + idx * 28, motionEnabled) : { className: '', style: undefined };
 
  const content = (
  <div
@@ -889,13 +960,10 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
 
  if (isDeletable && p.id) {
  return (
- <motion.div
+ <div
  key={itemKey}
- className="cv-auto"
- initial={{ opacity: 0, y: 10 }}
- animate={{ opacity: 1, y: 0 }}
- exit={{ opacity: 0, scale: 0.95 }}
- transition={{ duration: 0.15 }}
+ style={cardEnter.style}
+ className={cn("cv-auto", cardEnter.className)}
  >
  <SwipeableItem
  key={`swipe-${itemKey}`}
@@ -914,40 +982,36 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  >
  {content}
  </SwipeableItem>
- </motion.div>
+ </div>
  );
  }
 
  return (
- <motion.div
+ <div
  key={itemKey}
- className="cv-auto"
- initial={{ opacity: 0, y: 10 }}
- animate={{ opacity: 1, y: 0 }}
- exit={{ opacity: 0, scale: 0.95 }}
- transition={{ duration: 0.15 }}
+ style={cardEnter.style}
+ className={cn("cv-auto", cardEnter.className)}
  >
  {content}
- </motion.div>
+ </div>
  );
  })}
- </AnimatePresence>
 
  {visibleCount < filtered.length && (
-   <div className="pt-2 pb-6 text-center">
+   <div className="col-span-full pt-2 pb-6 text-center">
      <button
        onClick={() => {
          Haptics.light();
          setVisibleCount((prev) => Math.min(prev + 40, filtered.length));
        }}
-       className="w-full py-3.5 px-4 rounded-2xl bg-white/95 dark:bg-slate-900/85 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border-0 shadow-sm active:scale-95 cursor-pointer"
+       className="w-full sm:w-auto sm:px-8 py-3.5 px-4 rounded-full bg-white/95 dark:bg-slate-900/85 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border-0 shadow-sm active:scale-95 cursor-pointer"
      >
        {t('common.loadMore', { defaultValue: 'Pokaż więcej produktów' })} ({filtered.length - visibleCount} pozostało)
      </button>
    </div>
  )}
  </div>
- </motion.div>
+ </div>
  );
 }
 

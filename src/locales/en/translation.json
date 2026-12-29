@@ -44,7 +44,11 @@
     "filter_high_protein": "High protein (≥15g P)",
     "filter_high_fiber": "High fiber (≥5g fiber)",
     "filter_fast_carbs": "Quick energy",
-    "diet_match_disclaimer": "Diet match badges are estimates (based on product name and nutrition values) — for allergies or celiac disease, always check the label."
+    "diet_match_disclaimer": "Diet match badges are estimates (based on product name and nutrition values) — for allergies or celiac disease, always check the label.",
+    "searching_online": "Searching online AI database...",
+    "no_results": "No matching products found",
+    "reset_filters": "Clear filters",
+    "search_ai_online": "Search online (AI)"
   },
   "sidebar": {
     "items": {

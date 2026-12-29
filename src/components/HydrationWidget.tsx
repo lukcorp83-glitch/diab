@@ -101,13 +101,13 @@ export default function HydrationWidget({ size }: HydrationWidgetProps) {
  <button 
  onClick={removeGlass}
  disabled={glasses === 0}
- className="w-10 h-10 rounded-full bg-slate-100/80 dark:bg-slate-800/80 backdrop-blur-md flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30 disabled:active:scale-100 text-slate-600 dark:text-slate-300 shadow-sm border border-slate-200 dark:border-slate-700/50"
+ className="w-10 h-10 rounded-full bg-slate-100/80 dark:bg-slate-800/80 backdrop-blur-md flex items-center justify-center active:scale-90 transition-transform disabled:opacity-30 disabled:active:scale-100 text-slate-600 dark:text-slate-300 shadow-sm cursor-pointer"
  >
  <Minus size={18} />
  </button>
  <button 
  onClick={addGlass}
- className="w-12 h-12 rounded-full bg-blue-500 text-white flex items-center justify-center active:scale-90 transition-transform shadow-md shadow-blue-500/40 hover:bg-blue-400"
+ className="w-12 h-12 rounded-full bg-blue-500 text-white flex items-center justify-center active:scale-90 transition-transform shadow-md shadow-blue-500/40 hover:bg-blue-400 cursor-pointer"
  >
  <Plus size={24} />
  </button>
