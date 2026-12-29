@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useDragControls } from 'motion/react';
 import { MessageSquare } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
+import { CURE_SPRING_SOFT } from '../../lib/cureMotion';
 import GlikoPetAvatar from '../GlikoPetAvatar';
 import { useTranslation } from 'react-i18next';
 import { CureWaveLoader } from './CureSkeleton';
@@ -98,7 +99,7 @@ export default function FloatingChatCapsule({
         ) : (
           <div className="relative flex items-center justify-center pointer-events-none">
             <MessageSquare size={24} className="text-slate-700 dark:text-slate-200" strokeWidth={2.2} />
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
           </div>
         )}
       </motion.div>
@@ -112,7 +113,7 @@ export default function FloatingChatCapsule({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={settings?.ecoMode ? { duration: 0.12 } : { duration: 0.2 }}
               className="absolute inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
               onClick={() => {
                 Haptics.light();
@@ -136,7 +137,7 @@ export default function FloatingChatCapsule({
               initial={{ y: "100%", opacity: 0.85, scale: 0.98 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: "100%", opacity: 0.85, scale: 0.96 }}
-              transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
+              transition={settings?.ecoMode ? { duration: 0.14 } : CURE_SPRING_SOFT}
               className={cn(
                 "gpu-layer will-change-transform relative z-10 w-full md:w-[460px] h-[82vh] md:h-[700px] max-h-[90vh]",
                 "bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100",

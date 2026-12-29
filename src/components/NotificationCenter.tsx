@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
 import { motion, AnimatePresence } from 'motion/react';
+import { CURE_SPRING_SOFT } from '../lib/cureMotion';
 import { 
   Bell, 
   X, 
@@ -475,15 +476,15 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                 initial={{ x: '100%', opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: '100%', opacity: 0 }}
-                transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                transition={CURE_SPRING_SOFT}
                 className={cn(
-                  "w-full max-w-[360px] h-full shadow-2xl relative flex flex-col border-l z-10",
-                  "bg-slate-50 dark:bg-slate-950/95 border-slate-200 dark:border-white/10 text-slate-900 dark:text-white"
+                  "w-full max-w-[360px] h-full shadow-2xl relative flex flex-col z-10",
+                  "bg-slate-50/95 dark:bg-slate-950/95 text-slate-900 dark:text-white"
                 )}
                 style={{ backdropFilter: 'blur(16px) saturate(150%)' }}
               >
                 {/* Header */}
-                <div className="p-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+                <div className="p-4 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="p-2 bg-accent-500/10 rounded-xl">
                       <Bell size={18} className="text-accent-500" />
@@ -536,7 +537,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                 {activeTab === 'list' ? (
                   <>
                     {notifications.length > 0 && (
-                      <div className="p-2 px-4 flex items-center justify-between gap-2 shrink-0 border-b border-slate-200/60 dark:border-white/5 bg-slate-100/30 dark:bg-white/5 backdrop-blur-sm">
+                      <div className="p-2 px-4 flex items-center justify-between gap-2 shrink-0 bg-slate-100/50 dark:bg-white/[0.04]">
                         {unreadCount > 0 ? (
                           <button
                             onClick={markAllAsRead}
@@ -557,7 +558,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                       </div>
                     )}
 
-                    <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                    <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-3">
                       {notifications.length === 0 ? (
                         <div className="flex flex-col items-center justify-center p-10 mt-4 mx-2 bg-white/60 dark:bg-slate-900/40 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] backdrop-blur-sm">
                           <EmptyStateIllustration variant="notifications" className="w-16 h-16 rounded-2xl mb-3" />
@@ -572,11 +573,11 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                         notifications.map((notification, idx) => (
                           <motion.div 
                             key={notification.id}
-                            initial={{ x: 20, opacity: 0 }}
+                            initial={{ x: 16, opacity: 0 }}
                             animate={{ x: 0, opacity: 1 }}
-                            transition={{ delay: idx * 0.04 }}
+                            transition={{ delay: Math.min(idx, 8) * 0.035, duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                             className={cn(
-                              "glass-card !p-3.5 border transition-all relative overflow-hidden group rounded-2xl",
+                              "glass-card !p-3.5 border-0 transition-all relative overflow-hidden group rounded-2xl",
                               notification.read 
                                 ? "opacity-60 grayscale-[0.5]" 
                                 : "shadow-lg shadow-indigo-500/5"
