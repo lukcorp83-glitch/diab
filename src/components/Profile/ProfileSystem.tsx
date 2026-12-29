@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Settings2, Activity, Globe, Signal, Apple, Baby, Utensils, CloudRain, Moon, Sun, RefreshCw, Lock as LucideLock, Sparkles, ChevronRight, Info, Cloud, ShieldCheck, LogOut, History, Bell, AlertTriangle, AlertCircle, Clock, Volume2, Shield, Palette, Layers, Monitor, RotateCcw, Smartphone, Zap, FileJson, Share2, Search, Database, FlaskConical, MessageSquare, Check, X, Download } from 'lucide-react';
 import { resolveApkDownloadUrl, triggerApkDownload } from '../../utils/apkDownloader';
 import { cn } from '../../lib/utils';
+import { cureBentoDirectional } from '../../lib/cureMotion';
 import { updateDoc, doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { getEffectiveUid } from '../../lib/utils';
@@ -98,19 +99,21 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {systemTab === 'general' && (
  <motion.div
    key="system-general"
-   initial={{ opacity: 0, y: 8 }}
-   animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -6 }}
-   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+   initial={false}
+   animate={{ opacity: 1 }}
+   exit={{ opacity: 0 }}
+   transition={{ duration: 0.12 }}
    className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
  >
  {/* Follower Mode (Tryb Obserwatora) */}
  <div
+ style={cureBentoDirectional('left', 40, !settings?.ecoMode).style}
  className={cn(
  "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4 lg:col-span-4 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ cureBentoDirectional('left', 40, !settings?.ecoMode).className
  )}
  >
  <div className="flex items-center gap-4">
@@ -170,11 +173,13 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
 
  {/* System & Experience Section */}
  <div
+ style={cureBentoDirectional('right', 130, !settings?.ecoMode).style}
  className={cn(
  "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4 lg:col-span-8 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ cureBentoDirectional('right', 130, !settings?.ecoMode).className
  )}
  >
  <div className="flex items-center gap-3 mb-1">
@@ -631,10 +636,10 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {systemTab === 'appearance' && (
  <motion.div
    key="system-appearance"
-   initial={{ opacity: 0, y: 8 }}
-   animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -6 }}
-   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+   initial={false}
+   animate={{ opacity: 1 }}
+   exit={{ opacity: 0 }}
+   transition={{ duration: 0.12 }}
    className="space-y-4"
  >
  {/* Visual Appearance Cards */}
@@ -646,7 +651,10 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
  )}
  >
- <div className="space-y-3 lg:col-span-5 min-w-0">
+ <div
+   style={cureBentoDirectional('left', 40, !settings?.ecoMode).style}
+   className={cn("space-y-3 lg:col-span-5 min-w-0", cureBentoDirectional('left', 40, !settings?.ecoMode).className)}
+ >
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
  <Palette size={14} className="text-accent-500" /> {t('auto.akcent_kolorystyczny', { defaultValue: 'Akcent Kolorystyczny' })}
  </div>
@@ -703,7 +711,10 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
 
  <div className="h-px bg-slate-200 dark:bg-slate-700 lg:hidden" />
 
- <div className="space-y-3 lg:col-span-7 min-w-0">
+ <div
+   style={cureBentoDirectional('right', 130, !settings?.ecoMode).style}
+   className={cn("space-y-3 lg:col-span-7 min-w-0", cureBentoDirectional('right', 130, !settings?.ecoMode).className)}
+ >
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
  <Moon size={14} className="text-violet-500" /> {t('auto.tryb_jasny_ciemny', { defaultValue: 'Tryb Jasny / Ciemny' })}
  </div>
@@ -990,22 +1001,24 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {systemTab === 'data' && (
  <motion.div
    key="system-data"
-   initial={{ opacity: 0, y: 8 }}
-   animate={{ opacity: 1, y: 0 }}
-   exit={{ opacity: 0, y: -6 }}
-   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+   initial={false}
+   animate={{ opacity: 1 }}
+   exit={{ opacity: 0 }}
+   transition={{ duration: 0.12 }}
    className="space-y-4"
  >
  {/* Program Testów Beta OTA + Ostrzeżenie obok siebie (6/12 + 6/12) */}
  <div className="space-y-3 lg:grid lg:grid-cols-12 lg:gap-4 lg:space-y-0 lg:items-start mt-4">
  <div
+ style={cureBentoDirectional('left', 40, !settings?.ecoMode).style}
  className={cn(
  "lg:col-span-7 min-w-0 p-4 sm:p-5 rounded-[1.75rem] sm:rounded-[2.25rem] border transition-all relative overflow-hidden",
  settings.betaProgram
  ? "bg-accent-500/10 dark:bg-accent-500/15 border-accent-500/30 shadow-sm"
  : settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700"
+ : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ cureBentoDirectional('left', 40, !settings?.ecoMode).className
  )}
  >
  <div className="flex items-start justify-between gap-4">
@@ -1068,11 +1081,14 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {/* Ostrzeżenie o niestabilności */}
- <div className={cn(
+ <div
+ style={cureBentoDirectional('right', 130, !settings?.ecoMode).style}
+ className={cn(
  "lg:col-span-5 min-w-0 p-4 rounded-2xl border flex items-start gap-2.5 text-[11px] leading-relaxed transition-all h-full",
  settings.betaProgram
  ? "bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-300"
- : "bg-slate-100/70 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-700/50 text-slate-500 dark:text-slate-400"
+ : "bg-slate-100/70 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-700/50 text-slate-500 dark:text-slate-400",
+ cureBentoDirectional('right', 130, !settings?.ecoMode).className
  )}>
  <AlertTriangle size={16} className={cn("shrink-0 mt-0.5", settings.betaProgram ? "text-amber-500" : "text-slate-400")} />
  <div>
