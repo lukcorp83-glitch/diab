@@ -417,6 +417,58 @@ body {
   .cure-glance-unroll-b {
     animation-duration: 0.62s;
   }
+
+  .cure-bento-left,
+  .cure-bento-right,
+  .cure-bento-scale {
+    animation-duration: 0.62s;
+  }
+}
+
+/* Gliko UI — directional Bento convergence (Profile & multi-column layouts) */
+@keyframes cure-bento-from-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cure-bento-from-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cure-bento-scale-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.cure-bento-left {
+  animation: cure-bento-from-left 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cure-bento-right {
+  animation: cure-bento-from-right 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cure-bento-scale {
+  animation: cure-bento-scale-in 0.76s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -425,7 +477,10 @@ body {
   .cure-bento-in-b,
   .cure-glance-unroll,
   .cure-glance-unroll-a,
-  .cure-glance-unroll-b {
+  .cure-glance-unroll-b,
+  .cure-bento-left,
+  .cure-bento-right,
+  .cure-bento-scale {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

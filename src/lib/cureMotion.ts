@@ -57,3 +57,27 @@ export function cureStaggerDelay(delayMs: number, enabled: boolean = true, cycle
     style: { animationDelay: `${delayMs}ms` } as React.CSSProperties,
   };
 }
+
+/**
+ * Kierunkowe wejście kolumn Bento (lewo / prawo / delikatne powiększenie ze środka)
+ * — idealne do układów wielokolumnowych typu „Profil i Zakresy”.
+ */
+export function cureBentoDirectional(
+  direction: 'left' | 'right' | 'scale',
+  delayMs: number,
+  enabled: boolean = true
+) {
+  if (!enabled) {
+    return { className: '', style: undefined };
+  }
+  const className =
+    direction === 'left'
+      ? 'cure-bento-left'
+      : direction === 'right'
+        ? 'cure-bento-right'
+        : 'cure-bento-scale';
+  return {
+    className,
+    style: { animationDelay: `${delayMs}ms` } as React.CSSProperties,
+  };
+}

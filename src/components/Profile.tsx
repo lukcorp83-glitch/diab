@@ -5,6 +5,7 @@ import { geminiService } from "../services/gemini";
 import { Capacitor } from '@capacitor/core';
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 import { Haptics } from "../lib/haptics";
+import { cureBentoDirectional } from "../lib/cureMotion";
 import { healthService } from "../services/healthService";
 import { toast } from "react-hot-toast";
 import { getEffectiveUid, cn, isNativeApp, extractInfusionSite, scrollMainToTop } from "../lib/utils";
@@ -2000,12 +2001,16 @@ export default function Profile({
  </button>
  </div>
  {activeCategory === "account" && (
- <motion.div
- initial={{ opacity: 0, y: 20 }}
- animate={{ opacity: 1, y: 0 }}
+ <div
  className="pb-6 space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
  >
- <div className="relative p-5 rounded-[2.5rem] text-center overflow-hidden group lg:col-span-4 flex flex-col items-center justify-center">
+ <div
+   style={cureBentoDirectional('scale', 0, !settings?.ecoMode).style}
+   className={cn(
+     "relative p-5 rounded-[2.5rem] text-center overflow-hidden group lg:col-span-4 flex flex-col items-center justify-center",
+     cureBentoDirectional('scale', 0, !settings?.ecoMode).className
+   )}
+ >
  <div className="absolute inset-0 bg-gradient-to-br from-accent-500/10 via-transparent to-purple-500/5 dark:from-accent-500/20"></div>
  <div className="absolute -top-12 -right-12 w-48 h-48 bg-accent-500/10 dark:bg-accent-500/20 blur-[80px] rounded-full pointer-events-none"></div>
  <div className="relative z-10">
@@ -2049,12 +2054,18 @@ export default function Profile({
  </div>
  </div>
 
- <div className="lg:col-span-8 min-w-0 flex flex-col justify-center">
+ <div
+   style={cureBentoDirectional('right', 110, !settings?.ecoMode).style}
+   className={cn("lg:col-span-8 min-w-0 flex flex-col justify-center", cureBentoDirectional('right', 110, !settings?.ecoMode).className)}
+ >
    <TreatmentModeSelector user={user} settings={settings} setSettings={setSettings} />
  </div>
 
  {/* Zakresy Docelowe & Czas Insuliny (DIA) — zintegrowane z Profilem */}
- <div className="space-y-4 lg:col-span-5 min-w-0">
+ <div
+   style={cureBentoDirectional('left', 180, !settings?.ecoMode).style}
+   className={cn("space-y-4 lg:col-span-5 min-w-0", cureBentoDirectional('left', 180, !settings?.ecoMode).className)}
+ >
  <div
    className={cn(
      "rounded-[2.25rem] p-5 border shadow-xl space-y-4",
@@ -2176,7 +2187,10 @@ export default function Profile({
  </div>
 
  {/* Szybkie Posiłki — kompaktowo obok Zakresów Docelowych na PC (7/12) */}
- <div className="lg:col-span-7 min-w-0">
+ <div
+   style={cureBentoDirectional('right', 260, !settings?.ecoMode).style}
+   className={cn("lg:col-span-7 min-w-0", cureBentoDirectional('right', 260, !settings?.ecoMode).className)}
+ >
  <div
  className={cn(
  "rounded-[2.25rem] p-5 border shadow-xl",
@@ -2384,7 +2398,13 @@ export default function Profile({
  </div>
 
  {/* Auto-Magia + Strefa Niebezpieczeństwa — obok siebie (6/12 + 6/12), bez rozciągania na cały ekran */}
- <div className="lg:col-span-6 min-w-0 bg-white/95 dark:bg-slate-900/85 rounded-[2rem] p-5 border border-slate-200/70 dark:border-white/10 shadow-sm flex items-center justify-between gap-3">
+ <div
+   style={cureBentoDirectional('left', 340, !settings?.ecoMode).style}
+   className={cn(
+     "lg:col-span-6 min-w-0 bg-white/95 dark:bg-slate-900/85 rounded-[2rem] p-5 border border-slate-200/70 dark:border-white/10 shadow-sm flex items-center justify-between gap-3",
+     cureBentoDirectional('left', 340, !settings?.ecoMode).className
+   )}
+ >
  <div className="flex items-center gap-3 min-w-0">
  <div className="p-2.5 bg-amber-500 text-white rounded-2xl shadow-lg shadow-amber-500/20 shrink-0">
  <Sparkles size={18} />
@@ -2415,7 +2435,13 @@ export default function Profile({
  </button>
  </div>
 
- <div className="lg:col-span-6 min-w-0 bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2rem] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+ <div
+   style={cureBentoDirectional('right', 420, !settings?.ecoMode).style}
+   className={cn(
+     "lg:col-span-6 min-w-0 bg-rose-500/5 dark:bg-rose-500/10 border-0 shadow-sm rounded-[2rem] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+     cureBentoDirectional('right', 420, !settings?.ecoMode).className
+   )}
+ >
  <div className="flex items-center gap-3 min-w-0">
  <div className="p-2 bg-rose-500 text-white rounded-2xl shadow-lg shrink-0">
  <Trash size={16} />
@@ -2442,7 +2468,7 @@ export default function Profile({
  {t('auto.usuń_konto_i_dane', { defaultValue: i18n.t('auto.usun_konto_i_dane', { defaultValue: "Usuń Konto i Dane" }) })}
  </button>
  </div>
- </motion.div>
+ </div>
  )}
  {/* Shop Tab Content Padding */}
  {activeCategory === "shop" && (
