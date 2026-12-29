@@ -24,6 +24,7 @@ import { geminiService } from "../../services/gemini";
 import { motion, AnimatePresence } from "motion/react";
 import i18n from "../../i18n";
 import { cn } from "../../lib/utils";
+import { cureStaggerDelay } from "../../lib/cureMotion";
 import { Capacitor } from "@capacitor/core";
 import { SpeechRecognition as CapSpeechRecognition } from "@capacitor-community/speech-recognition";
 import { toast } from "react-hot-toast";
@@ -397,7 +398,10 @@ export const ProductSearch = ({
       )}
 
       <div className="p-4 sm:p-5 flex flex-col gap-3">
-        <div className="relative group">
+        <div
+          style={cureStaggerDelay(40, !settings?.ecoMode).style}
+          className={cn("relative group", cureStaggerDelay(40, !settings?.ecoMode).className)}
+        >
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-500 transition-colors" size={18} />
           <input
             type="text"
@@ -419,7 +423,10 @@ export const ProductSearch = ({
           </div>
         </div>
 
-        <div className="flex gap-2 pb-1 overflow-x-auto hide-scrollbar snap-x snap-mandatory">
+        <div
+          style={cureStaggerDelay(140, !settings?.ecoMode).style}
+          className={cn("flex gap-2 pb-1 overflow-x-auto hide-scrollbar snap-x snap-mandatory", cureStaggerDelay(140, !settings?.ecoMode).className)}
+        >
           <button onClick={startScanner} className="snap-start shrink-0 flex items-center gap-2 bg-slate-100/85 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl hover:text-accent-500 transition-all active:scale-95">
             <Barcode size={18} strokeWidth={2.5} className="text-accent-500" />
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('meal.barcode_scanner', { defaultValue: 'Kody EAN' })}</span>
@@ -440,7 +447,10 @@ export const ProductSearch = ({
         </div>
       </div>
 
-      <div className="px-4 sm:px-5 mb-4">
+      <div
+        style={cureStaggerDelay(240, !settings?.ecoMode).style}
+        className={cn("px-4 sm:px-5 mb-4", cureStaggerDelay(240, !settings?.ecoMode).className)}
+      >
         {searchTerm.trim() ? (
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest px-2 mb-2">Wyniki wyszukiwania</h3>
@@ -687,7 +697,10 @@ export const ProductSearch = ({
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div
+              style={cureStaggerDelay(340, !settings?.ecoMode).style}
+              className={cn("grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5", cureStaggerDelay(340, !settings?.ecoMode).className)}
+            >
             {browseResults.slice(0, visibleCount).map((p, i) => {
               const isFav = favoriteKeys.has(p.id || p.name) || Boolean(p.isFavorite);
               return (
