@@ -10,6 +10,7 @@ import MealHistoryView from "../MealHistoryView";
 import GlikoSenseNutriView from "./GlikoSenseNutriView";
 import { cn } from "../../lib/utils";
 import { Haptics } from "../../lib/haptics";
+import { cureStaggerDelay } from "../../lib/cureMotion";
 
 export interface NutritionHubProps {
   user: any;
@@ -231,14 +232,20 @@ export default function NutritionHub({
           {activeSubTab === "history" && (
             <motion.div
               key="tab-history"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.2 }}
+              initial={false}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12 }}
               className="w-full space-y-6"
             >
               {/* Sekcja edukacyjna glikemii po posiłku */}
-              <div className="bg-gradient-to-br from-indigo-50 to-emerald-50 dark:from-indigo-950/40 dark:to-emerald-950/30 rounded-2xl p-4 border border-indigo-100 dark:border-indigo-800/40 flex items-start sm:items-center justify-between gap-3 shadow-sm">
+              <div
+                style={cureStaggerDelay(40, !settings?.ecoMode).style}
+                className={cn(
+                  "bg-gradient-to-br from-indigo-50 to-emerald-50 dark:from-indigo-950/40 dark:to-emerald-950/30 rounded-2xl p-4 border border-indigo-100 dark:border-indigo-800/40 flex items-start sm:items-center justify-between gap-3 shadow-sm",
+                  cureStaggerDelay(40, !settings?.ecoMode).className
+                )}
+              >
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/30 shrink-0">
                     <Activity size={18} />
@@ -254,8 +261,14 @@ export default function NutritionHub({
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-4 sm:p-6 shadow-xl border border-slate-100 dark:border-slate-800">
-                <MealHistoryView logs={logs} user={user} />
+              <div
+                style={cureStaggerDelay(160, !settings?.ecoMode).style}
+                className={cn(
+                  "bg-white dark:bg-slate-900 rounded-[2rem] p-4 sm:p-6 shadow-xl border border-slate-100 dark:border-slate-800",
+                  cureStaggerDelay(160, !settings?.ecoMode).className
+                )}
+              >
+                <MealHistoryView logs={logs} user={user} settings={settings} />
               </div>
             </motion.div>
           )}

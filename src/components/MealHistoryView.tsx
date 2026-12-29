@@ -6,6 +6,7 @@ import { Utensils, Syringe, Trash2, Plus, Download, X, Clock, CheckCircle2 } fro
 import MealEditModal from "./MealEditModal";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/utils";
+import { cureStaggerDelay } from "../lib/cureMotion";
 import SwipeableItem from "./SwipeableItem";
 import { db } from "../lib/firebase";
 import { deleteLocalLog } from "../lib/localLogs";
@@ -25,11 +26,12 @@ import FilterChips, { FilterChipOption } from "./common/FilterChips";
 interface MealHistoryProps {
   user?: any;
   logs?: any;
+  settings?: any;
   onMergeToLog?: (log: LogEntry) => void;
   hasItems?: boolean;
 }
 
-export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHistoryProps) {
+export default function MealHistoryView({ user, settings, onMergeToLog, hasItems }: MealHistoryProps) {
   const logs = useLogsStore((state) => state.logs);
   const { t } = useTranslation();
   const [editingLog, setEditingLog] = useState<LogEntry | null>(null);
@@ -244,7 +246,10 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
         )}
       </PixelAlertDialog>
 
-      <div className="flex flex-col gap-2 mb-4 px-2">
+      <div
+        style={cureStaggerDelay(220, !settings?.ecoMode).style}
+        className={cn("flex flex-col gap-2 mb-4 px-2", cureStaggerDelay(220, !settings?.ecoMode).className)}
+      >
         <h3 className="text-[11px] font-black uppercase tracking-widest text-slate-400">{t('meal_history.section_title', { defaultValue: 'Historia Twoich posiłków' })}</h3>
         <FilterChips
           options={filterOptions}
@@ -253,7 +258,10 @@ export default function MealHistoryView({ user, onMergeToLog, hasItems }: MealHi
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pixel-stretch-scroll">
+      <div
+        style={cureStaggerDelay(320, !settings?.ecoMode).style}
+        className={cn("grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pixel-stretch-scroll", cureStaggerDelay(320, !settings?.ecoMode).className)}
+      >
         <AnimatePresence>
           {mealLogs.map((log, idx) => (
             <motion.div
