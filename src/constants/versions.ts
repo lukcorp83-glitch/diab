@@ -14,10 +14,22 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.1.3';
+export const CURRENT_VERSION = '7.1.4';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7104: VersionEntry = {
+  version: "7.1.4",
+  date: "2026-12-29",
+  title: "Pełna choreografia Gliko UI 2.1 w całej aplikacji i kierunkowe wejścia kolumn",
+  changes: [
+    "Centrum Żywienia (Baza produktów, Diety, Historia i Odżywianie) oraz wszystkie zakładki Bazy Wiedzy otrzymały miękką, niekolejną falę wejścia i spójne przełączniki bez ramek",
+    "W widokach wielokolumnowych (Profil i Zakresy, Osprzęt i Apteczka, Leki, Statystyki i Dziennik, Połączenia i Parowanie, Aplikacja, Centrum Powiadomień, Android / APK oraz GlikoTrening) karty schodzą się teraz miękko z lewej i prawej strony",
+    "Na telefonach i tabletach animacje są jeszcze sprawniejsze i automatycznie wyłączają się w trybie oszczędzania energii",
+    "Dodaliśmy bieżące usprawnienia bazy produktów, nawodnienia, modułu diet i kontekstowych podpowiedzi"
+  ]
+};
 
 const ENTRY_7103: VersionEntry = {
   version: "7.1.3",
@@ -72,32 +84,18 @@ const ENTRY_7100: VersionEntry = {
   ]
 };
 
-const ENTRY_7024: VersionEntry = {
-  version: "7.0.24",
-  date: "2026-12-27",
-  title: "Wielka aktualizacja GlikoControl 7.0 (wydanie główne)",
-  changes: [
-    "Nowy Pulpit i Strumień dnia z czytelniejszym wykresem, podglądem dnia i znacznie szybszym przełączaniem zakładek",
-    "GlikoSense Ultra — nowy lokalny silnik prognozowania działający od pierwszego uruchomienia i dopasowujący się do Twoich wzorców",
-    "Odświeżony Talerz z podziałem na posiłki gotowe i własne, wygodnym skanowaniem, podpowiedziami ostatnich produktów oraz porządkiem w historii",
-    "Nowe karty wymiany osprzętu z dużym licznikiem czasu, rotacją miejsc wkłucia i zaokrągloną Apteczką (również w stylu Material 3)",
-    "Prawdziwa czerń OLED bez poświaty koloru tapety na kartach, poprawiony tryb automatyczny i ciemny start bez białego błysku",
-    "Więcej informacji na zwiniętym pasku powiadomień, pełne tłumaczenia PL/EN oraz prostsze komunikaty o trendzie odczytów"
-  ]
-};
-
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7104,
   ENTRY_7103,
   ENTRY_7102,
   ENTRY_7101,
-  ENTRY_7100,
-  ENTRY_7024
+  ENTRY_7100
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7104,
   ENTRY_7103,
   ENTRY_7102,
   ENTRY_7101,
-  ENTRY_7100,
-  ENTRY_7024
+  ENTRY_7100
 ];

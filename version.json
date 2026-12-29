@@ -1,10 +1,10 @@
 {
-    "version": "7.1.3",
+    "version": "7.1.4",
     "url": "https://glikocontrol.pl/update.zip",
-    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.1.3-beta_OTA.apk",
-    "buildNumber": 217,
+    "apkUrl": "https://github.com/lukcorp83-glitch/diab/releases/download/aktualizacja-beta/GlikoControl_7.1.4-beta_OTA.apk",
+    "buildNumber": 218,
     "forceUpdate": false,
-    "whatsNew": "Wydanie 7.1.3 (Beta): Nowa, płynna fala wejścia Gliko UI na Pulpicie oraz w widoku Talerza. Przy otwarciu i powrocie na Pulpit kafelki, karuzela i karty pod spodem pojawiają się miękko bez mignięcia, a górny pasek podsumowania rozwija się płynnie w poziomie (na telefonach i tabletach nieco sprawniej). W Strumieniu dnia zobaczysz teraz pełną historię dnia od północy niezależnie od powiększenia wykresu, a gruby biały pasek przewijania zastąpiła dyskretna, cienka pigułka. Przełączniki podzakładek zyskały miękki wygląd bez ramek, a oba okna aktualizacji zostały odświeżone do spójnego, pastelowego stylu Gliko UI 2.1.",
-    "whatsNewEn": "Release 7.1.3 (Beta): Added a smooth Gliko UI entrance wave to the Dashboard and Plate views. When opening or returning to the Dashboard, cards, carousel tiles, and lower widgets fade in softly without flashing while the top summary strip unrolls horizontally (tuned slightly brisker for phones and tablets). The Day Stream now shows the full day starting at midnight regardless of chart zoom, and the chunky default scrollbar has been replaced with a slim translucent pill. Tab switches now use soft borderless pills, and both update dialogs have been refreshed to match the pastel Gliko UI 2.1 style.",
-    "otaRevision": 377
+    "whatsNew": "Wydanie 7.1.4 (Beta): Pełna choreografia ruchu Gliko UI 2.1 w całej aplikacji. Centrum Żywienia (Baza produktów, Diety, Historia i Odżywianie) oraz Baza Wiedzy ze wszystkimi zakładkami zyskały miękką, niekolejną falę wejścia i spójne przełączniki bez ramek. W sekcjach wielokolumnowych — Profil i Zakresy, Osprzęt i Apteczka, Leki, Statystyki i Dziennik, Połączenia i Parowanie, Aplikacja, Centrum Powiadomień, Android / APK oraz GlikoTrening — karty schodzą się teraz kierunkowo z lewej i prawej strony do środka (na telefonach i tabletach jeszcze sprawniej). W pakiecie trafiły również bieżące usprawnienia bazy produktów, nawodnienia, diet i kontekstowych podpowiedzi.",
+    "whatsNewEn": "Release 7.1.4 (Beta): Brought the full Gliko UI 2.1 motion choreography across the entire app. The Nutrition Hub (Food Database, Diets, History, and Nutrition insights) and the Knowledge Base (all tabs including the Simulator) now feature a soft, non-sequential entrance wave and borderless pill switches. Multi-column views — Profile & Ranges, Devices & Supplies, Medications, Statistics & Journal, Connections & Pairing, App Settings, Notification Center, Android & APK, and GlikoTraining — now glide in directionally from the left and right toward the center (even brisker on phones and tablets). Also includes the latest improvements to the food database, hydration, diets, and contextual tips.",
+    "otaRevision": 378
 }
