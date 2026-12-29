@@ -3,6 +3,7 @@ import { geminiService } from "../../services/gemini";
 import { Capacitor } from '@capacitor/core';
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
 import { Haptics } from "../../lib/haptics";
+import { cureBentoDirectional } from "../../lib/cureMotion";
 import { healthService } from "../../services/healthService";
 import { toast } from "react-hot-toast";
 import { getEffectiveUid, cn, isNativeApp, getLocalDateKey } from "../../lib/utils";
@@ -395,19 +396,19 @@ const saveInventoryItem = async () => {
 
  return (
 
- <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      className="space-y-4 pb-20 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start"
-    >
+ <div className="space-y-4 pb-20 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
 
   {/* Wybór typu insuliny szybkodziałającej (do wyliczania stopera i wchłaniania) */}
-  <div className={cn(
-    "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-5 border shadow-xl space-y-3 lg:col-span-4 min-w-0",
-    settings.glassmorphismEnabled
-      ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/30 dark:border-white/10 ring-1 ring-white/20 shadow-lg"
-      : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800"
-  )}>
+  <div
+    style={cureBentoDirectional('left', 40, !settings?.ecoMode).style}
+    className={cn(
+      "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-5 border shadow-xl space-y-3 lg:col-span-4 min-w-0",
+      settings.glassmorphismEnabled
+        ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/30 dark:border-white/10 ring-1 ring-white/20 shadow-lg"
+        : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+      cureBentoDirectional('left', 40, !settings?.ecoMode).className
+    )}
+  >
     <div className="flex items-center gap-2.5">
       <div className="p-2.5 bg-indigo-500/10 text-indigo-500 rounded-2xl">
         <Droplets size={20} />
@@ -480,11 +481,13 @@ const saveInventoryItem = async () => {
   </div>
 
  <div
+ style={cureBentoDirectional('right', 130, !settings?.ecoMode).style}
  className={cn(
  "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-5 lg:col-span-8 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ cureBentoDirectional('right', 130, !settings?.ecoMode).className
  )}
  >
  <div className="flex items-center gap-3 mb-1">
@@ -1197,7 +1200,7 @@ const saveInventoryItem = async () => {
  icon={Trash}
  variant="danger"
  />
- </motion.div>
+ </div>
  );
 }
 
