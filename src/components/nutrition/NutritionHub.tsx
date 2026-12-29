@@ -276,14 +276,15 @@ export default function NutritionHub({
           {activeSubTab === "nutri" && (
             <motion.div
               key="tab-nutri"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.2 }}
+              initial={false}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12 }}
               className="w-full space-y-4"
             >
               <GlikoSenseNutriView
                 logs={logs}
+                ecoMode={settings?.ecoMode}
                 onAddToPlate={(item) => {
                   setSharedPlate((prev) => [...prev, item]);
                   setActiveSubTab('creator');

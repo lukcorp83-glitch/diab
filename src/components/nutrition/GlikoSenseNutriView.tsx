@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { LogEntry, PlateItem } from "../../types";
 import { cn } from "../../lib/utils";
+import { cureBentoEnter } from "../../lib/cureMotion";
 import { Haptics } from "../../lib/haptics";
 import GlikoSenseIcon from "../GlikoSenseIcon";
 import MealBattleModal from "./MealBattleModal";
@@ -86,10 +87,11 @@ export interface NutriProfile {
 
 interface GlikoSenseNutriViewProps {
   logs: LogEntry[];
+  ecoMode?: boolean;
   onAddToPlate?: (item: PlateItem) => void;
 }
 
-export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNutriViewProps) {
+export default function GlikoSenseNutriView({ logs, ecoMode = false, onAddToPlate }: GlikoSenseNutriViewProps) {
   const { t, i18n } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
   const [profile, setProfile] = useState<NutriProfile | null>(() => {
@@ -742,18 +744,20 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
     );
   };
 
+  const motionEnabled = !ecoMode;
+
   return (
     <div className="w-full mx-auto space-y-5">
       
       {/* GÓRNY BANNER: Kompaktowy Hero Header (Świetny na Mobile i Desktop) */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
+      <div
+        style={cureBentoEnter(0, motionEnabled).style}
         className={cn(
           "bg-white/95 dark:bg-slate-900/75 relative p-4 sm:p-5 rounded-[2rem] overflow-hidden border-0 transition-all shadow-[0_10px_24px_-10px_rgba(15,23,42,0.13)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)]",
           isGoodTolerance
             ? "bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-indigo-500/10 bg-white/80 dark:bg-slate-900/80"
-            : "bg-gradient-to-br from-amber-500/15 via-rose-500/10 to-purple-500/10 bg-white/80 dark:bg-slate-900/80"
+            : "bg-gradient-to-br from-amber-500/15 via-rose-500/10 to-purple-500/10 bg-white/80 dark:bg-slate-900/80",
+          cureBentoEnter(0, motionEnabled).className
         )}
       >
         <div 
@@ -845,11 +849,17 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
             <span>{t('auto.nutri_battle_btn', { defaultValue: 'Pojedynek Posiłków (A vs B)' })}</span>
           </button>
         </div>
-      </motion.div>
+      </div>
 
       {/* OGÓLNE WNIOSKI ZE WSZYSTKICH POSIŁKÓW (30 DNI, STYL 2.1) */}
       {spikeSummary && (spikeSummary.highestSlot || spikeSummary.carbsInsight || spikeSummary.wbtInsight) && (
-        <div className="bg-white/95 dark:bg-slate-900/85 rounded-3xl p-4 sm:p-5 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] space-y-3">
+        <div
+          style={cureBentoEnter(2, motionEnabled).style}
+          className={cn(
+            "bg-white/95 dark:bg-slate-900/85 rounded-3xl p-4 sm:p-5 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] space-y-3",
+            cureBentoEnter(2, motionEnabled).className
+          )}
+        >
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 shrink-0">
@@ -943,7 +953,13 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
       )}
 
       {/* PASEK FILTRÓW, WYSZUKIWARKI I WIDOKÓW */}
-      <div className="flex items-center justify-between gap-2.5 flex-wrap bg-white/95 dark:bg-slate-900/85 p-3 rounded-2xl border-0 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55)]">
+      <div
+        style={cureBentoEnter(1, motionEnabled).style}
+        className={cn(
+          "flex items-center justify-between gap-2.5 flex-wrap bg-white/95 dark:bg-slate-900/85 p-3 rounded-2xl border-0 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.55)]",
+          cureBentoEnter(1, motionEnabled).className
+        )}
+      >
         {/* Wyszukiwarka */}
         <div className="flex-1 min-w-[200px] relative flex items-center">
           <Search size={14} className="absolute left-3 text-slate-400" />
@@ -1051,7 +1067,10 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
       {/* SEKCJA ZŁOTYCH POSIŁKÓW (🟢) */}
       {(filterCategory === 'all' || filterCategory === 'golden') && (
-        <div className="space-y-3">
+        <div
+          style={cureBentoEnter(4, motionEnabled).style}
+          className={cn("space-y-3", cureBentoEnter(4, motionEnabled).className)}
+        >
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
               <div className="w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-md shadow-emerald-500/50" />
@@ -1110,7 +1129,10 @@ export default function GlikoSenseNutriView({ logs, onAddToPlate }: GlikoSenseNu
 
       {/* SEKCJA POSIŁKÓW KAPRYŚNYCH (🔴) */}
       {(filterCategory === 'all' || filterCategory === 'tricky') && (
-        <div className="space-y-3 pt-2">
+        <div
+          style={cureBentoEnter(3, motionEnabled).style}
+          className={cn("space-y-3 pt-2", cureBentoEnter(3, motionEnabled).className)}
+        >
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
               <div className="w-3.5 h-3.5 rounded-full bg-amber-500 shadow-md shadow-amber-500/50" />
