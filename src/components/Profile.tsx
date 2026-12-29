@@ -3891,15 +3891,13 @@ export default function Profile({
  </div>
 
  <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
- <motion.div
-   key="api-cloud"
-   initial={{ opacity: 0, y: 8 }}
-   animate={{ opacity: 1, y: 0 }}
-   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+ <div
+   style={cureBentoDirectional('left', 60, !settings?.ecoMode).style}
    className={cn(
      "space-y-4 lg:col-span-6 min-w-0",
      apiSubTab !== "cloud" && "hidden",
-     (apiSubTab === "cloud" || apiSubTab === "local") && "lg:block"
+     (apiSubTab === "cloud" || apiSubTab === "local") && "lg:block",
+     cureBentoDirectional('left', 60, !settings?.ecoMode).className
    )}
  >
  <div
@@ -4149,31 +4147,27 @@ export default function Profile({
  )}
  </div>
  </div>
- </motion.div>
+ </div>
 
- <motion.div
-   key="api-local"
-   initial={{ opacity: 0, y: 8 }}
-   animate={{ opacity: 1, y: 0 }}
-   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+ <div
+   style={cureBentoDirectional('right', 150, !settings?.ecoMode).style}
    className={cn(
      "space-y-4 lg:col-span-6 min-w-0",
      apiSubTab !== "local" && "hidden",
-     (apiSubTab === "cloud" || apiSubTab === "local") && "lg:block"
+     (apiSubTab === "cloud" || apiSubTab === "local") && "lg:block",
+     cureBentoDirectional('right', 150, !settings?.ecoMode).className
    )}
  >
    <ApiIntegration mode="local" />
- </motion.div>
+ </div>
 
- <motion.div
-   key="api-server"
-   initial={{ opacity: 0, y: 8 }}
-   animate={{ opacity: 1, y: 0 }}
-   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+ <div
+   style={cureBentoDirectional('left', 60, !settings?.ecoMode).style}
    className={cn(
      "space-y-4 lg:col-span-6 min-w-0",
      apiSubTab !== "server" && "hidden",
-     (apiSubTab === "server" || apiSubTab === "pairing") && "lg:block"
+     (apiSubTab === "server" || apiSubTab === "pairing") && "lg:block",
+     cureBentoDirectional('left', 60, !settings?.ecoMode).className
    )}
  >
  <ApiIntegration mode="server" />
@@ -4451,16 +4445,14 @@ export default function Profile({
  </details>
  </div>
  </div>
- </motion.div>
- <motion.div
-   key="api-pairing"
-   initial={{ opacity: 0, y: 8 }}
-   animate={{ opacity: 1, y: 0 }}
-   transition={{ duration: 0.16 }}
+ </div>
+ <div
+   style={cureBentoDirectional('right', 150, !settings?.ecoMode).style}
    className={cn(
      "space-y-4 lg:col-span-6 min-w-0",
      apiSubTab !== "pairing" && "hidden",
-     (apiSubTab === "server" || apiSubTab === "pairing") && "lg:block"
+     (apiSubTab === "server" || apiSubTab === "pairing") && "lg:block",
+     cureBentoDirectional('right', 150, !settings?.ecoMode).className
    )}
  >
  <DevicePairing 
@@ -4500,7 +4492,7 @@ export default function Profile({
  }}
  />
  <RemoteAlertSender />
- </motion.div>
+ </div>
  </div>
  </motion.div>
  )}
