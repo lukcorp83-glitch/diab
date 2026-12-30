@@ -152,7 +152,7 @@ export function startPreBolusTimer(
       title: i18n.t('bolus.live_timer_title', { defaultValue: 'Czas do posiłku 🍽️' }),
       text: i18n.t('bolus.live_timer_desc', { 
         units: cleanUnitsStr ? `(${cleanUnitsStr} j.) ` : '',
-        defaultValue: `Odliczanie przedposiłkowe ${cleanUnitsStr ? `(${cleanUnitsStr} j.) ` : ''}w toku...` 
+        defaultValue: `Odliczanie ${cleanUnitsStr ? `(${cleanUnitsStr} j.) ` : ''}w toku — czas orientacyjny, sprawdź aktualny odczyt.` 
       }),
       id: 777
     }).catch((e: any) => console.log('Live timer non-native or unsupported:', e));
@@ -361,7 +361,7 @@ export function checkPreBolusHypoShield(
       title: i18n.t('bolus.hypo_shield_notif_title', { defaultValue: 'Odliczanie zakończone ⏱️' }),
       text: i18n.t('bolus.hypo_shield_notif_desc', {
         glucose: Math.round(currentGlucose),
-        defaultValue: `Zarejestrowano spadek odczytów (${Math.round(currentGlucose)} mg/dL). Upłynął zaplanowany czas odliczania.`
+        defaultValue: `Zarejestrowano spadek odczytów (${Math.round(currentGlucose)} mg/dL). Czas orientacyjny — sprawdź aktualny odczyt.`
       }),
       id: 777
     }).catch(() => {});

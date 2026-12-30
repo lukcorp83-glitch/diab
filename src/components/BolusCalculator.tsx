@@ -548,10 +548,10 @@ export default function BolusCalculator({
               <Clock size={16} className="text-amber-500 shrink-0 mt-0.5" />
               <div className="text-left">
                 <span className="text-[10px] font-black text-slate-800 dark:text-slate-200 block">
-                  {t('bolus.suggested_interval', { defaultValue: 'Sugerowany odstęp' })}: ~{timingInfo.waitMinutes} min
+                  {t('bolus.suggested_interval', { defaultValue: 'Orientacyjny odstęp' })}: ~{timingInfo.waitMinutes} min
                 </span>
                 <span className="text-[9px] text-slate-400 leading-tight block">
-                  {t('bolus.suggested_interval_desc', { defaultValue: 'Orientacyjny czas wchłaniania na podstawie aktualnej glikemii.' })}
+                  {t('bolus.suggested_interval_desc', { defaultValue: 'Czas orientacyjny na podstawie bieżącego odczytu — przed posiłkiem sprawdź glikemię.' })}
                 </span>
               </div>
             </div>
@@ -565,6 +565,11 @@ export default function BolusCalculator({
               />
               <span className="text-[10px] font-bold text-slate-500">{t('bolus.timer', { defaultValue: 'Stoper' })}</span>
             </label>
+          </div>
+        )}
+        {timingInfo.waitMinutes > 0 && parseFloat(doseInput) > 0 && launchTimer && (
+          <div className="px-3 py-2 rounded-[1.25rem] bg-amber-500/10 text-[10px] font-medium text-amber-800 dark:text-amber-300 leading-snug">
+            {t('bolus.timer_approx_notice', { defaultValue: 'Stoper ma charakter wyłącznie orientacyjny — przed rozpoczęciem jedzenia sprawdź aktualny odczyt.' })}
           </div>
         )}
       </div>
