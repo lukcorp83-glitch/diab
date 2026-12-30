@@ -3929,5 +3929,14 @@
   },
   "auth": {
     "reset_link_sent": "A password reset link has been sent to the provided email address."
+  },
+  "onboarding": {
+    "connections_title": "Connect a reading source",
+    "connections_desc": "You can connect your data source right now or set it up later in the side menu.",
+    "conn_bullet_1": "Nightscout / cloud — enter your server URL and read token to automatically fetch new readings.",
+    "conn_bullet_2": "Local connection / Pairing — sync data between your phone and computer.",
+    "conn_bullet_3": "Manual entries — you can also use the logbook without connecting any server.",
+    "skip_connections": "Skip",
+    "go_to_connections": "Go to Connections"
   }
 }

@@ -12,6 +12,7 @@ import { Haptics } from '../lib/haptics';
 import { cureBentoEnter, cureStaggerDelay } from '../lib/cureMotion';
 import SegmentedButton from './common/SegmentedButton';
 import { UserSettings } from '../types';
+import { useAppStore } from '../stores/useAppStore';
 const OnboardingTutorial = React.lazy(() => import('./OnboardingTutorial'));
 const PumpSimulator = React.lazy(() => import('./PumpSimulator'));
 import { useTranslation } from "react-i18next";
@@ -380,10 +381,18 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  <AnimatePresence>
  {showTutorial && (
    <Suspense fallback={null}>
-     <OnboardingTutorial onComplete={(mode) => {
-       setShowTutorial(false);
-       if (onComplete) onComplete(mode);
-     }} />
+     <OnboardingTutorial
+       onComplete={(mode) => {
+         setShowTutorial(false);
+         if (onComplete) onComplete(mode);
+       }}
+       onGoToConnections={() => {
+         useAppStore.getState().setProfileCategory('api');
+         useAppStore.getState().setInitialAction('api');
+         window.dispatchEvent(new CustomEvent('openProfileCategory', { detail: 'api' }));
+         setTab('profile');
+       }}
+     />
    </Suspense>
  )}
  </AnimatePresence>

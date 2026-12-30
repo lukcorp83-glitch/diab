@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Activity, Database, Utensils, HeartPulse, Scan, Star, ShieldCheck, CloudSun, Sparkles, Check } from 'lucide-react';
+import { Activity, Database, Utensils, HeartPulse, Scan, Star, ShieldCheck, CloudSun, Sparkles, Check, Link2 } from 'lucide-react';
 import i18n from "../i18n";
 import { CURE_SPRING_SOFT } from "../lib/cureMotion";
 
-const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insulin' | 'diet_only') => void }) => {
+const OnboardingTutorial = ({ onComplete, onGoToConnections }: { onComplete: (mode: 'pump' | 'insulin' | 'diet_only') => void; onGoToConnections?: () => void }) => {
  const [step, setStep] = useState(0);
  const [direction, setDirection] = useState(1);
  const [agreed, setAgreed] = useState(false);
@@ -48,16 +48,24 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  icon: <Activity className="w-16 h-16 text-emerald-500" />
  },
  {
+ id: 'rodo',
  title: i18n.t('auto.bezpieczenstwo_i_prywatnos', { defaultValue: "Bezpieczeństwo i RODO" }),
  description: i18n.t('auto.glikocontrol_nie_jest_wyrobem', { defaultValue: "Twoje dane z dziennika są zapisywane lokalnie (na telefonie dodatkowo szyfrowane), a przesyłanie do chmury i funkcji AI działa tylko wtedy, gdy sam się zalogujesz lub z nich korzystasz — zawsze przez szyfrowane połączenie. W każdej chwili możesz trwale usunąć konto i wszystkie dane w Profilu. Pamiętaj: GlikoControl NIE JEST certyfikowanym wyrobem medycznym i ma charakter wyłącznie informacyjny." }),
  icon: <ShieldCheck className="w-16 h-16 text-emerald-500" />
+ },
+ {
+ id: 'connections',
+ title: i18n.t('onboarding.connections_title', { defaultValue: 'Połącz źródło odczytów' }),
+ description: i18n.t('onboarding.connections_desc', { defaultValue: 'Możesz już teraz połączyć aplikację ze swoim źródłem danych albo zrobić to później w menu bocznym.' }),
+ icon: <Link2 className="w-16 h-16 text-sky-500" />
  }
  ];
 
  const treatmentStepIndex = steps.findIndex((s) => s.id === 'treatment');
  const isTreatmentStep = steps[step].id === 'treatment';
- const isLastStep = step === steps.length - 1;
- const isNextDisabled = (isTreatmentStep && !selectedTreatment) || (isLastStep && !agreed);
+ const isRodoStep = steps[step].id === 'rodo';
+ const isConnectionsStep = steps[step].id === 'connections';
+ const isNextDisabled = (isTreatmentStep && !selectedTreatment) || (isRodoStep && !agreed);
 
  const handleSkipIntro = () => {
  if (treatmentStepIndex > step) {
@@ -66,15 +74,24 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  }
  };
 
+ const handleFinish = (openConnections: boolean) => {
+ if (!selectedTreatment || !agreed) return;
+ onComplete(selectedTreatment);
+ if (openConnections && onGoToConnections) {
+ onGoToConnections();
+ }
+ };
+
  const handleNext = () => {
  if (isTreatmentStep && !selectedTreatment) return;
+ if (isRodoStep && !agreed) return;
+ if (isConnectionsStep) {
+ handleFinish(true);
+ return;
+ }
  if (step < steps.length - 1) {
  setDirection(1);
  setStep(step + 1);
- } else {
- if (agreed && selectedTreatment) {
- onComplete(selectedTreatment);
- }
  }
  };
 
@@ -158,15 +175,11 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  </div>
  </div>
 
- <h2 className={`text-2xl font-black mb-3 tracking-tight leading-tight ${isLastStep ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-white'}`}>
+ <h2 className={`text-2xl font-black mb-3 tracking-tight leading-tight ${isRodoStep ? 'text-emerald-600 dark:text-emerald-400' : isConnectionsStep ? 'text-sky-600 dark:text-sky-400' : 'text-slate-800 dark:text-white'}`}>
  {steps[step].title}
  </h2>
  
- {!isLastStep ? (
- <p className="text-slate-500 dark:text-slate-400 text-[14px] font-medium leading-relaxed max-w-sm">
- {steps[step].description}
- </p>
- ) : (
+ {isRodoStep ? (
  <div className="w-full bg-slate-100/85 dark:bg-slate-800/60 rounded-[1.5rem] p-4 text-left space-y-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
  <div className="flex items-start gap-2.5">
  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
@@ -181,6 +194,30 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  <span>{i18n.t('auto.rodo_bullet_3', { defaultValue: 'GlikoControl NIE JEST wyrobem medycznym — ma charakter wyłącznie informacyjny i organizacyjny.' })}</span>
  </div>
  </div>
+ ) : isConnectionsStep ? (
+ <div className="w-full space-y-3">
+ <p className="text-slate-500 dark:text-slate-400 text-[13.5px] font-medium leading-relaxed max-w-sm mx-auto">
+ {steps[step].description}
+ </p>
+ <div className="w-full bg-slate-100/85 dark:bg-slate-800/60 rounded-[1.5rem] p-4 text-left space-y-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+ <div className="flex items-start gap-2.5">
+ <span className="w-1.5 h-1.5 rounded-full bg-sky-500 mt-1.5 shrink-0" />
+ <span>{i18n.t('onboarding.conn_bullet_1', { defaultValue: 'Nightscout / chmura — podaj adres serwera i token odczytu, aby automatycznie pobierać nowe odczyty.' })}</span>
+ </div>
+ <div className="flex items-start gap-2.5">
+ <span className="w-1.5 h-1.5 rounded-full bg-sky-500 mt-1.5 shrink-0" />
+ <span>{i18n.t('onboarding.conn_bullet_2', { defaultValue: 'Połączenie lokalne / Parowanie — zsynchronizuj dane między telefonem a komputerem.' })}</span>
+ </div>
+ <div className="flex items-start gap-2.5">
+ <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+ <span>{i18n.t('onboarding.conn_bullet_3', { defaultValue: 'Ręczne wpisy — możesz też korzystać z dziennika bez podłączania żadnego serwera.' })}</span>
+ </div>
+ </div>
+ </div>
+ ) : (
+ <p className="text-slate-500 dark:text-slate-400 text-[14px] font-medium leading-relaxed max-w-sm">
+ {steps[step].description}
+ </p>
  )}
 
  {steps[step].id === 'treatment' && (
@@ -235,7 +272,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  </motion.div>
  )}
 
- {isLastStep && (
+ {isRodoStep && (
  <motion.div 
  initial={{ opacity: 0, y: 12 }}
  animate={{ opacity: 1, y: 0 }}
@@ -260,6 +297,25 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
 
  {/* Footer Navigation */}
  <div className="p-6 pt-0 flex gap-3 relative z-10 bg-gradient-to-t from-white via-white dark:from-slate-900 dark:via-slate-900 to-transparent">
+ {isConnectionsStep ? (
+ <>
+ <button
+ type="button"
+ onClick={() => handleFinish(false)}
+ className="px-5 h-14 flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm active:scale-95 transition-all hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 whitespace-nowrap cursor-pointer"
+ >
+ {i18n.t('onboarding.skip_connections', { defaultValue: 'Pomiń' })}
+ </button>
+ <button
+ type="button"
+ onClick={() => handleFinish(true)}
+ className="flex-1 h-14 font-black uppercase tracking-wider text-xs rounded-full shadow-lg bg-sky-600 hover:bg-sky-500 text-white shadow-sky-600/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+ >
+ {i18n.t('onboarding.go_to_connections', { defaultValue: 'Przejdź do Połączeń' })}
+ </button>
+ </>
+ ) : (
+ <>
  {step > 0 && (
  <button 
  onClick={handlePrev}
@@ -275,13 +331,15 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  "flex-1 h-14 font-black uppercase tracking-widest rounded-full shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2",
  isNextDisabled
  ? "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 shadow-none cursor-not-allowed active:scale-100"
- : isLastStep
+ : isRodoStep
  ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20 cursor-pointer"
  : "bg-accent-600 hover:bg-accent-500 text-white shadow-accent-600/20 cursor-pointer"
  )}
  >
- {isLastStep ? i18n.t('auto.zgadzam_sie', { defaultValue: "Zgadzam się" }) : i18n.t('auto.dalej', { defaultValue: "Dalej" })}
+ {isRodoStep ? i18n.t('auto.zgadzam_sie', { defaultValue: "Zgadzam się" }) : i18n.t('auto.dalej', { defaultValue: "Dalej" })}
  </button>
+ </>
+ )}
  </div>
 
  </div>

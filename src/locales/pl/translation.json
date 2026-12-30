@@ -3921,5 +3921,14 @@
   },
   "auth": {
     "reset_link_sent": "Wysłano link do zresetowania hasła na podany adres e-mail."
+  },
+  "onboarding": {
+    "connections_title": "Połącz źródło odczytów",
+    "connections_desc": "Możesz już teraz połączyć aplikację ze swoim źródłem danych albo zrobić to później w menu bocznym.",
+    "conn_bullet_1": "Nightscout / chmura — podaj adres serwera i token odczytu, aby automatycznie pobierać nowe odczyty.",
+    "conn_bullet_2": "Połączenie lokalne / Parowanie — zsynchronizuj dane między telefonem a komputerem.",
+    "conn_bullet_3": "Ręczne wpisy — możesz też korzystać z dziennika bez podłączania żadnego serwera.",
+    "skip_connections": "Pomiń",
+    "go_to_connections": "Przejdź do Połączeń"
   }
 }
