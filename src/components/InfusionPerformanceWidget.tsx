@@ -46,20 +46,22 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
       className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border border-slate-200/60 dark:border-white/[0.07] relative overflow-hidden flex flex-col gap-4 transition-colors"
     >
       {/* Header */}
-      <div className="flex items-center justify-between z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-2xl border border-accent-500/20 flex items-center justify-center shrink-0">
+      <div className="flex items-start justify-between gap-2.5 z-10">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
+          <div className="w-10 h-10 bg-accent-500/12 text-accent-600 dark:text-accent-400 rounded-2xl border-0 flex items-center justify-center shrink-0 mt-0.5">
             <Droplets size={18} strokeWidth={2.2} />
           </div>
-          <div className="flex flex-col">
-            <h3 className="text-base font-black text-slate-800 dark:text-white tracking-tight flex items-center gap-2">
-              {t('auto.wydajnosc_wklucia', { defaultValue: 'Wydajność Bieżącego Wkłucia' })}
-              <span className="px-2 py-0.5 text-[9px] font-black uppercase tracking-wider bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 rounded-full">
-                Aktywne
+          <div className="flex flex-col min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-[15px] sm:text-base font-black text-slate-800 dark:text-white tracking-tight leading-snug">
+                {t('auto.wydajnosc_wklucia', { defaultValue: 'Statystyka bieżącego wkłucia' })}
+              </h3>
+              <span className="px-2 py-0.5 text-[9px] font-black uppercase tracking-wider bg-teal-500/12 text-teal-600 dark:text-teal-400 rounded-full shrink-0">
+                {t('auto.aktywne_badge', { defaultValue: 'Aktywne' })}
               </span>
-            </h3>
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {t('auto.analiza_biezacej_kaniuli', { defaultValue: 'Monitorowanie wchłaniania i żywotności założonej kaniuli' })}
+            </div>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+              {t('auto.analiza_biezacej_kaniuli', { defaultValue: 'Porównanie odczytów w czasie od założenia' })}
             </span>
           </div>
         </div>
@@ -67,7 +69,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
         {/* Toggle details button */}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center gap-1 text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-1.5 rounded-full transition-all cursor-pointer"
+          className="flex items-center gap-1 text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-1.5 rounded-full transition-all cursor-pointer shrink-0 whitespace-nowrap"
         >
           <span>{isExpanded ? t('auto.zwin_etapy', { defaultValue: 'Zwiń' }) : t('auto.pokaz_etapy', { defaultValue: 'Szczegóły' })}</span>
           {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -86,7 +88,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-xs font-black uppercase tracking-wider">
-              {t('auto.uwaga_mozliwa_niedroznosc', { defaultValue: 'Uwaga: Ryzyko niedrożności lub zagięcia kaniuli!' })}
+              {t('auto.uwaga_mozliwa_niedroznosc', { defaultValue: 'Wyższe odczyty po wpisach — warto sprawdzić stan wkłucia' })}
             </span>
             <p className="text-xs leading-relaxed font-medium opacity-90">
               {occlusionRisk.message}
@@ -149,19 +151,20 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
           </div>
           <span className={cn("text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border", statusStyle.bg, statusStyle.text, statusStyle.border)}>
             {currentSite.statusLevel === 'optimal' && t('auto.stan_optymalny', { defaultValue: 'Świeże Wkłucie' })}
-            {currentSite.statusLevel === 'good' && t('auto.stan_dobry', { defaultValue: 'Dobre Wchłanianie' })}
-            {currentSite.statusLevel === 'degraded' && t('auto.spadek_wchlaniania', { defaultValue: 'Spadek Wchłaniania' })}
-            {currentSite.statusLevel === 'expired' && t('auto.wymagane_nowe', { defaultValue: 'Wymień Wkłucie' })}
+            {currentSite.statusLevel === 'good' && t('auto.stan_dobry', { defaultValue: 'Stabilne odczyty' })}
+            {currentSite.statusLevel === 'degraded' && t('auto.spadek_wchlaniania', { defaultValue: 'Wyższe odczyty' })}
+            {currentSite.statusLevel === 'expired' && t('auto.wymagane_nowe', { defaultValue: 'Upłynął czas' })}
           </span>
         </div>
 
-        {/* Absorption Efficiency Bar */}
+        {/* Reading Stability Bar */}
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold">
-            <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1">
-              <Zap size={13} className="text-amber-500" /> {t('auto.szacowana_sprawnosc', { defaultValue: 'Sprawność wchłaniania kaniuli' })}
+          <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+            <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1 min-w-0 truncate">
+              <Zap size={13} className="text-amber-500 shrink-0" />
+              <span className="truncate">{t('auto.szacowana_sprawnosc', { defaultValue: 'Stabilność odczytów' })}</span>
             </span>
-            <div className="flex items-baseline gap-1.5">
+            <div className="flex items-baseline gap-1.5 shrink-0">
               <span className="text-[10px] font-medium text-slate-400">
                 {currentSite.isEstimated 
                   ? t('auto.szacunek_profilu', { defaultValue: '(profil glikemii)' })
@@ -186,7 +189,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
         {/* Quick Metrics */}
         <div className="grid grid-cols-3 gap-2 pt-1 border-t border-slate-200/50 dark:border-slate-700/40 text-center">
           <div className="flex flex-col">
-            <span className="text-[9px] font-bold uppercase text-slate-400">{t('auto.podane_bolusy', { defaultValue: 'Bolusy' })}</span>
+            <span className="text-[9px] font-bold uppercase text-slate-400">{t('auto.podane_bolusy', { defaultValue: 'Wpisy' })}</span>
             <span className="text-xs font-black text-slate-800 dark:text-slate-100">{currentSite.bolusCount}</span>
           </div>
           <div className="flex flex-col">
@@ -258,7 +261,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
                           )}>
                             {day.efficiencyPercent}%
                           </span>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase">{t('auto.wydajnosc', { defaultValue: 'wydajności' })}</span>
+                          <span className="text-[9px] font-bold text-slate-400 uppercase">{t('auto.wydajnosc', { defaultValue: 'spójności' })}</span>
                         </>
                       ) : (
                         <span className={cn(
@@ -296,7 +299,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
               </div>
               <div className="flex flex-col gap-1 flex-1">
                 <span className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-                  {t('auto.status_biezacego_wklucia_ai', { defaultValue: 'Status Bieżącego Wkłucia (AI)' })}
+                  {t('auto.status_biezacego_wklucia_ai', { defaultValue: 'Podsumowanie okresu wkłucia' })}
                 </span>
                 <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
                   {recommendation}
