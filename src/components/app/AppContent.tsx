@@ -14,7 +14,7 @@ import Dashboard from "../Dashboard";
 import ChartFullView from "../ChartFullView";
 import FloatingChatCapsule from "../common/FloatingChatCapsule";
 
-const BolusCalculator = React.lazy(TAB_LOADERS.bolus);
+const EntryLogger = React.lazy(TAB_LOADERS.bolus);
 const NutritionHub = React.lazy(TAB_LOADERS.nutrition);
 const AiReports = React.lazy(TAB_LOADERS.ai);
 const Profile = React.lazy(TAB_LOADERS.profile);
@@ -258,7 +258,7 @@ export const AppContent = (props: any) => {
         ].includes(activeTab) && (
           <div className={cn("w-full mx-auto", activeTab === "profile" ? "max-w-7xl" : "max-w-4xl")}>
             {activeTab === "bolus" && !userSettings?.followerMode && (
-              <BolusCalculator
+              <EntryLogger
                 setTab={changeTab}
                 setSharedPlate={setSharedPlate}
                 pumpStatus={pumpStatus}

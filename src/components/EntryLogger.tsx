@@ -29,18 +29,18 @@ import { startPreBolusTimer, calculatePreBolusWaitTime, markBolusAsHandled } fro
 import { Haptics } from "../lib/haptics";
 import { fetchCurrentWeather } from "../services/weatherService";
 
-interface BolusCalculatorProps {
+interface EntryLoggerProps {
   setTab?: (t: string) => void;
   setSharedPlate?: React.Dispatch<React.SetStateAction<any[]>>;
   pumpStatus?: any;
   isShortcutMode?: boolean;
 }
 
-export default function BolusCalculator({
+export default function EntryLogger({
   setTab,
   pumpStatus,
   isShortcutMode,
-}: BolusCalculatorProps) {
+}: EntryLoggerProps) {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
   const logs = useLogsStore((state) => state.logs);

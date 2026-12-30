@@ -6,7 +6,7 @@ const DEFAULT_PREFETCH_TABS = ['meal', 'profile', 'ai'] as const;
  * Both React.lazy() in AppContent and smart/pointer-down prefetching share this map.
  */
 export const TAB_LOADERS = {
-  bolus: () => import('../components/BolusCalculator'),
+  bolus: () => import('../components/EntryLogger'),
   meal: () => import('../components/MealPlate'),
   database: () => import('../components/FoodDatabase'),
   nutrition: () => import('../components/nutrition/NutritionHub'),
