@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Activity, Database, Utensils, HeartPulse, Scan, Star, ShieldCheck, CloudSun, Sparkles, Check } from 'lucide-react';
 import i18n from "../i18n";
+import { CURE_SPRING_SOFT } from "../lib/cureMotion";
 
 const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insulin' | 'diet_only') => void }) => {
  const [step, setStep] = useState(0);
@@ -17,7 +18,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  },
  {
  title: i18n.t('auto.talerz_i_kalkulacje', { defaultValue: 'Talerz i Kalkulacje' }),
- description: i18n.t('auto.zarzadzaj_posilkami_latwiej_ni', { defaultValue: "Zarządzaj posiłkami łatwiej niż kiedykolwiek. Użyj Talerza Posiłków, by automatycznie zsumować węglowodany, a algorytmy wyliczą Twoją Aktywną Insulinę (IOB)." }),
+ description: i18n.t('auto.zarzadzaj_posilkami_latwiej_ni', { defaultValue: "Zarządzaj posiłkami łatwiej niż kiedykolwiek. Użyj Talerza Posiłków, aby automatycznie zsumować węglowodany i zobaczyć szacowaną aktywną insulinę (IOB)." }),
  icon: <Utensils className="w-16 h-16 text-orange-500" />
  },
  {
@@ -53,9 +54,17 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  }
  ];
 
+ const treatmentStepIndex = steps.findIndex((s) => s.id === 'treatment');
  const isTreatmentStep = steps[step].id === 'treatment';
  const isLastStep = step === steps.length - 1;
  const isNextDisabled = (isTreatmentStep && !selectedTreatment) || (isLastStep && !agreed);
+
+ const handleSkipIntro = () => {
+ if (treatmentStepIndex > step) {
+ setDirection(1);
+ setStep(treatmentStepIndex);
+ }
+ };
 
  const handleNext = () => {
  if (isTreatmentStep && !selectedTreatment) return;
@@ -102,16 +111,32 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  transition={{ duration: 0.25 }}
  className="fixed inset-0 pt-safe pb-safe z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4"
  >
- <div className="w-full max-w-md relative overflow-hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl border border-white/20 dark:border-slate-700/50 flex flex-col h-[600px] max-h-[90vh]">
+ <div className="w-full max-w-md relative overflow-hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[2.2rem] shadow-2xl border-0 flex flex-col h-[620px] max-h-[90vh]">
  
  {/* Progress Bar Header */}
- <div className="absolute top-0 left-0 right-0 h-1.5 bg-slate-100 dark:bg-slate-800 z-10">
+ <div className="relative z-10 px-6 pt-5 pb-1 flex items-center justify-between gap-3 shrink-0">
+ <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 tabular-nums">
+ {step + 1} / {steps.length}
+ </span>
+ <div className="flex-1 h-1.5 bg-slate-200/70 dark:bg-slate-800 rounded-full overflow-hidden">
  <motion.div 
- className="h-full bg-accent-500"
+ className="h-full bg-accent-500 rounded-full"
  initial={{ width: '0%' }}
  animate={{ width: `${((step + 1) / steps.length) * 100}%` }}
- transition={{ duration: 0.3 }}
+ transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
  />
+ </div>
+ {step < treatmentStepIndex ? (
+ <button
+ type="button"
+ onClick={handleSkipIntro}
+ className="text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer shrink-0"
+ >
+ {i18n.t('auto.pomin_wstep', { defaultValue: 'Pomiń' })}
+ </button>
+ ) : (
+ <span className="w-10 shrink-0" />
+ )}
  </div>
 
  <div className="flex-1 relative overflow-hidden flex flex-col justify-center">
@@ -123,23 +148,40 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  initial="enter"
  animate="center"
  exit="exit"
- transition={{ type: "spring", stiffness: 300, damping: 30 }}
- className="absolute inset-0 overflow-y-auto no-scrollbar flex flex-col items-center justify-start sm:justify-center p-6 sm:p-8 text-center"
+ transition={CURE_SPRING_SOFT}
+ className="absolute inset-0 overflow-y-auto custom-scrollbar flex flex-col items-center justify-start sm:justify-center p-6 sm:p-8 text-center"
  >
- <div className="mb-8 relative">
+ <div className="mb-6 relative">
  <div className="absolute inset-0 bg-current opacity-10 blur-2xl rounded-full scale-150" />
- <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-xl border border-slate-100 dark:border-slate-700 relative z-10 transform rotate-3">
+ <div className="bg-slate-100/85 dark:bg-slate-800/75 p-5 rounded-[1.75rem] shadow-sm border-0 relative z-10">
  {steps[step].icon}
  </div>
  </div>
 
- <h2 className={`text-2xl font-black mb-4 tracking-tight leading-tight ${isLastStep ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-white'}`}>
+ <h2 className={`text-2xl font-black mb-3 tracking-tight leading-tight ${isLastStep ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-white'}`}>
  {steps[step].title}
  </h2>
  
- <p className="text-slate-500 dark:text-slate-400 text-[15px] font-medium leading-relaxed">
+ {!isLastStep ? (
+ <p className="text-slate-500 dark:text-slate-400 text-[14px] font-medium leading-relaxed max-w-sm">
  {steps[step].description}
  </p>
+ ) : (
+ <div className="w-full bg-slate-100/85 dark:bg-slate-800/60 rounded-[1.5rem] p-4 text-left space-y-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+ <div className="flex items-start gap-2.5">
+ <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+ <span>{i18n.t('auto.rodo_bullet_1', { defaultValue: 'Dane z dziennika zapisywane są lokalnie (na telefonie dodatkowo szyfrowane). Chmura i funkcje AI działają tylko wtedy, gdy sam się zalogujesz lub z nich korzystasz.' })}</span>
+ </div>
+ <div className="flex items-start gap-2.5">
+ <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+ <span>{i18n.t('auto.rodo_bullet_2', { defaultValue: 'Konto i wszystkie swoje dane możesz trwale usunąć w każdej chwili w zakładce Profil.' })}</span>
+ </div>
+ <div className="flex items-start gap-2.5">
+ <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
+ <span>{i18n.t('auto.rodo_bullet_3', { defaultValue: 'GlikoControl NIE JEST wyrobem medycznym — ma charakter wyłącznie informacyjny i organizacyjny.' })}</span>
+ </div>
+ </div>
+ )}
 
  {steps[step].id === 'treatment' && (
  <motion.div 
@@ -185,15 +227,20 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  </div>
  );
  })}
+ {!selectedTreatment && (
+ <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 mt-1">
+ {i18n.t('auto.wybierz_opcje_aby_przejsc', { defaultValue: 'Wybierz jedną opcję, aby przejść dalej.' })}
+ </p>
+ )}
  </motion.div>
  )}
 
  {isLastStep && (
  <motion.div 
- initial={{ opacity: 0, y: 20 }}
+ initial={{ opacity: 0, y: 12 }}
  animate={{ opacity: 1, y: 0 }}
- transition={{ delay: 0.3 }}
- className="mt-8 p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/40 rounded-2xl flex items-start gap-3 text-left w-full shadow-inner"
+ transition={{ delay: 0.15 }}
+ className="mt-5 p-4 bg-emerald-500/10 border-0 rounded-[1.5rem] flex items-start gap-3 text-left w-full"
  >
  <input 
  type="checkbox" 
