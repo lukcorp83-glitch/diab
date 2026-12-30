@@ -1348,7 +1348,7 @@ export default function Dashboard({
             return (
               <div className="glass-card !p-4 flex items-center justify-center gap-3 border border-dashed border-emerald-500/30 text-slate-400 w-full h-full min-h-[100px]">
                 <GlikoSenseIcon size={16} isAnalyzing={false} />
-                <span className="text-[10px] font-bold">Wnioski GlikoSense (aktywne przy wykryciu wzorców)</span>
+                <span className="text-[10px] font-bold">Obserwacje GlikoSense (aktywne przy wykryciu wzorców)</span>
               </div>
             );
           }
@@ -1426,7 +1426,7 @@ export default function Dashboard({
                 </div>
                 <div className="flex-1 min-w-0 text-left">
                   <p className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest leading-none mb-1 font-display">
-                    {t('auto.zalecenia_glikosense', { defaultValue: 'Zalecenia GlikoSense' })}
+                    {t('auto.zalecenia_glikosense', { defaultValue: 'Obserwacje GlikoSense' })}
                   </p>
                   <div className="space-y-1">
                     {patternInsights.slice(0, 2).map((insight: any, idx: number) => (

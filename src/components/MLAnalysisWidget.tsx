@@ -1705,18 +1705,18 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
               <button
                 type="button"
                 onClick={() => setIsPatternsExpanded(prev => !prev)}
-                className="w-full flex items-center justify-between text-left group focus:outline-none"
+                className="w-full flex items-center justify-between gap-2 text-left group focus:outline-none"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 bg-amber-500/10 dark:bg-amber-500/20 text-amber-500 rounded-full">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="p-1.5 bg-amber-500/10 dark:bg-amber-500/20 text-amber-500 rounded-full shrink-0">
                     <Dna size={16} />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                    <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors leading-tight">
                       {t('auto.odkryte_wzorce_glikosense', { defaultValue: 'Odkryte Wzorce i Reguły' })}
                     </span>
                     <span className={cn(
-                      "px-2 py-0.5 text-[9px] font-black uppercase rounded-full border",
+                      "px-2 py-0.5 text-[9px] font-black uppercase rounded-full border shrink-0",
                       activePatterns.length > 0
                         ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
                         : "bg-slate-200 dark:bg-slate-800 text-slate-400 border-slate-300 dark:border-slate-700"
@@ -1725,7 +1725,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-full group-hover:bg-amber-100 dark:group-hover:bg-amber-900/50 transition-colors">
+                <div className="flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-full group-hover:bg-amber-100 dark:group-hover:bg-amber-900/50 transition-colors shrink-0 whitespace-nowrap">
                   <span>{isPatternsExpanded ? (t('auto.zwin', { defaultValue: 'Zwiń' })) : (t('auto.pokaz_wzorce', { defaultValue: 'Pokaż wzorce' }))}</span>
                   {isPatternsExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 </div>
@@ -1790,23 +1790,23 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <button
  type="button"
  onClick={() => setIsInsightsExpanded(prev => !prev)}
- className="w-full flex items-center justify-between text-left group focus:outline-none"
+ className="w-full flex items-center justify-between gap-2 text-left group focus:outline-none"
  >
- <div className="flex items-center gap-2.5">
- <div className="p-1.5 bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-500 rounded-full">
+ <div className="flex items-center gap-2.5 min-w-0 flex-1">
+ <div className="p-1.5 bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-500 rounded-full shrink-0">
  <Sparkles size={16} />
  </div>
- <div className="flex items-center gap-2">
- <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
- {t('auto.wnioski_glikosense', { defaultValue: 'Wnioski GlikoSense' })}
+ <div className="flex items-center gap-2 min-w-0 flex-wrap">
+ <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-tight">
+ {t('auto.wnioski_glikosense', { defaultValue: 'Obserwacje GlikoSense' })}
  </span>
- <span className="px-2 py-0.5 text-[9px] font-black uppercase bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full border border-indigo-500/20">
+ <span className="px-2 py-0.5 text-[9px] font-black uppercase bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full border border-indigo-500/20 shrink-0">
  {sanitizedInsights.length}
  </span>
  </div>
  </div>
- <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-full group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 transition-colors">
- <span>{isInsightsExpanded ? (t('auto.zwin', { defaultValue: 'Zwiń' })) : (t('auto.pokaz_wnioski', { defaultValue: 'Pokaż wnioski' }))}</span>
+ <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-full group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 transition-colors shrink-0 whitespace-nowrap">
+ <span>{isInsightsExpanded ? (t('auto.zwin', { defaultValue: 'Zwiń' })) : (t('auto.pokaz_wnioski', { defaultValue: 'Pokaż obserwacje' }))}</span>
  {isInsightsExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
  </div>
  </button>

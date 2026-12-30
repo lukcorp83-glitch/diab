@@ -437,7 +437,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border-0 shadow-xs transition-all cursor-pointer"
  >
  <Activity size={15} className="text-emerald-500" />
- {t('auto.wykres_agp_kliniczny', { defaultValue: 'Wykres AGP (Kliniczny)' })}
+ {t('auto.wykres_agp_kliniczny', { defaultValue: 'Wykres AGP (profil dobowy)' })}
  </button>
 
  <button

@@ -269,7 +269,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  {t('auto.ambulatory_glucose_profile', { defaultValue: 'Profil Glikemii (AGP)' })}
  </h1>
  <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-[0.18em]">
- {t('auto.standard_kliniczny_agp', { defaultValue: 'Standard Kliniczny AGP' })}
+ {t('auto.standard_kliniczny_agp', { defaultValue: 'Dobowy profil odczytów (AGP)' })}
  </p>
  </div>
  </div>
