@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Activity, Database, Utensils, HeartPulse, Scan, Bot, Star, ShieldAlert, ShieldCheck, CloudSun, Sparkles, MessageSquareHeart } from 'lucide-react';
+import { Activity, Database, Utensils, HeartPulse, Scan, Star, ShieldCheck, CloudSun, Sparkles, Check } from 'lucide-react';
 import i18n from "../i18n";
 
 const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insulin' | 'diet_only') => void }) => {
  const [step, setStep] = useState(0);
  const [direction, setDirection] = useState(1);
  const [agreed, setAgreed] = useState(false);
- const [selectedTreatment, setSelectedTreatment] = useState<'pump' | 'insulin' | 'diet_only'>('insulin');
+ const [selectedTreatment, setSelectedTreatment] = useState<'pump' | 'insulin' | 'diet_only' | null>(null);
 
  const steps = [
  {
@@ -53,14 +53,17 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  }
  ];
 
+ const isTreatmentStep = steps[step].id === 'treatment';
  const isLastStep = step === steps.length - 1;
+ const isNextDisabled = (isTreatmentStep && !selectedTreatment) || (isLastStep && !agreed);
 
  const handleNext = () => {
+ if (isTreatmentStep && !selectedTreatment) return;
  if (step < steps.length - 1) {
  setDirection(1);
  setStep(step + 1);
  } else {
- if (agreed) {
+ if (agreed && selectedTreatment) {
  onComplete(selectedTreatment);
  }
  }
@@ -148,23 +151,40 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  { id: 'pump', icon: <Database size={20} />, label: i18n.t('auto.pompa_insulinowa', { defaultValue: 'Pompa Insulinowa' }) },
  { id: 'insulin', icon: <Scan size={20} />, label: i18n.t('auto.peny_wstrzykiwacze', { defaultValue: 'Peny (Wstrzykiwacze)' }) },
  { id: 'diet_only', icon: <Utensils size={20} />, label: i18n.t('auto.sama_dieta_leki', { defaultValue: 'Sama Dieta / Tabletki' }) }
- ].map(option => (
- <button
+ ].map(option => {
+ const isSelected = selectedTreatment === option.id;
+ return (
+ <div
  key={option.id}
- onClick={() => setSelectedTreatment(option.id as any)}
+ role="button"
+ tabIndex={0}
+ onClick={() => setSelectedTreatment(option.id as 'pump' | 'insulin' | 'diet_only')}
+ onKeyDown={(e) => {
+ if (e.key === 'Enter' || e.key === ' ') {
+ e.preventDefault();
+ setSelectedTreatment(option.id as 'pump' | 'insulin' | 'diet_only');
+ }
+ }}
+ aria-pressed={isSelected}
  className={cn(
- "flex items-center gap-4 p-4 rounded-2xl border-2 transition-all w-full text-left active:scale-[0.98]",
- selectedTreatment === option.id 
- ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" 
- : "border-slate-100 dark:border-slate-800 bg-transparent text-slate-600 dark:text-slate-400 hover:border-slate-200 dark:hover:border-slate-700"
+ "flex items-center gap-3.5 p-4 rounded-[1.5rem] transition-all w-full text-left active:scale-[0.98] cursor-pointer select-none",
+ isSelected
+ ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-2 ring-emerald-500/60 shadow-sm"
+ : "bg-slate-100/85 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800"
  )}
  >
- <div className={cn("p-2 rounded-xl transition-colors", selectedTreatment === option.id ? "bg-emerald-100 dark:bg-emerald-500/20" : "bg-slate-100 dark:bg-slate-800")}>
+ <div className={cn("p-2.5 rounded-2xl transition-colors shrink-0", isSelected ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300" : "bg-white dark:bg-slate-700/70 text-slate-500 dark:text-slate-400")}>
  {option.icon}
  </div>
- <span className="font-bold text-sm leading-none">{option.label}</span>
- </button>
- ))}
+ <span className="font-bold text-sm leading-tight flex-1">{option.label}</span>
+ {isSelected && (
+ <span className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+ <Check size={14} strokeWidth={3} />
+ </span>
+ )}
+ </div>
+ );
+ })}
  </motion.div>
  )}
 
@@ -203,14 +223,14 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  )}
  <button 
  onClick={handleNext}
- disabled={isLastStep && !agreed}
+ disabled={isNextDisabled}
  className={cn(
- "flex-1 h-14 font-black uppercase tracking-widest rounded-full shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer",
- isLastStep 
- ? agreed 
- ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20" 
- : "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed"
- : "bg-accent-600 hover:bg-accent-500 text-white shadow-accent-600/20"
+ "flex-1 h-14 font-black uppercase tracking-widest rounded-full shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2",
+ isNextDisabled
+ ? "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 shadow-none cursor-not-allowed active:scale-100"
+ : isLastStep
+ ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20 cursor-pointer"
+ : "bg-accent-600 hover:bg-accent-500 text-white shadow-accent-600/20 cursor-pointer"
  )}
  >
  {isLastStep ? i18n.t('auto.zgadzam_sie', { defaultValue: "Zgadzam się" }) : i18n.t('auto.dalej', { defaultValue: "Dalej" })}
