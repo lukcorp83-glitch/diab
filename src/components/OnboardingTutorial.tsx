@@ -13,7 +13,7 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  const steps = [
  {
  title: i18n.t('auto.witaj_w_ekipie_glikocontro', { defaultValue: 'Witaj w ekipie GlikoControl!' }),
- description: i18n.t('auto.to_projekt_fanowski_tworzony_z', { defaultValue: "To projekt fanowski, tworzony z myślą o nas – diabetykach. Bez zbędnego patosu, po prostu potężne narzędzie, które ma ułatwić nam życie z cukrzycą." }),
+ description: i18n.t('auto.to_projekt_fanowski_tworzony_z', { defaultValue: "To projekt tworzony dla diabetyków — prosty dziennik z nowym Pulpitem, Strumieniem dnia i czytelnym podglądem odczytów w jednym miejscu." }),
  icon: <HeartPulse className="w-16 h-16 text-rose-500" />
  },
  {
@@ -28,12 +28,12 @@ const OnboardingTutorial = ({ onComplete }: { onComplete: (mode: 'pump' | 'insul
  },
  {
  title: i18n.t('auto.sztuczna_inteligencja_ai', { defaultValue: 'Sztuczna Inteligencja (AI)' }),
- description: i18n.t('auto.ai_desc', { defaultValue: "Asystent GlikoChat pomoże Ci w każdej sytuacji. Błyskawicznie szacuj węglowodany robiąc zdjęcie posiłku lub skanując kody kreskowe, a na koniec generuj potężne Raporty AI!" }),
+ description: i18n.t('auto.ai_desc', { defaultValue: "Asystent GlikoChat pomoże Ci w codziennych notatkach. Szacuj węglowodany ze zdjęcia posiłku, etykiety lub menu restauracji, skanuj kody kreskowe, wyszukuj głosowo i generuj przejrzyste Raporty AI." }),
  icon: <Sparkles className="w-16 h-16 text-accent-500" />
  },
  {
  title: i18n.t('auto.pogoda_i_srodowisko', { defaultValue: 'Pogoda i Środowisko' }),
- description: i18n.t('auto.wplyw_pogody_na_glikemie', { defaultValue: "Często zapominamy, że temperatura, wiatr i ciśnienie potężnie wpływają na naszą wrażliwość. GlikoControl posiada wbudowane moduły pogodowe, które pobierają dane z Twojej okolicy i ostrzegają Cię przed nagłymi spadkami lub skokami cukru." }),
+ description: i18n.t('auto.wplyw_pogody_na_glikemie', { defaultValue: "Temperatura, wiatr i ciśnienie potrafią wpływać na codzienne odczyty. Moduł pogodowy pobiera lokalne warunki, przypomina o ochronie zapasu insuliny przed mrozem lub upałem i ułatwia obserwację trendów." }),
  icon: <CloudSun className="w-16 h-16 text-sky-400" />
  },
  {
