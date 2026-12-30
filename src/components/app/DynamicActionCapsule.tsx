@@ -364,17 +364,17 @@ export function DynamicActionCapsule({
           v2Mode ? "bottom-3 left-2" : "bottom-0 left-1/2 -translate-x-1/2",
           capsuleState === 'default' || capsuleState === 'absorbing' ? 'overflow-visible' : 'overflow-hidden',
           capsuleState === 'hypo' 
-            ? "bg-gradient-to-r from-red-500 to-rose-600 shadow-xl shadow-red-500/30" 
+            ? "bg-gradient-to-r from-red-500 to-rose-600 shadow-xl shadow-red-500/25" 
             : capsuleState === 'prebolus'
             ? (preBolusState.remainingSeconds > 0 && !preBolusState.isReady)
               ? preBolusState.trendDropDetected
-                ? "bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 shadow-2xl shadow-sky-500/40 border-0"
-                : "bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 shadow-2xl shadow-orange-500/40 border-0"
-              : "bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 shadow-2xl shadow-emerald-500/40 border-0"
+                ? "bg-gradient-to-r from-sky-600/95 to-teal-600/95 shadow-xl shadow-sky-500/25 border-0"
+                : "bg-gradient-to-r from-amber-600/95 to-orange-600/95 shadow-xl shadow-amber-500/25 border-0"
+              : "bg-gradient-to-r from-emerald-600/95 to-teal-600/95 shadow-xl shadow-emerald-500/25 border-0"
             : capsuleState === 'unlinked'
             ? "shadow-xl border-0"
             : capsuleState === 'absorbing'
-            ? "bg-amber-600 shadow-lg shadow-amber-500/30 cursor-pointer"
+            ? "bg-gradient-to-br from-amber-600/95 to-orange-600/95 shadow-xl shadow-amber-500/25 cursor-pointer"
             : cn(
                 "shadow-lg cursor-pointer",
                 hardwareWarning ? "bg-slate-800 shadow-slate-900/30" : "shadow-accent-600/25"
@@ -408,7 +408,7 @@ export function DynamicActionCapsule({
             initial={{ scale: 0.3, y: -6 }}
             animate={{ scale: [1.35, 0.9, 1.06, 1], y: 0 }}
             transition={{ type: "spring", stiffness: 550, damping: 14 }}
-            className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white font-black text-[10px] min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-md shadow-rose-500/40 z-30 pointer-events-none"
+            className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white font-black text-[10px] min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-slate-950 shadow-md shadow-rose-500/35 z-30 pointer-events-none"
           >
             {plateCount}
           </motion.span>
@@ -593,7 +593,7 @@ export function DynamicActionCapsule({
                 </button>
                 <button
                   onClick={handleCancelPreBolus}
-                  className="bg-rose-500/20 hover:bg-rose-500/40 text-rose-100 active:scale-95 font-black text-[8.5px] uppercase tracking-wider py-1 px-1.5 rounded-full border border-rose-400/30 transition-all flex items-center gap-0.5 cursor-pointer"
+                  className="bg-white/15 hover:bg-rose-500/35 text-white active:scale-95 font-black text-[8.5px] uppercase tracking-wider py-1 px-2 rounded-full transition-all flex items-center gap-0.5 cursor-pointer"
                   title={t('common.cancel', { defaultValue: 'Całkowicie anuluj stoper' })}
                 >
                   <span>{t('common.cancel', { defaultValue: 'Anuluj' })}</span>
@@ -625,7 +625,7 @@ export function DynamicActionCapsule({
                   <Merge size={14} className="text-amber-300" />
                 </div>
                 <div className="flex flex-col justify-center min-w-0">
-                  <span className="text-[8px] font-black text-indigo-200 uppercase tracking-widest leading-none mb-0.5 truncate">
+                  <span className="text-[8px] font-black text-white/80 uppercase tracking-widest leading-none mb-0.5 truncate">
                     {t('auto.oczekujący_posiłek', { defaultValue: 'Oczekujący Posiłek' })}
                   </span>
                   <span className="text-[11px] text-white uppercase font-black tracking-tight leading-none truncate">
@@ -642,9 +642,9 @@ export function DynamicActionCapsule({
                     Haptics.medium();
                     onClickMain();
                   }}
-                  className="bg-white text-indigo-600 hover:bg-indigo-50 active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-2.5 rounded-full shadow-md transition-all flex items-center gap-1 cursor-pointer relative"
+                  className="bg-white text-slate-900 hover:bg-white/90 active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-2.5 rounded-full shadow-md transition-all flex items-center gap-1 cursor-pointer relative"
                 >
-                  <Utensils size={10} className="text-indigo-500" />
+                  <Utensils size={10} className="text-slate-700" />
                   <span>{t('auto.dac_plate_btn', { defaultValue: 'Talerz' })}</span>
                   {plateCount > 0 && (
                     <span className="bg-rose-500 text-white text-[8px] font-black px-1 rounded-full leading-tight">
@@ -659,7 +659,7 @@ export function DynamicActionCapsule({
                     Haptics.medium();
                     setShowUnlinkedModal(true);
                   }}
-                  className="bg-indigo-500/30 hover:bg-indigo-500/50 text-white active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-2 rounded-full border border-white/20 transition-all flex items-center gap-1 cursor-pointer"
+                  className="bg-white/20 hover:bg-white/30 text-white active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-2 rounded-full transition-all flex items-center gap-1 cursor-pointer"
                   title={t('auto.dac_ai_ing', { defaultValue: "Rozpoznaj składniki AI" })}
                 >
                   <Sparkles size={10} className="text-amber-300" />
@@ -702,7 +702,7 @@ export function DynamicActionCapsule({
                     <Utensils className="text-white relative z-10" size={24} />
                   </motion.div>
                   {hardwareWarning && (
-                    <div className="absolute -top-2 -right-2.5 bg-amber-500 text-white rounded-full px-1 py-0.5 border border-white dark:border-slate-900 shadow-md flex items-center gap-0.5 text-[8px] font-black z-20">
+                    <div className="absolute -top-2 -right-2.5 bg-amber-500 text-white rounded-full px-1 py-0.5 ring-1 ring-white dark:ring-slate-950 shadow-md flex items-center gap-0.5 text-[8px] font-black z-20">
                       {hardwareWarning.type === 'sensor' ? <Signal size={8} /> : <Droplet size={8} />}
                       <span>{hardwareWarning.text}</span>
                     </div>
