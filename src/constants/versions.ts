@@ -14,10 +14,22 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.1.4';
+export const CURRENT_VERSION = '7.1.5';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7105: VersionEntry = {
+  version: "7.1.5",
+  date: "2026-12-30",
+  title: "Płynniejsza ikona talerza, odświeżony Samouczek i spójne opisy w całej aplikacji",
+  changes: [
+    "Inteligentna ikona talerza zyskała płynny pierścień postępu wchłaniania, spokojną poświatę, brak zacięć oraz kolory dopasowane do wybranego motywu",
+    "Czat, Centrum powiadomień u góry, Notatnik oraz pozostałe ekrany (Pełny Wykres, GlikoSense, Asystent podróży, Detektyw insuliny i GlikoSklep) są już w pełni spójne z Gliko UI 2.1",
+    "W Samouczku wybór sposobu korzystania jest wymagany przed przejściem dalej, dodaliśmy licznik kroków, przycisk pominięcia wstępu, czytelniejszy krok prywatności oraz końcowy ekran z przejściem do Połączeń",
+    "Ujednoliciliśmy nazwy i komunikaty stopera w obu językach, jasno zaznaczając, że czas odliczania jest orientacyjny i warto sprawdzić aktualny odczyt przed posiłkiem"
+  ]
+};
 
 const ENTRY_7104: VersionEntry = {
   version: "7.1.4",
@@ -70,32 +82,18 @@ const ENTRY_7101: VersionEntry = {
   ]
 };
 
-const ENTRY_7100: VersionEntry = {
-  version: "7.1.0",
-  date: "2026-12-28",
-  title: "Nowy układ na komputerach i tabletach, prostsze menu oraz ulepszone diety i treningi",
-  changes: [
-    "Odświeżony układ na dużych ekranach dla Pulpitu 2.1, GlikoSense, Profilu, Statystyk z kalendarzem, Ustawień, Symulatora, Bazy Produktów, Diet, Historii posiłków, Asystenta podróży i procedury awaryjnej",
-    "Pastelowa paleta kolorów, miękkie zaokrąglenia, prawdziwa czerń OLED oraz połączone zakładki: Profil i Zakresy (ze Skrótami), Baza Wiedzy (z Symulatorem) oraz Połączenia i Parowanie",
-    "Ulepszony Talerz, Odżywianie (siatka 2×2 wzorców posiłków), Statystyki (wyróżnienie dziś i szybki raport AGP) oraz sekcja refundacji na dole Apteczki",
-    "Ujednolicone diety: dokładniejsze rozpoznawanie glutenu (z naturalnie bezglutenowymi zamiennikami), realna ocena posiłków w Cure, alerty na Talerzu, podsumowanie z wczoraj offline i przypomnienia o etykietach",
-    "Poprawione treningi: właściwa klasyfikacja sportów ruchowych, odliczanie czasu na żywo, faktyczny czas w historii, ręczne wpisywanie kroków i lokalna data po północy",
-    "Mocniejsza ochrona modelu GlikoSense Ultra, podsumowania tygodniowe, niezawodniejsze podsumowania dzienne w chmurze, kopia offline oraz poprawiony zapis kopii modelu na Androidzie"
-  ]
-};
-
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7105,
   ENTRY_7104,
   ENTRY_7103,
   ENTRY_7102,
-  ENTRY_7101,
-  ENTRY_7100
+  ENTRY_7101
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7105,
   ENTRY_7104,
   ENTRY_7103,
   ENTRY_7102,
-  ENTRY_7101,
-  ENTRY_7100
+  ENTRY_7101
 ];
