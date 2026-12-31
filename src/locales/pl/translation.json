@@ -3940,8 +3940,9 @@
     "placeholder": "Szukaj funkcji lub ustawień...",
     "clear": "Wyczyść",
     "popular_title": "Popularne miejsca",
+    "recent_title": "Ostatnie",
     "results_count": "Wyniki ({{count}})",
     "no_results": "Brak wyników",
-    "no_results_hint": "Spróbuj innego słowa, np. motyw, wykres, wkłucie lub Nightscout."
+    "no_results_hint": "Spróbuj innego słowa:"
   }
 }

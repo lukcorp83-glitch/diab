@@ -3948,8 +3948,9 @@
     "placeholder": "Search features or settings...",
     "clear": "Clear",
     "popular_title": "Popular destinations",
+    "recent_title": "Recent",
     "results_count": "Results ({{count}})",
     "no_results": "No results",
-    "no_results_hint": "Try another keyword, e.g. theme, chart, infusion set or Nightscout."
+    "no_results_hint": "Try another keyword:"
   }
 }
