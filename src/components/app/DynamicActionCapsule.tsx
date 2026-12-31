@@ -414,17 +414,15 @@ export function DynamicActionCapsule({
           </motion.span>
         )}
 
-        {/* Spokojna aura świetlna Gliko UI (czysty CSS na GPU, wyłączana w trybie Eko) */}
-        {!ecoMode && (capsuleState === 'hypo' || (capsuleState === 'prebolus' && preBolusState.isReady) || capsuleState === 'absorbing') && (
+        {/* Spokojna aura świetlna Gliko UI (tylko dla pilnych stanów: hipo i zakończenia odliczania — bez ciągłego migania przy wchłanianiu) */}
+        {!ecoMode && (capsuleState === 'hypo' || (capsuleState === 'prebolus' && preBolusState.isReady)) && (
           <div
             aria-hidden="true"
             className={cn(
               "cure-capsule-aura absolute inset-0 rounded-[inherit] -z-10",
               capsuleState === 'hypo'
                 ? "bg-red-500/45"
-                : capsuleState === 'prebolus'
-                  ? "bg-emerald-400/45"
-                  : "bg-amber-400/35"
+                : "bg-emerald-400/45"
             )}
           />
         )}
