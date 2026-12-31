@@ -347,15 +347,18 @@ function processDeviceStatus(data: any[], profileData?: any): any {
   };
 }
 
+let cachedProfileRaw: any = null;
+
 async function fetchNightscoutData(url: string, secret: string | undefined, count: number, signal?: AbortSignal) {
   const headers: Record<string, string> = { 'Accept': 'application/json' };
   if (secret) headers['api-secret'] = secret;
   const baseUrl = url.replace(/\/$/, '');
   const cacheBust = `_t=${Date.now()}`;
+  const isQuickPoll = count <= 20;
   
-  const entriesCount = Math.min(count, 3500); // Max 3500 odczytów CGM (~12 dni) chroni przed timeoutami bazy Nightscout
-  // Optymalizacja: dla małych/szybkich odświeżeń pobieramy 500 zabiegów (~3-4 tyg), dla pełnej synchronizacji 2500 (~4 miesiące historii!)
-  const treatmentsCount = count <= 150 ? 500 : 2500;
+  const entriesCount = isQuickPoll ? 12 : Math.min(count, 3500); // Quick: ostatnia ~1h; pełny: do 3500 (~12 dni)
+  // Optymalizacja: quick = ostatnie 25 wpisów, średni = 500 (~3-4 tyg), pełny = 2500 (~4 miesiące historii!)
+  const treatmentsCount = isQuickPoll ? 25 : (count <= 150 ? 500 : 2500);
   
   const entriesUrl = secret && secret.includes('-') 
     ? `${baseUrl}/api/v1/entries.json?count=${entriesCount}&${cacheBust}&token=${secret}` 
@@ -373,13 +376,17 @@ async function fetchNightscoutData(url: string, secret: string | undefined, coun
     ? `${baseUrl}/api/v1/profile.json?${cacheBust}&token=${secret}`
     : `${baseUrl}/api/v1/profile.json?${cacheBust}`;
 
-  console.log(`[Worker] Pobieranie równoległe z Nightscout (entries: ${entriesCount}, treatments: ${treatmentsCount})...`);
-  const [entriesRes, treatmentsRes, deviceRes, profileRes] = await Promise.allSettled([
+  console.log(`[Worker] Pobieranie równoległe z Nightscout (tryb: ${isQuickPoll ? 'quick' : 'full'}, entries: ${entriesCount}, treatments: ${treatmentsCount})...`);
+  const requests: Promise<any>[] = [
     fetchWithFallbacks(entriesUrl, headers, signal),
     fetchWithFallbacks(treatmentsUrl, headers, signal),
     fetchWithFallbacks(deviceUrl, headers, signal),
-    fetchWithFallbacks(profileUrl, headers, signal)
-  ]);
+  ];
+  if (!isQuickPoll || !cachedProfileRaw) {
+    requests.push(fetchWithFallbacks(profileUrl, headers, signal));
+  }
+
+  const [entriesRes, treatmentsRes, deviceRes, profileRes] = await Promise.allSettled(requests);
 
   if (signal?.aborted) {
     throw new DOMException('Aborted', 'AbortError');
@@ -388,7 +395,10 @@ async function fetchNightscoutData(url: string, secret: string | undefined, coun
   const entriesRaw = entriesRes.status === 'fulfilled' && Array.isArray(entriesRes.value) ? entriesRes.value : [];
   const treatmentsRaw = treatmentsRes.status === 'fulfilled' && Array.isArray(treatmentsRes.value) ? treatmentsRes.value : [];
   const deviceRaw = deviceRes.status === 'fulfilled' ? deviceRes.value : null;
-  const profileRaw = profileRes.status === 'fulfilled' ? profileRes.value : null;
+  if (profileRes && profileRes.status === 'fulfilled' && profileRes.value) {
+    cachedProfileRaw = profileRes.value;
+  }
+  const profileRaw = (profileRes && profileRes.status === 'fulfilled' ? profileRes.value : null) || cachedProfileRaw;
 
   if (entriesRes.status === 'rejected' && entriesRes.reason?.name !== 'AbortError') {
     console.warn('[Worker] Zapytanie entries nie powiodło się:', entriesRes.reason);
@@ -398,64 +408,145 @@ async function fetchNightscoutData(url: string, secret: string | undefined, coun
   }
   console.log(`[Worker] Zakończono pobieranie z Nightscout (otrzymano ${entriesRaw.length} entries, ${treatmentsRaw.length} treatments).`);
 
+  const processedEntries = processEntries(entriesRaw);
   const processedDeviceStatus = processDeviceStatus(deviceRaw, profileRaw);
 
   return {
-    entries: processEntries(entriesRaw),
+    entries: processedEntries,
     treatments: processTreatments(treatmentsRaw),
     deviceStatus: processedDeviceStatus
   };
 }
 
-let syncInterval: any = null;
+let syncTimeout: any = null;
 let currentSyncController: AbortController | null = null;
+let lastLatestEntryTs = 0;
+let lastMediumSyncAt = 0;
+let activeRunQuickPoll: (() => void) | null = null;
+
+const EXPECTED_CGM_INTERVAL_MS = 5 * 60 * 1000;
+const FRESH_POLL_BUFFER_MS = 15 * 1000; // Sprawdzamy 15s po spodziewanym nowym odczycie
+const HUNT_POLL_MS = 35 * 1000; // Gdy odczyt ma >= 5m10s, pytamy lekko co 35s
+const STALE_POLL_MS = 90 * 1000; // Gdy CGM/uploader nie wysyła od >12m, pytamy spokojniej
+const ERROR_RETRY_MS = 60 * 1000;
+const MEDIUM_SYNC_EVERY_MS = 30 * 60 * 1000; // Co 30 min odświeżamy profile.json i 150 wpisów
+
+function computeNextAdaptiveDelayMs(latestEntryTs: number, hadError: boolean): number {
+  if (hadError) return ERROR_RETRY_MS;
+  if (!latestEntryTs || latestEntryTs <= 0) return HUNT_POLL_MS;
+  const ageMs = Date.now() - latestEntryTs;
+  if (ageMs < 0) return HUNT_POLL_MS;
+  if (ageMs < EXPECTED_CGM_INTERVAL_MS + 10 * 1000) {
+    const untilNext = EXPECTED_CGM_INTERVAL_MS + FRESH_POLL_BUFFER_MS - ageMs;
+    return Math.min(Math.max(untilNext, 20 * 1000), EXPECTED_CGM_INTERVAL_MS + FRESH_POLL_BUFFER_MS);
+  }
+  if (ageMs < 12 * 60 * 1000) {
+    return HUNT_POLL_MS;
+  }
+  return STALE_POLL_MS;
+}
 
 self.onmessage = async (e: MessageEvent) => {
   const { type, payload } = e.data;
 
   if (type === 'START_SYNC') {
-    const { url, secret, intervalMs = 5 * 60 * 1000, count = 3000 } = payload;
+    const { url, secret, count = 3000 } = payload;
     
     // Przerwij wszelkie trwające w tle zapytania z poprzedniej sesji
+    if (syncTimeout) {
+      clearTimeout(syncTimeout);
+      syncTimeout = null;
+    }
     if (currentSyncController) {
       try { currentSyncController.abort(); } catch (ignored) {}
     }
     const syncController = new AbortController();
     currentSyncController = syncController;
 
-    const runSync = async (fetchCount: number) => {
+    const scheduleNext = (delayMs: number) => {
       if (syncController.signal.aborted) return;
+      if (syncTimeout) clearTimeout(syncTimeout);
+      syncTimeout = setTimeout(() => {
+        if (syncController.signal.aborted) return;
+        const needMedium = Date.now() - lastMediumSyncAt >= MEDIUM_SYNC_EVERY_MS;
+        runAdaptiveCycle(needMedium ? 150 : 12);
+      }, delayMs);
+    };
+
+    const runSync = async (fetchCount: number): Promise<{ ok: boolean; latestTs: number }> => {
+      if (syncController.signal.aborted) return { ok: false, latestTs: lastLatestEntryTs };
       console.log(`[Worker] Wywołanie runSync z ilością: ${fetchCount}`);
       try {
         const { entries, treatments, deviceStatus } = await fetchNightscoutData(url, secret, fetchCount, syncController.signal);
-        if (syncController.signal.aborted) return;
-        console.log(`[Worker] runSync(${fetchCount}) SUCCESS. Wysyłam zdarzenie SYNC_SUCCESS.`);
+        if (syncController.signal.aborted) return { ok: false, latestTs: lastLatestEntryTs };
+
+        if (fetchCount >= 150) lastMediumSyncAt = Date.now();
+        let newestTs = 0;
+        for (const entry of entries) {
+          if (entry.timestamp && entry.timestamp > newestTs) newestTs = entry.timestamp;
+        }
+        if (newestTs > lastLatestEntryTs) lastLatestEntryTs = newestTs;
+
+        console.log(`[Worker] runSync(${fetchCount}) SUCCESS. Wysyłam zdarzenie SYNC_SUCCESS (wiek najnowszego odczytu: ${lastLatestEntryTs ? Math.round((Date.now() - lastLatestEntryTs) / 1000) + 's' : 'brak'}).`);
         self.postMessage({ type: 'SYNC_SUCCESS', payload: { entries, treatments, deviceStatus } });
+        return { ok: true, latestTs: lastLatestEntryTs };
       } catch (err: any) {
         if (syncController.signal.aborted || err?.name === 'AbortError') {
           console.log(`[Worker] runSync(${fetchCount}) przerwane (nowa sesja).`);
-          return;
+          return { ok: false, latestTs: lastLatestEntryTs };
         }
         console.error(`[Worker] runSync(${fetchCount}) ERROR:`, err);
         self.postMessage({ type: 'SYNC_ERROR', payload: err.message });
+        return { ok: false, latestTs: lastLatestEntryTs };
       }
     };
 
-    console.log(`[Worker] Inicjalizuję pobieranie progresywne...`);
-    // Szybkie odświeżenie najnowszych wpisów (150), a w tle dociągnięcie historii
-    runSync(150).then(() => {
-      if (!syncController.signal.aborted && count > 150) {
+    const runAdaptiveCycle = async (fetchCount: number) => {
+      if (syncController.signal.aborted) return;
+      const result = await runSync(fetchCount);
+      if (syncController.signal.aborted) return;
+      const nextDelay = computeNextAdaptiveDelayMs(result.latestTs, !result.ok);
+      console.log(`[Worker] Adaptive sync: następne sprawdzenie za ${Math.round(nextDelay / 1000)}s`);
+      scheduleNext(nextDelay);
+    };
+
+    activeRunQuickPoll = () => {
+      if (syncController.signal.aborted) return;
+      if (syncTimeout) clearTimeout(syncTimeout);
+      runAdaptiveCycle(12);
+    };
+
+    console.log(`[Worker] Inicjalizuję pobieranie progresywne + adaptive polling...`);
+    // Szybkie odświeżenie najnowszych wpisów (150), a w tle dociągnięcie historii i uruchomienie adaptacyjnego cyklu
+    runSync(150).then(async (initialResult) => {
+      if (syncController.signal.aborted) return;
+      if (count > 150) {
         console.log(`[Worker] Pierwszy etap (150) gotowy, uruchamiam pełne pobranie (${count}).`);
-        runSync(count);
+        const fullResult = await runSync(count);
+        if (syncController.signal.aborted) return;
+        const nextDelay = computeNextAdaptiveDelayMs(fullResult.latestTs || initialResult.latestTs, !fullResult.ok && !initialResult.ok);
+        console.log(`[Worker] Adaptive sync: następne sprawdzenie za ${Math.round(nextDelay / 1000)}s`);
+        scheduleNext(nextDelay);
+      } else {
+        const nextDelay = computeNextAdaptiveDelayMs(initialResult.latestTs, !initialResult.ok);
+        console.log(`[Worker] Adaptive sync: następne sprawdzenie za ${Math.round(nextDelay / 1000)}s`);
+        scheduleNext(nextDelay);
       }
     });
+  }
 
-    if (syncInterval) clearInterval(syncInterval);
-    syncInterval = setInterval(() => runSync(150), intervalMs); // Cykliczne małe paczki
+  if (type === 'POLL_NOW') {
+    if (activeRunQuickPoll) {
+      activeRunQuickPoll();
+    }
   }
 
   if (type === 'STOP_SYNC') {
-    if (syncInterval) clearInterval(syncInterval);
+    activeRunQuickPoll = null;
+    if (syncTimeout) {
+      clearTimeout(syncTimeout);
+      syncTimeout = null;
+    }
     if (currentSyncController) {
       try { currentSyncController.abort(); } catch (ignored) {}
       currentSyncController = null;

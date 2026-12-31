@@ -191,10 +191,19 @@ export function useNightscoutWorker(user: any, nsUrl: string, nsSecret: string, 
     };
     window.addEventListener("glikosense_hypo_alert", handleHypoAlert);
 
+    let lastForegroundPollAt = 0;
+    const handleForegroundPoll = () => {
+      const now = Date.now();
+      if (now - lastForegroundPollAt < 20 * 1000) return;
+      lastForegroundPollAt = now;
+      if (!nsUrl) return;
+      worker.postMessage({ type: 'POLL_NOW' });
+    };
+
     const handleVisibilityChange = () => {
       if (!document.hidden) {
-        console.log("App returned to foreground, forcing nightscout worker sync...");
-        handleForceSync();
+        console.log("App returned to foreground, triggering quick Nightscout poll...");
+        handleForegroundPoll();
       }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -204,8 +213,8 @@ export function useNightscoutWorker(user: any, nsUrl: string, nsSecret: string, 
     if (Capacitor.isNativePlatform()) {
       CapacitorApp.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
-          console.log("[Native] App returned to active state, syncing Nightscout...");
-          handleForceSync();
+          console.log("[Native] App returned to active state, triggering quick Nightscout poll...");
+          handleForegroundPoll();
         }
       }).then(l => { appStateListener = l; });
     }
