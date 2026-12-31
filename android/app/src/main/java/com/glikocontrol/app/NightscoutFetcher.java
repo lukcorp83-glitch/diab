@@ -65,12 +65,33 @@ public class NightscoutFetcher {
 
     public static void scheduleNextUpdate(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager == null) return;
         Intent intent = new Intent(context, GlucoseWidget.class);
         intent.setAction("com.glikocontrol.app.ACTION_AUTO_UPDATE");
 
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        
-        long triggerAtMillis = System.currentTimeMillis() + 300000; // 5 minut
+
+        long now = System.currentTimeMillis();
+        long delayMs = 300000L; // Fallback: 5 minut
+        try {
+            SharedPreferences prefs = context.getSharedPreferences("GlikoWidgetPrefs", Context.MODE_PRIVATE);
+            long lastEntryTs = prefs.getLong("widget_last_entry_ts", 0L);
+            if (lastEntryTs > 0L) {
+                long ageMs = now - lastEntryTs;
+                long expectedIntervalMs = 5 * 60 * 1000L;
+                long bufferMs = 15 * 1000L;
+                if (ageMs >= 0 && ageMs < expectedIntervalMs + 10 * 1000L) {
+                    long untilNext = expectedIntervalMs + bufferMs - ageMs;
+                    delayMs = Math.max(20 * 1000L, Math.min(untilNext, expectedIntervalMs + bufferMs));
+                } else if (ageMs >= expectedIntervalMs + 10 * 1000L && ageMs < 12 * 60 * 1000L) {
+                    delayMs = 40 * 1000L; // Tryb łapania spóźnionego odczytu co 40s
+                } else {
+                    delayMs = 120 * 1000L; // Starszy odczyt / brak sygnału -> spokojnie co 2 min
+                }
+            }
+        } catch (Exception ignored) {}
+
+        long triggerAtMillis = now + delayMs;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             if (alarmManager.canScheduleExactAlarms()) {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
@@ -1271,6 +1292,7 @@ public class NightscoutFetcher {
                                 editor.putString("widget_arrow", arrow);
                                 editor.putString("widget_delta", deltaStr);
                                 editor.putString("widget_time", time);
+                                editor.putLong("widget_last_entry_ts", timestamp);
                                 if (fetchedIob != null && !fetchedIob.isEmpty()) {
                                     editor.putString("widget_iob", fetchedIob);
                                     editor.putLong("widget_iob_ts", System.currentTimeMillis());
