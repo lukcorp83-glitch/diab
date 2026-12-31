@@ -790,8 +790,8 @@ public class NightscoutFetcher {
 
                                         String unitsStr = insulin > 0 ? String.format(Locale.US, " (%.1fj)", insulin) : "";
                                         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, "gliko_meal_timer_v1")
-                                                .setContentTitle(isDone ? "Czas na posiłek! 🍽️" : "Czas do posiłku 🍽️")
-                                                .setContentText(isDone ? "Możesz już zjeść posiłek!" : "Wykryto bolus z pompy" + unitsStr + ". Odliczanie w toku...")
+                                                .setContentTitle(isDone ? "Odliczanie zakończone ⏱️" : "Odliczanie w toku ⏱️")
+                                                .setContentText(isDone ? "Czas jest orientacyjny — sprawdź aktualny odczyt cukru." : "Zarejestrowano wpis z pompy" + unitsStr + ". Odliczanie w toku (czas orientacyjny)...")
                                                 .setUsesChronometer(!isDone)
                                                 .setChronometerCountDown(!isDone)
                                                 .setWhen(isDone ? 0 : targetTime)

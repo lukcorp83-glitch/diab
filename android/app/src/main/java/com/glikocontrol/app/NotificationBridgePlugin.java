@@ -413,7 +413,7 @@ public class NotificationBridgePlugin extends Plugin {
 
                         androidx.core.app.NotificationCompat.Builder readyBuilder = new androidx.core.app.NotificationCompat.Builder(appContext, "gliko_meal_timer_v1")
                                 .setContentTitle("Odliczanie zakończone ⏱️")
-                                .setContentText("Upłynął zaplanowany czas odliczania.")
+                                .setContentText("Czas jest orientacyjny — sprawdź aktualny odczyt cukru.")
                                 .setUsesChronometer(false)
                                 .setShowWhen(false)
                                 .setOngoing(false)

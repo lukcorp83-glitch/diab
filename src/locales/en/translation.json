@@ -420,9 +420,9 @@
     "suggested_interval": "Approximate interval",
     "suggested_interval_desc": "Approximate timing based on your current reading — check your glucose before eating.",
     "timer_approx_notice": "The timer is for reference only — check your current reading before eating.",
-    "adaptive_trend_drop_toast": "📉 Drop in readings registered ({{glucose}} mg/dL{{trend}}) – planned timer is ending.",
+    "adaptive_trend_drop_toast": "📉 Drop in readings registered ({{glucose}} mg/dL{{trend}}) – timing is approximate, check your current glucose reading.",
     "adaptive_notif_title": "📉 Drop in readings registered",
-    "adaptive_notif_desc": "Reading: {{glucose}} mg/dL{{trend}}. Planned countdown is ending.",
+    "adaptive_notif_desc": "Reading: {{glucose}} mg/dL{{trend}}. Timing is approximate — check your current glucose reading.",
     "timer_trend_drop_title": "Drop in readings",
     "active_ingredients": "Active Ingredients Status",
     "insulin_iob": "Insulin (IOB)",
@@ -2142,11 +2142,11 @@
   },
   "prebolus": {
     "pump_detected_waiting": "⏱️ Recorded dose of {{units}} U{{delayNote}}. Planned waiting time: {{remaining}} min remaining.",
-    "pump_detected_ready": "🍽️ Recorded dose of {{units}} U (logged {{elapsed}} min ago). Planned countdown has ended.",
+    "pump_detected_ready": "⏱️ Recorded dose of {{units}} U (logged {{elapsed}} min ago). Timing is approximate — check your current glucose reading.",
     "meal_registered_title": "Meal registered 🍲",
     "meal_registered_body": "{{carbs}}g carbs ({{mealName}}) at {{timeStr}}.",
     "time_to_eat_title": "Countdown completed ⏱️",
-    "time_to_eat_body": "It has been {{minutes}} minutes since the recorded dose. Planned waiting time has ended."
+    "time_to_eat_body": "It has been {{minutes}} minutes since the recorded dose. Timing is approximate — check your current glucose reading."
   },
   "camera": {
     "modal_title": "Select AI Camera Mode",

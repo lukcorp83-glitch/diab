@@ -420,9 +420,9 @@
     "suggested_interval": "Orientacyjny odstęp",
     "suggested_interval_desc": "Czas orientacyjny na podstawie bieżącego odczytu — przed posiłkiem sprawdź glikemię.",
     "timer_approx_notice": "Stoper ma charakter wyłącznie orientacyjny — przed rozpoczęciem jedzenia sprawdź aktualny odczyt.",
-    "adaptive_trend_drop_toast": "📉 Zarejestrowano spadek odczytów ({{glucose}} mg/dL{{trend}}) – zaplanowany czas odliczania dobiega końca.",
+    "adaptive_trend_drop_toast": "📉 Zarejestrowano spadek odczytów ({{glucose}} mg/dL{{trend}}) – czas orientacyjny, sprawdź aktualny odczyt cukru.",
     "adaptive_notif_title": "📉 Zarejestrowano spadek odczytów",
-    "adaptive_notif_desc": "Odczyt: {{glucose}} mg/dL{{trend}}. Zaplanowany czas odliczania dobiega końca.",
+    "adaptive_notif_desc": "Odczyt: {{glucose}} mg/dL{{trend}}. Czas orientacyjny — sprawdź aktualny odczyt cukru.",
     "timer_trend_drop_title": "Spadek odczytów",
     "active_ingredients": "Status Aktywnych Składników",
     "insulin_iob": "Insulina (IOB)",
@@ -3406,11 +3406,11 @@
   },
   "prebolus": {
     "pump_detected_waiting": "⏱️ Zarejestrowano dawkę {{units}} j.{{delayNote}}. Zaplanowany czas oczekiwania: jeszcze {{remaining}} min.",
-    "pump_detected_ready": "🍽️ Zarejestrowano dawkę {{units}} j. (wpis sprzed {{elapsed}} min). Upłynął zaplanowany czas odliczania.",
+    "pump_detected_ready": "⏱️ Zarejestrowano dawkę {{units}} j. (wpis sprzed {{elapsed}} min). Czas jest orientacyjny — sprawdź aktualny odczyt cukru.",
     "meal_registered_title": "Zarejestrowano posiłek 🍲",
     "meal_registered_body": "{{carbs}}g węglowodanów ({{mealName}}) o godz. {{timeStr}}.",
     "time_to_eat_title": "Odliczanie zakończone ⏱️",
-    "time_to_eat_body": "Minęło {{minutes}} minut od zarejestrowanej dawki. Upłynął zaplanowany czas odliczania."
+    "time_to_eat_body": "Minęło {{minutes}} minut od zarejestrowanej dawki. Czas jest orientacyjny — sprawdź aktualny odczyt cukru."
   },
   "camera": {
     "modal_title": "Wybierz tryb aparatu AI",
