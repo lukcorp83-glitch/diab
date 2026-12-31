@@ -210,18 +210,18 @@ export default function NotebookManager() {
         <AnimatePresence>
           {isOpen && (
             <motion.div
+              key="notebook-backdrop"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
+              animate={{ opacity: 1, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
+              exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
               className="fixed inset-0 pt-safe pb-safe z-[10000] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4"
               onClick={() => { Haptics.light(); setIsOpen(false); }}
             >
               <motion.div
-                initial={{ opacity: 0, scale: 0.94, y: 16 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: 16 }}
-                transition={CURE_SPRING_SOFT}
+                key="notebook-panel"
+                initial={{ opacity: 0, scale: 0.94, y: 18 }}
+                animate={{ opacity: 1, scale: 1, y: 0, transition: CURE_SPRING_SOFT }}
+                exit={{ opacity: 0, scale: 0.94, y: 24, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
                 onClick={(e) => e.stopPropagation()}
                 className="w-full h-full sm:h-[88vh] sm:max-w-md bg-white/95 dark:bg-slate-900/95 rounded-[2rem] shadow-2xl relative z-10 border-0 flex flex-col overflow-hidden"
               >

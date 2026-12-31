@@ -463,20 +463,24 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
       {createPortal(
         <AnimatePresence>
           {isOpen && (
-            <div className="fixed inset-0 pt-safe pb-safe z-[100] flex justify-end">
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+            <motion.div
+              key="notification-center-root"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-0 pt-safe pb-safe z-[100] flex justify-end"
+            >
+              <div
                 onClick={() => setIsOpen(false)}
                 className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-sm"
               />
               
               <motion.div
-                initial={{ x: '100%', opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: '100%', opacity: 0 }}
-                transition={CURE_SPRING_SOFT}
+                key="notification-center-drawer"
+                initial={{ x: '100%' }}
+                animate={{ x: 0, transition: CURE_SPRING_SOFT }}
+                exit={{ x: '100%', opacity: 0.92, transition: { duration: 0.24, ease: [0.32, 0.72, 0, 1] } }}
                 className={cn(
                   "w-full max-w-[360px] h-full shadow-2xl relative flex flex-col z-10",
                   "bg-slate-50/95 dark:bg-slate-950/95 text-slate-900 dark:text-white"
@@ -748,7 +752,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                   </div>
                 )}
               </motion.div>
-            </div>
+            </motion.div>
           )}
         </AnimatePresence>,
         document.body
