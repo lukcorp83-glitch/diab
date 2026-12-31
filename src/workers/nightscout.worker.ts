@@ -472,13 +472,22 @@ self.onmessage = async (e: MessageEvent) => {
     const syncController = new AbortController();
     currentSyncController = syncController;
 
+    const computeGapFetchCount = (latestEntryTs: number): number => {
+      if (!latestEntryTs || latestEntryTs <= 0) return 150;
+      const gapMs = Date.now() - latestEntryTs;
+      if (gapMs <= 50 * 60 * 1000) return 12;
+      const needed = Math.ceil(gapMs / EXPECTED_CGM_INTERVAL_MS) + 10;
+      return Math.min(Math.max(needed, 24), 3500);
+    };
+
     const scheduleNext = (delayMs: number) => {
       if (syncController.signal.aborted) return;
       if (syncTimeout) clearTimeout(syncTimeout);
       syncTimeout = setTimeout(() => {
         if (syncController.signal.aborted) return;
         const needMedium = Date.now() - lastMediumSyncAt >= MEDIUM_SYNC_EVERY_MS;
-        runAdaptiveCycle(needMedium ? 150 : 12);
+        const gapCount = computeGapFetchCount(lastLatestEntryTs);
+        runAdaptiveCycle(needMedium ? Math.max(150, gapCount) : gapCount);
       }, delayMs);
     };
 
@@ -527,7 +536,9 @@ self.onmessage = async (e: MessageEvent) => {
     activeRunQuickPoll = () => {
       if (syncController.signal.aborted) return;
       if (syncTimeout) clearTimeout(syncTimeout);
-      runAdaptiveCycle(12);
+      const gapCount = computeGapFetchCount(lastLatestEntryTs);
+      console.log(`[Worker] POLL_NOW: wykryta luka -> pobieram ${gapCount} odczytów CGM.`);
+      runAdaptiveCycle(gapCount);
     };
 
     console.log(`[Worker] Inicjalizuję pobieranie progresywne + adaptive polling...`);
