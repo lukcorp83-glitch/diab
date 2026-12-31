@@ -18,7 +18,7 @@ import {
 import { PWA_VERSIONS } from '../constants/versions';
 import { IS_BETA_CHANNEL } from '../constants';
 import { cn } from '../lib/utils';
-import { CURE_SPRING_SOFT } from '../lib/cureMotion';
+import { CURE_SPRING_SOFT, CURE_EASE } from '../lib/cureMotion';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -27,16 +27,22 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
   const current = PWA_VERSIONS[0] || { version: '6.0.45', changes: [] };
   const changesList = Array.isArray(current?.changes) ? current.changes : [];
 
+  const itemDelays = [0.1, 0.24, 0.16, 0.32, 0.22, 0.38];
+
   return (
-    <div 
+    <motion.div
+      key="changelog-backdrop"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: { duration: 0.22, ease: CURE_EASE } }}
+      exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
       className="fixed inset-0 pt-safe pb-safe z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md" 
       style={{ paddingTop: 'calc(env(safe-area-inset-top, 24px) + 16px)', paddingBottom: 'calc(env(safe-area-inset-bottom, 24px) + 16px)' }}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 14 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.94, y: 14 }}
-        transition={CURE_SPRING_SOFT}
+        key="changelog-panel"
+        initial={{ opacity: 0, scale: 0.94, y: 18 }}
+        animate={{ opacity: 1, scale: 1, y: 0, transition: CURE_SPRING_SOFT }}
+        exit={{ opacity: 0, scale: 0.94, y: 20, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
         className="relative w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-[2.2rem] overflow-hidden shadow-2xl shadow-emerald-950/20 flex flex-col"
         id="changelog-popup-container"
       >
@@ -44,7 +50,12 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-emerald-500/12 to-transparent blur-2xl pointer-events-none" />
 
         {/* Header Hero Section */}
-        <div className="pt-6 px-6 pb-3 flex items-center justify-between relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.34, delay: 0.05, ease: CURE_EASE }}
+          className="pt-6 px-6 pb-3 flex items-center justify-between relative z-10"
+        >
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-emerald-500/12 dark:bg-emerald-500/15 flex items-center justify-center shrink-0">
               <Zap size={20} className="text-emerald-600 dark:text-emerald-400" />
@@ -77,7 +88,7 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
           >
             <X size={18} />
           </button>
-        </div>
+        </motion.div>
 
         {/* List of changes */}
         <div className="px-6 py-3 max-h-[55vh] overflow-y-auto custom-scrollbar space-y-2.5 relative z-10">
@@ -113,12 +124,16 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
               };
             }
 
+            const itemDelay = itemDelays[idx] ?? Math.min(0.42 + (idx - itemDelays.length) * 0.07, 0.72);
+            const fromX = idx % 3 === 2 ? 0 : idx % 2 === 0 ? -12 : 12;
+            const fromScale = idx % 3 === 2 ? 0.96 : 0.985;
+
             return (
               <motion.div
                 key={`change-${idx}`}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.08 + idx * 0.06 }}
+                initial={{ opacity: 0, x: fromX, y: 10, scale: fromScale }}
+                animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                transition={{ delay: itemDelay, duration: 0.44, ease: CURE_EASE }}
                 className="flex items-center gap-4 p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/55 border-0 transition-all shadow-xs group"
               >
                 <div className={cn(
@@ -144,7 +159,12 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Footer with action button */}
-        <div className="px-6 pb-6 pt-3 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.36, delay: Math.min(0.24 + changesList.length * 0.06, 0.52), ease: CURE_EASE }}
+          className="px-6 pb-6 pt-3 relative z-10"
+        >
           <button
             onClick={onClose}
             className="w-full flex items-center justify-center gap-2 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-full text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all cursor-pointer"
@@ -153,9 +173,9 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
             <span>{t('auto.przejdź_do_aplikacji', { defaultValue: i18n.t('auto.przejdz_do_aplikacji', { defaultValue: "Przejdź do aplikacji" }) })}</span>
             <ArrowRight size={15} />
           </button>
-        </div>
+        </motion.div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
