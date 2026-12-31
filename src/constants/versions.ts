@@ -14,10 +14,22 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.1.5';
+export const CURRENT_VERSION = '7.1.6';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7106: VersionEntry = {
+  version: "7.1.6",
+  date: "2026-12-31",
+  title: "Szybsze pobieranie odczytów z Nightscout, płynne zamykanie okien i domknięcie Gliko UI 2.1",
+  changes: [
+    "Aplikacja i widżety na ekranie głównym Androida (w nowym APK) dopasowują moment sprawdzania Nightscout do czasu ostatniego pomiaru, dzięki czemu nowe wyniki pojawiają się znacznie szybciej i lżej dla baterii",
+    "Poprawiliśmy płynne animacje zamykania Centrum powiadomień, Notatnika, Szybkiego statusu, okna prywatności i aktualizacji, a w oknie nowości każda zmiana pojawia się własnym tempem",
+    "Poprawiliśmy układ mobilny statystyki bieżącego wkłucia (koniec z przenoszeniem jednostek i napisów) oraz przycisków wzorców i obserwacji",
+    "Ujednoliciliśmy neutralne opisy w języku polskim i angielskim oraz zdjęliśmy ostatnie twarde ramki i nasycone kolory, domykając pastelową stylistykę Gliko UI 2.1"
+  ]
+};
 
 const ENTRY_7105: VersionEntry = {
   version: "7.1.5",
@@ -69,31 +81,18 @@ const ENTRY_7102: VersionEntry = {
   ]
 };
 
-const ENTRY_7101: VersionEntry = {
-  version: "7.1.1",
-  date: "2026-12-28",
-  title: "Własne animacje cureOS, dokładniejsze obliczenia i lokalne daty po północy",
-  changes: [
-    "Dodaliśmy spójny, sprężysty rytm ruchu w całej aplikacji oraz własną pastelową animację fali podczas ładowania zakładek",
-    "Zabezpieczyliśmy wyliczanie aktywnej insuliny przed wpisami z przyszłości oraz oddzieliliśmy wpisy insuliny bazowej od bolusa",
-    "Stoper przedposiłkowy uruchamia się teraz tylko dla wpisów posiłkowych, a pobieranie pogody nie zawiesza już zapisu przy słabym zasięgu",
-    "Leki, woda, kroki, przypomnienia i statystyki używają już zawsze lokalnej daty po północy",
-    "Poprawiliśmy dokładność oceny skuteczności korekt oraz zapisywanie wszystkich zmian w podsumowaniach dziennych"
-  ]
-};
-
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7106,
   ENTRY_7105,
   ENTRY_7104,
   ENTRY_7103,
-  ENTRY_7102,
-  ENTRY_7101
+  ENTRY_7102
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7106,
   ENTRY_7105,
   ENTRY_7104,
   ENTRY_7103,
-  ENTRY_7102,
-  ENTRY_7101
+  ENTRY_7102
 ];
