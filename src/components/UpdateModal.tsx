@@ -166,9 +166,10 @@ export default function UpdateModal() {
   return (
     <AnimatePresence>
       <motion.div
+        key="update-modal-backdrop"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        animate={{ opacity: 1, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
+        exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
         className="fixed inset-0 pt-safe pb-safe z-[999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm"
         style={{
           paddingTop: 'calc(env(safe-area-inset-top, 24px) + 16px)',
@@ -178,10 +179,10 @@ export default function UpdateModal() {
         }}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 14 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 14 }}
-          transition={CURE_SPRING_SOFT}
+          key="update-modal-panel"
+          initial={{ opacity: 0, scale: 0.94, y: 18 }}
+          animate={{ opacity: 1, scale: 1, y: 0, transition: CURE_SPRING_SOFT }}
+          exit={{ opacity: 0, scale: 0.94, y: 20, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
           className="gpu-layer will-change-transform bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-[2rem] p-6 shadow-2xl max-w-sm w-full relative overflow-y-auto custom-scrollbar max-h-full"
         >
           <button

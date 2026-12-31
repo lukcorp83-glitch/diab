@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Shield, Lock as LucideLock, EyeOff, ChevronRight, Info, CheckCircle2, CloudOff, Database } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { CURRENT_VERSION } from '../constants/versions';
+import { CURE_SPRING_SOFT } from '../lib/cureMotion';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 
@@ -11,11 +12,19 @@ export default function PrivacyPopup({ onAccept }: { onAccept: () => void }) {
  const [agreed, setAgreed] = React.useState(false);
 
  return (
- <div className="fixed inset-0 pt-safe pb-safe z-[110] flex items-center justify-center p-6 bg-slate-950/40 backdrop-blur-md">
  <motion.div
- initial={{ opacity: 0, scale: 0.9, y: 20 }}
- animate={{ opacity: 1, scale: 1, y: 0 }}
- className="w-full max-w-lg glass rounded-[3rem] shadow-2xl border border-white/20 dark:border-white/10 overflow-hidden flex flex-col max-h-[90vh]"
+ key="privacy-backdrop"
+ initial={{ opacity: 0 }}
+ animate={{ opacity: 1, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
+ exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
+ className="fixed inset-0 pt-safe pb-safe z-[110] flex items-center justify-center p-6 bg-slate-950/45 backdrop-blur-md"
+ >
+ <motion.div
+ key="privacy-panel"
+ initial={{ opacity: 0, scale: 0.94, y: 18 }}
+ animate={{ opacity: 1, scale: 1, y: 0, transition: CURE_SPRING_SOFT }}
+ exit={{ opacity: 0, scale: 0.94, y: 20, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
+ className="w-full max-w-lg glass rounded-[3rem] shadow-2xl border-0 overflow-hidden flex flex-col max-h-[90vh]"
  >
  {/* Header */}
  <div className="p-8 bg-gradient-to-br from-indigo-700/80 to-accent-600/80 text-white relative backdrop-blur-xl border-b border-white/10">
@@ -104,7 +113,7 @@ export default function PrivacyPopup({ onAccept }: { onAccept: () => void }) {
  </p>
  </div>
  </motion.div>
- </div>
+ </motion.div>
  );
 }
 

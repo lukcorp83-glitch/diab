@@ -7,6 +7,7 @@ import { CURRENT_VERSION } from '../constants/versions';
 import Logo from './Logo';
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import { CURE_SPRING_SOFT } from "../lib/cureMotion";
 import AnimatedNumber from "./common/AnimatedNumber";
 
 interface QuickStatusPopupProps {
@@ -19,17 +20,25 @@ interface QuickStatusPopupProps {
 export default function QuickStatusPopup({ isOpen, onClose, lastGlucose, iob }: QuickStatusPopupProps) {
  const logs = useLogsStore((state) => state.logs);
  const { t } = useTranslation();
- if (!isOpen) return null;
 
  return (
  <AnimatePresence>
- <div className="fixed inset-0 pt-safe pb-safe z-[110] flex items-start justify-center p-4 pt-20 bg-slate-950/20 backdrop-blur-sm" onClick={onClose}>
+ {isOpen && (
  <motion.div
- initial={{ opacity: 0, y: -20, scale: 0.95 }}
- animate={{ opacity: 1, y: 0, scale: 1 }}
- exit={{ opacity: 0, y: -20, scale: 0.95 }}
+ key="quick-status-backdrop"
+ initial={{ opacity: 0 }}
+ animate={{ opacity: 1, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
+ exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] } }}
+ className="fixed inset-0 pt-safe pb-safe z-[110] flex items-start justify-center p-4 pt-20 bg-slate-950/35 backdrop-blur-sm"
+ onClick={onClose}
+ >
+ <motion.div
+ key="quick-status-panel"
+ initial={{ opacity: 0, y: -18, scale: 0.95 }}
+ animate={{ opacity: 1, y: 0, scale: 1, transition: CURE_SPRING_SOFT }}
+ exit={{ opacity: 0, y: -16, scale: 0.95, transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] } }}
  onClick={(e) => e.stopPropagation()}
- className="w-full max-w-sm glass rounded-[2.5rem] shadow-2xl border border-white/20 dark:border-white/10 overflow-hidden"
+ className="w-full max-w-sm glass rounded-[2.5rem] shadow-2xl border-0 overflow-hidden"
  >
  <div className="p-6">
  <div className="flex justify-between items-start mb-6">
@@ -102,7 +111,8 @@ export default function QuickStatusPopup({ isOpen, onClose, lastGlucose, iob }: 
  </div>
  </div>
  </motion.div>
- </div>
+ </motion.div>
+ )}
  </AnimatePresence>
  );
 }

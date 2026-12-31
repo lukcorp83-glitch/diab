@@ -43,7 +43,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border border-slate-200/60 dark:border-white/[0.07] relative overflow-hidden flex flex-col gap-4 transition-colors"
+      className="bg-white/95 dark:bg-slate-900/75 p-5 sm:p-6 rounded-[2rem] shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.07)] border-0 relative overflow-hidden flex flex-col gap-4 transition-colors"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2.5 z-10">
@@ -140,7 +140,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
       )}
 
       {/* Current Site Main Compact Card */}
-      <div className={cn("p-4 rounded-2xl border flex flex-col gap-3 transition-all z-10", statusStyle.bg, statusStyle.border)}>
+      <div className={cn("p-4 rounded-2xl border-0 flex flex-col gap-3 transition-all z-10", statusStyle.bg)}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 min-w-0">
             <Clock size={16} className={cn("shrink-0", statusStyle.text)} />
@@ -149,7 +149,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
               <strong className="font-black text-slate-900 dark:text-white whitespace-nowrap tabular-nums">{currentSite.ageHours}h ({currentSite.ageDays}{'\u00A0'}d)</strong>
             </span>
           </div>
-          <span className={cn("text-[9.5px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border shrink-0 whitespace-nowrap", statusStyle.bg, statusStyle.text, statusStyle.border)}>
+          <span className={cn("text-[9.5px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border-0 shrink-0 whitespace-nowrap", statusStyle.bg, statusStyle.text)}>
             {currentSite.statusLevel === 'optimal' && t('auto.stan_optymalny', { defaultValue: 'Świeże Wkłucie' })}
             {currentSite.statusLevel === 'good' && t('auto.stan_dobry', { defaultValue: 'Stabilne odczyty' })}
             {currentSite.statusLevel === 'degraded' && t('auto.spadek_wchlaniania', { defaultValue: 'Wyższe odczyty' })}
