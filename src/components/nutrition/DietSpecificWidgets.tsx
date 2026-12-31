@@ -261,7 +261,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
       <div className="space-y-4">
         <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
           <div className="flex items-center gap-2 mb-3">
-            <div className="p-2 bg-blue-500 text-white rounded-xl shadow-sm">
+            <div className="p-2 bg-sky-500/12 text-sky-600 dark:text-sky-400 rounded-xl">
               <Utensils size={18} />
             </div>
             <div>
@@ -273,7 +273,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
           {/* Pasek postępu proporcji makro */}
           <div className="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex mb-3 shadow-inner">
             <div style={{ width: `${Math.min(100, carbPct)}%` }} className="bg-amber-500 transition-all duration-500" title={t('auto.diet_carbs_full', { defaultValue: 'Węglowodany' })} />
-            <div style={{ width: `${Math.min(100, proteinPct)}%` }} className="bg-blue-500 transition-all duration-500" title={t('auto.diet_protein_full', { defaultValue: 'Białko' })} />
+            <div style={{ width: `${Math.min(100, proteinPct)}%` }} className="bg-sky-500 transition-all duration-500" title={t('auto.diet_protein_full', { defaultValue: 'Białko' })} />
             <div style={{ width: `${Math.min(100, fatPct)}%` }} className="bg-rose-500 transition-all duration-500" title={t('auto.diet_fat_full', { defaultValue: 'Tłuszcze' })} />
           </div>
 
@@ -283,7 +283,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
               <span className="text-[9px] text-slate-400 uppercase tracking-widest">{t('auto.diet_carbs_short', { defaultValue: 'Węgle' })}</span>
             </div>
             <div className="bg-white/90 dark:bg-slate-900/85 p-2 rounded-xl border-0 shadow-xs">
-              <span className="text-blue-600 dark:text-blue-400 font-black block">{todayProtein}g ({proteinPct}%)</span>
+              <span className="text-sky-600 dark:text-sky-400 font-black block">{todayProtein}g ({proteinPct}%)</span>
               <span className="text-[9px] text-slate-400 uppercase tracking-widest">{t('auto.diet_protein_full', { defaultValue: 'Białko' })}</span>
             </div>
             <div className="bg-white/90 dark:bg-slate-900/85 p-2 rounded-xl border-0 shadow-xs">
@@ -305,7 +305,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
         <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/30 dark:to-indigo-950/20 rounded-2xl p-4 border-0 shadow-sm glass-target">
           <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 bg-purple-500 text-white rounded-xl shadow-sm">
+              <div className="p-2 bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 rounded-xl">
                 <Clock size={18} />
               </div>
               <div>
@@ -320,8 +320,10 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
                 updateIfState({ ...ifState, isFasting: nextFast });
                 toast.success(nextFast ? t('auto.diet_if_toast_fast', { defaultValue: 'Rozpoczęto post (16h)' }) : t('auto.diet_if_toast_eat', { defaultValue: 'Rozpoczęto okno jedzenia (8h)' }));
               }}
-              className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all active:scale-95 ${
-                ifState.isFasting ? 'bg-purple-600 text-white shadow-sm' : 'bg-emerald-500 text-white shadow-sm'
+              className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all active:scale-95 shrink-0 whitespace-nowrap ${
+                ifState.isFasting
+                  ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
+                  : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
               }`}
             >
               {ifState.isFasting ? t('auto.diet_if_fast_btn', { defaultValue: '🌙 Post (16h)' }) : t('auto.diet_if_eat_btn', { defaultValue: '🍽️ Okno Jedzenia (8h)' })}
