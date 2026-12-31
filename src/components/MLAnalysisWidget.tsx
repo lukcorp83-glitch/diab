@@ -902,7 +902,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
    <button
      type="button"
      onClick={() => { Haptics.light(); setShowEngineMenu(!showEngineMenu); }}
-     className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-100/90 dark:bg-slate-800/60 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all text-left border border-slate-200/60 dark:border-slate-700/50"
+     className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-100/90 dark:bg-slate-800/60 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all text-left border-0"
    >
      <div className="flex items-center gap-2.5 min-w-0">
        <EngineBadgeIcon mode={engineMode} size={18} active />
@@ -940,7 +940,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
          exit={{ opacity: 0, height: 0 }}
          className="overflow-hidden"
        >
-         <div className="mt-2 p-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 space-y-2">
+         <div className="mt-2 p-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border-0 space-y-2">
            {[
              {
                id: 'v5_ultra',
@@ -987,7 +987,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                    "w-full text-left p-3 rounded-2xl transition-all border",
                    isSelected
                      ? "bg-white dark:bg-slate-900 border-accent-500/60 shadow-sm"
-                     : "bg-white/50 dark:bg-slate-900/40 border-transparent hover:border-slate-300 dark:hover:border-slate-700"
+                     : "bg-white/50 dark:bg-slate-900/40 border-transparent hover:bg-white/80 dark:hover:bg-slate-800/60"
                  )}
                >
                  <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -1019,7 +1019,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
            })}
 
            {/* Statystyka ISF */}
-           <div className="pt-2 mt-1 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between px-1.5">
+           <div className="pt-2 mt-1 flex items-center justify-between px-1.5">
              <div className="flex flex-col">
                <span className="text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                  {t('auto.analiza_isf_tytul', { defaultValue: 'Obserwacja siły działania insuliny (ISF)' })}
@@ -1088,7 +1088,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
      })();
 
      return (
-       <div className="mt-2.5 px-3.5 py-2.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/40">
+       <div className="mt-2.5 px-3.5 py-2.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50 border-0">
          <div className="flex items-center justify-between gap-2 mb-1.5">
            <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
              {isCalibrating
@@ -1156,7 +1156,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <motion.div 
  initial={{ opacity: 0, height: 0 }}
  animate={{ opacity: 1, height: "auto" }}
- className="mt-4 pt-4 border-t border-slate-200/40 dark:border-slate-800/40 space-y-4 overflow-hidden"
+ className="mt-4 pt-4 space-y-4 overflow-hidden"
  >
  {/* Warning / Risk Info Panel */}
  <div className="bg-amber-500/10 hover:bg-amber-500/15 border-0 p-4 rounded-2xl flex gap-3 text-amber-700 dark:text-amber-400">
@@ -1263,7 +1263,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  )}
 
  {/* Opcja offline dla gości, urządzeń lokalnych oraz eksportu dla APK */}
- <div className="pt-3.5 border-t border-slate-200/40 dark:border-slate-800/40 space-y-3">
+ <div className="pt-3.5 space-y-3">
  <div className="flex flex-col">
  <span className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider">{t('', { glikoName, defaultValue: i18n.t('auto.kopia_lokalna_plik_idealn', { glikoName, defaultValue: "Kopia Lokalna / Plik (Idealne dla pliku APK & Gości)" }) })}</span>
  <p className="text-[10px] text-slate-400 leading-tight mt-0.5">
@@ -1330,7 +1330,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  initial={{ opacity: 0 }}
  animate={{ opacity: 1 }}
  exit={{ opacity: 0 }}
- className="h-48 flex flex-col p-6 space-y-4 relative z-10 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 glass-target animate-pulse"
+ className="h-48 flex flex-col p-6 space-y-4 relative z-10 bg-slate-100/75 dark:bg-slate-800/50 rounded-3xl border-0 glass-target cure-shimmer"
  >
  <div className="w-1/3 h-6 bg-slate-200 dark:bg-slate-700 rounded-lg" />
  <div className="flex gap-4">
@@ -1448,7 +1448,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {/* Real-World Prediction Verification Box - FULL WIDTH (2.1 Style) */}
  {mlResult && (
  <div className="bg-white/95 dark:bg-slate-900/85 p-4 sm:p-5 rounded-3xl border-0 text-slate-900 dark:text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] w-full relative overflow-hidden">
- <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
+ <div className="flex items-center justify-between mb-3 pb-2.5">
  <div className="flex items-center gap-2.5">
  <div className="bg-emerald-500/10 dark:bg-emerald-500/15 p-2 rounded-full shrink-0">
  <Target size={16} className="text-emerald-600 dark:text-emerald-400" />
@@ -1514,7 +1514,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  {/* Unified Extrema Range Card (Peak & Trough) - FULL WIDTH */}
  {mlResult.predictedPeak && mlResult.predictedTrough && (
  <div className="bg-white/95 dark:bg-slate-900/85 border-0 rounded-3xl p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] space-y-3 w-full">
- <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-slate-800">
+ <div className="flex items-center justify-between pb-2">
  <div className="flex items-center gap-2">
  <div className="w-2 h-2 rounded-full bg-emerald-500" />
  <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -1574,7 +1574,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {/* Ostatnie 3 Dni */}
  <div className="bg-slate-100/85 dark:bg-slate-900/90 border-0 rounded-3xl p-4 shadow-md space-y-3 w-full mb-4">
- <div className="flex items-center gap-2 pb-2 border-b border-slate-200/60 dark:border-slate-800">
+ <div className="flex items-center gap-2 pb-2">
  <CalendarDays size={16} className="text-indigo-500" />
  <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
  {t('auto.ostatnie_3_dni', { defaultValue: 'Ostatnie 3 dni' })}
@@ -1594,7 +1594,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <span className="text-xs font-bold text-slate-300">-</span>
  )}
  </div>
- <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 w-full grid grid-cols-2 gap-1">
+ <div className="mt-2 pt-2 w-full grid grid-cols-2 gap-1">
  <div className="flex flex-col items-center justify-center">
  {stat.avg !== null ? (
  <span className="text-xs font-black text-amber-500">{stat.avg}</span>
@@ -1603,7 +1603,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  )}
  <span className="text-[7px] font-bold text-slate-400 uppercase">{t('auto.ml_avg_short', { defaultValue: 'Śr.' })}</span>
  </div>
- <div className="flex flex-col items-center justify-center border-l border-slate-100 dark:border-slate-800">
+ <div className="flex flex-col items-center justify-center">
  <span className="text-xs font-black text-indigo-500">{stat.bolus > 0 ? stat.bolus.toFixed(1) : '0'}</span>
  <span className="text-[7px] font-bold text-slate-400 uppercase">Jedn.</span>
  </div>
@@ -1629,7 +1629,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
 
  {/* Zaawansowana Analiza GlikoSense */}
  <div className="bg-white/95 dark:bg-slate-900/85 border-0 rounded-3xl p-4 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.62)] w-full mt-4">
- <div className="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200/60 dark:border-slate-800">
+ <div className="flex items-center gap-2 mb-3 pb-2">
  <Activity size={16} className="text-indigo-500" />
  <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
  {t('auto.zaawansowana_analiza_glikosense', { defaultValue: 'Zaawansowana Analiza GlikoSense' })}
@@ -1649,7 +1649,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  <p className={`mt-2 text-[10px] font-bold ${glikosenseAnalysis.cv > 36 ? 'text-rose-800/70 dark:text-rose-200/60' : 'text-emerald-800/70 dark:text-emerald-200/60'}`}>
  {t('auto.odchylenie_standardowe_sd', { defaultValue: 'Odchylenie standardowe (SD):' })} <strong className="font-black">{glikosenseAnalysis.sd.toFixed(1)} mg/dL</strong>
  </p>
- <p className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[9px] text-slate-500 dark:text-slate-400 leading-tight w-full">
+ <p className="mt-2 pt-2 text-[9px] text-slate-500 dark:text-slate-400 leading-tight w-full">
  <strong className="text-slate-600 dark:text-slate-300">{t('auto.ml_cv_goal', { defaultValue: 'Cel: < 36%.' })}</strong> {t('auto.ml_cv_desc', { defaultValue: 'Zmienność glikemii (CV) określa stabilność odczytów w dzienniku. Zależy m.in. od czasu wpisów, składu posiłków (WBT) i rytmu dnia.' })}
  </p>
  </div>
@@ -1719,7 +1719,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                       "px-2 py-0.5 text-[9px] font-black uppercase rounded-full border shrink-0",
                       activePatterns.length > 0
                         ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                        : "bg-slate-200 dark:bg-slate-800 text-slate-400 border-slate-300 dark:border-slate-700"
+                        : "bg-slate-200 dark:bg-slate-800 text-slate-400 border-0"
                     )}>
                       {activePatterns.length > 0 ? activePatterns.length : t('auto.monitorowanie', { defaultValue: 'Aktywne uczenie' })}
                     </span>
@@ -1740,7 +1740,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
                     transition={{ duration: 0.25, ease: 'easeInOut' }}
                     className="overflow-hidden"
                   >
-                    <div className="pt-3 mt-3 border-t border-slate-200/60 dark:border-slate-800 space-y-2">
+                    <div className="pt-3 mt-3 space-y-2">
                       {activePatterns.length > 0 ? (
                         activePatterns.map((pat) => (
                           <div key={pat.id} className="flex items-start gap-3 bg-white dark:bg-slate-950/50 p-3 rounded-2xl shadow-sm">
@@ -1820,7 +1820,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  transition={{ duration: 0.25, ease: 'easeInOut' }}
  className="overflow-hidden"
  >
- <div className="pt-3 mt-3 border-t border-slate-200/60 dark:border-slate-800 space-y-2">
+ <div className="pt-3 mt-3 space-y-2">
  {sanitizedInsights.map((insight, idx) => (
  <div key={idx} className="flex items-start gap-2.5 bg-white dark:bg-slate-950/50 p-2.5 rounded-2xl shadow-sm">
  <div className="mt-1 w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />

@@ -85,7 +85,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  <div
    style={cureBentoDirectional('left', 60, !settings?.ecoMode).style}
    className={cn(
-     "flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700 min-w-0",
+     "flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border-0 min-w-0",
      cureBentoDirectional('left', 60, !settings?.ecoMode).className
    )}
  >
@@ -217,7 +217,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  <div
    style={cureBentoDirectional('scale', 120, !settings?.ecoMode).style}
    className={cn(
-     "flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border border-accent-100 dark:border-slate-700 min-w-0",
+     "flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border-0 min-w-0",
      cureBentoDirectional('scale', 120, !settings?.ecoMode).className
    )}
  >
@@ -300,7 +300,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   <div
     style={cureBentoDirectional('right', 180, !settings?.ecoMode).style}
     className={cn(
-      "p-3.5 bg-indigo-50/50 dark:bg-slate-800/60 rounded-2xl border border-indigo-100 dark:border-slate-700 flex items-center justify-between gap-3 min-w-0",
+      "p-3.5 bg-indigo-50/50 dark:bg-slate-800/60 rounded-2xl border-0 flex items-center justify-between gap-3 min-w-0",
       cureBentoDirectional('right', 180, !settings?.ecoMode).className
     )}
   >
@@ -331,7 +331,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   <div
     style={cureBentoDirectional('left', 220, !settings?.ecoMode).style}
     className={cn(
-      "p-3.5 bg-sky-50/50 dark:bg-slate-800/60 rounded-2xl border border-sky-100 dark:border-slate-700 space-y-3 min-w-0",
+      "p-3.5 bg-sky-50/50 dark:bg-slate-800/60 rounded-2xl border-0 space-y-3 min-w-0",
       cureBentoDirectional('left', 220, !settings?.ecoMode).className
     )}
   >
@@ -360,7 +360,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
     </div>
 
     {voiceReadoutEnabled && (
-      <div className="pt-2 border-t border-sky-100/60 dark:border-slate-700/60 space-y-2">
+      <div className="pt-2 space-y-2">
         <p className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
           {t('auto.wybierz_wyzwalacze_tytul', { defaultValue: 'Wyzwalacze odczytu (mogą działać oba naraz)' })}
         </p>
@@ -381,7 +381,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
               "flex items-center justify-between p-2.5 rounded-xl border transition-all text-left",
               powerBtnEnabled
                 ? "bg-sky-500/10 dark:bg-sky-500/20 border-sky-300 dark:border-sky-500/40 shadow-sm"
-                : "bg-white/50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-700/80 opacity-60"
+                : "bg-white/50 dark:bg-slate-900/40 border-transparent opacity-60"
             )}
           >
             <div className="flex items-center gap-2">
@@ -421,7 +421,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
               "flex items-center justify-between p-2.5 rounded-xl border transition-all text-left",
               earphoneBtnEnabled
                 ? "bg-sky-500/10 dark:bg-sky-500/20 border-sky-300 dark:border-sky-500/40 shadow-sm"
-                : "bg-white/50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-700/80 opacity-60"
+                : "bg-white/50 dark:bg-slate-900/40 border-transparent opacity-60"
             )}
           >
             <div className="flex items-center gap-2">
@@ -448,7 +448,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
       </div>
     )}
 
-    <div className="flex items-center justify-between pt-1 border-t border-sky-100/60 dark:border-slate-700/60">
+    <div className="flex items-center justify-between pt-1">
       <div className="text-[9px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
         <span className={cn("w-2 h-2 rounded-full", isHeadphones ? "bg-emerald-500 animate-pulse" : "bg-slate-300 dark:bg-slate-600")} />
         <span>{isHeadphones ? t('auto.sluchawki_wykryte', { defaultValue: 'Słuchawki podłączone' }) : t('auto.brak_sluchawek', { defaultValue: 'Brak słuchawek' })}</span>
@@ -484,7 +484,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   <div
     style={cureBentoDirectional('right', 280, !settings?.ecoMode).style}
     className={cn(
-      "p-3.5 bg-violet-50/50 dark:bg-slate-800/60 rounded-2xl border border-violet-100 dark:border-slate-700 space-y-3 min-w-0",
+      "p-3.5 bg-violet-50/50 dark:bg-slate-800/60 rounded-2xl border-0 space-y-3 min-w-0",
       cureBentoDirectional('right', 280, !settings?.ecoMode).className
     )}
   >
@@ -537,7 +537,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
       />
     </div>
 
-    <div className="grid grid-cols-1 gap-1.5 pt-2 border-t border-violet-200/50 dark:border-white/5 text-[10px]">
+    <div className="grid grid-cols-1 gap-1.5 pt-2 text-[10px]">
       <div className="flex items-center justify-between gap-2">
         <span className="text-slate-600 dark:text-slate-300 font-semibold">{t('notif.discreet_haptics_low')}</span>
         <button
@@ -967,7 +967,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  )}
 
  {settings.notificationsEnabled && Object.keys(learnedRules).length > 0 && (
- <div className="pl-12 mt-6 border-t border-slate-100 dark:border-slate-800 pt-6">
+ <div className="pl-12 mt-6 pt-6">
  <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
  <Bot size={12} /> {t('auto.odkryte_wzorce_wyuczone_przez', { defaultValue: "Odkryte Wzorce (Wyuczone przez GlikoSense)" })}
  </p>

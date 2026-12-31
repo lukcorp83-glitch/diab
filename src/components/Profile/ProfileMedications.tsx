@@ -405,7 +405,7 @@ const saveInventoryItem = async () => {
       "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-5 border shadow-xl space-y-3 lg:col-span-4 min-w-0",
       settings.glassmorphismEnabled
         ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/30 dark:border-white/10 ring-1 ring-white/20 shadow-lg"
-        : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+        : "bg-white dark:bg-slate-900 border-0",
       cureBentoDirectional('left', 40, !settings?.ecoMode).className
     )}
   >
@@ -462,7 +462,7 @@ const saveInventoryItem = async () => {
               "p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2",
               isSelected 
                 ? "bg-indigo-600 text-white border-indigo-600 shadow-md scale-[1.01]" 
-                : "bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-300"
+                : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-transparent hover:bg-indigo-500/10"
             )}
           >
             <div>
@@ -486,7 +486,7 @@ const saveInventoryItem = async () => {
  "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-5 lg:col-span-8 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  cureBentoDirectional('right', 130, !settings?.ecoMode).className
  )}
  >
@@ -519,7 +519,7 @@ const saveInventoryItem = async () => {
  med.active
  ? settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700"
+ : "bg-slate-50 dark:bg-slate-800/50 border-0"
  : "bg-slate-100/50 dark:bg-slate-900 border-transparent opacity-60",
  )}
  >
@@ -594,7 +594,7 @@ const saveInventoryItem = async () => {
  </div>
 
  {med.aiData && (
-   <div className="mt-3 w-full bg-white/85 dark:bg-slate-900/70 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 shadow-xs space-y-2 relative z-10 text-left">
+   <div className="mt-3 w-full bg-white/85 dark:bg-slate-900/70 p-3.5 rounded-2xl border-0 shadow-xs space-y-2 relative z-10 text-left">
      <div className="flex items-center justify-between gap-2 flex-wrap">
        <div className="flex items-center gap-1.5 min-w-0">
          <Sparkles size={13} className="text-teal-500 shrink-0" />
@@ -624,7 +624,7 @@ const saveInventoryItem = async () => {
          {med.aiData.interactions}
        </p>
      )}
-     <p className="text-[9px] text-slate-400 dark:text-slate-500 italic pt-1.5 border-t border-slate-200/50 dark:border-slate-800/60 flex items-center gap-1.5">
+     <p className="text-[9px] text-slate-400 dark:text-slate-500 italic pt-1.5 flex items-center gap-1.5">
        <Info size={11} className="shrink-0 text-teal-500" />
        <span>{t('medication_ai_disclaimer', { defaultValue: 'Informacja edukacyjna: Skonsultuj się z lekarzem lub farmaceutą.' })}</span>
      </p>
@@ -689,7 +689,7 @@ const saveInventoryItem = async () => {
         );
       })()}
 
-  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+  <div className="mt-4 pt-3 flex items-center justify-between">
     {med.expiryDate ? (
       <p
         className={cn(
@@ -778,7 +778,7 @@ const saveInventoryItem = async () => {
  "p-6 rounded-[2rem] border space-y-5",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800 border-0",
  )}
  >
  <div className="flex items-center justify-between">
@@ -856,7 +856,7 @@ const saveInventoryItem = async () => {
 
   {newMedication.aiData && (
     <div className="w-full p-3.5 bg-white/85 dark:bg-slate-900/75 border-0 rounded-2xl text-[10.5px] text-slate-600 dark:text-slate-300 leading-relaxed shadow-sm space-y-2">
-      <div className="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800 pb-2">
+      <div className="flex items-center justify-between pb-2">
         <div className="flex items-center gap-1.5 font-black text-teal-600 dark:text-teal-400">
           <Sparkles size={13} />
           <span>{t('auto.analiza_farmakologiczna_ai', { defaultValue: "Analiza AI Gemini" })}</span>
@@ -953,7 +953,7 @@ const saveInventoryItem = async () => {
  "px-2.5 py-1 rounded-xl text-[9px] font-bold transition-all border flex items-center gap-1 active:scale-95",
  isAlreadyAdded
  ? "bg-teal-500 text-white border-teal-500 shadow-sm"
- : "bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400"
+ : "bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-transparent hover:bg-teal-500/10"
  )}
  >
  <span>{isAlreadyAdded ? '✓' : '+'}</span>
