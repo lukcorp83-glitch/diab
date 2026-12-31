@@ -18,7 +18,8 @@ import {
   MoonStar,
   TrendingDown,
   Volume2,
-  Pill
+  Pill,
+  Search
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Haptics } from '../../lib/haptics';
@@ -28,6 +29,7 @@ import { recordMedicationTaken } from '../../lib/medicationManager';
 import { LogEntry, UserSettings } from '../../types';
 import { cn, getLocalDateKey } from '../../lib/utils';
 import { useAppStore } from '../../stores/useAppStore';
+import GlanceSearchModal from './GlanceSearchModal';
 
 interface AtAGlanceProps {
   userSettings?: UserSettings;
@@ -54,6 +56,20 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [activeIndex, setActiveIndex] = useState(0);
   const [medTakenTick, setMedTakenTick] = useState(0);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const glanceSearchEnabled = userSettings?.glanceSearchEnabled ?? (typeof localStorage !== 'undefined' ? localStorage.getItem('glanceSearchEnabled') !== 'false' : true);
+
+  useEffect(() => {
+    if (!glanceSearchEnabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [glanceSearchEnabled]);
   const [dismissedReimbursementBanner, setDismissedReimbursementBanner] = useState<boolean>(() => {
     try {
       const todayStr = getLocalDateKey();
@@ -554,6 +570,21 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
         </div>
 
         <div className="flex items-center gap-1.5">
+          {glanceSearchEnabled && (
+            <button
+              type="button"
+              onClick={() => {
+                Haptics.light();
+                setIsSearchOpen(true);
+              }}
+              className="flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 text-slate-600 dark:text-slate-300 transition-all active:scale-95 cursor-pointer shadow-xs"
+              title={t('glance_search.open_title', { defaultValue: 'Szukaj w aplikacji (Ctrl+K)' })}
+              aria-label={t('glance_search.open_title', { defaultValue: 'Szukaj w aplikacji' })}
+            >
+              <Search size={12} className="text-sky-500" />
+            </button>
+          )}
+
           <button
             onClick={() => {
               Haptics.light();
@@ -763,6 +794,12 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
           ))}
         </div>
       )}
+
+      <GlanceSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        setTab={setTab}
+      />
     </motion.div>
   );
 }

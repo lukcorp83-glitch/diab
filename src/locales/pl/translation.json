@@ -301,6 +301,8 @@
     "custom_nav_slot_child_note": "Salon gier oraz Sklepik są dostępne wyłącznie w trybie dziecka.",
     "at_a_glance_title": "Pasek «W skrócie»",
     "at_a_glance_desc": "Inteligentny pasek na górze pulpitu informujący o stoperze, osprzęcie i stanie cukru",
+    "glance_search_title": "Wyszukiwarka w pasku «W skrócie»",
+    "glance_search_desc": "Pokazuje ikonę lupy do szybkiego wyszukiwania funkcji i ustawień po słowach kluczowych",
     "cure_title": "Karta kontekstowa «Cure» (2.0)",
     "cure_desc": "Ucząca się karta w Dashboardzie 2.0 pokazująca najważniejsze dane i wzorce na dany moment"
   },
@@ -3932,5 +3934,14 @@
     "conn_bullet_3": "Ręczne wpisy — możesz też korzystać z dziennika bez podłączania żadnego serwera.",
     "skip_connections": "Pomiń",
     "go_to_connections": "Przejdź do Połączeń"
+  },
+  "glance_search": {
+    "open_title": "Szukaj w aplikacji (Ctrl+K)",
+    "placeholder": "Szukaj funkcji lub ustawień...",
+    "clear": "Wyczyść",
+    "popular_title": "Popularne miejsca",
+    "results_count": "Wyniki ({{count}})",
+    "no_results": "Brak wyników",
+    "no_results_hint": "Spróbuj innego słowa, np. motyw, wykres, wkłucie lub Nightscout."
   }
 }

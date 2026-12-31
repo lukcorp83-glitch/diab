@@ -974,6 +974,33 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
               />
             </div>
 
+            {/* Search icon inside At a Glance */}
+            <div className={cn(
+              "pixel-inset-item flex items-center justify-between p-4 sm:p-5 pl-6 sm:pl-8 transition-opacity",
+              !(settings.atAGlanceEnabled ?? true) && "opacity-50 pointer-events-none"
+            )}>
+              <div className="text-left pr-3">
+                <h3 className="text-xs font-black dark:text-white leading-tight">
+                  {t('system.glance_search_title', { defaultValue: 'Wyszukiwarka w pasku «W skrócie»' })}
+                </h3>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  {t('system.glance_search_desc', { defaultValue: 'Pokazuje ikonę lupy do szybkiego wyszukiwania funkcji i ustawień po słowach kluczowych' })}
+                </p>
+              </div>
+              <PixelSwitch
+                checked={settings.glanceSearchEnabled ?? (localStorage.getItem("glanceSearchEnabled") !== "false")}
+                activeColor="bg-sky-500"
+                onChange={async (newVal) => {
+                  setSettings(prev => ({ ...prev, glanceSearchEnabled: newVal }));
+                  localStorage.setItem("glanceSearchEnabled", String(newVal));
+                  if (user) {
+                    await setDoc(doc(db, "users", getEffectiveUid(user), "settings", "profile"), { glanceSearchEnabled: newVal }, { merge: true });
+                    queryClient.invalidateQueries({ queryKey: ["userSettings"] });
+                  }
+                }}
+              />
+            </div>
+
             {/* Cure Context Card Item */}
             <div className="pixel-inset-item flex items-center justify-between p-4 sm:p-5">
               <div className="text-left pr-3">
