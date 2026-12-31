@@ -141,15 +141,15 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
 
       {/* Current Site Main Compact Card */}
       <div className={cn("p-4 rounded-2xl border flex flex-col gap-3 transition-all z-10", statusStyle.bg, statusStyle.border)}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Clock size={16} className={statusStyle.text} />
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 min-w-0">
+            <Clock size={16} className={cn("shrink-0", statusStyle.text)} />
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 leading-snug">
               {t('auto.czas_od_zalozenia', { defaultValue: 'Czas od założenia:' })}{' '}
-              <strong className="font-black text-slate-900 dark:text-white">{currentSite.ageHours}h ({currentSite.ageDays} d)</strong>
+              <strong className="font-black text-slate-900 dark:text-white whitespace-nowrap tabular-nums">{currentSite.ageHours}h ({currentSite.ageDays}{'\u00A0'}d)</strong>
             </span>
           </div>
-          <span className={cn("text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border", statusStyle.bg, statusStyle.text, statusStyle.border)}>
+          <span className={cn("text-[9.5px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border shrink-0 whitespace-nowrap", statusStyle.bg, statusStyle.text, statusStyle.border)}>
             {currentSite.statusLevel === 'optimal' && t('auto.stan_optymalny', { defaultValue: 'Świeże Wkłucie' })}
             {currentSite.statusLevel === 'good' && t('auto.stan_dobry', { defaultValue: 'Stabilne odczyty' })}
             {currentSite.statusLevel === 'degraded' && t('auto.spadek_wchlaniania', { defaultValue: 'Wyższe odczyty' })}
