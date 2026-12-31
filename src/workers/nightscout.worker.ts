@@ -422,18 +422,23 @@ let syncTimeout: any = null;
 let currentSyncController: AbortController | null = null;
 let lastLatestEntryTs = 0;
 let lastMediumSyncAt = 0;
+let consecutiveEmptyOrStalePolls = 0;
 let activeRunQuickPoll: (() => void) | null = null;
 
 const EXPECTED_CGM_INTERVAL_MS = 5 * 60 * 1000;
 const FRESH_POLL_BUFFER_MS = 15 * 1000; // Sprawdzamy 15s po spodziewanym nowym odczycie
-const HUNT_POLL_MS = 35 * 1000; // Gdy odczyt ma >= 5m10s, pytamy lekko co 35s
-const STALE_POLL_MS = 90 * 1000; // Gdy CGM/uploader nie wysyła od >12m, pytamy spokojniej
+const HUNT_POLL_MS = 35 * 1000; // Gdy odczyt ma 5m10s–12m, pytamy lekko co 35s
+const STALE_POLL_MS = 90 * 1000; // Chwilowy brak sygnału (12m–20m) -> spokojnie co 90s
+const WARMUP_OFFLINE_POLL_MS = 5 * 60 * 1000; // Rozgrzewanie sensora (>20m) / puste dane -> co 5 min
 const ERROR_RETRY_MS = 60 * 1000;
 const MEDIUM_SYNC_EVERY_MS = 30 * 60 * 1000; // Co 30 min odświeżamy profile.json i 150 wpisów
 
-function computeNextAdaptiveDelayMs(latestEntryTs: number, hadError: boolean): number {
+function computeNextAdaptiveDelayMs(latestEntryTs: number, hadError: boolean, emptyOrStaleStreak: number): number {
   if (hadError) return ERROR_RETRY_MS;
-  if (!latestEntryTs || latestEntryTs <= 0) return HUNT_POLL_MS;
+  if (!latestEntryTs || latestEntryTs <= 0) {
+    // Zupełnie brak danych: po 3 szybkich próbach zwalniamy do 5 min
+    return emptyOrStaleStreak >= 3 ? WARMUP_OFFLINE_POLL_MS : HUNT_POLL_MS;
+  }
   const ageMs = Date.now() - latestEntryTs;
   if (ageMs < 0) return HUNT_POLL_MS;
   if (ageMs < EXPECTED_CGM_INTERVAL_MS + 10 * 1000) {
@@ -443,7 +448,11 @@ function computeNextAdaptiveDelayMs(latestEntryTs: number, hadError: boolean): n
   if (ageMs < 12 * 60 * 1000) {
     return HUNT_POLL_MS;
   }
-  return STALE_POLL_MS;
+  if (ageMs < 20 * 60 * 1000 && emptyOrStaleStreak < 4) {
+    return STALE_POLL_MS;
+  }
+  // Rozgrzewanie nowego sensora (np. 2-3h) lub dłuższy brak sygnału -> spokojnie co 5 min
+  return WARMUP_OFFLINE_POLL_MS;
 }
 
 self.onmessage = async (e: MessageEvent) => {
@@ -485,7 +494,12 @@ self.onmessage = async (e: MessageEvent) => {
         for (const entry of entries) {
           if (entry.timestamp && entry.timestamp > newestTs) newestTs = entry.timestamp;
         }
-        if (newestTs > lastLatestEntryTs) lastLatestEntryTs = newestTs;
+        if (newestTs > lastLatestEntryTs) {
+          lastLatestEntryTs = newestTs;
+          consecutiveEmptyOrStalePolls = 0;
+        } else if (!lastLatestEntryTs || Date.now() - lastLatestEntryTs >= 12 * 60 * 1000) {
+          consecutiveEmptyOrStalePolls += 1;
+        }
 
         console.log(`[Worker] runSync(${fetchCount}) SUCCESS. Wysyłam zdarzenie SYNC_SUCCESS (wiek najnowszego odczytu: ${lastLatestEntryTs ? Math.round((Date.now() - lastLatestEntryTs) / 1000) + 's' : 'brak'}).`);
         self.postMessage({ type: 'SYNC_SUCCESS', payload: { entries, treatments, deviceStatus } });
@@ -505,7 +519,7 @@ self.onmessage = async (e: MessageEvent) => {
       if (syncController.signal.aborted) return;
       const result = await runSync(fetchCount);
       if (syncController.signal.aborted) return;
-      const nextDelay = computeNextAdaptiveDelayMs(result.latestTs, !result.ok);
+      const nextDelay = computeNextAdaptiveDelayMs(result.latestTs, !result.ok, consecutiveEmptyOrStalePolls);
       console.log(`[Worker] Adaptive sync: następne sprawdzenie za ${Math.round(nextDelay / 1000)}s`);
       scheduleNext(nextDelay);
     };
@@ -524,11 +538,11 @@ self.onmessage = async (e: MessageEvent) => {
         console.log(`[Worker] Pierwszy etap (150) gotowy, uruchamiam pełne pobranie (${count}).`);
         const fullResult = await runSync(count);
         if (syncController.signal.aborted) return;
-        const nextDelay = computeNextAdaptiveDelayMs(fullResult.latestTs || initialResult.latestTs, !fullResult.ok && !initialResult.ok);
+        const nextDelay = computeNextAdaptiveDelayMs(fullResult.latestTs || initialResult.latestTs, !fullResult.ok && !initialResult.ok, consecutiveEmptyOrStalePolls);
         console.log(`[Worker] Adaptive sync: następne sprawdzenie za ${Math.round(nextDelay / 1000)}s`);
         scheduleNext(nextDelay);
       } else {
-        const nextDelay = computeNextAdaptiveDelayMs(initialResult.latestTs, !initialResult.ok);
+        const nextDelay = computeNextAdaptiveDelayMs(initialResult.latestTs, !initialResult.ok, consecutiveEmptyOrStalePolls);
         console.log(`[Worker] Adaptive sync: następne sprawdzenie za ${Math.round(nextDelay / 1000)}s`);
         scheduleNext(nextDelay);
       }

@@ -85,8 +85,10 @@ public class NightscoutFetcher {
                     delayMs = Math.max(20 * 1000L, Math.min(untilNext, expectedIntervalMs + bufferMs));
                 } else if (ageMs >= expectedIntervalMs + 10 * 1000L && ageMs < 12 * 60 * 1000L) {
                     delayMs = 40 * 1000L; // Tryb łapania spóźnionego odczytu co 40s
+                } else if (ageMs >= 12 * 60 * 1000L && ageMs < 20 * 60 * 1000L) {
+                    delayMs = 120 * 1000L; // Chwilowy brak sygnału (12–20 min) -> co 2 min
                 } else {
-                    delayMs = 120 * 1000L; // Starszy odczyt / brak sygnału -> spokojnie co 2 min
+                    delayMs = 300 * 1000L; // Rozgrzewanie sensora (>20 min) / długi brak danych -> co 5 min
                 }
             }
         } catch (Exception ignored) {}
