@@ -2913,7 +2913,7 @@ export default function Profile({
             ? "bg-rose-500/15 text-rose-500"
             : sensorRemMs !== null && sensorPct < 20
             ? "bg-amber-500/15 text-amber-500"
-            : "bg-accent-500/12 text-accent-600 dark:text-accent-400"
+            : "bg-violet-500/12 text-violet-600 dark:text-violet-400"
         )}>
           <Signal size={22} />
         </div>
@@ -2946,7 +2946,7 @@ export default function Profile({
       <div
         className={cn(
           "h-full rounded-full transition-all duration-500",
-          sensorExpired ? "bg-rose-500" : sensorPct < 20 ? "bg-amber-500" : "bg-accent-500"
+          sensorExpired ? "bg-rose-500" : sensorPct < 20 ? "bg-rose-500/90" : sensorPct < 50 ? "bg-amber-400" : "bg-emerald-500"
         )}
         style={{ width: `${sensorExpired ? 100 : Math.max(4, sensorPct)}%` }}
       />
@@ -2981,9 +2981,9 @@ export default function Profile({
       </button>
     </div>
     <label
-      className="relative flex-1 min-w-[170px] h-10 bg-slate-100 dark:bg-slate-800/90 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all"
+      className="relative flex-1 min-w-[170px] h-10 bg-slate-100 dark:bg-slate-800/90 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-violet-500/30 transition-all"
     >
-      <Calendar size={13} className="text-accent-500 shrink-0" />
+      <Calendar size={13} className="text-violet-500 shrink-0" />
       <span className="font-bold text-xs text-slate-800 dark:text-white truncate tabular-nums">
         {settings.sensorChangeDate
           ? new Date(settings.sensorChangeDate).toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL', {
@@ -3025,7 +3025,7 @@ export default function Profile({
    Haptics.light();
    setShowSensorReplaceConfirm(true);
  }}
- className="flex-1 h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all shadow-md shadow-accent-600/20 flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 h-12 bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
  >
  <Signal size={15} />
  {t('auto.wymiana_teraz', { defaultValue: 'Wymiana teraz' })}
@@ -3132,7 +3132,7 @@ export default function Profile({
            ? "bg-rose-500/15 text-rose-500"
            : siteRemMs !== null && sitePct < 20
            ? "bg-amber-500/15 text-amber-500"
-           : "bg-accent-500/12 text-accent-600 dark:text-accent-400"
+           : "bg-teal-500/12 text-teal-600 dark:text-teal-400"
        )}>
          <Droplets size={22} />
        </div>
@@ -3165,7 +3165,7 @@ export default function Profile({
      <div
        className={cn(
          "h-full rounded-full transition-all duration-500",
-         siteExpired ? "bg-rose-500" : sitePct < 20 ? "bg-amber-500" : "bg-accent-500"
+         siteExpired ? "bg-rose-500" : sitePct < 20 ? "bg-rose-500/90" : sitePct < 50 ? "bg-amber-400" : "bg-emerald-500"
        )}
        style={{ width: `${siteExpired ? 100 : Math.max(4, sitePct)}%` }}
      />
@@ -3200,9 +3200,9 @@ export default function Profile({
        </button>
      </div>
      <label
-       className="relative flex-1 min-w-[170px] h-10 bg-slate-100 dark:bg-slate-800/90 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all"
+       className="relative flex-1 min-w-[170px] h-10 bg-slate-100 dark:bg-slate-800/90 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-teal-500/30 transition-all"
      >
-       <Calendar size={13} className="text-accent-500 shrink-0" />
+       <Calendar size={13} className="text-teal-500 shrink-0" />
        <span className="font-bold text-xs text-slate-800 dark:text-white truncate tabular-nums">
          {settings.infusionSetChangeDate
            ? new Date(settings.infusionSetChangeDate).toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL', {
@@ -3242,17 +3242,17 @@ export default function Profile({
    Haptics.light();
    setIsSiteRotationModalOpen(true);
    }}
-   className="w-full h-12 bg-slate-100 dark:bg-slate-800/90 px-2.5 pr-3 rounded-full hover:ring-2 ring-accent-500/30 transition-all flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99]"
+   className="w-full h-12 bg-slate-100 dark:bg-slate-800/90 px-2.5 pr-3 rounded-full hover:ring-2 ring-teal-500/30 transition-all flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99]"
    >
    <div className="flex items-center gap-2.5 min-w-0">
-   <div className="w-8 h-8 rounded-full bg-accent-500/15 text-accent-600 dark:text-accent-400 flex items-center justify-center shrink-0">
+   <div className="w-8 h-8 rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
    <MapPin size={15} />
    </div>
    <span className="text-xs font-black text-slate-800 dark:text-white truncate">
    {insertionSite}
    </span>
    </div>
-   <span className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 text-accent-600 dark:text-accent-400 text-[9px] font-black uppercase tracking-wider shadow-xs shrink-0">
+   <span className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 text-[9px] font-black uppercase tracking-wider shadow-xs shrink-0">
    {t('auto.zmien', { defaultValue: 'Zmień' })}
    </span>
    </button>
@@ -3273,15 +3273,15 @@ export default function Profile({
  <button
  onClick={() => setConfirmReservoirModalOpen(true)}
  disabled={isProcessingReplacement}
- className="flex-1 h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all shadow-md shadow-accent-600/20 flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 h-12 bg-teal-500/12 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
  >
  <Droplets size={15} />
  {t('auto.wymiana_teraz', { defaultValue: 'Wymiana teraz' })}
  </button>
  {confirmReservoirModalOpen && (
  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in">
- <div className="bg-white/95 dark:bg-slate-900/95 rounded-[2rem] p-6 max-w-sm w-full shadow-2xl border border-slate-200/70 dark:border-white/10 relative">
- <div className="w-16 h-16 bg-accent-500/10 text-accent-600 dark:text-accent-400 rounded-full flex items-center justify-center mx-auto mb-4">
+ <div className="bg-white/95 dark:bg-slate-900/95 rounded-[2rem] p-6 max-w-sm w-full shadow-2xl border-0 relative">
+ <div className="w-16 h-16 bg-purple-500/12 text-purple-600 dark:text-purple-400 rounded-full flex items-center justify-center mx-auto mb-4">
  <Cylinder size={30} />
  </div>
  <h3 className="text-xl font-black text-center mb-2 dark:text-slate-100">
@@ -3294,7 +3294,7 @@ export default function Profile({
  <button onClick={() => handleInfusionReplacement(false)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
  {t('auto.nie', { defaultValue: 'Tylko wkłucie' })}
  </button>
- <button onClick={() => handleInfusionReplacement(true)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-full bg-accent-600 text-white font-bold shadow-sm hover:bg-accent-500 transition-colors cursor-pointer">
+ <button onClick={() => handleInfusionReplacement(true)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 font-bold hover:bg-teal-500/25 transition-colors cursor-pointer">
  {t('auto.tak', { defaultValue: 'Oba' })}
  </button>
  </div>
@@ -3423,7 +3423,7 @@ export default function Profile({
            ? "bg-rose-500/15 text-rose-500"
            : resRemMs !== null && resPct < 20
            ? "bg-amber-500/15 text-amber-500"
-           : "bg-accent-500/12 text-accent-600 dark:text-accent-400"
+           : "bg-purple-500/12 text-purple-600 dark:text-purple-400"
        )}>
          <Cylinder size={22} />
        </div>
@@ -3456,7 +3456,7 @@ export default function Profile({
      <div
        className={cn(
          "h-full rounded-full transition-all duration-500",
-         resExpired ? "bg-rose-500" : resPct < 20 ? "bg-amber-500" : "bg-accent-500"
+         resExpired ? "bg-rose-500" : resPct < 20 ? "bg-rose-500/90" : resPct < 50 ? "bg-amber-400" : "bg-emerald-500"
        )}
        style={{ width: `${resExpired ? 100 : Math.max(4, resPct)}%` }}
      />
@@ -3489,9 +3489,9 @@ export default function Profile({
      </button>
    </div>
    <label
-     className="relative flex-1 min-w-[170px] h-10 bg-slate-100 dark:bg-slate-800/90 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all"
+     className="relative flex-1 min-w-[170px] h-10 bg-slate-100 dark:bg-slate-800/90 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-purple-500/30 transition-all"
    >
-     <Calendar size={13} className="text-accent-500 shrink-0" />
+     <Calendar size={13} className="text-purple-500 shrink-0" />
      <span className="font-bold text-xs text-slate-800 dark:text-white truncate tabular-nums">
        {settings.reservoirChangeDate
          ? new Date(settings.reservoirChangeDate).toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL', {
@@ -3571,7 +3571,7 @@ export default function Profile({
  i18n.t('auto.zapisano_wymiane_zbiorniczka', { defaultValue: "Zapisano wymianę zbiorniczka!" })
  );
  }}
- className="flex-1 h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all shadow-md shadow-accent-600/20 flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 h-12 bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
  >
  <Cylinder size={15} />
  {t('auto.wymiana_teraz', { defaultValue: 'Wymiana teraz' })}
