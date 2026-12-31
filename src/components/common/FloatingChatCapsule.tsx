@@ -107,13 +107,16 @@ export default function FloatingChatCapsule({
       {/* Podręczne okno czatu z płynną animacją wejścia i wyjścia */}
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:justify-end md:p-6">
-            {/* Płynne tło (backdrop) z animacją fade */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={settings?.ecoMode ? { duration: 0.12 } : { duration: 0.2 }}
+          <motion.div
+            key="floating-chat-root"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={settings?.ecoMode ? { duration: 0.12 } : { duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+            className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:justify-end md:p-6"
+          >
+            {/* Płynne tło (backdrop) */}
+            <div
               className="absolute inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
               onClick={() => {
                 Haptics.light();
@@ -176,7 +179,7 @@ export default function FloatingChatCapsule({
                 </React.Suspense>
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>

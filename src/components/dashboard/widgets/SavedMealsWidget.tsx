@@ -8,6 +8,7 @@ import { cn } from "../../../lib/utils";
 import toast from "react-hot-toast";
 import { useBackButton } from "../../../hooks/useBackButton";
 import { CureWaveLoader } from "../../common/CureSkeleton";
+import { CURE_SPRING_SOFT } from "../../../lib/cureMotion";
 
 interface SavedMealsWidgetProps {
   user: any;
@@ -274,11 +275,20 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
       {/* Modal szybkiego podglądu przepisu z poziomu widżetu */}
       <AnimatePresence>
         {selectedRecipe && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <motion.div
+            key="saved-recipe-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+            onClick={() => setSelectedRecipe(null)}
+          >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              key="saved-recipe-panel"
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0, transition: CURE_SPRING_SOFT }}
+              exit={{ opacity: 0, scale: 0.94, y: 20, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
+              onClick={(e) => e.stopPropagation()}
               className="bg-white dark:bg-slate-900 w-full max-w-md max-h-[85vh] rounded-[2.5rem] p-6 shadow-2xl border-0 flex flex-col overflow-hidden"
             >
               <div className="flex justify-between items-start mb-4 shrink-0">
@@ -341,7 +351,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                 </button>
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>

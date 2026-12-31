@@ -5,6 +5,7 @@ import { db } from '../lib/firebase';
 import { getEffectiveUid, cn } from '../lib/utils';
 import { useAlerts } from '../hooks/queries/useAlerts';
 import { motion, AnimatePresence } from 'motion/react';
+import { CURE_SPRING_SOFT } from '../lib/cureMotion';
 import { AlertCircle, CheckCircle2, MessageCircle, AlertTriangle, Pill } from 'lucide-react';
 import { playNormalGlucoseSound } from '../lib/audioUtils';
 import { useTranslation } from "react-i18next";
@@ -88,12 +89,19 @@ export default function RemoteAlertsListener({ }: { user?: any }) {
  return (
  <AnimatePresence>
  {activeAlert && (
- <div className="fixed inset-0 pt-safe pb-safe z-[9999] flex items-center justify-center p-6 bg-slate-950/80 backdrop-blur-xl">
  <motion.div
- initial={{ opacity: 0, scale: 0.8, y: 50 }}
- animate={{ opacity: 1, scale: 1, y: 0 }}
- exit={{ opacity: 0, scale: 0.8, y: 50 }}
- className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl flex flex-col items-center p-8 border border-white/20 dark:border-white/5 overflow-hidden relative"
+ key="remote-alert-backdrop"
+ initial={{ opacity: 0 }}
+ animate={{ opacity: 1, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
+ exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
+ className="fixed inset-0 pt-safe pb-safe z-[9999] flex items-center justify-center p-6 bg-slate-950/80 backdrop-blur-xl"
+ >
+ <motion.div
+ key="remote-alert-panel"
+ initial={{ opacity: 0, scale: 0.92, y: 24 }}
+ animate={{ opacity: 1, scale: 1, y: 0, transition: CURE_SPRING_SOFT }}
+ exit={{ opacity: 0, scale: 0.94, y: 20, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
+ className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl flex flex-col items-center p-8 border-0 overflow-hidden relative"
  >
  {/* Animowane tło falujące */}
  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-100 dark:to-slate-800/50 opacity-50" />
@@ -122,7 +130,7 @@ export default function RemoteAlertsListener({ }: { user?: any }) {
  </button>
  </div>
  </motion.div>
- </div>
+ </motion.div>
  )}
  </AnimatePresence>
  );
