@@ -2071,7 +2071,7 @@ export default function Profile({
      "rounded-[2.25rem] p-5 border shadow-xl space-y-4",
      settings.glassmorphismEnabled
        ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
-       : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+       : "bg-white dark:bg-slate-900 border-0",
    )}
  >
    <div className="flex items-center gap-3">
@@ -2196,7 +2196,7 @@ export default function Profile({
  "rounded-[2.25rem] p-5 border shadow-xl",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  )}
  >
  <div className="flex items-center gap-3 mb-4">
@@ -2550,7 +2550,7 @@ export default function Profile({
  "rounded-[2.5rem] p-6 border",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  )}
  >
  <div className="flex gap-2 mb-6 bg-slate-100 dark:bg-slate-800/50 p-1 rounded-2xl">
@@ -2787,7 +2787,7 @@ export default function Profile({
  "rounded-[2.5rem] p-6 border",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  )}
  >
  <div className="flex items-center gap-3 mb-4">
@@ -3911,7 +3911,7 @@ export default function Profile({
  "rounded-[2.5rem] p-6 border shadow-xl space-y-4",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  )}
  >
  <div className="flex items-center justify-between mb-1">
@@ -4013,7 +4013,7 @@ export default function Profile({
  "p-4 rounded-2xl border",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
@@ -4081,7 +4081,7 @@ export default function Profile({
  "p-4 rounded-2xl border space-y-3",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
@@ -4184,7 +4184,7 @@ export default function Profile({
  "rounded-[2.5rem] p-6 border shadow-xl space-y-4",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  )}
  >
  <div className="flex items-center gap-4">
@@ -4298,7 +4298,7 @@ export default function Profile({
  window.dispatchEvent(new CustomEvent("force-nightscout-sync", { detail: { url: nsUrl, secret: nsSecret } }))
  }
  />
- <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+ <div className="pt-6 space-y-4">
  <div className="flex items-center gap-3">
  <div className="p-2 bg-emerald-500/10 text-emerald-600 rounded-2xl">
  <Zap size={20} />
@@ -4331,7 +4331,7 @@ export default function Profile({
  "p-5 rounded-[1.5rem] border",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/80 border-slate-100 dark:border-slate-700/50",
+ : "bg-slate-50 dark:bg-slate-800/80 border-0",
  )}
  >
  <p className="text-[10px] text-slate-500 dark:text-slate-400 mb-3 leading-relaxed font-medium">
@@ -4579,7 +4579,7 @@ export default function Profile({
  "rounded-[2.5rem] p-5 sm:p-6 border shadow-xl space-y-4 lg:col-span-7 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  cureBentoDirectional('left', 40, !settings?.ecoMode).className
  )}
  >
@@ -4699,7 +4699,7 @@ export default function Profile({
  "rounded-[2.5rem] p-5 sm:p-6 border shadow-sm opacity-85 hover:opacity-100 transition-opacity lg:col-span-5 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  cureBentoDirectional('right', 130, !settings?.ecoMode).className
  )}
  >
@@ -4876,7 +4876,7 @@ function SettingInput({
             setLocalValue(formatted);
             onChange(parseFloat(formatted));
           }}
-          className={`flex-1 min-w-0 bg-slate-50 dark:bg-slate-800 py-3.5 px-2 rounded-2xl font-black text-center text-lg outline-none border border-slate-100 dark:border-slate-700 focus:border-accent-500 transition-all dark:text-white ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
+          className={`flex-1 min-w-0 bg-slate-100/80 dark:bg-slate-800 py-3.5 px-2 rounded-2xl font-black text-center text-lg outline-none border-0 focus:ring-2 focus:ring-accent-500/30 transition-all dark:text-white ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
         />
 
         <motion.button

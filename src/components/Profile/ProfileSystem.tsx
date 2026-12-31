@@ -112,7 +112,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4 lg:col-span-4 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  cureBentoDirectional('left', 40, !settings?.ecoMode).className
  )}
  >
@@ -178,7 +178,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-6 border shadow-xl space-y-4 lg:col-span-8 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800",
+ : "bg-white dark:bg-slate-900 border-0",
  cureBentoDirectional('right', 130, !settings?.ecoMode).className
  )}
  >
@@ -281,7 +281,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "group flex items-center justify-between p-5 rounded-[2rem] border transition-all hover:shadow-md",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div className="flex items-center gap-4">
@@ -329,7 +329,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "group flex items-center justify-between p-5 rounded-[2rem] border transition-all hover:shadow-md",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div className="flex items-center gap-4">
@@ -382,7 +382,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
       "group flex items-center justify-between p-5 rounded-[2rem] border transition-all hover:shadow-md",
       settings.glassmorphismEnabled
         ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
-        : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+        : "bg-slate-50 dark:bg-slate-800/50 border-0",
     )}
   >
     <div className="flex items-center gap-4">
@@ -425,7 +425,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "group flex items-center justify-between p-5 rounded-[2rem] border transition-all hover:shadow-md",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div className="flex items-center gap-4">
@@ -473,7 +473,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "group flex items-center justify-between p-5 rounded-[2rem] border transition-all hover:shadow-md",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div className="flex items-center gap-4">
@@ -523,7 +523,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "group flex items-center justify-between p-5 rounded-[2rem] border transition-all hover:shadow-md cursor-pointer",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div className="flex items-center gap-4">
@@ -552,7 +552,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "group flex items-center justify-between p-5 rounded-[2rem] border transition-all hover:shadow-md",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div className="flex items-center gap-4">
@@ -587,7 +587,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "group flex items-center justify-between p-5 rounded-[2rem] border transition-all hover:shadow-md",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div className="flex items-center gap-4">
@@ -648,7 +648,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] border space-y-5 lg:grid lg:grid-cols-12 lg:gap-6 lg:space-y-0 lg:items-start",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div
@@ -755,7 +755,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  settings.theme === t.id ||
  (!settings.theme && t.id === "light")
  ? "bg-slate-900 border-slate-900 text-white shadow-xl dark:bg-white dark:border-white dark:text-slate-900"
- : "bg-white border-slate-100 text-slate-400 hover:border-slate-200 dark:bg-slate-800 dark:border-slate-700",
+ : "bg-white border-transparent text-slate-400 hover:bg-slate-50 dark:bg-slate-800",
  )}
  >
  {t.icon}
@@ -803,7 +803,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  (!settings.bgOption && option.id === "default") ||
  settings.bgOption === option.id
  ? "bg-slate-900 border-slate-900 text-white dark:bg-white dark:border-white dark:text-slate-900"
- : "bg-white border-slate-100 text-slate-400 dark:bg-slate-800 dark:border-slate-700",
+ : "bg-white border-transparent text-slate-400 dark:bg-slate-800",
  )}
  >
  <p className="text-[10px] font-black uppercase tracking-widest leading-tight">
@@ -822,7 +822,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {/* UI Theme Selection Section */}
- <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+ <div className="pt-6 space-y-4">
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
  <Sparkles size={18} className="text-pink-500" /> {t('auto.styl_interfejsu', { defaultValue: 'Styl Interfejsu' })}
  </div>
@@ -870,7 +870,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  (style.id === 'glass' && settings.glassmorphismEnabled) ||
  (style.id === 'material3' && settings.material3Enabled)
  ? "bg-accent-500/10 border-accent-500/50 text-accent-700 dark:text-accent-400"
- : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 opacity-70 hover:opacity-100"
+ : "bg-white dark:bg-slate-800 border-transparent text-slate-500 dark:text-slate-400 opacity-70 hover:opacity-100"
  )}
  >
  <span className="text-xs font-black uppercase tracking-wider mb-1">
@@ -888,7 +888,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
             "pixel-inset-group border mt-4 overflow-hidden lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:divide-slate-200/70 dark:lg:divide-slate-700/70",
             settings.glassmorphismEnabled
               ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
-              : "bg-white dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700/80 shadow-xs"
+              : "bg-white dark:bg-slate-800/80 border-0 shadow-xs"
           )}>
             {/* Dynamic Colors Item */}
             <div className="pixel-inset-item flex items-center justify-between p-4 sm:p-5">
@@ -1017,7 +1017,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  ? "bg-accent-500/10 dark:bg-accent-500/15 border-accent-500/30 shadow-sm"
  : settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  cureBentoDirectional('left', 40, !settings?.ecoMode).className
  )}
  >
@@ -1038,7 +1038,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "px-2 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-full border",
  settings.betaProgram 
  ? "bg-pink-500/20 text-pink-600 dark:text-pink-400 border-pink-500/30 animate-pulse"
- : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600"
+ : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-0"
  )}>
  {settings.betaProgram ? t('auto.kanal_beta_aktywny', { defaultValue: 'Kanał Beta Aktywny' }) : t('auto.wersja_stabilna', { defaultValue: 'Kanał Stabilny' })}
  </span>
@@ -1210,7 +1210,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "p-4 rounded-2xl border flex items-center justify-between gap-2 min-w-0",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div className="flex items-center gap-3">
@@ -1277,7 +1277,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "w-full p-4 rounded-2xl flex items-center justify-between text-left transition-all active:scale-95 group",
  settings.glassmorphismEnabled
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)] border border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
- : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700",
+ : "bg-slate-50 dark:bg-slate-800/50 border-0",
  )}
  >
  <div className="flex items-center gap-3">

@@ -1281,7 +1281,7 @@ export default function Dashboard({
                className="relative group cursor-pointer active:scale-[0.98] transition-all w-full h-full"
             >
               <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 rounded-[2.6rem] opacity-30 group-hover:opacity-60 blur-md transition duration-500"></div>
-              <div className="relative glass p-4 flex flex-col justify-center items-center gap-1.5 overflow-hidden rounded-[2.5rem] border border-white/50 dark:border-white/5 h-full w-full">
+              <div className="relative glass p-4 flex flex-col justify-center items-center gap-1.5 overflow-hidden rounded-[2.5rem] border-0 h-full w-full">
                 <div className="rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white flex items-center justify-center shadow-lg shrink-0 w-11 h-11 animate-pulse shadow-indigo-500/30">
                   <Sparkles size={20} />
                 </div>
@@ -1302,7 +1302,7 @@ export default function Dashboard({
              className="relative group cursor-pointer active:scale-[0.98] transition-all w-full h-full"
           >
             <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 rounded-[2.6rem] opacity-30 group-hover:opacity-60 blur-md transition duration-500"></div>
-            <div className="relative glass p-5 flex items-center gap-4 overflow-hidden rounded-[2.5rem] border border-white/50 dark:border-white/5 h-full">
+            <div className="relative glass p-5 flex items-center gap-4 overflow-hidden rounded-[2.5rem] border-0 h-full">
               <div className={cn("rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center shadow-lg shrink-0", isAssCompact ? "w-10 h-10 animate-pulse" : "w-12 h-12")}>
                 <Sparkles size={isAssCompact ? 20 : 24} className="animate-pulse" />
               </div>
@@ -1393,7 +1393,7 @@ export default function Dashboard({
                 <span className="text-[8px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider">{t('auto.analizy_ai', { defaultValue: 'Analizy AI' })}</span>
               </div>
               
-              <div className="mt-2 border-b border-slate-100 dark:border-white/5 pb-2">
+              <div className="mt-2 pb-2">
                 <span className="text-[7px] uppercase font-black text-slate-400 block mb-1 opacity-60">{t('auto.wzorce_glikosense', { defaultValue: 'Wzorce GlikoSense' })}</span>
                 <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-800 dark:text-slate-200 leading-tight">
                   <span className="shrink-0">{patternInsights[0].icon}</span>
@@ -1442,7 +1442,7 @@ export default function Dashboard({
                 </button>
               </div>
 
-              <div className="w-full text-left border-t border-slate-100 dark:border-white/5 pt-2">
+              <div className="w-full text-left pt-2">
                 <GlikoSenseTips pumpStatus={pumpStatus} />
               </div>
             </div>
@@ -1751,7 +1751,7 @@ export default function Dashboard({
          {settings?.inventory && settings.inventory.filter((item: any) => ['cannulas', 'infusion_sets', 'sensors', 'reservoirs', 'insulin', 'pens', 'strips'].includes(item.category)).map((item: any) => {
              let colorClass = "text-slate-600 dark:text-slate-300";
              let fillClass = "bg-slate-100/80 dark:bg-slate-800/80";
-             let bgClass = "bg-slate-100/50 dark:bg-white/5 border-slate-200/50 dark:border-white/10";
+             let bgClass = "bg-slate-100/50 dark:bg-white/5 border-0";
              
              const threshold = typeof item.lowStockThreshold === 'number' ? item.lowStockThreshold : 1;
              if (item.quantity <= threshold) {
@@ -1826,7 +1826,7 @@ export default function Dashboard({
               "flex items-center gap-1.5 px-3 py-2 rounded-2xl text-[9px] font-black uppercase tracking-widest border transition-all active:scale-95 glass-target select-none",
               isEditingLayout
                 ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/10"
-                : "bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10"
+                : "bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-0"
             )}
             title={t('dashboard.customize_tiles', { defaultValue: 'Dostosuj kafelki pulpitu' })}
           >
@@ -1838,7 +1838,7 @@ export default function Dashboard({
               href={nsUrl} 
               target="_blank" 
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-[9px] font-black uppercase tracking-widest border border-slate-200 dark:border-white/10 active:scale-95 transition-all glass-target relative"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-[9px] font-black uppercase tracking-widest border-0 active:scale-95 transition-all glass-target relative"
             >
               {syncStatus && (
                 <span className="relative flex h-2 w-2">
@@ -1871,7 +1871,7 @@ export default function Dashboard({
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mx-2 p-5 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-slate-200/50 dark:border-white/5 rounded-[2.5rem] space-y-4"
+          className="mx-2 p-5 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-pink-500/10 border-0 rounded-[2.5rem] space-y-4"
         >
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
@@ -1898,7 +1898,7 @@ export default function Dashboard({
             </div>
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-slate-200/50 dark:border-white/5">
+          <div className="space-y-2 pt-2">
             <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block">{t('auto.dostępne_informacje', { defaultValue: 'Dostępne informacje (kliknij, aby pokazać lub ukryć):' })}</span>
             <div className="flex flex-wrap gap-1.5">
               {widgets.filter(w => isInsulinMode || !["pump", "site_rotation", "infusion_reminder", "quick_bolus", "sensor_reminder"].includes(w.id)).map(w => (
@@ -1909,7 +1909,7 @@ export default function Dashboard({
                     "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all cursor-pointer active:scale-95 shrink-0",
                     w.visible 
                       ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20"
-                      : "bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10"
+                      : "bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-0 hover:bg-slate-200 dark:hover:bg-white/10"
                   )}
                 >
                   {w.visible ? <Eye size={10} /> : <EyeOff size={10} />}
@@ -2214,7 +2214,7 @@ export default function Dashboard({
         className="relative group cursor-pointer active:scale-[0.98] transition-all"
       >
         <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 rounded-[2.6rem] opacity-30 group-hover:opacity-60 blur-md transition duration-500"></div>
-        <div className="relative glass p-6 flex items-center gap-4 overflow-hidden rounded-[2.5rem] border border-white/50 dark:border-white/5">
+        <div className="relative glass p-6 flex items-center gap-4 overflow-hidden rounded-[2.5rem] border-0">
           <div className={cn(
             "w-14 h-14 rounded-2xl text-white flex items-center justify-center shadow-lg transition-all duration-500 group-hover:scale-110 group-hover:rotate-3",
             settings.childMode ? "bg-indigo-600 shadow-indigo-500/30" : "bg-slate-900 dark:bg-indigo-600"
@@ -2279,7 +2279,7 @@ export default function Dashboard({
       <motion.div className="space-y-4">
         {/* Shortcuts row - Now full width and above buttons */}
         {(shortcuts?.length || 0) > 0 && (
-          <div className="glass-card !p-6 flex flex-col gap-4 border border-white/50 dark:border-white/5 shadow-lg">
+          <div className="glass-card !p-6 flex flex-col gap-4 border-0 shadow-lg">
             <div className="flex justify-between items-center px-1">
               <h4 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] font-display">{t('auto.szybkie_skroty_naglowek', { defaultValue: 'SZYBKIE SKRÓTY' })}</h4>
               <button 
@@ -2314,7 +2314,7 @@ export default function Dashboard({
                 <button
                   key={s.id}
                   onClick={() => quickAdd(s)}
-                  className="shrink-0 glass-card !p-5 flex items-center gap-4 font-black text-xs uppercase tracking-tighter shadow-md active:scale-95 transition-all border border-black/5 dark:border-white/5 dark:text-white group min-w-[140px]"
+                  className="shrink-0 glass-card !p-5 flex items-center gap-4 font-black text-xs uppercase tracking-tighter shadow-md active:scale-95 transition-all border-0 dark:text-white group min-w-[140px]"
                 >
                   <span className="text-2xl group-hover:scale-110 transition-transform block">{s.icon || "📌"}</span>
                   <div className="flex flex-col items-start">
@@ -2439,7 +2439,7 @@ export default function Dashboard({
 
       {isTrainingModalOpen && (
         <div className="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-slate-900 rounded-t-[2.5rem] sm:rounded-[2.5rem] w-full max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-white/20 dark:border-white/5">
+          <div className="bg-white dark:bg-slate-900 rounded-t-[2.5rem] sm:rounded-[2.5rem] w-full max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border-0">
             <GlikoTraining
               isOpen={true}
               onClose={() => setIsTrainingModalOpen(false)}
