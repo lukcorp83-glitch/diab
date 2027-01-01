@@ -80,9 +80,12 @@ export class InfusionAnalysisService {
       ? siteChangeLogs[siteChangeLogs.length - 1] 
       : (settingSiteChange > 0 ? settingSiteChange : now - 2 * 60 * 60 * 1000);
 
+    const configuredDurationDays = Math.max(1, Number(settings?.infusionSetDurationDays) || 3);
+    const maxSiteHours = configuredDurationDays * 24;
+    const degradedThresholdHours = Math.round(maxSiteHours * 0.75);
     const currentAgeHours = Math.max(0, Math.floor((now - latestSiteChange) / (1000 * 60 * 60)));
     const currentAgeDays = Number((currentAgeHours / 24).toFixed(1));
-    const hoursRemaining = Math.max(0, 72 - currentAgeHours);
+    const hoursRemaining = Math.max(0, maxSiteHours - currentAgeHours);
     const currentDayNumber = Math.min(4, Math.max(1, Math.floor(currentAgeHours / 24) + 1));
 
     // 2. Filtrujemy dane dla bieżącego wkłucia
@@ -449,8 +452,8 @@ export class InfusionAnalysisService {
       calculatedEfficiency = activeDay.efficiencyPercent;
     } else {
       if (currentAgeHours <= 24) calculatedEfficiency = 95;
-      else if (currentAgeHours <= 48) calculatedEfficiency = 88;
-      else if (currentAgeHours <= 72) calculatedEfficiency = 76;
+      else if (currentAgeHours <= degradedThresholdHours) calculatedEfficiency = 88;
+      else if (currentAgeHours <= maxSiteHours) calculatedEfficiency = 76;
       else calculatedEfficiency = 50;
 
       if (highRatio > 0.4) {
@@ -468,9 +471,9 @@ export class InfusionAnalysisService {
     }
 
     let statusLevel: 'optimal' | 'good' | 'degraded' | 'expired' = 'optimal';
-    if (currentAgeHours > 72 || isRiskDetected) {
+    if (currentAgeHours > maxSiteHours || isRiskDetected) {
       statusLevel = isRiskDetected ? 'degraded' : 'expired';
-    } else if (calculatedEfficiency < 75 || currentAgeHours > 54) {
+    } else if (calculatedEfficiency < 75 || currentAgeHours > degradedThresholdHours) {
       statusLevel = 'degraded';
     } else if (currentAgeHours <= 24 && calculatedEfficiency >= 85) {
       statusLevel = 'optimal';
@@ -503,12 +506,12 @@ export class InfusionAnalysisService {
       recommendation += 'Utrzymujące się wartości mogą wynikać z powolnego trawienia posiłku (WBT). Monitoruj odczyty.';
     } else if (currentAgeHours <= 24) {
       recommendation += 'Doba 1 cyklu – tkanki w pełni chłonne i zregenerowane.';
-    } else if (currentAgeHours <= 48) {
-      recommendation += 'Doba 2 cyklu – stabilne wchłanianie. Pozostało ok. ' + hoursRemaining + 'h do zalecanego okresu użytkowania.';
-    } else if (currentAgeHours <= 72) {
-      recommendation += 'Doba 3 cyklu – naturalny spadek wchłaniania kaniuli. Zwróć uwagę na reakcję po posiłkach.';
+    } else if (currentAgeHours <= degradedThresholdHours) {
+      recommendation += 'Kolejna doba cyklu – stabilne odczyty. Pozostało ok. ' + hoursRemaining + 'h do zaplanowanego terminu wymiany.';
+    } else if (currentAgeHours <= maxSiteHours) {
+      recommendation += 'Zbliża się zaplanowany termin wymiany (pozostało ok. ' + hoursRemaining + 'h). Zwróć uwagę na odczyty po posiłkach.';
     } else {
-      recommendation += 'Wkłucie przekroczyło standardowe 72h (3 doby) – zaplanuj odświeżenie miejsca, aby zachować równomierne wchłanianie.';
+      recommendation += `Wkłucie przekroczyło ustawione ${maxSiteHours}h (${configuredDurationDays} ${configuredDurationDays === 1 ? 'doba' : configuredDurationDays < 5 ? 'doby' : 'dób'}) – sprawdź stan wkłucia i zaplanuj wymianę.`;
     }
 
     return {
