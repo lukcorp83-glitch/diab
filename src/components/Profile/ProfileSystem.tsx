@@ -892,14 +892,9 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
           )}>
             {/* Dynamic Colors Item */}
             <div className="pixel-inset-item flex items-center justify-between p-4 sm:p-5">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-accent-500/10 flex items-center justify-center text-accent-500 shrink-0">
-                  <Sparkles size={20} />
-                </div>
-                <div className="text-left">
-                  <p className="text-sm font-black dark:text-white leading-tight">{t('auto.dynamiczne_kolory', { defaultValue: 'Dynamiczne Kolory' })}</p>
-                  <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">{t('auto.dopasowuje_kolory_aplikacji_do_twoj', { defaultValue: 'Dopasowuje kolory aplikacji do Twojej tapety' })}</p>
-                </div>
+              <div className="text-left pr-3">
+                <h3 className="text-sm font-black dark:text-white leading-tight">{t('auto.dynamiczne_kolory', { defaultValue: 'Dynamiczne kolory' })}</h3>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{t('auto.dopasowuje_kolory_aplikacji_do_twoj', { defaultValue: 'Dopasowuje kolory aplikacji do Twojej tapety' })}</p>
               </div>
               <PixelSwitch
                 checked={Boolean(settings.dynamicColorsEnabled)}
