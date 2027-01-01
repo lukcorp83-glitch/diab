@@ -570,30 +570,16 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
         </div>
 
         <div className="flex items-center gap-1.5">
-          {glanceSearchEnabled && (
-            <button
-              type="button"
-              onClick={() => {
-                Haptics.light();
-                setIsSearchOpen(true);
-              }}
-              className="flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 text-slate-600 dark:text-slate-300 transition-all active:scale-95 cursor-pointer shadow-xs"
-              title={t('glance_search.open_title', { defaultValue: 'Szukaj w aplikacji (Ctrl+K)' })}
-              aria-label={t('glance_search.open_title', { defaultValue: 'Szukaj w aplikacji' })}
-            >
-              <Search size={12} className="text-sky-500" />
-            </button>
-          )}
-
           <button
             onClick={() => {
               Haptics.light();
               voiceReadoutService.speakGlucose(latestGlucose?.value, latestGlucose?.direction, latestGlucose?.delta, true, i18n.language);
             }}
-            className="flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 transition-all active:scale-95 cursor-pointer shadow-xs"
+            className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100/90 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/90 text-slate-600 dark:text-slate-300 transition-all active:scale-95 cursor-pointer"
             title={t('auto.odsluchaj_biezacy_odczyt', { defaultValue: 'Odsłuchaj bieżący odczyt na głos' })}
+            aria-label={t('auto.odsluchaj_biezacy_odczyt', { defaultValue: 'Odsłuchaj bieżący odczyt na głos' })}
           >
-            <Volume2 size={12} className="text-sky-500" />
+            <Volume2 size={15} className="text-sky-600 dark:text-sky-400" />
           </button>
 
           {onOpenBedsideClock && (
@@ -602,18 +588,33 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
                 Haptics.light();
                 onOpenBedsideClock();
               }}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 text-slate-600 dark:text-slate-300 text-[10px] font-bold border border-slate-200/60 dark:border-slate-700/60 transition-all active:scale-95 cursor-pointer shadow-xs"
+              className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-slate-100/90 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700/90 text-slate-600 dark:text-slate-300 text-[10.5px] font-bold transition-all active:scale-95 cursor-pointer"
               title={t('nightstand.open_title', { defaultValue: 'Włącz zegar nocny' })}
             >
-              <MoonStar size={11} className="text-indigo-500 dark:text-indigo-400 fill-indigo-500/20" />
+              <MoonStar size={12} className="text-indigo-500 dark:text-indigo-400 fill-indigo-500/20" />
               <span>{t('nightstand.btn_label', { defaultValue: 'Zegar nocny' })}</span>
             </button>
           )}
 
           {contextItems.length > 1 && (
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
-              {activeIndex + 1} / {contextItems.length}
+            <span className="text-[10.5px] font-bold text-slate-400 dark:text-slate-500 px-0.5 tabular-nums">
+              {activeIndex + 1}/{contextItems.length}
             </span>
+          )}
+
+          {glanceSearchEnabled && (
+            <button
+              type="button"
+              onClick={() => {
+                Haptics.light();
+                setIsSearchOpen(true);
+              }}
+              className="flex items-center justify-center w-8 h-8 rounded-full bg-accent-500/12 hover:bg-accent-500/22 text-accent-600 dark:text-accent-400 transition-all active:scale-95 cursor-pointer"
+              title={t('glance_search.open_title', { defaultValue: 'Szukaj w aplikacji (Ctrl+K)' })}
+              aria-label={t('glance_search.open_title', { defaultValue: 'Szukaj w aplikacji' })}
+            >
+              <Search size={15} />
+            </button>
           )}
         </div>
       </div>
