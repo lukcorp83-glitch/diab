@@ -209,11 +209,41 @@ export default function UpdateModal() {
                 </div>
               </div>
 
-              <div className="mb-3.5 p-4 bg-slate-100/85 dark:bg-slate-800/65 rounded-[1.5rem]">
-                <p className="text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
-                  {i18n.language?.startsWith('en') && versionData.whatsNewEn ? versionData.whatsNewEn : versionData.whatsNew}
-                </p>
-              </div>
+              {(() => {
+                const rawText = (i18n.language?.startsWith('en') && versionData.whatsNewEn ? versionData.whatsNewEn : versionData.whatsNew) || '';
+                const colonIdx = rawText.indexOf(': ');
+                const hasPrefix = colonIdx > 0 && colonIdx < 48;
+                const heading = hasPrefix ? rawText.slice(0, colonIdx) : null;
+                const body = hasPrefix ? rawText.slice(colonIdx + 2) : rawText;
+                const rawLines = body.split(/\n+/).map((s) => s.replace(/^[•\-–]\s*/, '').trim()).filter(Boolean);
+                const items = rawLines.length > 1
+                  ? rawLines
+                  : body.split(/(?<=\.)\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/).map((s) => s.trim()).filter(Boolean);
+
+                return (
+                  <div className="mb-3.5 p-4 bg-slate-100/85 dark:bg-slate-800/65 rounded-[1.5rem] space-y-2.5 max-h-[38dvh] overflow-y-auto custom-scrollbar text-left">
+                    {heading && (
+                      <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                        {heading}
+                      </p>
+                    )}
+                    <ul className="space-y-2">
+                      {items.map((item, idx) => (
+                        <motion.li
+                          key={idx}
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.28, delay: 0.06 + idx * 0.045, ease: [0.22, 1, 0.36, 1] }}
+                          className="flex items-start gap-2.5 text-[12.5px] text-slate-700 dark:text-slate-200 leading-relaxed font-medium"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/80 shrink-0 mt-2" />
+                          <span>{item}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
 
               {/* Wskazówka o pobieraniu */}
               <div className="mb-5 p-3.5 bg-amber-500/10 dark:bg-amber-500/12 rounded-[1.5rem] flex items-start gap-2.5 text-left">
