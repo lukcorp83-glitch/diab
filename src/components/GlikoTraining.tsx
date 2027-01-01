@@ -362,7 +362,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
   const { data: trainingHistory = [] } = useGlikoTraining(user);
 
- const [selectedSportLog, setSelectedSportLog] = useState<string>(SPORTS[0].id);
+ const [selectedSportLog, setSelectedSportLog] = useState<string | null>(null);
  const [duration, setDuration] = useState('30');
  const [intensity, setIntensity] = useState<'low' | 'medium' | 'high'>('medium');
 
@@ -416,6 +416,10 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
     Haptics.success();
     
     const now = Date.now();
+    if (!selectedSportLog) {
+      toast.error(t('auto.wybierz_dyscyplinę', { defaultValue: 'Najpierw wybierz dyscyplinę' }));
+      return;
+    }
     const trainingData = {
       sportId: selectedSportLog,
       startTime: now,
@@ -710,11 +714,11 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  ) : (
  <>
- <div className="space-y-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:space-y-0 lg:items-start">
+ <div className="flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-5 lg:items-start">
  <div
    style={cureBentoDirectional('left', 140, motionEnabled).style}
    className={cn(
-     "lg:col-span-7 min-w-0 glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4",
+     "order-2 lg:order-1 lg:col-span-7 min-w-0 glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4",
      cureBentoDirectional('left', 140, motionEnabled).className
    )}
  >
@@ -731,13 +735,13 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  tabIndex={0}
  onClick={() => {
  Haptics.light();
- setSelectedSportLog(sport.id);
+ setSelectedSportLog(isSelected ? null : sport.id);
  }}
  onKeyDown={(e) => {
  if (e.key === 'Enter' || e.key === ' ') {
  e.preventDefault();
  Haptics.light();
- setSelectedSportLog(sport.id);
+ setSelectedSportLog(isSelected ? null : sport.id);
  }
  }}
  transition={{
@@ -798,19 +802,19 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
 
  <div
    style={cureBentoDirectional('right', 220, motionEnabled).style}
-   className={cn("lg:col-span-5 min-w-0 space-y-4", cureBentoDirectional('right', 220, motionEnabled).className)}
+   className={cn("order-1 lg:order-2 lg:col-span-5 min-w-0 space-y-3", cureBentoDirectional('right', 220, motionEnabled).className)}
  >
- <div className="glass p-5 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-4">
- <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight flex items-center gap-2">
+ <div className="glass p-4 sm:p-5 rounded-[2.25rem] border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.55)] space-y-3.5">
+ <h3 className="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
  <Clock size={16} className="text-slate-400" /> {t('auto.czas_trwania', { defaultValue: 'Czas trwania' })}
  </h3>
- <div className="flex items-center gap-3">
+ <div className="flex items-center gap-2">
  {['15', '30', '45', '60'].map(mins => (
  <button
  key={mins}
  onClick={() => { Haptics.light(); setDuration(mins); }}
  className={cn(
- "flex-1 py-3 rounded-2xl border-0 text-center transition-all font-bold text-sm shadow-xs",
+ "flex-1 py-2.5 rounded-full border-0 text-center transition-all font-bold text-sm shadow-xs cursor-pointer",
  duration === mins 
  ? "bg-emerald-600 text-white shadow-sm" 
  : "bg-slate-100/85 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700"
@@ -820,23 +824,38 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </button>
  ))}
  </div>
- <div className="pt-2">
- <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight mb-3">{t('auto.intensywność', { defaultValue: i18n.t('auto.intensywnosc', { defaultValue: "Intensywność" }) })}</h3>
+ <div>
+ <h3 className="text-sm font-black text-slate-800 dark:text-white mb-2">{t('auto.intensywność', { defaultValue: i18n.t('auto.intensywnosc', { defaultValue: "Intensywność" }) })}</h3>
  <div className="flex gap-2">
  <button
  onClick={() => { Haptics.light(); setIntensity('low'); }}
- className={cn("flex-1 py-2 rounded-xl text-xs font-black transition-all border-0", intensity === 'low' ? "bg-amber-100 text-amber-700 dark:bg-amber-900/35 dark:text-amber-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
+ className={cn("flex-1 py-2 rounded-full text-xs font-bold transition-all border-0 cursor-pointer", intensity === 'low' ? "bg-amber-100 text-amber-700 dark:bg-amber-900/35 dark:text-amber-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
  >{t('auto.lekka', { defaultValue: 'Lekka' })}</button>
  <button
  onClick={() => { Haptics.light(); setIntensity('medium'); }}
- className={cn("flex-1 py-2 rounded-xl text-xs font-black transition-all border-0", intensity === 'medium' ? "bg-orange-100 text-orange-700 dark:bg-orange-900/35 dark:text-orange-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
+ className={cn("flex-1 py-2 rounded-full text-xs font-bold transition-all border-0 cursor-pointer", intensity === 'medium' ? "bg-orange-100 text-orange-700 dark:bg-orange-900/35 dark:text-orange-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
  >{t('auto.umiarkowana', { defaultValue: 'Umiarkowana' })}</button>
  <button
  onClick={() => { Haptics.light(); setIntensity('high'); }}
- className={cn("flex-1 py-2 rounded-xl text-xs font-black transition-all border-0", intensity === 'high' ? "bg-rose-100 text-rose-700 dark:bg-rose-900/35 dark:text-rose-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
+ className={cn("flex-1 py-2 rounded-full text-xs font-bold transition-all border-0 cursor-pointer", intensity === 'high' ? "bg-rose-100 text-rose-700 dark:bg-rose-900/35 dark:text-rose-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
  >{t('auto.wysoka', { defaultValue: 'Wysoka' })}</button>
  </div>
  </div>
+ <button
+ onClick={handleStartTraining}
+ disabled={!selectedSportLog}
+ className={cn(
+ "w-full rounded-full py-3 font-bold text-sm active:scale-95 transition-all flex items-center justify-center gap-2",
+ selectedSportLog
+ ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer"
+ : "bg-slate-200/80 dark:bg-slate-800/70 text-slate-400 dark:text-slate-500 cursor-not-allowed"
+ )}
+ >
+ <Play size={16} fill="currentColor" />
+ {selectedSportLog
+ ? t('auto.rozpocznij_trening', { defaultValue: 'Rozpocznij trening' })
+ : t('auto.wybierz_dyscyplinę', { defaultValue: 'Wybierz dyscyplinę poniżej' })}
+ </button>
  </div>
 
  {getTrainingAdvice() && (
@@ -856,12 +875,6 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </motion.div>
  )}
 
- <button
- onClick={handleStartTraining}
- className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-full py-3.5 font-bold text-sm shadow-sm active:scale-95 transition-transform flex items-center justify-center gap-2 cursor-pointer"
- >
- <Play size={18} fill="currentColor" /> {t('auto.rozpocznij_trening', { defaultValue: 'Rozpocznij trening' })}
- </button>
  </div>
  </div>
  </>
