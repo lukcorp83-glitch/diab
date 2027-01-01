@@ -513,7 +513,7 @@ export function AppLayout({
                 setIsSidebarOpen(true);
               }
             }}
-            className="md:hidden fixed right-0 top-[56%] -translate-y-1/2 z-[90] w-7 h-24 flex items-center justify-end cursor-pointer select-none group active:scale-95 transition-transform"
+            className="md:hidden fixed right-0 bottom-32 z-[90] w-7 h-24 flex items-center justify-end cursor-pointer select-none group active:scale-95 transition-transform"
           >
             <span className="w-2.5 h-20 rounded-l-full bg-slate-700/60 dark:bg-slate-200/55 group-hover:bg-accent-500 group-active:bg-accent-500 backdrop-blur-md transition-colors shadow-md" />
           </div>,
