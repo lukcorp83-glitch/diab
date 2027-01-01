@@ -251,10 +251,11 @@ export default function Sidebar({
           />
 
           <motion.div
-            initial={isMobile ? { y: '100%', opacity: 0.95 } : { x: '-100%', opacity: 0.9 }}
-            animate={isMobile ? { y: 0, opacity: 1 } : { x: 0, opacity: 1 }}
-            exit={isMobile ? { y: '100%', opacity: 0.95 } : { x: '-100%', opacity: 0.9 }}
-            transition={{ type: 'spring', damping: 32, stiffness: 340, mass: 0.85 }}
+            initial={isMobile ? { y: '22%', scale: 0.9, opacity: 0 } : { x: '-100%', opacity: 0.9 }}
+            animate={isMobile ? { y: 0, scale: 1, opacity: 1 } : { x: 0, opacity: 1 }}
+            exit={isMobile ? { y: '20%', scale: 0.92, opacity: 0 } : { x: '-100%', opacity: 0.9 }}
+            transition={{ type: 'spring', damping: 30, stiffness: 320, mass: 0.85 }}
+            style={isMobile ? { transformOrigin: '92% 92%' } : undefined}
             drag={isMobile ? 'y' : false}
             dragControls={dragControls}
             dragListener={false}

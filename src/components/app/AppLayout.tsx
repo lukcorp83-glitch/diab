@@ -495,28 +495,38 @@ export function AppLayout({
           settings={userSettings}
         />
 
-        {/* Dyskretny boczny uchwyt w stylu Samsung Edge (portal do body, żeby nic go nie przykryło ani nie obcięło) */}
-        {!isShortcutMode && !isSidebarOpen && !isKeyboardOpen && typeof document !== 'undefined' && createPortal(
-          <div
-            role="button"
-            tabIndex={0}
-            aria-label={t('nav.more', { defaultValue: 'Menu' })}
-            title={t('nav.more', { defaultValue: 'Menu' })}
-            onClick={() => {
-              Haptics.light();
-              setIsSidebarOpen(true);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                Haptics.light();
-                setIsSidebarOpen(true);
-              }
-            }}
-            className="md:hidden fixed right-0 bottom-32 z-[90] w-7 h-24 flex items-center justify-end cursor-pointer select-none group active:scale-95 transition-transform"
-          >
-            <span className="w-2.5 h-20 rounded-l-full bg-slate-700/60 dark:bg-slate-200/55 group-hover:bg-accent-500 group-active:bg-accent-500 backdrop-blur-md transition-colors shadow-md" />
-          </div>,
+        {/* Dyskretny boczny uchwyt w stylu Samsung Edge (portal do body, z płynną animacją zsynchronizowaną z panelem) */}
+        {typeof document !== 'undefined' && createPortal(
+          <AnimatePresence>
+            {!isShortcutMode && !isSidebarOpen && !isKeyboardOpen && (
+              <motion.div
+                key="edge-menu-handle"
+                role="button"
+                tabIndex={0}
+                aria-label={t('nav.more', { defaultValue: 'Menu' })}
+                title={t('nav.more', { defaultValue: 'Menu' })}
+                initial={{ opacity: 0, x: 14, scale: 0.85 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: 14, scale: 0.8 }}
+                whileTap={{ scale: 0.9, x: -3 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                onClick={() => {
+                  Haptics.light();
+                  setIsSidebarOpen(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    Haptics.light();
+                    setIsSidebarOpen(true);
+                  }
+                }}
+                className="md:hidden fixed right-0 bottom-32 z-[90] w-7 h-24 flex items-center justify-end cursor-pointer select-none group"
+              >
+                <span className="w-2.5 h-20 rounded-l-full bg-slate-700/60 dark:bg-slate-200/55 group-hover:bg-accent-500 group-active:bg-accent-500 backdrop-blur-md transition-colors shadow-md" />
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body
         )}
 
