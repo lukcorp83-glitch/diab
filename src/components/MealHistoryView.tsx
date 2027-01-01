@@ -36,6 +36,7 @@ export default function MealHistoryView({ user, settings, onMergeToLog, hasItems
   const { t } = useTranslation();
   const [editingLog, setEditingLog] = useState<LogEntry | null>(null);
   const [confirmEatenLog, setConfirmEatenLog] = useState<LogEntry | null>(null);
+  const [confirmBolusOnlyLog, setConfirmBolusOnlyLog] = useState<LogEntry | null>(null);
   const [fabExpanded, setFabExpanded] = useState(true);
   const { data: nsSettings } = useNightscoutSettings(user);
 
@@ -182,6 +183,36 @@ export default function MealHistoryView({ user, settings, onMergeToLog, hasItems
     }));
   };
 
+  const confirmBolusOnly = async (logItem: LogEntry) => {
+    Haptics.medium();
+    const eid = logItem.id || logItem.nsId || (logItem as any)._id;
+    const updates: any = {
+      linkedMeal: null,
+      carbs: 0,
+      polyols: null,
+      protein: null,
+      fat: null,
+      items: [],
+      userModified: true,
+    };
+
+    if (eid) {
+      useLogsStore.getState().updateLog(eid, updates);
+    }
+    try {
+      await dbService.saveLog({ ...logItem, ...updates });
+    } catch {}
+    window.dispatchEvent(new CustomEvent('localLogUpdate', { detail: { id: eid, updates } }));
+    try {
+      if (user && logItem.id) {
+        await updateDoc(doc(db, "users", getEffectiveUid(user), "logs", logItem.id), updates);
+      }
+    } catch (err) {
+      console.warn("Firestore update skipped/offline for bolus-only:", err);
+    }
+    toast.success(t('meal_history.bolus_only_done', { defaultValue: 'Usunięto posiłek — pozostawiono sam bolus' }));
+  };
+
   const handleDelete = async (log: LogEntry) => {
     if (!user) return;
     try {
@@ -288,6 +319,23 @@ export default function MealHistoryView({ user, settings, onMergeToLog, hasItems
           </div>
         )}
       </PixelAlertDialog>
+
+      {/* Modal szybkiego przełączenia na „Sam bolus” */}
+      <PixelAlertDialog
+        isOpen={!!confirmBolusOnlyLog}
+        onClose={() => setConfirmBolusOnlyLog(null)}
+        onConfirm={async () => {
+          const l = confirmBolusOnlyLog;
+          setConfirmBolusOnlyLog(null);
+          if (l) await confirmBolusOnly(l);
+        }}
+        title={t('meal_history.bolus_only_title', { defaultValue: 'Pozostawić sam bolus?' })}
+        description={t('meal_history.bolus_only_desc', { defaultValue: 'Usunie węglowodany i makroskładniki z tego wpisu, ale zostawi zarejestrowaną dawkę insuliny.' })}
+        icon={Syringe}
+        variant="primary"
+        confirmLabel={t('meal_history.bolus_only_confirm', { defaultValue: 'Sam bolus' })}
+        cancelLabel={t('meal_history.btn_cancel', { defaultValue: 'Anuluj' })}
+      />
 
       <div
         style={cureStaggerDelay(220, !settings?.ecoMode).style}
@@ -407,6 +455,22 @@ export default function MealHistoryView({ user, settings, onMergeToLog, hasItems
                         ✓ {new Date(log.eatenAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     ) : null}
+
+                    {log.type === 'bolus' && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          Haptics.light();
+                          setConfirmBolusOnlyLog(log);
+                        }}
+                        className="w-9 h-9 rounded-full bg-sky-500/12 hover:bg-sky-500/22 text-sky-600 dark:text-sky-400 flex items-center justify-center transition-all active:scale-90 shrink-0 cursor-pointer"
+                        title={t('meal_history.bolus_only_btn', { defaultValue: 'Usuń posiłek i zostaw sam bolus' })}
+                        aria-label={t('meal_history.bolus_only_btn', { defaultValue: 'Usuń posiłek i zostaw sam bolus' })}
+                      >
+                        <Syringe size={15} />
+                      </button>
+                    )}
 
                     {hasItems && onMergeToLog && (
                       <button
