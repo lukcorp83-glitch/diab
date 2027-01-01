@@ -361,7 +361,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
 
     {voiceReadoutEnabled && (
       <div className="pt-2 space-y-2">
-        <p className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+        <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
           {t('auto.wybierz_wyzwalacze_tytul', { defaultValue: 'Wyzwalacze odczytu (mogą działać oba naraz)' })}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -615,7 +615,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
           }
         }}
         className={cn(
-          "px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all active:scale-95 shrink-0",
+          "px-3 py-1.5 rounded-full text-[10px] font-bold shadow-xs transition-all active:scale-95 shrink-0",
           isBatteryIgnored 
             ? "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200" 
             : "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-500/20"

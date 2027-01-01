@@ -1794,7 +1794,7 @@ export default function Profile({
                   </p>
                   {cat.id === "android" && (
                     <span className={cn(
-                      "px-1.5 py-0.5 rounded text-[7px] font-black uppercase tracking-widest shrink-0 leading-none",
+                      "px-1.5 py-0.5 rounded-full text-[8.5px] font-bold shrink-0 leading-none",
                       isMaterial
                         ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold"
                         : "bg-indigo-500 text-white shadow-sm"
@@ -1816,7 +1816,7 @@ export default function Profile({
               {/* Baner szybkiego przenoszenia na kliknięcie */}
               {isEditingTiles && selectedTileForMove && !isSelectedForMove && (
                 <div className={cn(
-                  "absolute inset-0 bg-indigo-600/90 backdrop-blur-xs flex items-center justify-center text-white font-black text-xs uppercase tracking-wider shadow-inner transition-all hover:bg-indigo-600 animate-fadeIn",
+                  "absolute inset-0 bg-accent-500/90 backdrop-blur-xs flex items-center justify-center text-white font-bold text-xs shadow-inner transition-all hover:bg-accent-500 animate-fadeIn",
                   isMaterial ? "rounded-[2rem]" : "rounded-[1.75rem]"
                 )}>
                   📍 Wstaw tutaj
@@ -1971,7 +1971,7 @@ export default function Profile({
    isMaterial ? "p-1 rounded-full bg-transparent" : "p-1.5 rounded-xl",
    !isMaterial && cat.color
  )}>{cat.icon}</span>
- <span className="relative z-10 uppercase tracking-widest leading-none flex items-center gap-1.5">
+ <span className="relative z-10 leading-none flex items-center gap-1.5">
  {cat.label}
  {cat.id === "android" && (
  <span className={cn(
@@ -2278,7 +2278,7 @@ export default function Profile({
  carbs: 0,
  })
  }
- className="flex items-center justify-center gap-2 p-3 rounded-[1.5rem] hover:border-accent-500 hover:bg-accent-500/5 text-slate-400 hover:text-accent-500 transition-all font-black text-[10px] uppercase tracking-widest cursor-pointer"
+ className="flex items-center justify-center gap-2 p-3 rounded-full hover:bg-accent-500/8 text-slate-500 hover:text-accent-600 dark:hover:text-accent-400 transition-all font-bold text-xs cursor-pointer"
  >
  <Plus size={16} /> {t('auto.dodaj_nowy_skrót', { defaultValue: i18n.t('auto.dodaj_nowy_skrot', { defaultValue: "Dodaj nowy skrót" }) })}
  </button>
@@ -2377,7 +2377,7 @@ export default function Profile({
  Haptics.warning();
  setShortcutToDelete(newShortcut);
  }}
- className="px-4 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 py-3.5 rounded-full font-black text-[10px] uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+ className="px-4 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 py-3 rounded-full font-bold text-xs active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
  title={t('auto.prof_sc_delete_this', { defaultValue: "Usuń ten skrót" })}
  >
  <Trash2 size={16} />
@@ -3024,7 +3024,7 @@ export default function Profile({
    Haptics.light();
    setShowSensorReplaceConfirm(true);
  }}
- className="flex-1 h-12 bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 h-11 bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 rounded-full text-xs font-bold active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
  >
  <Signal size={15} />
  {t('auto.wymiana_teraz', { defaultValue: 'Wymiana teraz' })}
@@ -3251,7 +3251,7 @@ export default function Profile({
    {insertionSite}
    </span>
    </div>
-   <span className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 text-[9px] font-black uppercase tracking-wider shadow-xs shrink-0">
+   <span className="px-3 py-1 rounded-full bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 text-[10px] font-bold shadow-xs shrink-0">
    {t('auto.zmien', { defaultValue: 'Zmień' })}
    </span>
    </button>
@@ -3272,7 +3272,7 @@ export default function Profile({
  <button
  onClick={() => setConfirmReservoirModalOpen(true)}
  disabled={isProcessingReplacement}
- className="flex-1 h-12 bg-teal-500/12 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 h-11 bg-teal-500/12 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 rounded-full text-xs font-bold active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
  >
  <Droplets size={15} />
  {t('auto.wymiana_teraz', { defaultValue: 'Wymiana teraz' })}
@@ -3570,7 +3570,7 @@ export default function Profile({
  i18n.t('auto.zapisano_wymiane_zbiorniczka', { defaultValue: "Zapisano wymianę zbiorniczka!" })
  );
  }}
- className="flex-1 h-12 bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 rounded-full text-[11px] font-black uppercase tracking-wider active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 h-11 bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 rounded-full text-xs font-bold active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
  >
  <Cylinder size={15} />
  {t('auto.wymiana_teraz', { defaultValue: 'Wymiana teraz' })}

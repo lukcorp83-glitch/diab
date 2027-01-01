@@ -121,11 +121,11 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  <Activity size={24} />
  </div>
  <div>
- <h3 className="font-black text-sm uppercase tracking-wider dark:text-white leading-none">
+ <h3 className="font-black text-sm dark:text-white leading-none">
  
  {t('auto.tryb_śledzący_tylko_odczyt', { defaultValue: i18n.t('auto.tryb_sledzacy_tylko_odczy', { defaultValue: "Tryb Śledzący (Tylko Odczyt)" }) })}
  </h3>
- <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+ <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">
  
  {t('auto.dla_obserwatorów_followers', { defaultValue: i18n.t('auto.dla_obserwatorow_follower', { defaultValue: "Dla obserwatorów (followers)" }) })}
  </p>
@@ -191,7 +191,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  
  {t('auto.system_i_wygląd', { defaultValue: i18n.t('auto.system_i_wyglad', { defaultValue: "System" }) })}
  </h3>
- <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+ <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
  
  {t('auto.personalizacja', { defaultValue: 'Personalizacja' })}
  </p>
@@ -759,7 +759,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  )}
  >
  {t.icon}
- <span className="text-[8px] font-black uppercase tracking-widest">
+ <span className="text-[9.5px] font-bold">
  {t.label}
  </span>
  </button>
@@ -806,7 +806,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  : "bg-white border-transparent text-slate-400 dark:bg-slate-800",
  )}
  >
- <p className="text-[10px] font-black uppercase tracking-widest leading-tight">
+ <p className="text-[10.5px] font-bold leading-tight">
  {option.label}
  </p>
  <p className="text-[8px] font-medium opacity-60">
@@ -873,7 +873,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  : "bg-white dark:bg-slate-800 border-transparent text-slate-500 dark:text-slate-400 opacity-70 hover:opacity-100"
  )}
  >
- <span className="text-xs font-black uppercase tracking-wider mb-1">
+ <span className="text-xs font-bold mb-1">
  {style.label}
  </span>
  <span className="text-[9px] font-bold opacity-70 leading-tight">
@@ -1057,7 +1057,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {t('auto.program_testow_beta', { defaultValue: 'Program Testów Beta' })}
  </h3>
  <span className={cn(
- "px-2 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-full border",
+ "px-2.5 py-0.5 text-[9.5px] font-bold rounded-full border-0",
  settings.betaProgram 
  ? "bg-pink-500/20 text-pink-600 dark:text-pink-400 border-pink-500/30 animate-pulse"
  : "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-0"
@@ -1114,7 +1114,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  )}>
  <AlertTriangle size={16} className={cn("shrink-0 mt-0.5", settings.betaProgram ? "text-amber-500" : "text-slate-400")} />
  <div>
- <strong className="font-black uppercase tracking-wider block text-[10px] mb-0.5">
+ <strong className="font-bold block text-[10.5px] mb-0.5">
  {t('auto.ostrzezenie_o_niestabilnosci', { defaultValue: 'Uwaga dotycząca stabilności' })}
  </strong>
  <span>
@@ -1210,7 +1210,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  
  {t('auto.wsparcie_techniczne', { defaultValue: 'Wsparcie Techniczne' })}
  </span>
- <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-widest flex items-center gap-2">
+ <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
  
  {t('auto.glikocontrol_proton_me', { defaultValue: 'GlikoControl@proton.me' })}
  </span>
@@ -1251,7 +1251,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  
  {t('auto.status_firebase_cloud', { defaultValue: 'Status Firebase Cloud' })}
  </p>
- <p className="text-[8px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+ <p className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400">
  {isFirebaseConnected
  ? i18n.t('auto.polaczenie_stabilne', { defaultValue: i18n.t('auto.polaczenie_stabilne', { defaultValue: "Połączenie stabilne" }) })
  : i18n.t('auto.blad_polaczenia_offline', { defaultValue: i18n.t('auto.blad_polaczenia_offline', { defaultValue: "Błąd połączenia / Offline" }) })}
@@ -1260,7 +1260,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
  <div
  className={cn(
- "px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest",
+ "px-3 py-1 rounded-full text-[9.5px] font-bold",
  isFirebaseConnected
  ? "bg-emerald-500 text-white"
  : "bg-rose-500 text-white animate-pulse",
@@ -1411,7 +1411,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  }
  }}
  disabled={updateLoading}
- className="flex-1 bg-slate-50 dark:bg-slate-800 border border-transparent text-slate-500 dark:text-slate-400 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-all flex items-center justify-center gap-2 glass-target"
+ className="flex-1 bg-slate-100/80 dark:bg-slate-800/70 border-0 text-slate-600 dark:text-slate-300 py-3.5 rounded-full font-bold text-xs hover:bg-slate-200/80 dark:hover:bg-slate-700/80 transition-all flex items-center justify-center gap-2 glass-target cursor-pointer"
  >
  <RefreshCw
  size={14}
@@ -1423,7 +1423,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  </div>
 
  {cleaningResult && (
- <p className="text-center text-[9px] font-bold text-rose-500 uppercase tracking-widest px-4">
+ <p className="text-center text-[10px] font-bold text-rose-500 px-4">
  {cleaningResult}
  </p>
  )}
@@ -1677,7 +1677,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
                         {t(opt.labelKey, { defaultValue: opt.defaultLabel })}
                       </p>
                       {opt.childOnly && (
-                        <span className="inline-block text-[9px] font-black uppercase tracking-wider text-amber-500 mt-0.5">
+                        <span className="inline-block text-[9.5px] font-bold text-amber-500 mt-0.5">
                           {t('auto.tryb_dziecka', { defaultValue: 'Tryb Dziecka' })}
                         </span>
                       )}

@@ -143,7 +143,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             </div>
           </div>
 
-          <div className="shrink-0 flex items-center gap-1 bg-amber-500 group-hover:bg-amber-400 text-slate-950 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider shadow-sm transition-colors">
+          <div className="shrink-0 flex items-center gap-1 bg-amber-500/15 group-hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-3 py-1.5 rounded-full text-[10px] font-bold transition-colors">
             <span>{t('auto.emergency_pen_guide_btn', { defaultValue: 'Procedura' })}</span>
             <ChevronRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
           </div>
@@ -191,7 +191,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             {/* Krok 1: Dawka Bazy i Wyjaśnienie skąd się bierze */}
             <div className="order-1 p-4 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border-0 shadow-[0_6px_16px_-6px_rgba(245,158,11,0.15)] space-y-3 text-left">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-black text-amber-800 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                   <CheckCircle2 size={15} />
                   {t('auto.emergency_step_1_title', { defaultValue: '1. Wytyczne Bazy Długodziałającej' })}
                 </h4>
@@ -234,7 +234,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
 
             {/* Krok 3: Złote Zasady Podawania Penem (pod Krokiem 1, bez luki) */}
             <div className="order-3 p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-2 text-left">
-              <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <BookOpen size={14} className="text-teal-500" />
                 {t('auto.emergency_step_3_title', { defaultValue: '3. Złote Zasady Podawania Penem' })}
               </h4>
@@ -289,14 +289,14 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             <div className="contents lg:block lg:space-y-4">
             {/* Krok 2: Bolusy Posiłkowe, WBT i Wzory Diabetologiczne */}
             <div className="order-2 p-4 rounded-2xl bg-slate-100/85 dark:bg-slate-800/70 border-0 shadow-xs space-y-3 text-left">
-              <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <Zap size={14} className="text-indigo-500" />
                 {t('auto.emergency_step_2_title', { defaultValue: '2. Bolusy Posiłkowe i Korekty w Penie' })}
               </h4>
               
               {/* Oficjalne Wzory Diabetologiczne */}
               <div className="p-3 bg-indigo-50/90 dark:bg-slate-900/90 text-slate-900 dark:text-white rounded-xl border-0 shadow-xs space-y-2 text-[9.5px]">
-                <div className="flex items-center justify-between text-indigo-600 dark:text-indigo-400 font-black uppercase tracking-wider text-[9px]">
+                <div className="flex items-center justify-between text-accent-600 dark:text-accent-400 font-bold text-[10px]">
                   <span className="flex items-center gap-1.5">
                     <Calculator size={13} />
                     {t('auto.emergency_formulas_badge', { defaultValue: 'Oficjalne wzory diabetologiczne (ISPAD / PTD)' })}
@@ -368,7 +368,7 @@ export default function TreatmentModeSelector({ user, settings, setSettings }: a
             <button
               type="button"
               onClick={() => setShowEmergencyGuide(false)}
-              className="w-full sm:w-auto sm:px-10 mx-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-3 rounded-full font-black text-xs uppercase tracking-wider active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto sm:px-10 mx-auto bg-accent-500 hover:bg-accent-600 text-white py-3 rounded-full font-bold text-xs active:scale-95 transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               <HeartHandshake size={15} />
               {t('auto.zamknij_poradnik', { defaultValue: 'Rozumiem, zamknij' })}
