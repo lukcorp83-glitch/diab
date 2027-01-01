@@ -1,6 +1,7 @@
 import { useAppStore } from '../../stores/useAppStore';
 import { useShallow } from 'zustand/react/shallow';
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { cn, scrollMainToTop } from "../../lib/utils";
 import { Haptics } from '../../lib/haptics';
@@ -494,8 +495,8 @@ export function AppLayout({
           settings={userSettings}
         />
 
-        {/* Dyskretny boczny uchwyt w stylu Samsung Edge do otwierania menu jedną ręką (tylko mobile) */}
-        {!isShortcutMode && !isSidebarOpen && !isKeyboardOpen && (
+        {/* Dyskretny boczny uchwyt w stylu Samsung Edge (portal do body, żeby nic go nie przykryło ani nie obcięło) */}
+        {!isShortcutMode && !isSidebarOpen && !isKeyboardOpen && typeof document !== 'undefined' && createPortal(
           <div
             role="button"
             tabIndex={0}
@@ -512,10 +513,11 @@ export function AppLayout({
                 setIsSidebarOpen(true);
               }
             }}
-            className="md:hidden fixed right-0 top-[56%] -translate-y-1/2 z-[55] w-7 h-24 flex items-center justify-end pr-0.5 cursor-pointer select-none group active:scale-95 transition-transform"
+            className="md:hidden fixed right-0 top-[56%] -translate-y-1/2 z-[90] w-7 h-24 flex items-center justify-end cursor-pointer select-none group active:scale-95 transition-transform"
           >
-            <span className="w-2 h-20 rounded-full bg-slate-600/45 dark:bg-slate-200/40 ring-1 ring-white/40 dark:ring-white/15 group-hover:bg-accent-500/80 group-active:bg-accent-500 backdrop-blur-sm transition-colors shadow-sm" />
-          </div>
+            <span className="w-2.5 h-20 rounded-l-full bg-slate-700/60 dark:bg-slate-200/55 group-hover:bg-accent-500 group-active:bg-accent-500 backdrop-blur-md transition-colors shadow-md" />
+          </div>,
+          document.body
         )}
 
         {/* Main Content */}
