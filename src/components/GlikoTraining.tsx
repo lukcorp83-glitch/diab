@@ -87,7 +87,7 @@ export const getSports = () => [
     description: i18n.t('auto.jeden_z_trudniejszych_do_kontr', { defaultValue: i18n.t('auto.jeden_z_trudniejszych_do', { defaultValue: "Jeden z trudniejszych do kontroli sportów. Zimna woda, opór i angażowanie wszystkich partii ciała powodują szybkie spalanie energii." }) }),
     tips: [
       i18n.t('auto.sprawdzaj_cukier_przed_wejscie', { defaultValue: i18n.t('auto.sprawdzaj_cukier_przed_we', { defaultValue: "Sprawdzaj cukier przed wejściem i zaraz po wejściu z wody." }) }),
-      i18n.t('auto.bezpieczny_poziom_do_rozpoczec', { defaultValue: i18n.t('auto.bezpieczny_poziom_do_rozp', { defaultValue: "Bezpieczny poziom do rozpoczęcia to często pow. 150 mg/dL." }) }),
+      i18n.t('auto.bezpieczny_poziom_do_rozpoczec', { defaultValue: i18n.t('auto.bezpieczny_poziom_do_rozp', { defaultValue: "Ze względu na wysiłek w wodzie warto ustalić z diabetologiem indywidualny zakres początkowy." }) }),
       i18n.t('auto.sensory_i_pompy_moga_tracic_za', { defaultValue: i18n.t('auto.sensory_i_pompy_moga_trac', { defaultValue: "Sensory i pompy mogą tracić zasięg lub odklejać się pod wodą." }) })
     ]
   },
@@ -171,7 +171,7 @@ export const getSports = () => [
     bg: 'bg-slate-500/10',
     border: 'border-slate-500/20',
     effect: i18n.t('auto.delikatny_spadek', { defaultValue: 'Delikatny spadek' }),
-    description: i18n.t('auto.najbezpieczniejsza_forma_ruchu', { defaultValue: i18n.t('auto.najbezpieczniejsza_forma', { defaultValue: "Najbezpieczniejsza forma ruchu. Pomaga obniżyć cukier po posiłku bez ryzyka gwałtownej hipoglikemii." }) }),
+    description: i18n.t('auto.najbezpieczniejsza_forma_ruchu', { defaultValue: i18n.t('auto.najbezpieczniejsza_forma', { defaultValue: "Łagodna forma ruchu, często wspierająca stabilizację odczytów po posiłku." }) }),
     tips: [
       i18n.t('auto.swietny_sposob_na_zbicie_wysok', { defaultValue: i18n.t('auto.swietny_sposob_na_zbicie', { defaultValue: "Świetny sposób na zbicie \"wysokiego\" po kolacji." }) }),
       i18n.t('auto.wystarczy_15_20_minut_by_zauwa', { defaultValue: i18n.t('auto.wystarczy_15_20_minut_by', { defaultValue: "Wystarczy 15-20 minut, by zauważyć różnicę." }) })
@@ -202,7 +202,7 @@ export const getSports = () => [
     description: i18n.t('auto.szalenstwo_dzieci_w_bawialni', { defaultValue: 'Szaleństwo w małpim gaju, skakanie na trampolinach czy bieganie po placu zabaw to gigantyczny wydatek energetyczny dla dzieci.' }),
     tips: [
       i18n.t('auto.zdejmij_pompe_lub_zabezpiecz', { defaultValue: 'Zdejmij pompę (jeśli to możliwe) lub solidnie zabezpiecz wkłucie przed wyrwaniem.' }),
-      i18n.t('auto.prowadz_profilaktyczne_podjada', { defaultValue: 'Profilaktycznie podjadaj małe przekąski bez insuliny (np. chrupki, sok).' }),
+      i18n.t('auto.prowadz_profilaktyczne_podjada', { defaultValue: 'Warto mieć pod ręką lekką przekąskę i regularnie sprawdzać odczyty w trakcie zabawy.' }),
       i18n.t('auto.uwaga_na_adrenalina_plac', { defaultValue: 'Emocje mogą maskować objawy hipoglikemii - sprawdzaj cukier częściej!' })
     ]
   },
@@ -406,18 +406,18 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
 
  if (currentSugar < 100) {
  return {
- text: i18n.t('auto.cukier_jest_niski_zjedz_15_20g', { defaultValue: i18n.t('auto.cukier_jest_niski_zjedz_1', { defaultValue: "Cukier jest niski. Zjedz 15-20g węglowodanów prostych przed startem!" }) }),
+ text: i18n.t('auto.cukier_jest_niski_zjedz_15_20g', { defaultValue: i18n.t('auto.cukier_jest_niski_zjedz_1', { defaultValue: "Odczyt jest niski — przed rozpoczęciem ruchu postępuj zgodnie z zaleceniami swojego lekarza." }) }),
  type: 'warning'
  };
  }
 
  if (isAerobic) {
- if (currentSugar > 250) return { text: i18n.t('auto.wysoki_cukier_sprawdz_ketony_p', { defaultValue: i18n.t('auto.wysoki_cukier_sprawdz_ket', { defaultValue: "Wysoki cukier. Sprawdź ketony przed intensywnym cardio!" }) }), type: 'danger' };
- if (currentSugar < 130) return { text: i18n.t('auto.dobry_moment_na_start_ale_miej', { defaultValue: i18n.t('auto.dobry_moment_na_start_ale', { defaultValue: "Dobry moment na start, ale miej pod ręką żel lub sok." }) }), type: 'info' };
+ if (currentSugar > 250) return { text: i18n.t('auto.wysoki_cukier_sprawdz_ketony_p', { defaultValue: i18n.t('auto.wysoki_cukier_sprawdz_ket', { defaultValue: "Odczyt jest wysoki — przed intensywnym wysiłkiem warto ocenić samopoczucie i postępować zgodnie z zaleceniami lekarza." }) }), type: 'danger' };
+ if (currentSugar < 130) return { text: i18n.t('auto.dobry_moment_na_start_ale_miej', { defaultValue: i18n.t('auto.dobry_moment_na_start_ale', { defaultValue: "Odczyt jest umiarkowany — warto mieć pod ręką przekąskę i obserwować trend." }) }), type: 'info' };
  } else if (isStrength) {
  // Strength/Gym
  if (currentSugar > 230) return { text: i18n.t('auto.wysoka_glikemia_trening_silowy', { defaultValue: i18n.t('auto.wysoka_glikemia_trening_s', { defaultValue: "Wysoka glikemia. Trening siłowy może ją chwilowo podnieść przez adrenalinę." }) }), type: 'warning' };
- if (currentSugar >= 100 && currentSugar <= 180) return { text: i18n.t('auto.idealny_poziom_na_trening_silo', { defaultValue: i18n.t('auto.idealny_poziom_na_trening', { defaultValue: "Idealny poziom na trening siłowy." }) }), type: 'success' };
+ if (currentSugar >= 100 && currentSugar <= 180) return { text: i18n.t('auto.idealny_poziom_na_trening_silo', { defaultValue: i18n.t('auto.idealny_poziom_na_trening', { defaultValue: "Odczyt mieści się w typowym zakresie; pamiętaj o regularnym sprawdzaniu trendu." }) }), type: 'success' };
  }
 
  return { text: i18n.t('auto.glikemia_stabilna_pamietaj_o_m', { defaultValue: i18n.t('auto.glikemia_stabilna_pamieta', { defaultValue: "Glikemia stabilna. Pamiętaj o monitorowaniu w trakcie wysiłku." }) }), type: 'info' };
