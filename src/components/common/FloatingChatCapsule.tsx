@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence, useDragControls } from 'motion/react';
+import { motion, AnimatePresence, useDragControls, useMotionValue } from 'motion/react';
 import { MessageSquare } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Haptics } from '../../lib/haptics';
@@ -21,6 +21,28 @@ interface FloatingChatCapsuleProps {
   activeTab: string;
 }
 
+const CHAT_FAB_POS_KEY = 'gliko_chat_fab_pos';
+
+function loadSavedChatPos(): { x: number; y: number } {
+  try {
+    const raw = localStorage.getItem(CHAT_FAB_POS_KEY);
+    if (!raw) return { x: 0, y: 0 };
+    const parsed = JSON.parse(raw);
+    const x = Number(parsed?.x);
+    const y = Number(parsed?.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return { x: 0, y: 0 };
+    // Bezpieczne ograniczenie do rozmiaru ekranu, aby ikona nigdy nie uciekła poza widok
+    const maxOffsetX = typeof window !== 'undefined' ? Math.max(80, window.innerWidth - 76) : 320;
+    const maxOffsetY = typeof window !== 'undefined' ? Math.max(120, window.innerHeight - 180) : 600;
+    return {
+      x: Math.max(-maxOffsetX, Math.min(20, x)),
+      y: Math.max(-maxOffsetY, Math.min(90, y)),
+    };
+  } catch {
+    return { x: 0, y: 0 };
+  }
+}
+
 export default function FloatingChatCapsule({
   settings,
   petData,
@@ -35,6 +57,23 @@ export default function FloatingChatCapsule({
   const [isOpen, setIsOpen] = useState(false);
   const isDraggingRef = useRef(false);
   const sheetDragControls = useDragControls();
+  const initialPos = useRef(loadSavedChatPos());
+  const fabX = useMotionValue(initialPos.current.x);
+  const fabY = useMotionValue(initialPos.current.y);
+
+  // Zapisuj pozycję i pilnuj granic ekranu po zmianie rozmiaru okna
+  useEffect(() => {
+    const onResize = () => {
+      const maxOffsetX = Math.max(80, window.innerWidth - 76);
+      const maxOffsetY = Math.max(120, window.innerHeight - 180);
+      const cx = Math.max(-maxOffsetX, Math.min(20, fabX.get()));
+      const cy = Math.max(-maxOffsetY, Math.min(90, fabY.get()));
+      if (cx !== fabX.get()) fabX.set(cx);
+      if (cy !== fabY.get()) fabY.set(cy);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [fabX, fabY]);
 
   // Ukryj pigułkę, jeśli wyłączono w ustawieniach lub aktywna jest pełna zakładka asystenta/czatu
   if (settings?.floatingChatEnabled === false) return null;
@@ -65,10 +104,20 @@ export default function FloatingChatCapsule({
         drag
         dragMomentum={false}
         dragElastic={0.15}
+        style={{ x: fabX, y: fabY }}
         onDragStart={() => {
           isDraggingRef.current = true;
         }}
         onDragEnd={() => {
+          try {
+            const maxOffsetX = Math.max(80, window.innerWidth - 76);
+            const maxOffsetY = Math.max(120, window.innerHeight - 180);
+            const clampedX = Math.max(-maxOffsetX, Math.min(20, fabX.get()));
+            const clampedY = Math.max(-maxOffsetY, Math.min(90, fabY.get()));
+            fabX.set(clampedX);
+            fabY.set(clampedY);
+            localStorage.setItem(CHAT_FAB_POS_KEY, JSON.stringify({ x: clampedX, y: clampedY }));
+          } catch {}
           // Krótkie opóźnienie, aby kliknięcie nie odpalało się tuż po zakończeniu gestu przeciągania
           setTimeout(() => {
             isDraggingRef.current = false;
