@@ -824,7 +824,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  {/* UI Theme Selection Section */}
  <div className="pt-6 space-y-4">
  <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">
- <Sparkles size={18} className="text-pink-500" /> {t('auto.styl_interfejsu', { defaultValue: 'Styl Interfejsu' })}
+ {t('auto.styl_interfejsu', { defaultValue: 'Styl Interfejsu' })}
  </div>
  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
  {[
