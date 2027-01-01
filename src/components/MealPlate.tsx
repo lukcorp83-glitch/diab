@@ -1662,30 +1662,32 @@ export default function MealPlate({
      aria-label={hasAiScans ? t('camera.last_scan_badge', { defaultValue: 'Ostatnie skany z aparatu' }) : t('meal.ai_photo_scan', { defaultValue: 'Skaner zdjęć AI' })}
      style={cureStaggerDelay(260, !settings?.ecoMode).style}
      className={cn(
-       "col-span-5 p-3.5 bg-accent-500/12 dark:bg-accent-500/15 hover:bg-accent-500/18 rounded-[2rem] active:scale-[0.97] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group",
+       "col-span-5 p-2.5 bg-white/95 dark:bg-slate-900/75 hover:bg-white dark:hover:bg-slate-900/90 rounded-[2rem] shadow-[0_8px_22px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.5)] active:scale-[0.97] transition-all flex flex-col items-center justify-between gap-2 cursor-pointer group",
        cureStaggerDelay(260, !settings?.ecoMode).className
      )}
    >
-     <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-white dark:bg-slate-800 ring-2 ring-accent-500/40 group-hover:ring-accent-500/75 shadow-sm flex items-center justify-center shrink-0">
+     <div className="relative w-full aspect-[4/3] rounded-[1.35rem] overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
        {latestAiPhoto ? (
          <img
            src={latestAiPhoto}
            alt=""
-           className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
          />
        ) : (
-         <Camera size={24} strokeWidth={2.2} className="text-accent-600 dark:text-accent-400" />
+         <Camera size={26} strokeWidth={2} className="text-accent-600 dark:text-accent-400" />
        )}
      </div>
-     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-600 text-white text-[9px] font-black uppercase tracking-wider shadow-xs">
-       <Sparkles size={9} />
+     <span className="inline-flex items-center justify-center gap-1 px-3 py-1 rounded-full bg-accent-600 text-white text-[10.5px] font-bold tracking-normal shadow-xs whitespace-nowrap">
        {hasAiScans ? (
          <>
-           <span>{aiScansCount}</span>
-           <ChevronDown size={11} className={cn("transition-transform", showAiScansDropdown && "rotate-180")} />
+           <span className="tabular-nums">{aiScansCount}</span>
+           <ChevronDown size={12} className={cn("transition-transform", showAiScansDropdown && "rotate-180")} />
          </>
        ) : (
-         t('meal.ai_photo_short', { defaultValue: 'Skaner AI' })
+         <>
+           <Camera size={11} />
+           <span>{t('meal.ai_photo_short', { defaultValue: 'Skaner AI' })}</span>
+         </>
        )}
      </span>
    </div>
