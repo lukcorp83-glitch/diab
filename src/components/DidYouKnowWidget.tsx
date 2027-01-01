@@ -96,7 +96,7 @@ export default function DidYouKnowWidget({ onClick }: { onClick: () => void }) {
         <div className="flex-1 min-w-0">
           {/* Górna belka: Tytuł + Licznik + Strzałki nawigacyjne */}
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <h4 className="text-[10px] font-black text-indigo-500 uppercase tracking-widest leading-none">
+            <h4 className="text-[10px] font-black text-indigo-500 leading-none">
               {t('auto.czy_wiesz_że', { defaultValue: i18n.t('auto.czy_wiesz_ze', { defaultValue: "Czy wiesz, że..." }) })}
             </h4>
             <div className="flex items-center gap-1 shrink-0">

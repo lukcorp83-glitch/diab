@@ -508,7 +508,7 @@ export default function QuickActionsDock({
                   setIsEditing(false);
                   setSelectedSwapIdx(null);
                 }}
-                className="px-2.5 py-1 rounded-xl bg-accent-500 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shrink-0 cursor-pointer active:scale-95"
+                className="px-2.5 py-1 rounded-xl bg-accent-500 text-white text-[10px] font-black flex items-center gap-1 shrink-0 cursor-pointer active:scale-95"
               >
                 <Check size={12} />
                 {t('auto.qa_done', { defaultValue: 'Gotowe' })}
@@ -548,7 +548,7 @@ export default function QuickActionsDock({
             Haptics.light();
             setIsExpanded((prev) => !prev);
           }}
-          className="px-3 py-1 rounded-full bg-slate-200/60 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+          className="px-3 py-1 rounded-full bg-slate-200/60 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-[10px] font-black text-slate-500 dark:text-slate-400 flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
         >
           <span>{isExpanded ? t('auto.qa_collapse', { defaultValue: 'Zwiń' }) : t('auto.qa_more_shortcuts', { defaultValue: 'Więcej skrótów' })}</span>
           <ChevronDown
@@ -565,7 +565,7 @@ export default function QuickActionsDock({
               setIsEditing(true);
               setSelectedSwapIdx(null);
             }}
-            className="px-3 py-1 rounded-full bg-accent-500/12 hover:bg-accent-500/20 text-[10px] font-black uppercase tracking-wider text-accent-600 dark:text-accent-400 flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+            className="px-3 py-1 rounded-full bg-accent-500/12 hover:bg-accent-500/20 text-[10px] font-black text-accent-600 dark:text-accent-400 flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
           >
             <Edit3 size={11} />
             <span>{t('auto.qa_edit', { defaultValue: 'Edytuj' })}</span>
@@ -585,7 +585,7 @@ export default function QuickActionsDock({
       >
         <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-accent-500 block">
+            <span className="text-[10px] font-black text-accent-500 block">
               {t('auto.qa_personalize', { defaultValue: 'Personalizacja pulpitu' })}
             </span>
             <h4 className="text-lg font-black dark:text-white leading-tight mt-0.5">
@@ -627,7 +627,7 @@ export default function QuickActionsDock({
                     </span>
                   </div>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-xl shrink-0 bg-accent-500/15 text-accent-600 dark:text-accent-400">
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-xl shrink-0 bg-accent-500/15 text-accent-600 dark:text-accent-400">
                   {t('auto.qa_add', { defaultValue: 'Dodaj' })}
                 </span>
               </button>

@@ -476,7 +476,7 @@ export function DynamicActionCapsule({
                     <AlertTriangle size={16} className="text-white" />
                   </div>
                   <div>
-                    <span className="text-[11px] font-black text-white uppercase tracking-wider block leading-none">
+                    <span className="text-[11px] font-black text-white block leading-none">
                       {t('auto.niski_cukier', { defaultValue: 'Niski cukier' })} ({lastGlucose} mg/dL)
                     </span>
                     <span className="text-[9px] font-bold text-white/80 leading-tight">
@@ -541,7 +541,7 @@ export function DynamicActionCapsule({
                   )}
                 </div>
                 <div className="flex flex-col justify-center min-w-0">
-                  <span className="text-[8px] font-black text-white/90 uppercase tracking-widest leading-none mb-0.5 truncate">
+                  <span className="text-[8px] font-black text-white/90 leading-none mb-0.5 truncate">
                     {preBolusState.remainingSeconds > 0 && !preBolusState.isReady
                       ? (preBolusState.trendDropDetected ? t('at_a_glance.timer_trend_drop_short', { defaultValue: 'Spadek odczytów' }) : t('at_a_glance.timer_countdown_label', { defaultValue: 'Zaplanowany czas' }))
                       : t('at_a_glance.timer_ready_label', { defaultValue: 'Odliczanie zakończone' })}
@@ -565,7 +565,7 @@ export function DynamicActionCapsule({
               <div className="flex items-center gap-1 shrink-0 ml-1">
                 <button
                   onClick={handleMarkEatenFromCapsule}
-                  className="bg-white text-emerald-700 hover:bg-emerald-50 active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-2 rounded-full shadow-md transition-all flex items-center gap-0.5 cursor-pointer"
+                  className="bg-white text-emerald-700 hover:bg-emerald-50 active:scale-95 font-black text-[9px] py-1 px-2 rounded-full shadow-md transition-all flex items-center gap-0.5 cursor-pointer"
                   title={t('at_a_glance.mark_eaten_title', { defaultValue: 'Oznacz zakończenie odliczania' })}
                 >
                   <CheckCircle2 size={10} className="text-emerald-600" />
@@ -578,7 +578,7 @@ export function DynamicActionCapsule({
                     Haptics.medium();
                     onClickMain();
                   }}
-                  className="bg-white/20 hover:bg-white/30 text-white active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-1.5 rounded-full transition-all flex items-center gap-0.5 cursor-pointer relative"
+                  className="bg-white/20 hover:bg-white/30 text-white active:scale-95 font-black text-[9px] py-1 px-1.5 rounded-full transition-all flex items-center gap-0.5 cursor-pointer relative"
                   title={t('nav.plate', { defaultValue: 'Przejdź do Talerza' })}
                 >
                   <Utensils size={10} />
@@ -591,7 +591,7 @@ export function DynamicActionCapsule({
                 </button>
                 <button
                   onClick={handleCancelPreBolus}
-                  className="bg-white/15 hover:bg-rose-500/35 text-white active:scale-95 font-black text-[8.5px] uppercase tracking-wider py-1 px-2 rounded-full transition-all flex items-center gap-0.5 cursor-pointer"
+                  className="bg-white/15 hover:bg-rose-500/35 text-white active:scale-95 font-black text-[8.5px] py-1 px-2 rounded-full transition-all flex items-center gap-0.5 cursor-pointer"
                   title={t('common.cancel', { defaultValue: 'Całkowicie anuluj stoper' })}
                 >
                   <span>{t('common.cancel', { defaultValue: 'Anuluj' })}</span>
@@ -623,7 +623,7 @@ export function DynamicActionCapsule({
                   <Merge size={14} className="text-amber-300" />
                 </div>
                 <div className="flex flex-col justify-center min-w-0">
-                  <span className="text-[8px] font-black text-white/80 uppercase tracking-widest leading-none mb-0.5 truncate">
+                  <span className="text-[8px] font-black text-white/80 leading-none mb-0.5 truncate">
                     {t('auto.oczekujący_posiłek', { defaultValue: 'Oczekujący Posiłek' })}
                   </span>
                   <span className="text-[11px] text-white uppercase font-black tracking-tight leading-none truncate">
@@ -640,7 +640,7 @@ export function DynamicActionCapsule({
                     Haptics.medium();
                     onClickMain();
                   }}
-                  className="bg-white text-slate-900 hover:bg-white/90 active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-2.5 rounded-full shadow-md transition-all flex items-center gap-1 cursor-pointer relative"
+                  className="bg-white text-slate-900 hover:bg-white/90 active:scale-95 font-black text-[9px] py-1 px-2.5 rounded-full shadow-md transition-all flex items-center gap-1 cursor-pointer relative"
                 >
                   <Utensils size={10} className="text-slate-700" />
                   <span>{t('auto.dac_plate_btn', { defaultValue: 'Talerz' })}</span>
@@ -657,7 +657,7 @@ export function DynamicActionCapsule({
                     Haptics.medium();
                     setShowUnlinkedModal(true);
                   }}
-                  className="bg-white/20 hover:bg-white/30 text-white active:scale-95 font-black text-[9px] uppercase tracking-wider py-1 px-2 rounded-full transition-all flex items-center gap-1 cursor-pointer"
+                  className="bg-white/20 hover:bg-white/30 text-white active:scale-95 font-black text-[9px] py-1 px-2 rounded-full transition-all flex items-center gap-1 cursor-pointer"
                   title={t('auto.dac_ai_ing', { defaultValue: "Rozpoznaj składniki AI" })}
                 >
                   <Sparkles size={10} className="text-amber-300" />

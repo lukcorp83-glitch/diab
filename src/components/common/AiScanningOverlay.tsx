@@ -224,7 +224,7 @@ export default function AiScanningOverlay() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <CureIcon size={12} isActive />
-              <span className={`text-[10px] font-black uppercase tracking-wider ${isCompleted ? 'text-emerald-400' : 'text-cyan-400'}`}>
+              <span className={`text-[10px] font-black ${isCompleted ? 'text-emerald-400' : 'text-cyan-400'}`}>
                 {isCompleted
                   ? (completionTitle || t('camera.results_ready', { defaultValue: 'Wyniki Cure AI gotowe' }))
                   : (title || defaultTitle)}

@@ -248,7 +248,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  return (
  <div className="space-y-4">
  <div className="bg-white/95 dark:bg-slate-900/85 border-0 rounded-2xl p-4 shadow-sm glass-target">
- <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-4 flex items-center justify-between">
+ <h3 className="text-[10px] font-black text-slate-500 mb-4 flex items-center justify-between">
  <span>{t('auto.cel_kaloryczny_i_wykluczenia', { defaultValue: 'Cel Kaloryczny i Wykluczenia' })}</span>
  {!isEditingTdee && (
  <button onClick={() => setIsEditingTdee(true)} className="text-blue-500 flex items-center gap-1">
@@ -299,7 +299,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  {settings.tdee}
  <span className="text-sm font-bold text-slate-400 ml-1">{t('auto.kcal', { defaultValue: 'kcal' })}</span>
  </p>
- <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest mt-1">
+ <p className="text-[10px] font-semibold text-slate-500 mt-1">
  
  {t('auto.dzienne_zapotrzebowanie', { defaultValue: 'dzienne zapotrzebowanie' })}
  </p>
@@ -318,7 +318,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  {!isEditingTdee && (
  <div className="bg-slate-100/85 dark:bg-slate-800/60 border-0 rounded-2xl p-4 shadow-xs glass-target">
  <div className="flex justify-between items-center mb-4">
- <h3 className="text-xs font-black uppercase tracking-widest text-slate-900 dark:text-slate-100 flex items-center gap-2">
+ <h3 className="text-xs font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
  <Sparkles size={14} className="text-indigo-500" /> 
  
  {t('auto.glikosense_menu', { defaultValue: 'GlikoSense: Menu' })}
@@ -326,7 +326,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  <button
  onClick={generatePlan}
  disabled={isLoadingPlan}
- className="text-[10px] px-3.5 py-1.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-widest rounded-full flex items-center gap-1 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 active:scale-95 transition-all cursor-pointer disabled:opacity-60"
+ className="text-[10px] px-3.5 py-1.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-bold rounded-full flex items-center gap-1 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 active:scale-95 transition-all cursor-pointer disabled:opacity-60"
  >
  {isLoadingPlan ? <Loader2 size={12} className="animate-spin" /> : <Zap size={12} />}
  {mealPlan ? 'Generuj nowe' : 'Wygeneruj 3 dni'}
@@ -364,7 +364,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  }}
  >
  <div>
- <span className="text-xs font-black uppercase tracking-widest text-slate-800 dark:text-slate-200">{t('auto.dzień', { defaultValue: i18n.t('auto.dzien', { defaultValue: "Dzień" }) })} {day.dayNumber}</span>
+ <span className="text-xs font-black text-slate-800 dark:text-slate-200">{t('auto.dzień', { defaultValue: i18n.t('auto.dzien', { defaultValue: "Dzień" }) })} {day.dayNumber}</span>
  <p className="text-[10px] font-bold text-slate-400">~{day.totalKcal} {t('auto.kcal', { defaultValue: 'kcal' })}</p>
  </div>
  {expandedDay === day.dayNumber ? <ChevronUp size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
@@ -382,7 +382,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  {day.meals?.map((m: any, idx: number) => (
  <div key={idx} className="bg-white/95 dark:bg-slate-800/85 rounded-lg p-3 shadow-sm border-0">
  <div className="flex justify-between items-start mb-1">
- <span className="text-[9px] font-black uppercase tracking-widest text-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded-full">{m.type}</span>
+ <span className="text-[9px] font-black text-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded-full">{m.type}</span>
  <div className="flex items-center gap-2">
  <span className="text-[10px] font-black text-slate-400">{m.kcal} {t('auto.kcal', { defaultValue: 'kcal' })}</span>
  <button 
@@ -420,7 +420,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  <div className="mb-3 bg-slate-100/85 dark:bg-slate-900/60 p-2 rounded-lg border-0">
  <div className="flex items-center gap-1.5 mb-1.5 opacity-70">
  <ChefHat size={12} className="text-slate-500" />
- <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{t('auto.przepis_i_przygotowanie', { defaultValue: 'Przepis i przygotowanie' })}</span>
+ <span className="text-[9px] font-black text-slate-500">{t('auto.przepis_i_przygotowanie', { defaultValue: 'Przepis i przygotowanie' })}</span>
  </div>
  <p className="text-[10px] text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-wrap">{m.recipe}</p>
  </div>
@@ -478,7 +478,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  {!isEditingTdee && (
  <div className="bg-slate-100/85 dark:bg-slate-800/60 border-0 rounded-2xl p-4 shadow-xs mt-4 glass-target">
  <div className="flex justify-between items-center mb-4">
- <h3 className="text-xs font-black uppercase tracking-widest text-slate-900 dark:text-slate-100 flex items-center gap-2">
+ <h3 className="text-xs font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
  <ChefHat size={14} className="text-indigo-500" /> 
  
  {t('auto.szybki_przepis', { defaultValue: 'Szybki Przepis' })}
@@ -494,7 +494,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  Haptics.tick();
  setSingleMealType(type);
  }}
- className={`flex-1 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest transition-all active:scale-95 cursor-pointer ${
+ className={`flex-1 py-1.5 rounded-full text-[9px] font-black transition-all active:scale-95 cursor-pointer ${
  singleMealType === type 
  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm' 
  : 'bg-white/90 dark:bg-slate-800/90 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700'
@@ -526,7 +526,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  {singleMealResult && !isLoadingSingleMeal && (
  <div className="bg-white/95 dark:bg-slate-900/85 rounded-xl overflow-hidden shadow-sm border-0 p-3 mt-4">
  <div className="flex justify-between items-start mb-2">
- <span className="text-[9px] font-black uppercase tracking-widest text-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded-full">{singleMealResult.type}</span>
+ <span className="text-[9px] font-black text-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded-full">{singleMealResult.type}</span>
  <span className="text-[10px] font-black text-slate-400">{singleMealResult.kcal} {t('auto.kcal', { defaultValue: 'kcal' })}</span>
  </div>
  <h4 className="text-sm font-black text-slate-800 dark:text-slate-200 leading-tight mb-1">{singleMealResult.name}</h4>
@@ -536,7 +536,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  <div className="mb-3 bg-slate-100/85 dark:bg-slate-800/60 p-3 rounded-xl border-0">
  <div className="flex items-center gap-1.5 mb-2 opacity-70">
  <ChefHat size={12} className="text-slate-500" />
- <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{t('auto.przepis_i_przygotowanie', { defaultValue: 'Przepis i przygotowanie' })}</span>
+ <span className="text-[9px] font-black text-slate-500">{t('auto.przepis_i_przygotowanie', { defaultValue: 'Przepis i przygotowanie' })}</span>
  </div>
  <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{singleMealResult.recipe}</p>
  </div>

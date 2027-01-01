@@ -132,7 +132,7 @@ const OnboardingTutorial = ({ onComplete, onGoToConnections }: { onComplete: (mo
  
  {/* Progress Bar Header */}
  <div className="relative z-10 px-6 pt-5 pb-1 flex items-center justify-between gap-3 shrink-0">
- <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 tabular-nums">
+ <span className="text-[10px] font-black text-slate-400 tabular-nums">
  {step + 1} / {steps.length}
  </span>
  <div className="flex-1 h-1.5 bg-slate-200/70 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -147,7 +147,7 @@ const OnboardingTutorial = ({ onComplete, onGoToConnections }: { onComplete: (mo
  <button
  type="button"
  onClick={handleSkipIntro}
- className="text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer shrink-0"
+ className="text-[10px] font-black text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer shrink-0"
  >
  {i18n.t('auto.pomin_wstep', { defaultValue: 'Pomiń' })}
  </button>
@@ -309,7 +309,7 @@ const OnboardingTutorial = ({ onComplete, onGoToConnections }: { onComplete: (mo
  <button
  type="button"
  onClick={() => handleFinish(true)}
- className="flex-1 h-14 font-black uppercase tracking-wider text-xs rounded-full shadow-lg bg-sky-600 hover:bg-sky-500 text-white shadow-sky-600/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+ className="flex-1 h-14 font-black text-xs rounded-full shadow-lg bg-sky-600 hover:bg-sky-500 text-white shadow-sky-600/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
  >
  {i18n.t('onboarding.go_to_connections', { defaultValue: 'Przejdź do Połączeń' })}
  </button>
@@ -328,7 +328,7 @@ const OnboardingTutorial = ({ onComplete, onGoToConnections }: { onComplete: (mo
  onClick={handleNext}
  disabled={isNextDisabled}
  className={cn(
- "flex-1 h-14 font-black uppercase tracking-widest rounded-full shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2",
+ "flex-1 h-14 font-black rounded-full shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2",
  isNextDisabled
  ? "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 shadow-none cursor-not-allowed active:scale-100"
  : isRodoStep

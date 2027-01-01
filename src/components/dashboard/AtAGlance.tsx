@@ -763,7 +763,7 @@ export default function AtAGlance({ userSettings, logs = [], setTab, isInsulinMo
 
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className={cn(
-                  "px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border",
+                  "px-2 py-0.5 rounded-full text-[9px] font-black border",
                   item.badgeColor
                 )}>
                   {item.badge}

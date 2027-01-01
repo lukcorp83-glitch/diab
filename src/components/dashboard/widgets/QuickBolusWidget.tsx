@@ -86,7 +86,7 @@ export default function QuickBolusWidget({
         <>
           {/* Top badge */}
           <div className="w-full flex items-center justify-between z-10 pointer-events-none">
-            <span className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-white/20 px-2.5 py-1 rounded-full text-white backdrop-blur-md">
+            <span className="flex items-center gap-1 text-[9px] font-black bg-white/20 px-2.5 py-1 rounded-full text-white backdrop-blur-md">
               <Zap size={11} className="text-amber-300 animate-pulse fill-amber-300" />
               {t('auto.korekta', { defaultValue: 'Korekta' })}
             </span>
@@ -106,7 +106,7 @@ export default function QuickBolusWidget({
           </div>
 
           {/* Bottom call to action */}
-          <div className="w-full flex items-center justify-center gap-1 bg-white/15 py-1.5 px-3 rounded-2xl text-[10px] font-black uppercase tracking-wider text-white group-hover:bg-white group-hover:text-indigo-600 transition-all pointer-events-none z-10">
+          <div className="w-full flex items-center justify-center gap-1 bg-white/15 py-1.5 px-3 rounded-2xl text-[10px] font-black text-white group-hover:bg-white group-hover:text-indigo-600 transition-all pointer-events-none z-10">
             <span>{t('auto.oblicz_w_kalkulatorze', { defaultValue: 'Wpisz dawkę' })}</span>
             <ArrowRight size={12} strokeWidth={3} />
           </div>
@@ -123,7 +123,7 @@ export default function QuickBolusWidget({
           <div className="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner shrink-0 pointer-events-none my-auto">
             <Zap size={24} />
           </div>
-          <span className="font-black text-[12px] uppercase tracking-widest pointer-events-none text-center">
+          <span className="font-black text-[12px] pointer-events-none text-center">
             {t('auto.bolus', { defaultValue: 'Bolus' })}
           </span>
         </>

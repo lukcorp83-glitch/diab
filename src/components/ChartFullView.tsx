@@ -71,7 +71,7 @@ export default function ChartFullView({ settings,
  
  {t('auto.szczegóły_glikemii', { defaultValue: i18n.t('auto.szczegoly_glikemii', { defaultValue: "Szczegóły Glikemii" }) })}
  </h2>
- <p className="text-[10px] font-black text-slate-400 px-2 uppercase tracking-widest">{t('auto.pełny_podgląd_danych_z_ostatnich_go', { defaultValue: i18n.t('auto.pelny_podglad_danych_z_os', { defaultValue: "Pełny podgląd danych z ostatnich godzin" }) })}</p>
+ <p className="text-[10px] font-black text-slate-400 px-2">{t('auto.pełny_podgląd_danych_z_ostatnich_go', { defaultValue: i18n.t('auto.pelny_podglad_danych_z_os', { defaultValue: "Pełny podgląd danych z ostatnich godzin" }) })}</p>
  </div>
 
     <div
@@ -171,42 +171,42 @@ export default function ChartFullView({ settings,
  <div className="p-1 max-w-fit rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center">
  <Waves size={10} strokeWidth={2.5} />
  </div>
- <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{t('chart.basal_profile', { defaultValue: 'Baza (j/h)' })}</span>
+ <span className="text-[9px] font-bold text-slate-500">{t('chart.basal_profile', { defaultValue: 'Baza (j/h)' })}</span>
  </div>
  )}
  <div className="flex items-center gap-1.5 snap-start shrink-0">
  <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 border border-white dark:border-slate-800 shadow-sm" />
- <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{t('auto.glukoza', { defaultValue: 'Glukoza' })}</span>
+ <span className="text-[9px] font-bold text-slate-500">{t('auto.glukoza', { defaultValue: 'Glukoza' })}</span>
  </div>
  <div className="flex items-center gap-1.5 snap-start shrink-0 text-pink-500">
  <div className="p-1 max-w-fit rounded-lg bg-pink-500/10 border border-pink-500/20 flex items-center justify-center">
  <Syringe size={10} strokeWidth={2.5} />
  </div>
- <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{t('auto.bolus_iob', { defaultValue: 'Bolus / IOB' })}</span>
+ <span className="text-[9px] font-bold text-slate-500">{t('auto.bolus_iob', { defaultValue: 'Bolus / IOB' })}</span>
  </div>
  <div className="flex items-center gap-1.5 snap-start shrink-0 text-amber-500">
  <div className="p-1 max-w-fit rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
  <Apple size={10} strokeWidth={2.5} />
  </div>
- <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{t('auto.węgle_ww', { defaultValue: i18n.t('auto.wegle_ww', { defaultValue: "Węgle (WW)" }) })}</span>
+ <span className="text-[9px] font-bold text-slate-500">{t('auto.węgle_ww', { defaultValue: i18n.t('auto.wegle_ww', { defaultValue: "Węgle (WW)" }) })}</span>
  </div>
  <div className="flex items-center gap-1.5 snap-start shrink-0 text-rose-500">
  <div className="p-1 max-w-fit rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center">
  <span className="text-[10px] leading-none mb-0.5">⚠️</span>
  </div>
- <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest flex items-center">{t('auto.nakładanie_dawek', { defaultValue: i18n.t('auto.nakladanie_dawek', { defaultValue: "Nakładanie dawek" }) })}</span>
+ <span className="text-[9px] font-bold text-slate-500 flex items-center">{t('auto.nakładanie_dawek', { defaultValue: i18n.t('auto.nakladanie_dawek', { defaultValue: "Nakładanie dawek" }) })}</span>
  </div>
  <div className="flex items-center gap-1.5 snap-start shrink-0 text-teal-500">
  <div className="p-1 max-w-fit rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center">
  <Droplets size={10} strokeWidth={2.5} />
  </div>
- <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{t('auto.wkłucie', { defaultValue: i18n.t('auto.wklucie', { defaultValue: "Wkłucie" }) })}</span>
+ <span className="text-[9px] font-bold text-slate-500">{t('auto.wkłucie', { defaultValue: i18n.t('auto.wklucie', { defaultValue: "Wkłucie" }) })}</span>
  </div>
  <div className="flex items-center gap-1.5 snap-start shrink-0 text-indigo-500">
  <div className="p-1 max-w-fit rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
  <Signal size={10} strokeWidth={2.5} />
  </div>
- <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{t('auto.sensor', { defaultValue: 'Sensor' })}</span>
+ <span className="text-[9px] font-bold text-slate-500">{t('auto.sensor', { defaultValue: 'Sensor' })}</span>
  </div>
  <div 
  onClick={() => {
@@ -219,7 +219,7 @@ export default function ChartFullView({ settings,
  )}
  >
  <div className="w-3 h-[2px] border-b-2 border-emerald-500 border-dashed" />
- <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{t('auto.prognoza_pętli', { defaultValue: i18n.t('auto.prognoza_petli', { defaultValue: "Prognoza Pętli" }) })}</span>
+ <span className="text-[9px] font-bold text-slate-500">{t('auto.prognoza_pętli', { defaultValue: i18n.t('auto.prognoza_petli', { defaultValue: "Prognoza Pętli" }) })}</span>
  </div>
  <div 
  onClick={() => {
@@ -232,7 +232,7 @@ export default function ChartFullView({ settings,
  )}
  >
  <div className="w-3 h-[2px] border-b-2 border-amber-400 border-dashed" />
- <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{t('auto.glikosense', { defaultValue: 'GlikoSense' })}</span>
+ <span className="text-[9px] font-bold text-slate-500">{t('auto.glikosense', { defaultValue: 'GlikoSense' })}</span>
  </div>
  </div>
  </div>

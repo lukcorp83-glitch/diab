@@ -37,7 +37,7 @@ export default function PrivacyPopup({ onAccept }: { onAccept: () => void }) {
  <span className="text-[8px] font-black uppercase tracking-[0.2em]">{t('auto.bezpieczeństwo_danych', { defaultValue: i18n.t('auto.bezpieczenstwo_danych', { defaultValue: "Bezpieczeństwo danych" }) })}</span>
  </div>
  <h2 className="text-3xl font-black mb-1 leading-tight tracking-tighter font-display uppercase italic">{t('auto.twoja_prywatność', { defaultValue: i18n.t('auto.twoja_prywatnosc', { defaultValue: "Twoja Prywatność" }) })}</h2>
- <p className="text-accent-100 text-[10px] font-black tracking-widest uppercase opacity-90">{t('auto.glikocontrol_respectuje_rodo_i_twoj', { defaultValue: 'GlikoControl respektuje RODO i Twoje prawa' })}</p>
+ <p className="text-accent-100 text-[10px] font-black opacity-90">{t('auto.glikocontrol_respectuje_rodo_i_twoj', { defaultValue: 'GlikoControl respektuje RODO i Twoje prawa' })}</p>
  </div>
  </div>
 
@@ -45,7 +45,7 @@ export default function PrivacyPopup({ onAccept }: { onAccept: () => void }) {
  <div className="p-8 overflow-y-auto no-scrollbar space-y-8">
  <div className="space-y-6">
  <section>
- <h4 className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-widest mb-3 flex items-center gap-2 font-display">
+ <h4 className="text-[10px] font-black text-slate-800 dark:text-white mb-3 flex items-center gap-2 font-display">
  <CheckCircle2 size={14} className="text-emerald-500" /> {t('auto.klauzula_informacyjna_rodo', { defaultValue: 'Klauzula Informacyjna (RODO)' })}
  </h4>
  <div className="text-[11px] text-slate-600 dark:text-slate-400 space-y-3 leading-relaxed font-bold opacity-80">

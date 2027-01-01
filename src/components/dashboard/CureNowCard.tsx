@@ -272,7 +272,7 @@ export default function CureNowCard({
                     }
                     onAction(focus.actionTab!);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-black flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                 >
                   <span>{focus.actionLabel}</span>
                   <ChevronRight size={12} />
@@ -288,7 +288,7 @@ export default function CureNowCard({
                     Haptics.tick();
                     setShowMore((v) => !v);
                   }}
-                  className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1 cursor-pointer"
+                  className="text-[10px] font-black text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1 cursor-pointer"
                 >
                   <span>
                     {showMore
@@ -329,7 +329,7 @@ export default function CureNowCard({
                               }
                               onAction(item.actionTab!);
                             }}
-                            className="shrink-0 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-white/10 text-[9px] font-black uppercase tracking-wider cursor-pointer"
+                            className="shrink-0 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-white/10 text-[9px] font-black cursor-pointer"
                           >
                             {item.actionLabel}
                           </button>

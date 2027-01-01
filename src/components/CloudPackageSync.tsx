@@ -348,7 +348,7 @@ export default function CloudPackageSync({
  <button 
  onClick={handleUpload}
  disabled={loading}
- className="bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400 border border-sky-500/20 rounded-xl p-3 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all w-full"
+ className="bg-sky-500/10 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400 border border-sky-500/20 rounded-xl p-3 flex items-center justify-center gap-2 text-[10px] font-black active:scale-95 transition-all w-full"
  >
  {loading ? <Loader2 size={14} className="animate-spin" /> : <CloudUpload size={14} />} 
  
@@ -358,7 +358,7 @@ export default function CloudPackageSync({
  <button 
  onClick={handleDownload}
  disabled={loading}
- className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl p-3 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all w-full"
+ className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl p-3 flex items-center justify-center gap-2 text-[10px] font-black active:scale-95 transition-all w-full"
  >
  {loading ? <Loader2 size={14} className="animate-spin" /> : <CloudDownload size={14} />} 
  

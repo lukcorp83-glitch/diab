@@ -484,7 +484,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border-0 hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   <Barcode size={18} strokeWidth={2.5} className="text-accent-500" />
-  <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('auto.food_codes', { defaultValue: 'Kody' })}</span>
+  <span className="text-[10px] font-black text-slate-700 dark:text-white">{t('auto.food_codes', { defaultValue: 'Kody' })}</span>
   </button>
 
   <button
@@ -492,7 +492,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border-0 hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   {isAnalyzingPhoto ? <Loader2 size={18} className="animate-spin text-rose-500" /> : <Camera size={18} strokeWidth={2.5} className="text-accent-500" />}
-  <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('auto.food_cam_ai', { defaultValue: 'Aparat AI' })}</span>
+  <span className="text-[10px] font-black text-slate-700 dark:text-white">{t('auto.food_cam_ai', { defaultValue: 'Aparat AI' })}</span>
   </button>
 
   <button
@@ -500,7 +500,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   className="snap-start shrink-0 flex items-center gap-2 bg-white/95 dark:bg-slate-900/75 px-4 py-2.5 rounded-2xl border-0 hover:text-accent-500 transition-all active:scale-95 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)] cursor-pointer"
   >
   <Mic size={18} strokeWidth={2.5} className={isListening ? "text-rose-500 animate-pulse" : "text-accent-500"} />
-  <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('auto.food_voice', { defaultValue: 'Głosowe' })}</span>
+  <span className="text-[10px] font-black text-slate-700 dark:text-white">{t('auto.food_voice', { defaultValue: 'Głosowe' })}</span>
   </button>
 
   <button
@@ -509,7 +509,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
   className="snap-start shrink-0 flex items-center gap-2 bg-accent-500 text-white px-4 py-2.5 rounded-2xl hover:bg-accent-600 disabled:opacity-50 transition-all active:scale-95 shadow-sm cursor-pointer"
   >
   {isSearchingOnline ? <Loader2 size={18} className="animate-spin" /> : <Globe size={18} strokeWidth={2.5} />}
-  <span className="text-[10px] font-black uppercase tracking-widest">Szukaj w Internecie (AI)</span>
+  <span className="text-[10px] font-black">Szukaj w Internecie (AI)</span>
   </button>
   </div>
   </div>
@@ -677,7 +677,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  <div className="flex gap-3 mt-6">
  <button
  onClick={handleAddProduct}
- className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg transition-all active:scale-95 cursor-pointer"
+ className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-2xl font-black text-xs shadow-lg transition-all active:scale-95 cursor-pointer"
  >
  
  {t('auto.dodaj_produkt', { defaultValue: 'Dodaj Produkt' })}
@@ -734,7 +734,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
    onClick={() => {
      if (!hasMovedCatRef.current) setActiveCategory("Wszystko");
    }}
-   className={`shrink-0 px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${activeCategory === "Wszystko" ? "bg-accent-600 text-white shadow-lg" : "bg-white dark:bg-slate-900 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"}`}
+   className={`shrink-0 px-5 py-2.5 rounded-full text-[10px] font-black transition-all ${activeCategory === "Wszystko" ? "bg-accent-600 text-white shadow-lg" : "bg-white dark:bg-slate-900 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"}`}
    >
    
    {t('auto.wszystko', { defaultValue: 'Wszystko' })}
@@ -745,7 +745,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
    onClick={() => {
      if (!hasMovedCatRef.current) setActiveCategory(cat);
    }}
-   className={`shrink-0 px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${activeCategory === cat ? "bg-accent-600 text-white shadow-lg" : "bg-white dark:bg-slate-900 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"}`}
+   className={`shrink-0 px-5 py-2.5 rounded-full text-[10px] font-black transition-all ${activeCategory === cat ? "bg-accent-600 text-white shadow-lg" : "bg-white dark:bg-slate-900 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"}`}
    >
    {cat}
    </button>
@@ -806,7 +806,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
            }
          }}
          className={cn(
-           "shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer",
+           "shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer",
            activeNutrientFilter === f.id
              ? "bg-accent-500 text-white shadow-md shadow-accent-500/20"
              : "bg-slate-100/85 dark:bg-slate-900/75 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800/80"
@@ -903,20 +903,20 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  </h4>
  {getDietBadge(p, activeDiet)}
  {p.isCommunity && (
- <span className="text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest bg-accent-50 dark:bg-accent-950 text-accent-500">
+ <span className="text-[8px] font-black px-2 py-0.5 rounded-full bg-accent-50 dark:bg-accent-950 text-accent-500">
  
  {t('auto.społeczność', { defaultValue: i18n.t('auto.spolecznosc', { defaultValue: "Społeczność" }) })}
  </span>
  )}
  {(isCustom || isOwnCommunity) && (
- <span className="text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest bg-emerald-50 dark:bg-emerald-950 text-emerald-500">
+ <span className="text-[8px] font-black px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-500">
  
  {t('auto.własne', { defaultValue: i18n.t('auto.wlasne', { defaultValue: "Własne" }) })}
  </span>
  )}
  <span
  className={cn(
- "text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest",
+ "text-[8px] font-black px-2 py-0.5 rounded-full",
  typeof p.gi === 'number' && p.gi <= 55
  ? "bg-emerald-50 dark:bg-emerald-950 text-emerald-500"
  : typeof p.gi === 'number' && p.gi < 70
@@ -933,7 +933,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  return (
  <span
  className={cn(
- "text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest",
+ "text-[8px] font-black px-2 py-0.5 rounded-full",
  glValue <= 10
  ? "bg-emerald-50 dark:bg-emerald-950 text-emerald-500"
  : glValue < 20
@@ -947,7 +947,7 @@ export default function FoodDatabase({ onAddToPlate}: {  onAddToPlate?: (p: Prod
  );
  })()}
  </div>
- <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+ <p className="text-[10px] font-bold text-slate-400">
  
  {t('auto.w', { defaultValue: 'W:' })} {Number(p.carbs || 0).toFixed(1).replace(/\.0$/, "")}g {p.polyols ? `(w tym ${p.polyols}g pol.) ` : ''}{t('auto.b', { defaultValue: '| B:' })} {Number(p.protein || 0).toFixed(1).replace(/\.0$/, "")}{t('auto.g_t', { defaultValue: 'g | T:' })} {Number(p.fat || 0).toFixed(1).replace(/\.0$/, "")}{t('auto.g_w_100g', { defaultValue: 'g (w 100g)' })}
  </p>

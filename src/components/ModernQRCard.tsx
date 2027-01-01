@@ -74,7 +74,7 @@ export default function ModernQRCard({
       <motion.div
         animate={{ scale: timeLeft < 60 ? [1, 1.05, 1] : 1 }}
         transition={{ repeat: timeLeft < 60 ? Infinity : 0, duration: 1 }}
-        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider mt-3 shadow-md border ${
+        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black mt-3 shadow-md border ${
           timeLeft < 60
             ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30"
             : "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20"

@@ -54,13 +54,13 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h5 className="text-[11px] font-black uppercase tracking-wider text-slate-900 dark:text-white">
+              <h5 className="text-[11px] font-black text-slate-900 dark:text-white">
                 {hasCompositeStep 
                   ? t('meal.plate_sequence_composite_title', { defaultValue: 'Danie złożone (Kompozycja)' })
                   : t('meal.plate_sequence_title', { defaultValue: 'Sugerowana kolejność kęsów' })}
               </h5>
               <span className={cn(
-                "text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border",
+                "text-[8px] font-black px-2 py-0.5 rounded-full border",
                 hasCompositeStep
                   ? "bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border-indigo-500/30"
                   : isWellBalanced
@@ -125,7 +125,7 @@ export const PlateSequenceCard: React.FC<PlateSequenceCardProps> = ({ plate }) =
                             {t(stepInfo.nameKey, { defaultValue: stepInfo.defaultName })}
                           </span>
                           <span className={cn(
-                            "text-[7px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-white/10",
+                            "text-[7px] font-black px-1.5 py-0.5 rounded border border-white/10",
                             stepInfo.textColor
                           )}>
                             {stepInfo.badge}

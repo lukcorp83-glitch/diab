@@ -108,7 +108,7 @@ export default function CarbsBalanceWidget({ settings, size, onAction, setTab }:
  <Utensils size={16} />
  </div>
  {!isCompact && (
- <span className="font-bold text-[10px] text-slate-500 uppercase tracking-widest leading-none">{t('auto.dzienny_bilans', { defaultValue: 'Dzienny bilans' })}<br/>{t('auto.węglowodanów', { defaultValue: i18n.t('auto.weglowodanow', { defaultValue: "węglowodanów" }) })}</span>
+ <span className="font-bold text-[10px] text-slate-500 leading-none">{t('auto.dzienny_bilans', { defaultValue: 'Dzienny bilans' })}<br/>{t('auto.węglowodanów', { defaultValue: i18n.t('auto.weglowodanow', { defaultValue: "węglowodanów" }) })}</span>
  )}
  </div>
  <button 
@@ -141,7 +141,7 @@ export default function CarbsBalanceWidget({ settings, size, onAction, setTab }:
  />
  </div>
  {isCompact && (
- <span className="text-[9px] font-bold text-slate-400 mt-2 text-center uppercase tracking-wider">{Math.round(percent)}{t('auto.celu', { defaultValue: '% Celu' })}</span>
+ <span className="text-[9px] font-bold text-slate-400 mt-2 text-center">{Math.round(percent)}{t('auto.celu', { defaultValue: '% Celu' })}</span>
  )}
  </div>
  );

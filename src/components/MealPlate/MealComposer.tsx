@@ -220,7 +220,7 @@ export const MealComposer = ({
  <div className="p-2 bg-accent-500/10 rounded-xl">
  <Utensils size={16} className="text-accent-600 dark:text-accent-400" />
  </div>
- <span className="text-xs font-black uppercase tracking-widest text-slate-900 dark:text-white">
+ <span className="text-xs font-black text-slate-900 dark:text-white">
  {t('meal.your_plate', { defaultValue: i18n.t('auto.twoj_talerz', { defaultValue: "Centrum Żywieniowe" }) })}
  </span>
  <span className="bg-accent-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full">
@@ -232,7 +232,7 @@ export const MealComposer = ({
  Haptics.impact();
  setPlate([]);
  }}
- className="text-[9px] font-black uppercase tracking-widest bg-rose-500/10 text-rose-600 dark:text-rose-400 px-4 py-2 rounded-xl active:bg-rose-500 active:text-white transition-all"
+ className="text-[9px] font-black bg-rose-500/10 text-rose-600 dark:text-rose-400 px-4 py-2 rounded-xl active:bg-rose-500 active:text-white transition-all"
  >
  {t('meal.clear', { defaultValue: i18n.t('auto.wyczysc', { defaultValue: "Wyczyść" }) })}
  </button>
@@ -247,7 +247,7 @@ export const MealComposer = ({
  animate="show"
  className="space-y-3 mb-8"
  >
- <h5 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1 ml-1 font-mono">
+ <h5 className="text-[10px] font-black text-slate-500 mb-1 ml-1 font-mono">
  {t('meal.ingredients_list', { defaultValue: i18n.t('auto.skladniki', { defaultValue: "Składniki:" }) })}
  </h5>
  <AnimatePresence>
@@ -293,7 +293,7 @@ export const MealComposer = ({
      if (isComposite) {
        return (
          <span className={cn(
-           "text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border",
+           "text-[8px] font-black px-1.5 py-0.5 rounded-md border",
            COMPOSITE_STEP_INFO.bgColor,
            COMPOSITE_STEP_INFO.borderColor,
            COMPOSITE_STEP_INFO.textColor
@@ -306,7 +306,7 @@ export const MealComposer = ({
      const stepInfo = SEQUENCE_STEPS[step];
      return (
        <span className={cn(
-         "text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border",
+         "text-[8px] font-black px-1.5 py-0.5 rounded-md border",
          stepInfo.bgColor,
          stepInfo.borderColor,
          stepInfo.textColor
@@ -435,7 +435,7 @@ export const MealComposer = ({
            }
          }}
          className={cn(
-           "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer",
+           "px-3 py-1.5 rounded-lg text-[10px] font-black transition-all flex items-center gap-1.5 cursor-pointer",
            mealSourceMode === 'ready'
              ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
              : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
@@ -456,7 +456,7 @@ export const MealComposer = ({
            setMealSourceMode('custom');
          }}
          className={cn(
-           "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer",
+           "px-3 py-1.5 rounded-lg text-[10px] font-black transition-all cursor-pointer",
            mealSourceMode === 'custom'
              ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
              : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
@@ -473,7 +473,7 @@ export const MealComposer = ({
      </p>
    ) : (
    <div>
-   <h5 className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
+   <h5 className="text-[10px] font-black text-slate-500 dark:text-slate-400 mb-3">
    {t('meal.thermal_processing', { defaultValue: i18n.t('auto.obrobka_termiczna_posilku', { defaultValue: "Obróbka Termiczna Posiłku" }) })}
    </h5>
    <div className="flex flex-wrap gap-2">
@@ -492,7 +492,7 @@ export const MealComposer = ({
    setCookingMethod(method.id as any);
    }}
    className={cn(
-   "text-[10px] font-bold px-3 py-1.5 rounded-xl uppercase tracking-wider transition-all",
+   "text-[10px] font-bold px-3 py-1.5 rounded-xl transition-all",
    cookingMethod === method.id
    ? "bg-accent-500 text-white"
    : "bg-white/90 dark:bg-white/[0.07] text-slate-600 dark:text-slate-400 border-0 shadow-xs hover:bg-slate-200/70 dark:hover:bg-white/10",
@@ -654,7 +654,7 @@ export const MealComposer = ({
  >
  <h5
  className={cn(
- "text-[10px] font-black uppercase tracking-widest mb-1 flex items-center gap-1.5",
+ "text-[10px] font-black mb-1 flex items-center gap-1.5",
  isSuccess ? "text-emerald-400" : isNakedCarbs ? "text-amber-400" : isSauce ? "text-sky-400" : "text-rose-400",
  )}
  >
@@ -856,12 +856,12 @@ export const MealComposer = ({
            <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
              <Leaf size={13} />
            </div>
-           <span className="text-[9px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 truncate">
+           <span className="text-[9px] font-black text-emerald-700 dark:text-emerald-400 truncate">
              {t('meal.fiber_title', { defaultValue: 'Błonnik' })}
            </span>
          </div>
          <span className={cn(
-           "text-[8.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0",
+           "text-[8.5px] font-black px-2 py-0.5 rounded-full shrink-0",
            totalFiber >= 8
              ? "bg-emerald-500 text-white"
              : totalFiber >= 3
@@ -898,7 +898,7 @@ export const MealComposer = ({
      </div>
      <div className="min-w-0 flex-1">
        <div className="flex items-center gap-1.5 flex-wrap">
-         <span className="text-[10px] font-black uppercase tracking-wider text-sky-600 dark:text-sky-400 shrink-0">
+         <span className="text-[10px] font-black text-sky-600 dark:text-sky-400 shrink-0">
            {t('meal.satiety_title', { defaultValue: 'Szacowana sytość' })}:
          </span>
          <span className="text-xs font-black text-slate-900 dark:text-white font-mono">
@@ -913,7 +913,7 @@ export const MealComposer = ({
 
    <div className="flex sm:block justify-end shrink-0">
      <span className={cn(
-       "text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border text-center inline-block",
+       "text-[9px] font-black px-2.5 py-0.5 rounded-full border text-center inline-block",
        satietyInfo.badgeColor
      )}>
        {satietyInfo.badge}
@@ -925,7 +925,7 @@ export const MealComposer = ({
  {/* Czas spożycia posiłku & Szybkie chipy przesunięcia czasu */}
  <div className="mt-4 p-4 rounded-2xl bg-slate-100/75 dark:bg-white/[0.05] border-0 space-y-2.5">
  <div className="flex justify-between items-center">
- <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest text-center">
+ <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 text-center">
  {t('meal.time_of_eating', { defaultValue: 'Czas podania zjedzenia:' })}
  </span>
  <input
@@ -963,7 +963,7 @@ export const MealComposer = ({
  <div className="flex gap-2 mt-4">
  <button
  onClick={prepareToLogMeal}
- className="flex-3 bg-accent-600 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl active:scale-95 transition-all"
+ className="flex-3 bg-accent-600 text-white py-4 rounded-2xl font-black text-[10px] shadow-xl active:scale-95 transition-all"
  >
  {t('meal.add_to_diary', { defaultValue: 'Zapisz posiłek / Połącz z wpisem' })}
  </button>
@@ -1000,7 +1000,7 @@ export const MealComposer = ({
  {settings?.treatmentMode === 'diet_only' ? (
  <button
  onClick={() => handleLogMeal()}
- className="w-full bg-emerald-600/20 text-emerald-500 hover:bg-emerald-600/30 py-3 rounded-xl mt-3 font-black text-[9px] uppercase tracking-widest active:scale-95 transition-all"
+ className="w-full bg-emerald-600/20 text-emerald-500 hover:bg-emerald-600/30 py-3 rounded-xl mt-3 font-black text-[9px] active:scale-95 transition-all"
  >
  {t('auto.zapisz_posilek_w_dzienni', { defaultValue: 'Zapisz posiłek w dzienniku' })}
  </button>
@@ -1019,7 +1019,7 @@ export const MealComposer = ({
  );
  setTab("bolus");
  }}
- className="w-full bg-slate-100 dark:bg-slate-800 py-3 rounded-xl mt-3 font-black text-[9px] uppercase tracking-widest text-slate-700 dark:text-slate-400 active:scale-95 transition-all"
+ className="w-full bg-slate-100 dark:bg-slate-800 py-3 rounded-xl mt-3 font-black text-[9px] text-slate-700 dark:text-slate-400 active:scale-95 transition-all"
  >
  {t('meal.go_to_calculator', { defaultValue: i18n.t('auto.przejdz_do_kalkulatora', { defaultValue: "Przejdź do Kalkulatora" }) })}
  </button>
@@ -1029,7 +1029,7 @@ export const MealComposer = ({
  <div className="mt-6 border-t border-slate-200/80 dark:border-white/10 pt-6">
  <div className="flex justify-between items-center mb-4">
  <div>
- <h4 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
+ <h4 className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
  <Zap size={14} className="text-accent-500 dark:text-accent-400 animate-pulse" />
  {t('meal.absorption_profile', { defaultValue: i18n.t('auto.profil_wchlaniania_posilk', { defaultValue: "Profil wchłaniania posiłku" }) })}
  </h4>

@@ -153,7 +153,7 @@ export default function RecentAiScansBanner({
           {renderThumbnail(latestScan)}
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
                 {t('camera.last_scan_badge', {
                   defaultValue: 'Ostatni skan z aparatu',
                 })}
@@ -197,7 +197,7 @@ export default function RecentAiScansBanner({
               Haptics.light();
               onResumeScan(latestScan);
             }}
-            className="px-3.5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[11px] uppercase tracking-wider flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer font-display"
+            className="px-3.5 py-2 rounded-2xl bg-accent-500 hover:bg-accent-600 text-white font-black text-[11px] flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer font-display"
             title={t('camera.view_edit_tooltip', {
               defaultValue: 'Otwórz i edytuj ten posiłek',
             })}
@@ -230,7 +230,7 @@ export default function RecentAiScansBanner({
             setIsExpanded((v) => !v);
           }}
           aria-expanded={isExpanded}
-          className="w-full py-1.5 px-3 border-t border-indigo-500/10 bg-white/40 dark:bg-slate-900/35 hover:bg-white/70 dark:hover:bg-slate-900/60 flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-300 transition-colors cursor-pointer"
+          className="w-full py-1.5 px-3 border-t border-indigo-500/10 bg-white/40 dark:bg-slate-900/35 hover:bg-white/70 dark:hover:bg-slate-900/60 flex items-center justify-center gap-1.5 text-[10px] font-black text-indigo-600 dark:text-indigo-300 transition-colors cursor-pointer"
         >
           <span>
             {isExpanded
@@ -294,7 +294,7 @@ export default function RecentAiScansBanner({
                             className={cn(
                               'px-2.5 py-1 rounded-full text-[10px] font-black border flex items-center gap-1 shrink-0 transition-all cursor-pointer',
                               isActive
-                                ? 'bg-indigo-600 text-white border-indigo-600'
+                                ? 'bg-accent-500 text-white border-indigo-600'
                                 : 'bg-white/70 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700/70',
                             )}
                           >
@@ -305,7 +305,7 @@ export default function RecentAiScansBanner({
                       })}
                   </div>
                 ) : (
-                  <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700/80 dark:text-indigo-300/80">
+                  <span className="text-[10px] font-black text-indigo-700/80 dark:text-indigo-300/80">
                     {t('camera.recent_scans_title', {
                       defaultValue: 'Ostatnie skany',
                     })}{' '}
@@ -382,7 +382,7 @@ export default function RecentAiScansBanner({
                             Haptics.light();
                             onResumeScan(scan);
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[10px] uppercase tracking-wider shadow-xs active:scale-95 transition-all cursor-pointer font-display"
+                          className="px-3 py-1.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-black text-[10px] shadow-xs active:scale-95 transition-all cursor-pointer font-display"
                         >
                           {t('camera.view_edit_btn', { defaultValue: 'Otwórz' })}
                         </button>

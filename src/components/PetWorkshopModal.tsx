@@ -131,7 +131,7 @@ export default function PetWorkshopModal({
           type="button"
           onClick={() => setTab('look')}
           className={cn(
-            'py-2 px-1 rounded-lg text-[9px] font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-all',
+            'py-2 px-1 rounded-lg text-[9px] font-black flex items-center justify-center gap-1 cursor-pointer transition-all',
             tab === 'look' ? 'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm' : 'text-amber-900/60 dark:text-slate-400'
           )}
         >
@@ -141,7 +141,7 @@ export default function PetWorkshopModal({
           type="button"
           onClick={() => setTab('accessories')}
           className={cn(
-            'py-2 px-1 rounded-lg text-[9px] font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-all',
+            'py-2 px-1 rounded-lg text-[9px] font-black flex items-center justify-center gap-1 cursor-pointer transition-all',
             tab === 'accessories' ? 'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm' : 'text-amber-900/60 dark:text-slate-400'
           )}
         >
@@ -151,7 +151,7 @@ export default function PetWorkshopModal({
           type="button"
           onClick={() => setTab('garden')}
           className={cn(
-            'py-2 px-1 rounded-lg text-[9px] font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-all',
+            'py-2 px-1 rounded-lg text-[9px] font-black flex items-center justify-center gap-1 cursor-pointer transition-all',
             tab === 'garden' ? 'bg-white dark:bg-slate-700 text-amber-800 dark:text-amber-300 shadow-sm' : 'text-amber-900/60 dark:text-slate-400'
           )}
         >
@@ -163,7 +163,7 @@ export default function PetWorkshopModal({
       {tab === 'look' && (
         <div className="space-y-4 max-h-[48vh] overflow-y-auto pr-1 custom-scrollbar">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
+            <p className="text-[10px] font-black text-slate-400 mb-2">
               {t('pet_v2.evolutions_path', { defaultValue: 'Etapy ewolucji (za quizy i opiekę)' })}
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -203,7 +203,7 @@ export default function PetWorkshopModal({
           </div>
 
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
+            <p className="text-[10px] font-black text-slate-400 mb-2">
               {t('pet_v2.colors_title', { defaultValue: 'Kolor przyjaciela' })}
             </p>
             <div className="grid grid-cols-3 gap-2">
@@ -253,7 +253,7 @@ export default function PetWorkshopModal({
           </div>
 
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
+            <p className="text-[10px] font-black text-slate-400 mb-2">
               {t('pet_v2.auras_title', { defaultValue: 'Aura energii' })}
             </p>
             <div className="space-y-2">
@@ -333,7 +333,7 @@ export default function PetWorkshopModal({
       {tab === 'accessories' && (
         <div className="space-y-4 max-h-[48vh] overflow-y-auto pr-1 custom-scrollbar">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-amber-900/70 dark:text-slate-400 mb-2">
+            <p className="text-[10px] font-black text-amber-900/70 dark:text-slate-400 mb-2">
               {t('pet_v2.gear_look_title', { defaultValue: 'Sprzęt i akcesoria na modelu' })}
             </p>
             <div className="grid grid-cols-2 gap-2.5">
@@ -395,7 +395,7 @@ export default function PetWorkshopModal({
           </div>
 
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-amber-900/70 dark:text-slate-400 mb-2">
+            <p className="text-[10px] font-black text-amber-900/70 dark:text-slate-400 mb-2">
               {t('pet_v2.expedition_gear_title', { defaultValue: 'Wyposażenie wypraw i Tarcza Spokoju' })}
             </p>
             <div className="grid grid-cols-2 gap-2.5">
@@ -470,7 +470,7 @@ export default function PetWorkshopModal({
 
           {/* Slot Wyposażony sprzęt (jak na grafice Wyprawy Odkrywcy) */}
           <div className="p-3 rounded-2xl bg-[#efe4ce] dark:bg-slate-800/80 border-0 shadow-xs flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-950 dark:text-slate-300">
+            <span className="text-[10px] font-black text-amber-950 dark:text-slate-300">
               {t('pet_v2.equipped_slot_label', { defaultValue: 'Wyposażony sprzęt' })}
             </span>
             <div className="flex items-center gap-1.5">
@@ -502,7 +502,7 @@ export default function PetWorkshopModal({
       {tab === 'garden' && (
         <div className="space-y-4 max-h-[48vh] overflow-y-auto pr-1 custom-scrollbar">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
+            <p className="text-[10px] font-black text-slate-400 mb-2">
               {t('pet_v2.backgrounds_title', { defaultValue: 'Pora i otoczenie bazy' })}
             </p>
             <div className="space-y-2">

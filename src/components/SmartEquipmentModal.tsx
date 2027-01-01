@@ -90,7 +90,7 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
               {type === 'reservoir' ? <Cylinder size={32} /> : <Signal size={32} />}
             </div>
 
-            <h2 className="text-lg font-black dark:text-white uppercase tracking-wider mb-2">
+            <h2 className="text-lg font-black dark:text-white mb-2">
               {type === 'reservoir' 
                 ? t('auto.wykryto_uzupelnienie_insuliny', { defaultValue: 'Wykryto skok insuliny' }) 
                 : t('auto.wykryto_przerwe_cgm', { defaultValue: 'Wykryto przerwę w CGM' })
@@ -121,7 +121,7 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
                 >
                   <div className="flex items-center gap-3">
                     <Droplet size={18} className={replaceInfusionSet ? "text-cyan-500" : "text-slate-400"} />
-                    <span className="text-xs font-bold uppercase tracking-wider">
+                    <span className="text-xs font-bold">
                       {t('auto.wymienilem_tez_wklucie', { defaultValue: 'Wymieniłem też wkłucie' })}
                     </span>
                   </div>
@@ -144,7 +144,7 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
                       className="overflow-hidden space-y-2 pt-1"
                     >
                       <div className="flex items-center justify-between px-1">
-                        <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                           <MapPin size={12} className="text-indigo-500" />
                           <span>{t('auto.miejsce_nowego_wklucia', { defaultValue: 'Miejsce nowego wkłucia' })}</span>
                         </label>
@@ -176,7 +176,7 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
                               className={cn(
                                 "flex flex-col items-start p-2.5 rounded-xl border text-left transition-all relative overflow-hidden",
                                 isSelected
-                                  ? "bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-500/20"
+                                  ? "bg-accent-500 border-indigo-500 text-white shadow-md shadow-indigo-500/20"
                                   : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:border-indigo-300"
                               )}
                             >
@@ -240,14 +240,14 @@ export function SmartEquipmentModal({ type, logs = [], userSettings, onClose, on
             <div className="flex gap-3 w-full mt-2">
               <button
                 onClick={onClose}
-                className="flex-1 py-3.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all cursor-pointer"
+                className="flex-1 py-3.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl text-[10px] font-black active:scale-95 transition-all cursor-pointer"
               >
                 {t('auto.nie_to_blad', { defaultValue: 'Nie, to błąd' })}
               </button>
               <button
                 onClick={handleConfirmAction}
                 className={cn(
-                  "flex-[1.5] py-3.5 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg cursor-pointer",
+                  "flex-[1.5] py-3.5 text-white rounded-2xl text-[10px] font-black active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg cursor-pointer",
                   type === 'reservoir' ? "bg-purple-600 hover:bg-purple-500 shadow-purple-600/20" : "bg-violet-600 hover:bg-violet-500 shadow-violet-600/20"
                 )}
               >

@@ -194,7 +194,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
         <div className="w-10 h-10 rounded-full bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-2">
           <Pill size={20} />
         </div>
-        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+        <p className="text-[10px] font-black text-slate-400">
           {t('auto.brak_aktywnych_leków', { defaultValue: "Brak aktywnych leków" })}
         </p>
       </div>
@@ -219,7 +219,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
             <Pill size={14} />
           </div>
           <div>
-            <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-100 leading-none">
+            <h4 className="text-[11px] font-black text-slate-800 dark:text-slate-100 leading-none">
               {t('auto.twoje_leki', { defaultValue: 'Leki & Apteczka' })}
             </h4>
             {!isCompact && (
@@ -285,7 +285,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
                 <div className="flex items-center justify-between gap-2 pt-1 px-1">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <Clock size={11} className="text-teal-500 shrink-0" />
-                    <span className="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 tabular-nums truncate">
+                    <span className="text-[10px] font-black text-teal-600 dark:text-teal-400 tabular-nums truncate">
                       {primaryTime} • {hourCounts[primaryTime]} {t('auto.leki_w_grupie', { defaultValue: 'leki na tę godzinę' })}
                     </span>
                   </div>
@@ -301,7 +301,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
                         setConfirmingGroup({ time: primaryTime, meds: groupMeds });
                       }
                     }}
-                    className="px-2 py-0.5 rounded-lg bg-teal-500/12 hover:bg-teal-600 text-teal-700 dark:text-teal-300 hover:text-white text-[9px] font-black uppercase tracking-wider transition-colors shrink-0 cursor-pointer"
+                    className="px-2 py-0.5 rounded-lg bg-teal-500/12 hover:bg-teal-600 text-teal-700 dark:text-teal-300 hover:text-white text-[9px] font-black transition-colors shrink-0 cursor-pointer"
                   >
                     {t('auto.zazyj_grupe', { defaultValue: 'Zażyj grupę' })}
                   </button>
@@ -311,7 +311,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
               {showTakenDivider && (
                 <div className="flex items-center gap-2 pt-1.5 px-1">
                   <div className="h-px flex-1 bg-slate-200/80 dark:bg-slate-800" />
-                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
+                  <span className="text-[9px] font-black text-slate-400">
                     {t('auto.zazyte_dzisiaj', { defaultValue: 'Zażyte dzisiaj' })}
                   </span>
                   <div className="h-px flex-1 bg-slate-200/80 dark:bg-slate-800" />
@@ -376,7 +376,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
                 {/* Akcja Zażycia / Status */}
                 <div className="shrink-0 flex items-center">
                   {isTakenToday ? (
-                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-black uppercase tracking-wider">
+                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-black">
                       <CheckCircle2 size={13} />
                       {!isCompact && <span>{t('auto.zazyto_dzisiaj', { defaultValue: 'Zażyto' })}</span>}
                     </div>
@@ -389,7 +389,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
                         setConfirmingMed(med);
                       }}
                       className={cn(
-                        "flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-xl transition-all active:scale-95 shadow-sm",
+                        "flex items-center gap-1 text-[9px] font-black px-2.5 py-1.5 rounded-xl transition-all active:scale-95 shadow-sm",
                         isTimeNow
                           ? "bg-teal-600 hover:bg-teal-700 text-white animate-pulse"
                           : "bg-slate-200/80 dark:bg-slate-700 hover:bg-teal-600 hover:text-white text-slate-700 dark:text-slate-200"
@@ -415,7 +415,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
             Haptics.tick();
             setIsExpanded((v) => !v);
           }}
-          className="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-white/[0.06] w-full flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
+          className="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-white/[0.06] w-full flex items-center justify-center gap-1.5 text-[10px] font-black text-teal-600 dark:text-teal-400 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
         >
           <span>
             {isExpanded
@@ -476,7 +476,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
                   Haptics.light();
                   setConfirmingMed(null);
                 }}
-                className="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs uppercase tracking-wider hover:bg-slate-200 transition-all active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-all active:scale-95 flex items-center justify-center gap-1.5"
               >
                 <X size={14} />
                 {t('auto.anuluj', { defaultValue: 'Anuluj' })}
@@ -487,7 +487,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
                   markTaken(confirmingMed);
                   setConfirmingMed(null);
                 }}
-                className="flex-1 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-600/30 transition-all active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-lg shadow-teal-600/30 transition-all active:scale-95 flex items-center justify-center gap-1.5"
               >
                 <Check size={14} />
                 {t('auto.potwierdz', { defaultValue: 'Potwierdź' })}
@@ -538,7 +538,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
                   Haptics.light();
                   setConfirmingGroup(null);
                 }}
-                className="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs uppercase tracking-wider hover:bg-slate-200 transition-all active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-xs hover:bg-slate-200 transition-all active:scale-95 flex items-center justify-center gap-1.5"
               >
                 <X size={14} />
                 {t('auto.anuluj', { defaultValue: 'Anuluj' })}
@@ -550,7 +550,7 @@ export default function MedicationsWidget({ medications, size, borderless = fals
                   markGroupTaken(confirmingGroup.meds);
                   setConfirmingGroup(null);
                 }}
-                className="flex-1 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-600/30 transition-all active:scale-95 flex items-center justify-center gap-1.5"
+                className="flex-1 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs shadow-lg shadow-teal-600/30 transition-all active:scale-95 flex items-center justify-center gap-1.5"
               >
                 <Check size={14} />
                 {t('auto.potwierdz_wszystkie', { defaultValue: 'Potwierdź wszystkie' })}

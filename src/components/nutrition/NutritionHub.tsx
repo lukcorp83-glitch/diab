@@ -255,11 +255,11 @@ export default function NutritionHub({
                 )}
               >
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/30 shrink-0">
+                  <div className="p-2.5 rounded-xl bg-accent-500 text-white shadow-md shadow-indigo-600/30 shrink-0">
                     <Activity size={18} />
                   </div>
                   <div>
-                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                    <h4 className="text-xs font-black text-slate-900 dark:text-white">
                       {t("nutrition.history_title", { defaultValue: "Korelacja Posiłku i Glikemii" })}
                     </h4>
                     <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">

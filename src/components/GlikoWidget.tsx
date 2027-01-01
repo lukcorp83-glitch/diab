@@ -109,7 +109,7 @@ export default function GlikoWidget({ setTab, iob, todayStats, trend, tir, hba1c
  />
 
  <div className="flex justify-between items-center relative z-10 mb-1">
- <span className="text-[9px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">{t('auto.glikemia', { defaultValue: 'Glikemia' })}</span>
+ <span className="text-[9px] font-black text-emerald-600 dark:text-emerald-400">{t('auto.glikemia', { defaultValue: 'Glikemia' })}</span>
  <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500">
  {lastGlucose ? getTimeAgo(lastGlucose.timestamp) : '--'}
  </span>
@@ -200,11 +200,11 @@ export default function GlikoWidget({ setTab, iob, todayStats, trend, tir, hba1c
  >
  <Radio size={16} className="text-emerald-500" />
  </motion.div>
- <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">{t('auto.stan_glikemii', { defaultValue: 'Stan Glikemii' })}</span>
+ <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400">{t('auto.stan_glikemii', { defaultValue: 'Stan Glikemii' })}</span>
  </div>
  
  <div className="bg-slate-100/90 dark:bg-white/10 px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-slate-200/50 dark:border-white/5">
- <span className="text-[8px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">{t('auto.est_hba1c', { defaultValue: 'EST. HbA1c' })}</span>
+ <span className="text-[8px] font-black text-slate-500 dark:text-slate-400">{t('auto.est_hba1c', { defaultValue: 'EST. HbA1c' })}</span>
  <span className="text-[10px] font-black text-accent-600 dark:text-accent-400">{hba1c > 0 ? hba1c.toFixed(1) : '--'}%</span>
  </div>
  </div>
@@ -365,7 +365,7 @@ export default function GlikoWidget({ setTab, iob, todayStats, trend, tir, hba1c
  {/* TIR Bar Integrated */}
  <div className="pt-4 border-t border-slate-200/50 dark:border-white/5">
  <div className="flex justify-between items-center mb-2">
- <p className="text-[8px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">{t('auto.w_zakresie_tir', { defaultValue: 'W Zakresie (TIR)' })}</p>
+ <p className="text-[8px] font-black text-slate-400 dark:text-slate-500">{t('auto.w_zakresie_tir', { defaultValue: 'W Zakresie (TIR)' })}</p>
  <motion.span 
  key={tir.inRange}
  initial={{ scale: 1.5, opacity: 0 }}

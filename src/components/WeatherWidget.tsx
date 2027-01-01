@@ -179,7 +179,7 @@ export default function WeatherWidget({ compact = false, pill = false, tipsOnly 
             toast(alertText, { icon: alertIcon, duration: 6000 });
           }
         }}
-        className={`relative shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-[1rem] border text-[11px] font-black uppercase tracking-widest cursor-pointer active:scale-95 transition-all shadow-sm group ${bgClass} ${colorClass}`}
+        className={`relative shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-[1rem] border text-[11px] font-black cursor-pointer active:scale-95 transition-all shadow-sm group ${bgClass} ${colorClass}`}
       >
         <span className={`scale-75 origin-center ${isBad ? '[&>svg]:!text-current' : ''}`}>{renderWeatherIcon()}</span>
         {Math.round(weather.temp)}°
@@ -203,7 +203,7 @@ export default function WeatherWidget({ compact = false, pill = false, tipsOnly 
             <span className="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
               {alertIcon}
             </span>
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+            <span className="text-[9px] font-black text-slate-400 truncate">
               {i18n.t('auto.wskazowka', { defaultValue: 'Wskazówka' })}
             </span>
           </div>
@@ -227,7 +227,7 @@ export default function WeatherWidget({ compact = false, pill = false, tipsOnly 
           <span className="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
             {alertIcon}
           </span>
-          <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+          <span className="text-[9px] font-black text-slate-400 truncate">
             {i18n.t('auto.wskazowka', { defaultValue: 'Wskazówka' })}
           </span>
         </div>
@@ -255,7 +255,7 @@ export default function WeatherWidget({ compact = false, pill = false, tipsOnly 
  {weather.temp}{t('auto.c', { defaultValue: '°C' })}
  </p>
  <div className="flex items-center gap-1.5 mt-1">
- <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest truncate max-w-[100px]">
+ <p className="text-[9px] font-black text-slate-400 truncate max-w-[100px]">
  {weather.city ? `${weather.city}` : weather.condition}
  </p>
  <button 
@@ -283,7 +283,7 @@ export default function WeatherWidget({ compact = false, pill = false, tipsOnly 
  <div className={`flex flex-col gap-1 p-3 rounded-[1.3rem] border-0 ${alertBg}`}>
  <div className="flex items-center gap-1.5 border-b border-black/[0.04] dark:border-white/[0.04] pb-1">
  {alertIcon}
- <span className={`text-[9px] font-black uppercase tracking-widest leading-none ${alertColor}`}>
+ <span className={`text-[9px] font-black leading-none ${alertColor}`}>
  {compact ? i18n.t('auto.wskazowka', { defaultValue: i18n.t('auto.wskazowka', { defaultValue: "Wskazówka" }) }) : alertTitle}
  </span>
  </div>

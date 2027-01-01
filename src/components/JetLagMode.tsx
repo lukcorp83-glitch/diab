@@ -137,7 +137,7 @@ Zasady formatowania:
           style={cureBentoDirectional('right', 160).style}
           className={cn("space-y-2 text-left", cureBentoDirectional('right', 160).className)}
         >
-          <label className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5 ml-1">
+          <label className="text-xs font-black text-slate-500 dark:text-slate-400 flex items-center gap-1.5 ml-1">
             <Compass size={14} className="text-accent-500" />
             {t('auto.jetlag_presets', { defaultValue: 'Szybkie szablony tras:' })}
           </label>
@@ -216,10 +216,10 @@ Zasady formatowania:
                 onClick={handleGenerate}
                 disabled={isGenerating || !isValid}
                 className={cn(
-                  "w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-full font-black text-xs uppercase tracking-wider transition-all shrink-0",
+                  "w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-full font-black text-xs transition-all shrink-0",
                   isGenerating || !isValid
                     ? "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
-                    : "bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 active:scale-95 cursor-pointer"
+                    : "bg-accent-500 hover:bg-accent-600 text-white shadow-lg shadow-indigo-600/30 active:scale-95 cursor-pointer"
                 )}
               >
                 {isGenerating ? (

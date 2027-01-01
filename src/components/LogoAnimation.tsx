@@ -91,7 +91,7 @@ const GlikoControlLogo = () => {
             Gliko<span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">Control</span>
           </span>
           {IS_BETA_CHANNEL && (
-            <span className="px-2 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.25)] flex items-center gap-1">
+            <span className="px-2 py-0.5 text-[9px] font-black rounded-full bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.25)] flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
               BETA
             </span>
@@ -101,7 +101,7 @@ const GlikoControlLogo = () => {
         {/* Badge POWERED BY GLIKOSENSE */}
         <div className="mt-2 flex items-center gap-2 px-3 py-1 rounded-full bg-slate-200/60 dark:bg-white/5 border border-slate-300/40 dark:border-white/10 shadow-sm backdrop-blur-md">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-sm shadow-emerald-500/50" />
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 font-mono">
+          <span className="text-[10px] font-black text-slate-600 dark:text-slate-300 font-mono">
             {t('auto.powered_by_glikosense', { defaultValue: 'POWERED BY GLIKOSENSE' })}
           </span>
         </div>

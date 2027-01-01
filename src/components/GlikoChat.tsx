@@ -366,7 +366,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
             </h2>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-800 px-2 py-0.5 rounded-full">
                 ⚡ {formatGeminiModelName(activeAiModel)}
               </span>
             </div>
@@ -445,8 +445,8 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  }
  }}
  className={cn(
- "mt-3 flex items-center justify-between w-full px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all",
- "bg-indigo-500 hover:bg-indigo-600 text-white shadow-md active:scale-95"
+ "mt-3 flex items-center justify-between w-full px-4 py-2 rounded-xl text-xs font-black transition-all",
+ "bg-indigo-500 hover:bg-accent-500 text-white shadow-md active:scale-95"
  )}
  >
  <span>
@@ -473,7 +473,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  message.role === 'user' ? "justify-end" : "justify-start"
  )}>
  {message.role === 'model' && <Heart size={10} className="text-pink-500 fill-pink-500" />}
- <span className="text-[9px] opacity-40 font-bold uppercase tracking-wider">
+ <span className="text-[9px] opacity-40 font-bold">
  {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
  </span>
  </div>
@@ -496,7 +496,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  <motion.span animate={{ scale: [1, 1.5, 1] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }} className="w-1.5 h-1.5 bg-current rounded-full" />
  <motion.span animate={{ scale: [1, 1.5, 1] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }} className="w-1.5 h-1.5 bg-current rounded-full" />
  </div>
- <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{!isKidMode ? i18n.t('auto.analizuje', { defaultValue: i18n.t('auto.analizuje', { defaultValue: "Analizuję..." }) }) : (petData?.name || 'Gliko') + i18n.t('auto.mysli', { defaultValue: i18n.t('auto.mysli', { defaultValue: "myśli..." }) })}</span>
+ <span className="text-[10px] font-black text-slate-400">{!isKidMode ? i18n.t('auto.analizuje', { defaultValue: i18n.t('auto.analizuje', { defaultValue: "Analizuję..." }) }) : (petData?.name || 'Gliko') + i18n.t('auto.mysli', { defaultValue: i18n.t('auto.mysli', { defaultValue: "myśli..." }) })}</span>
  </motion.div>
  </div>
  ) : <div className="h-6" />
@@ -515,7 +515,7 @@ export default function GlikoChat({ petData, settings }: { petData: any, setting
  whileHover={{ scale: 1.05 }}
  whileTap={{ scale: 0.95 }}
  onClick={() => setInput(s)}
- className="whitespace-nowrap px-3.5 py-2 bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 rounded-2xl text-[10px] font-black uppercase tracking-wider hover:bg-indigo-500/15 dark:hover:bg-indigo-500/25 transition-all border border-indigo-500/20 flex items-center gap-2 shrink-0 cursor-pointer glass-target"
+ className="whitespace-nowrap px-3.5 py-2 bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 rounded-2xl text-[10px] font-black hover:bg-indigo-500/15 dark:hover:bg-indigo-500/25 transition-all border border-indigo-500/20 flex items-center gap-2 shrink-0 cursor-pointer glass-target"
  >
  <Lightbulb size={12} className="text-yellow-500" /> {s}
  </motion.button>

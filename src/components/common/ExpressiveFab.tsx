@@ -51,7 +51,7 @@ export default function ExpressiveFab({
             animate={{ opacity: 1, width: "auto" }}
             exit={{ opacity: 0, width: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="text-xs font-black uppercase tracking-wider overflow-hidden whitespace-nowrap leading-none"
+            className="text-xs font-black overflow-hidden whitespace-nowrap leading-none"
           >
             {label}
           </motion.span>

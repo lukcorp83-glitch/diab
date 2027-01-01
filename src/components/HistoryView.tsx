@@ -383,14 +383,14 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
           <button
             onClick={() => setDeletingLog(null)}
             disabled={isDeleting}
-            className="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs uppercase tracking-wider hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            className="flex-1 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
           >
             {t('auto.hist_cancel', { defaultValue: "Anuluj" })}
           </button>
           <button
             onClick={() => executeDelete(deletingLog)}
             disabled={isDeleting}
-            className="flex-1 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-rose-600/30 transition-colors flex items-center justify-center gap-1.5"
+            className="flex-1 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-lg shadow-rose-600/30 transition-colors flex items-center justify-center gap-1.5"
           >
             {isDeleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
             {t('auto.hist_delete', { defaultValue: "Usuń" })}
@@ -511,7 +511,7 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
           React.startTransition(() => setListFilter(tab.id as any));
         }}
         className={cn(
-          "relative text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95",
+          "relative text-[10px] font-black px-4 py-2 rounded-full transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95",
           isActive
             ? tab.activeText
             : "bg-slate-200/60 dark:bg-white/[0.06] text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10"
@@ -845,7 +845,7 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
   {filteredLogs.length === 0 && (
  <div className="flex flex-col items-center justify-center py-16 bg-slate-100/70 dark:bg-slate-900/40 rounded-[2rem]">
  <EmptyStateIllustration variant="history" className="mb-4" />
- <p className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest text-center">
+ <p className="text-[11px] font-black text-slate-500 dark:text-slate-400 text-center">
  
  {t('auto.dziennik_jest_pusty', { defaultValue: 'Dziennik jest pusty' })}
  </p>

@@ -152,7 +152,7 @@ export default function HealthWidget() {
                 <span className="text-3xl font-black text-slate-800 dark:text-white leading-none">
                   {steps.toLocaleString()}
                 </span>
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                <span className="text-xs font-bold text-slate-500">
                   {t('auto.kroków', { defaultValue: i18n.t('auto.krokow', { defaultValue: "kroków" }) })}
                 </span>
               </div>

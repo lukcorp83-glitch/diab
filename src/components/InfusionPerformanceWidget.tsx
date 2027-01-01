@@ -56,7 +56,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
               <h3 className="text-[15px] sm:text-base font-black text-slate-800 dark:text-white tracking-tight leading-snug">
                 {t('auto.wydajnosc_wklucia', { defaultValue: 'Statystyka bieżącego wkłucia' })}
               </h3>
-              <span className="px-2 py-0.5 text-[9px] font-black uppercase tracking-wider bg-teal-500/12 text-teal-600 dark:text-teal-400 rounded-full shrink-0">
+              <span className="px-2 py-0.5 text-[9px] font-black bg-teal-500/12 text-teal-600 dark:text-teal-400 rounded-full shrink-0">
                 {t('auto.aktywne_badge', { defaultValue: 'Aktywne' })}
               </span>
             </div>
@@ -87,7 +87,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
             <AlertTriangle size={18} className="animate-pulse" />
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-black uppercase tracking-wider">
+            <span className="text-xs font-black">
               {t('auto.uwaga_mozliwa_niedroznosc', { defaultValue: 'Wyższe odczyty po wpisach — warto sprawdzić stan wkłucia' })}
             </span>
             <p className="text-xs leading-relaxed font-medium opacity-90">
@@ -108,7 +108,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
             <Clock size={16} />
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[11px] font-black uppercase tracking-wider">
+            <span className="text-[11px] font-black">
               {t('auto.bolus_w_trakcie_dzialania', { defaultValue: 'Insulina w trakcie rozwijania działania' })}
             </span>
             <p className="text-[11px] leading-relaxed font-medium opacity-90">
@@ -129,7 +129,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
             <Activity size={16} />
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[11px] font-black uppercase tracking-wider">
+            <span className="text-[11px] font-black">
               {t('auto.opoznione_wchlanianie_wbt', { defaultValue: 'Przedłużone wchłanianie posiłku (WBT)' })}
             </span>
             <p className="text-[11px] leading-relaxed font-medium opacity-90">
@@ -149,7 +149,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
               <strong className="font-black text-slate-900 dark:text-white whitespace-nowrap tabular-nums">{currentSite.ageHours}h ({currentSite.ageDays}{'\u00A0'}d)</strong>
             </span>
           </div>
-          <span className={cn("text-[9.5px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border-0 shrink-0 whitespace-nowrap", statusStyle.bg, statusStyle.text)}>
+          <span className={cn("text-[9.5px] font-black px-2.5 py-1 rounded-full border-0 shrink-0 whitespace-nowrap", statusStyle.bg, statusStyle.text)}>
             {currentSite.statusLevel === 'optimal' && t('auto.stan_optymalny', { defaultValue: 'Świeże Wkłucie' })}
             {currentSite.statusLevel === 'good' && t('auto.stan_dobry', { defaultValue: 'Stabilne odczyty' })}
             {currentSite.statusLevel === 'degraded' && t('auto.spadek_wchlaniania', { defaultValue: 'Wyższe odczyty' })}
@@ -218,7 +218,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
             className="flex flex-col gap-4 overflow-hidden z-10"
           >
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
+              <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 px-1">
                 {t('auto.etapy_zywotnosci_wklucia', { defaultValue: 'Etapy cyklu założonego wkłucia' })}
               </span>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
@@ -298,7 +298,7 @@ export default function InfusionPerformanceWidget({ settings }: InfusionPerforma
                 <ShieldCheck size={18} />
               </div>
               <div className="flex flex-col gap-1 flex-1">
-                <span className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                <span className="text-xs font-black text-slate-800 dark:text-slate-200">
                   {t('auto.status_biezacego_wklucia_ai', { defaultValue: 'Podsumowanie okresu wkłucia' })}
                 </span>
                 <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">

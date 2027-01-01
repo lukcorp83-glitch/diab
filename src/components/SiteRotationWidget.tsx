@@ -141,7 +141,7 @@ export default function SiteRotationWidget({
             )}>
               <RefreshCw size={11} strokeWidth={2.5} />
             </div>
-            <span className="font-black text-[9.5px] text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+            <span className="font-black text-[9.5px] text-slate-500 dark:text-slate-400 truncate">
               {t('auto.rotacja_wkluc', { defaultValue: 'Rotacja Wkłuć' })}
             </span>
           </div>
@@ -246,7 +246,7 @@ export default function SiteRotationWidget({
               )}>
                 {currentZone.shortName || currentZone.name}
               </span>
-              <span className="text-[8px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1 font-mono">
+              <span className="text-[8px] font-bold text-slate-400 dark:text-slate-500 mt-1 font-mono">
                 {currentZoneIndex + 1}/{totalZones} strefa
               </span>
             </div>

@@ -241,7 +241,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
   log.type === "sensor_change" ? t('auto.dose_sensor_change_title', { defaultValue: "Wymiana sensora" }) :
   t('auto.edycja_wpisu', { defaultValue: "Edycja wpisu" })}
  </h3>
- <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">
+ <p className="text-[10px] text-slate-400 font-bold">
  {new Date(log.timestamp || (log as any).createdAt).toLocaleString()}
  </p>
  </div>
@@ -255,7 +255,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
  <div className="p-6 overflow-y-auto space-y-5">
  {/* Data i Godzina wpisu */}
  <div>
- <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1 flex items-center gap-1.5">
+ <label className="block text-[10px] font-black text-slate-400 mb-1.5 ml-1 flex items-center gap-1.5">
  <Calendar size={12} className="text-indigo-500" /> {t('auto.dose_datetime', { defaultValue: 'Data i godzina' })}
  </label>
  <input
@@ -268,7 +268,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
 
  {log.type === "site_change" && (
  <div>
- <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1 flex items-center gap-1.5">
+ <label className="block text-[10px] font-black text-slate-400 mb-1.5 ml-1 flex items-center gap-1.5">
  <MapPin size={12} className="text-teal-500" /> {t('auto.dose_site_label', { defaultValue: 'Miejsce wkłucia' })}
  </label>
  <select
@@ -285,7 +285,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
 
  {log.type === "glucose" && (
  <div>
- <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1">
+ <label className="block text-[10px] font-black text-slate-400 mb-1.5 ml-1">
  {t('auto.dose_value_mgdl', { defaultValue: 'Wartość (mg/dL)' })}
  </label>
  <input
@@ -299,7 +299,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
 
  {(log.type === "carbs" || log.type === "bolus" || (log.type as any) === "insulin") && (
  <div>
- <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1">
+ <label className="block text-[10px] font-black text-slate-400 mb-1.5 ml-1">
  {t('auto.dose_carbs_gw', { defaultValue: 'Węglowodany (g W)' })}
  </label>
  <input
@@ -315,7 +315,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
 
  {(log.type === "bolus" || (log.type as any) === "insulin") && (
  <div>
- <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1">
+ <label className="block text-[10px] font-black text-slate-400 mb-1.5 ml-1">
  {t('auto.dawka_insuliny_j', { defaultValue: "Dawka Insuliny (j.)" })}
  </label>
  <input
@@ -329,7 +329,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
  )}
 
  <div>
- <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 ml-1">
+ <label className="block text-[10px] font-black text-slate-400 mb-1.5 ml-1">
  {t('auto.notatki', { defaultValue: "Notatki" })}
  </label>
  <textarea
@@ -348,14 +348,14 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
       <button
         onClick={() => setConfirmDelete(false)}
         disabled={loading}
-        className="flex-1 py-3.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs uppercase tracking-wider hover:bg-slate-300 transition-colors"
+        className="flex-1 py-3.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-300 transition-colors"
       >
         {t('auto.dose_cancel', { defaultValue: 'Anuluj' })}
       </button>
       <button
         onClick={handleDelete}
         disabled={loading}
-        className="flex-1 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-rose-600/30 transition-colors flex items-center justify-center gap-1.5"
+        className="flex-1 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-lg shadow-rose-600/30 transition-colors flex items-center justify-center gap-1.5"
       >
         {loading ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
         {t('auto.dose_confirm_delete', { defaultValue: 'Potwierdź usunięcie' })}
@@ -375,7 +375,7 @@ export default function DoseEditModal({ log, user: propUser, onClose }: DoseEdit
       <button
         onClick={handleSave}
         disabled={loading}
-        className="flex-1 bg-accent-600 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-accent-700 transition-colors shadow-lg shadow-accent-600/30 disabled:opacity-50"
+        className="flex-1 bg-accent-600 text-white py-4 rounded-2xl font-black text-xs flex items-center justify-center gap-2 hover:bg-accent-700 transition-colors shadow-lg shadow-accent-600/30 disabled:opacity-50"
       >
         {loading ? <Loader2 size={20} className="animate-spin" /> : <Save size={20} />}
         {t('auto.zapisz', { defaultValue: "Zapisz" })}

@@ -69,7 +69,7 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
                   v{current.version}
                 </span>
                 {IS_BETA_CHANNEL && (
-                  <span className="px-2 py-0.5 text-[8.5px] font-black uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                  <span className="px-2 py-0.5 text-[8.5px] font-black rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
                     BETA
                   </span>
                 )}
@@ -167,7 +167,7 @@ export default function ChangelogPopup({ onClose }: { onClose: () => void }) {
         >
           <button
             onClick={onClose}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-full text-xs uppercase tracking-wider shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-full text-xs shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition-all cursor-pointer"
             id="changelog-start-btn"
           >
             <span>{t('auto.przejdź_do_aplikacji', { defaultValue: i18n.t('auto.przejdz_do_aplikacji', { defaultValue: "Przejdź do aplikacji" }) })}</span>

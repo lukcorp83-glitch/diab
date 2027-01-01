@@ -260,7 +260,7 @@ export const MealPlateModals = (props: any) => {
  className="text-5xl sm:text-6xl font-black w-full bg-transparent outline-none text-center dark:text-white"
  autoFocus
  />
- <span className="text-xs font-black text-slate-400 mt-1.5 block uppercase tracking-widest">
+ <span className="text-xs font-black text-slate-400 mt-1.5 block">
  
  {t('auto.gramy_g', { defaultValue: 'Gramy (g)' })}
  </span>
@@ -337,7 +337,7 @@ export const MealPlateModals = (props: any) => {
  </div>
  <button
  onClick={handleWeightSubmit}
- className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-accent-600/20 transition-all active:scale-95 cursor-pointer"
+ className="w-full bg-accent-600 hover:bg-accent-500 text-white py-4 rounded-2xl font-black text-xs shadow-lg shadow-accent-600/20 transition-all active:scale-95 cursor-pointer"
  >
  {t('meal.add_to_plate', { defaultValue: 'Dodaj do Talerza' })}
  </button>
@@ -373,7 +373,7 @@ export const MealPlateModals = (props: any) => {
  </p>
 
  <div className="mt-4">
- <label className="text-[10px] uppercase tracking-widest font-black text-slate-400 mb-2 block">
+ <label className="text-[10px] font-black text-slate-400 mb-2 block">
  {t('meal.weight_g', { defaultValue: 'Gramatura (g)' })}
  </label>
  <div className="flex items-center gap-3">
@@ -423,13 +423,13 @@ export const MealPlateModals = (props: any) => {
  <div className="flex gap-3">
  <button
  onClick={() => setIsShortcutConfirmModalOpen(false)}
- className="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all active:scale-95"
+ className="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 py-4 rounded-2xl font-black text-[10px] transition-all active:scale-95"
  >
  {t('meal.cancel', { defaultValue: 'Anuluj' })}
  </button>
  <button
  onClick={handleShortcutConfirm}
- className="flex-2 bg-amber-500 hover:bg-amber-600 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer"
+ className="flex-2 bg-amber-500 hover:bg-amber-600 text-white py-4 rounded-2xl font-black text-[10px] shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer"
  >
  {t('meal.yes_save', { defaultValue: 'Tak, Zapisz' })}
  </button>
@@ -454,7 +454,7 @@ export const MealPlateModals = (props: any) => {
  <h2 className="text-xl font-black mb-1 dark:text-white pr-8">
  {t('meal.save_as_template', { defaultValue: 'Zapisz jako szablon' })}
  </h2>
- <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-5 border-b border-slate-200/60 dark:border-white/[0.06] pb-4">
+ <p className="text-[10px] font-bold text-slate-400 mb-5 border-b border-slate-200/60 dark:border-white/[0.06] pb-4">
  {t('meal.template_hint', { defaultValue: i18n.t('auto.szybkie_dodawanie_zestawu', { defaultValue: "Szybkie dodawanie zestawu w przyszłości" }) })}
  </p>
  <input

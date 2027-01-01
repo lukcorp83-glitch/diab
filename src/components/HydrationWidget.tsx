@@ -82,7 +82,7 @@ export default function HydrationWidget({ size }: HydrationWidgetProps) {
  <Droplet size={16} className={glasses > 0 ? "fill-blue-500/80 drop-shadow-md" : ""} />
  </div>
  {!isCompact && (
- <span className="font-bold text-[10px] text-slate-500 uppercase tracking-widest leading-none drop-shadow-sm">{t('auto.nawodnienie', { defaultValue: 'Nawodnienie' })}<br/>{t('auto.woda', { defaultValue: '(Woda)' })}</span>
+ <span className="font-bold text-[10px] text-slate-500 leading-none drop-shadow-sm">{t('auto.nawodnienie', { defaultValue: 'Nawodnienie' })}<br/>{t('auto.woda', { defaultValue: '(Woda)' })}</span>
  )}
  </div>
  </div>
@@ -114,7 +114,7 @@ export default function HydrationWidget({ size }: HydrationWidgetProps) {
  </div>
 
  {isCompact && (
- <span className="text-[9px] font-bold text-slate-500 mix-blend-multiply dark:mix-blend-screen mt-3 text-center uppercase tracking-wider relative z-10 w-full">{Math.round(percent)}{t('auto.celu', { defaultValue: '% Celu' })}</span>
+ <span className="text-[9px] font-bold text-slate-500 mix-blend-multiply dark:mix-blend-screen mt-3 text-center relative z-10 w-full">{Math.round(percent)}{t('auto.celu', { defaultValue: '% Celu' })}</span>
  )}
  </div>
  );

@@ -26,7 +26,7 @@ export default function QuickMeasurementWidget({
       <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner shrink-0 pointer-events-none">
         <Droplet size={22} />
       </div>
-      <span className="font-black text-[12px] uppercase tracking-widest pointer-events-none text-center">
+      <span className="font-black text-[12px] pointer-events-none text-center">
         {t('auto.pomiar', { defaultValue: 'Pomiar' })}
       </span>
     </button>

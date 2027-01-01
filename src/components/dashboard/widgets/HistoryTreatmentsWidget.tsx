@@ -83,7 +83,7 @@ export default function HistoryTreatmentsWidget(props: any) {
 
  <button
  onClick={() => { if (!isEditingLayout) { Haptics.light(); setListFilter('treatment'); setTab("history"); } }}
- className="w-full py-1.5 bg-accent-500/10 hover:bg-accent-500/20 text-accent-500 rounded-xl text-[8px] font-black uppercase tracking-wider transition-all text-center"
+ className="w-full py-1.5 bg-accent-500/10 hover:bg-accent-500/20 text-accent-500 rounded-xl text-[8px] font-black transition-all text-center"
  >
  
  {t('auto.wszystkie', { defaultValue: 'Wszystkie ➡️' })}
@@ -96,7 +96,7 @@ export default function HistoryTreatmentsWidget(props: any) {
  return (
  <div className="space-y-3 w-full h-full glass-card !p-5 min-h-[220px]">
  <div className="flex justify-between items-center px-1 pb-1">
- <h3 className="text-[10px] font-black text-slate-500/60 uppercase tracking-widest flex items-center gap-2">
+ <h3 className="text-[10px] font-black text-slate-500/60 flex items-center gap-2">
  <div className="w-1.5 h-1.5 rounded-full bg-accent-500" />
  {t('auto.leczenie', { defaultValue: 'Wpisy insuliny' })}
  </h3>

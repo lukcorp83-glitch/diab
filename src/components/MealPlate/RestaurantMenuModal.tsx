@@ -118,9 +118,9 @@ export default function RestaurantMenuModal({
               <button
                 onClick={() => { Haptics.selection(); setFilter('all'); }}
                 className={cn(
-                  "px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer",
+                  "px-3 py-1.5 rounded-xl text-xs font-black transition-all whitespace-nowrap cursor-pointer",
                   filter === 'all'
-                    ? "bg-indigo-600 text-white shadow-sm"
+                    ? "bg-accent-500 text-white shadow-sm"
                     : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200"
                 )}
               >
@@ -131,7 +131,7 @@ export default function RestaurantMenuModal({
                 <button
                   onClick={() => { Haptics.selection(); setFilter('diet'); }}
                   className={cn(
-                    "px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer",
+                    "px-3 py-1.5 rounded-xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer",
                     filter === 'diet'
                       ? "bg-emerald-600 text-white shadow-sm"
                       : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
@@ -145,7 +145,7 @@ export default function RestaurantMenuModal({
               <button
                 onClick={() => { Haptics.selection(); setFilter('safe'); }}
                 className={cn(
-                  "px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer",
+                  "px-3 py-1.5 rounded-xl text-xs font-black transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer",
                   filter === 'safe'
                     ? "bg-teal-600 text-white shadow-sm"
                     : "bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:bg-teal-500/20"
@@ -188,7 +188,7 @@ export default function RestaurantMenuModal({
                             {dish.name}
                           </h4>
                           {dish.category && (
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                               {dish.category}
                             </span>
                           )}
@@ -202,7 +202,7 @@ export default function RestaurantMenuModal({
 
                       {/* Oznaczenie bezpieczeństwa */}
                       <span className={cn(
-                        "shrink-0 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full",
+                        "shrink-0 text-[10px] font-black px-2.5 py-1 rounded-full",
                         dish.safetyRating === 'safe'
                           ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
                           : dish.safetyRating === 'medium'
@@ -307,7 +307,7 @@ export default function RestaurantMenuModal({
                           Haptics.medium();
                           onSelectDish(dish);
                         }}
-                        className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer shrink-0"
+                        className="px-4 py-2.5 rounded-2xl bg-accent-500 hover:bg-accent-600 active:scale-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer shrink-0"
                       >
                         <span>{t('menu_advisor.select_dish', { defaultValue: 'Wybieram to danie' })}</span>
                         <ArrowRight size={14} />

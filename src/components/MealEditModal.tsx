@@ -351,7 +351,7 @@ export default function MealEditModal({
  <div className="space-y-4">
  {/* Search Section */}
  <div className="space-y-2">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ <label className="text-[10px] font-black text-slate-400 ml-2">
  
  {t('auto.dodaj_produkty_do_posiłku', { defaultValue: i18n.t('auto.dodaj_produkty_do_posilku', { defaultValue: "Dodaj produkty do posiłku" }) })}
  </label>
@@ -442,7 +442,7 @@ export default function MealEditModal({
  {/* Saved Meals Horizontal Scroll */}
  {savedMeals.length > 0 && (
  <div className="space-y-4 pt-2">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2 flex items-center gap-1.5">
+ <label className="text-[10px] font-black text-slate-400 ml-2 flex items-center gap-1.5">
  <Heart
  size={14}
  className="text-accent-500 fill-accent-500"
@@ -487,7 +487,7 @@ export default function MealEditModal({
  <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
  {isBolus && (
  <div className="space-y-1">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ <label className="text-[10px] font-black text-slate-400 ml-2">
  
  {t('auto.dawka_insuliny_j', { defaultValue: 'Dawka Insuliny (j.)' })}
  </label>
@@ -503,7 +503,7 @@ export default function MealEditModal({
  )}
 
  <div className="space-y-1">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ <label className="text-[10px] font-black text-slate-400 ml-2">
  
  {t('auto.nazwa_skład', { defaultValue: i18n.t('auto.nazwa_sklad', { defaultValue: "Nazwa / Skład" }) })}
  </label>
@@ -606,7 +606,7 @@ export default function MealEditModal({
  </span>
  </div>
  <div className="space-y-1">
- <label className="text-[10px] font-black text-emerald-600/60 uppercase tracking-widest ml-2">
+ <label className="text-[10px] font-black text-emerald-600/60 ml-2">
  
  {t('auto.poliole_g', { defaultValue: 'Poliole (g)' })}
  </label>
@@ -622,7 +622,7 @@ export default function MealEditModal({
 
  <div className="grid grid-cols-2 gap-3">
  <div className="space-y-1">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ <label className="text-[10px] font-black text-slate-400 ml-2">
  
  {t('auto.węglowodany_g', { defaultValue: i18n.t('auto.weglowodany_g', { defaultValue: "Węglowodany (g)" }) })}
  </label>
@@ -634,7 +634,7 @@ export default function MealEditModal({
  />
  </div>
  <div className="space-y-1">
- <label className="text-[10px] font-black text-emerald-500/60 uppercase tracking-widest ml-2">
+ <label className="text-[10px] font-black text-emerald-500/60 ml-2">
  
  {t('auto.białko_g', { defaultValue: i18n.t('auto.bialko_g', { defaultValue: "Białko (g)" }) })}
  </label>
@@ -649,7 +649,7 @@ export default function MealEditModal({
 
  <div className="grid grid-cols-2 gap-3">
  <div className="space-y-1">
- <label className="text-[10px] font-black text-rose-500/60 uppercase tracking-widest ml-2">
+ <label className="text-[10px] font-black text-rose-500/60 ml-2">
  
  {t('auto.tłuszcz_g', { defaultValue: i18n.t('auto.tluszcz_g', { defaultValue: "Tłuszcz (g)" }) })}
  </label>
@@ -661,7 +661,7 @@ export default function MealEditModal({
  />
  </div>
  <div className="space-y-1">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ <label className="text-[10px] font-black text-slate-400 ml-2">
  
  {t('auto.data_godzina', { defaultValue: 'Data / Godzina' })}
  </label>
@@ -679,7 +679,7 @@ export default function MealEditModal({
  )}
 
  <div className="space-y-1">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">
+ <label className="text-[10px] font-black text-slate-400 ml-2">
  
  {t('auto.notatka_produkty', { defaultValue: 'Notatka (produkty)' })}
  </label>
@@ -695,7 +695,7 @@ export default function MealEditModal({
  <button
  onClick={handleSave}
  disabled={loading}
- className="w-full bg-accent-600 text-white py-5 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl flex items-center justify-center gap-2 hover:bg-accent-700 transition-all disabled:opacity-50 mt-6"
+ className="w-full bg-accent-600 text-white py-5 rounded-[2rem] font-black text-xs shadow-xl flex items-center justify-center gap-2 hover:bg-accent-700 transition-all disabled:opacity-50 mt-6"
  >
  {loading ? (
  <Loader2 className="animate-spin" />

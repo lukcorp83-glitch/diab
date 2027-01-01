@@ -23,7 +23,7 @@ function SettingInput({ label, value, onChange, step = "0.01" }: { label: string
 
  return (
  <div className="flex flex-col gap-1.5 p-3 bg-slate-100/70 dark:bg-slate-900/65 rounded-[1.5rem] border-0 min-w-0">
- <label className="text-[9px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 px-1 truncate">{label}</label>
+ <label className="text-[9px] font-black text-slate-500 dark:text-slate-400 px-1 truncate">{label}</label>
  <input 
  type="number"
  step={step}
@@ -89,7 +89,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
      cureBentoEnter(0, motionEnabled).className
    )}
  >
- <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">{t('auto.symulator_bolusa', { defaultValue: 'Symulator Bolusa' })}</h3>
+ <h3 className="text-[10px] font-black text-slate-400 text-center">{t('auto.symulator_bolusa', { defaultValue: 'Symulator Bolusa' })}</h3>
  <p className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium bg-slate-100/85 dark:bg-slate-800/65 p-3.5 rounded-[1.5rem]">
  
  {t('sim_demo.intro', { defaultValue: "Symulator ma charakter wyłącznie edukacyjny i działa na przykładowych, stałych parametrach (10g W / j., 100 kcal WBT / j., ISF 40) — nie pobiera ustawień z Twojego profilu. Pokazuje ogólną zależność między rodzajem posiłku a rozłożeniem insuliny w czasie." })}
@@ -225,7 +225,7 @@ export default function PumpSimulator({ settings }: PumpSimulatorProps) {
  </div>
 
  <button 
- className="w-full sm:w-auto sm:px-10 mx-auto block bg-accent-600 hover:bg-accent-500 text-white py-3.5 rounded-full font-black text-xs uppercase tracking-widest shadow-xl shadow-accent-600/20 active:scale-95 transition-all mt-2 cursor-pointer"
+ className="w-full sm:w-auto sm:px-10 mx-auto block bg-accent-600 hover:bg-accent-500 text-white py-3.5 rounded-full font-black text-xs shadow-xl shadow-accent-600/20 active:scale-95 transition-all mt-2 cursor-pointer"
  onClick={() => {
  setSimResult(false);
  setTimeout(() => {

@@ -110,7 +110,7 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
               type="button"
               onClick={handleClose}
               aria-label={isPl ? 'Pomiń' : 'Skip'}
-              className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-[10px] font-black uppercase tracking-wider text-white/75 transition-all active:scale-95 cursor-pointer"
+              className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-[10px] font-black text-white/75 transition-all active:scale-95 cursor-pointer"
             >
               <span>{phase === 'finale' ? (isPl ? 'Zamknij' : 'Close') : (isPl ? 'Pomiń' : 'Skip')}</span>
               <X size={13} />

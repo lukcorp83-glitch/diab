@@ -60,7 +60,7 @@ export default function PlatePuzzle() {
  <h3 className="font-black text-sm dark:text-white flex items-center gap-2">
  <Utensils size={16} className="text-amber-500" /> {t('auto.zagadka_talerzy', { defaultValue: 'Zagadka Talerzy' })}
  </h3>
- <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{t('auto.zgadnij_ile_węglowodanów_ma_ten_pos', { defaultValue: i18n.t('auto.zgadnij_ile_weglowodanow', { defaultValue: "Zgadnij ile węglowodanów ma ten posiłek" }) })}</p>
+ <p className="text-[10px] text-slate-500 font-bold">{t('auto.zgadnij_ile_węglowodanów_ma_ten_pos', { defaultValue: i18n.t('auto.zgadnij_ile_weglowodanow', { defaultValue: "Zgadnij ile węglowodanów ma ten posiłek" }) })}</p>
  </div>
  <div className="flex items-center gap-2">
  <div className="text-[10px] font-black bg-white dark:bg-slate-800 px-3 py-1 rounded-full shadow-sm text-amber-600">
@@ -93,7 +93,7 @@ export default function PlatePuzzle() {
  <button 
  onClick={handleCheck}
  disabled={guess === '' || !!feedback}
- className="bg-amber-500 text-white px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-amber-600 disabled:opacity-50 transition-all shadow-lg shadow-amber-500/20"
+ className="bg-amber-500 text-white px-6 py-3 rounded-xl font-black text-xs hover:bg-amber-600 disabled:opacity-50 transition-all shadow-lg shadow-amber-500/20"
  >
  
  {t('auto.sprawdź', { defaultValue: i18n.t('auto.sprawdz', { defaultValue: "Sprawdź" }) })}
@@ -117,7 +117,7 @@ export default function PlatePuzzle() {
  )}>
  {feedback === 'success' ? <CheckCircle2 size={24} /> : <XCircle size={24} />}
  <div>
- <p className="font-black text-xs uppercase tracking-widest mb-1">
+ <p className="font-black text-xs mb-1">
  {feedback === 'success' ? i18n.t('auto.swietnie', { defaultValue: i18n.t('auto.swietnie', { defaultValue: "Świetnie!" }) }) : 'Prawie...'}
  </p>
  <p className="text-xs font-medium">{t('auto.to_danie_ma_ok', { defaultValue: 'To danie ma ok.' })} <span className="font-bold underline">{currentMeal.carbs}g</span> {t('auto.węglowodanów', { defaultValue: i18n.t('auto.weglowodanow', { defaultValue: "węglowodanów." }) })}</p>
@@ -133,7 +133,7 @@ export default function PlatePuzzle() {
 
  <button 
  onClick={nextMeal}
- className="w-full py-4 bg-slate-800 dark:bg-white dark:text-slate-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 group transition-all"
+ className="w-full py-4 bg-slate-800 dark:bg-white dark:text-slate-900 text-white rounded-2xl font-black text-xs flex items-center justify-center gap-2 group transition-all"
  >
  
  {t('auto.następny_talerz', { defaultValue: i18n.t('auto.nastepny_talerz', { defaultValue: "Następny Talerz" }) })} <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />

@@ -270,7 +270,7 @@ export default function SiteRotationModal({
                     <Sparkles size={18} />
                   </div>
                   <div>
-                    <span className="text-[9px] font-black uppercase tracking-wider text-accent-500 block">
+                    <span className="text-[9px] font-black text-accent-500 block">
                       {t('auto.sugerowane_kolejne_wklucie', { defaultValue: 'Sugerowane kolejne wkłucie' })}
                     </span>
                     <h3 className="text-sm font-black text-slate-800 dark:text-white leading-tight">
@@ -418,7 +418,7 @@ export default function SiteRotationModal({
                 <button
                   type="button"
                   onClick={handleConfirmSiteChange}
-                  className="w-full py-3.5 bg-accent-600 hover:bg-accent-500 text-white rounded-2xl text-xs font-black uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
+                  className="w-full py-3.5 bg-accent-600 hover:bg-accent-500 text-white rounded-2xl text-xs font-black shadow-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer"
                 >
                   <Check size={16} />
                   {onSelectSiteOnly

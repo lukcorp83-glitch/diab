@@ -256,7 +256,7 @@ export default function Sidebar({
                       {t('auto.glikocontrol', { defaultValue: 'GlikoControl' })}
                     </h2>
                     {IS_BETA_CHANNEL && (
-                      <span className="px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wider rounded bg-amber-500/20 text-amber-500 dark:text-amber-400">
+                      <span className="px-1.5 py-0.5 text-[7px] font-black rounded bg-amber-500/20 text-amber-500 dark:text-amber-400">
                         BETA
                       </span>
                     )}
@@ -479,7 +479,7 @@ export default function Sidebar({
               <div className="px-4 py-3 rounded-2xl bg-blue-500/10">
                 <div className="flex items-center gap-2 mb-1">
                   <Facebook size={14} className="text-blue-500" />
-                  <span className="text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                  <span className="text-[10px] font-black text-blue-600 dark:text-blue-400">
                     {t('sidebar.join_us')}
                   </span>
                 </div>
@@ -491,7 +491,7 @@ export default function Sidebar({
                     const fbGroupUrl = i18n.language.startsWith('en') ? FACEBOOK_GROUP_URL_EN : FACEBOOK_GROUP_URL;
                     window.open(fbGroupUrl, '_blank');
                   }}
-                  className="mt-2 text-[9px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  className="mt-2 text-[9px] font-black text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
                   {t('sidebar.open_group')}
                 </button>

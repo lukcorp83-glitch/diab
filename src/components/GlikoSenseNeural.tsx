@@ -246,7 +246,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
                     <span className="text-xs font-black dark:text-white">{accuracy}%</span>
                   </div>
                 </div>
-                <div className="text-[8px] font-bold text-slate-400 dark:text-slate-500 text-center uppercase tracking-wider">
+                <div className="text-[8px] font-bold text-slate-400 dark:text-slate-500 text-center">
                   {glucose && (glucose > 250 || glucose < 60) ? '⚠️ Ryzyko' : '✅ Stabilny'}
                 </div>
               </div>
@@ -302,7 +302,7 @@ export default function GlikoSenseNeural({ glucose, trend, isChildMode, petName 
             </div>
           </div>
           
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-wider bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 shrink-0 whitespace-nowrap">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] md:text-[10px] font-black bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 shrink-0 whitespace-nowrap">
             <TrendingUp size={11} className="shrink-0" />
             <span className="hidden sm:inline">{t('auto.predykcja_30m', { defaultValue: 'Predykcja 30m' })}: </span>
             <span className="sm:hidden">{t('auto.30m', { defaultValue: '30m' })}: </span>

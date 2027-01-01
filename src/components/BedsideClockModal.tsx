@@ -601,7 +601,7 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
                     {glucoseAgeMinutes !== null && (
                       <span
                         className={cn(
-                          'text-xs sm:text-sm font-black uppercase tracking-wider px-2.5 py-0.5 rounded-lg border',
+                          'text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-lg border',
                           glucoseAgeMinutes > 15
                             ? 'bg-rose-500/20 text-rose-300 border-rose-500/35'
                             : glucoseAgeMinutes > 10
@@ -619,7 +619,7 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
                     {(isHypo || isHyper) && (
                       <span
                         className={cn(
-                          'text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border',
+                          'text-[10px] font-black px-2 py-0.5 rounded-full border',
                           isHypo
                             ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
                             : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
@@ -641,7 +641,7 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
               ) : (
                 <div className="text-center md:text-right py-4">
                   <p className={cn('text-2xl font-bold font-mono', themeClasses.dim)}>---</p>
-                  <p className="text-xs text-slate-600 uppercase tracking-widest mt-1">
+                  <p className="text-xs text-slate-600 mt-1">
                     {t('nightstand.no_data', { defaultValue: 'Oczekiwanie na odczyt CGM' })}
                   </p>
                 </div>
@@ -655,7 +655,7 @@ export const BedsideClockModal: React.FC<BedsideClockModalProps> = ({
           <div className="relative z-10 w-full px-4 sm:px-8 pb-5 pt-1 pb-safe" style={{ opacity: Math.max(0.25, brightness * 0.9) }}>
             <div className="w-full max-w-4xl mx-auto p-2 sm:p-3">
               {/* Nagłówek wykresu: informacja o oknie 3h i skrajnych wartościach */}
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider mb-1.5 px-1">
+              <div className="flex items-center justify-between text-[10px] font-mono mb-1.5 px-1">
                 <div className="flex items-center gap-1.5 opacity-60">
                   <Activity size={12} className={themeClasses.primary} />
                   <span className="font-bold text-slate-300">3h Trend</span>

@@ -129,7 +129,7 @@ export default function GlikoGames({ user, setTab }: GlikoGamesProps) {
  <div className="flex items-center gap-2 mb-0.5">
  <h3 className="font-black text-sm dark:text-white">{game.name}</h3>
  <span className={cn(
- "text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest",
+ "text-[8px] font-black px-2 py-0.5 rounded-full",
  game.color === 'emerald' ? 'bg-emerald-100 text-emerald-600' :
  game.color === 'sky' ? 'bg-sky-100 text-sky-600' :
  game.color === 'amber' ? 'bg-amber-100 text-amber-600' :
@@ -147,7 +147,7 @@ export default function GlikoGames({ user, setTab }: GlikoGamesProps) {
 
  <div className="bg-slate-100/50 dark:bg-slate-800/30 p-6 rounded-[2.5rem] border border-dashed border-slate-300 dark:border-slate-700 text-center">
  <Trophy className="text-slate-400 dark:text-slate-600 mx-auto mb-2" size={32} />
- <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('auto.twoje_rekordy_są_zapisywane_lokalni', { defaultValue: i18n.t('auto.twoje_rekordy_sa_zapisywa', { defaultValue: "Twoje rekordy są zapisywane lokalnie" }) })}</p>
+ <p className="text-[10px] font-black text-slate-500">{t('auto.twoje_rekordy_są_zapisywane_lokalni', { defaultValue: i18n.t('auto.twoje_rekordy_sa_zapisywa', { defaultValue: "Twoje rekordy są zapisywane lokalnie" }) })}</p>
  </div>
  </motion.div>
  ) : (
@@ -160,7 +160,7 @@ export default function GlikoGames({ user, setTab }: GlikoGamesProps) {
  >
  <button 
  onClick={() => setSelectedGame(null)}
- className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500 mb-6 active:scale-95 transition-all"
+ className="flex items-center gap-2 text-[10px] font-black text-slate-500 mb-6 active:scale-95 transition-all"
  >
  <ChevronLeft size={16} /> {t('auto.wróć_do_salonu_gier', { defaultValue: i18n.t('auto.wroc_do_salonu_gier', { defaultValue: "Wróć do salonu gier" }) })}
  </button>

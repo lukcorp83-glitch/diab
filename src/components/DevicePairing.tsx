@@ -313,7 +313,7 @@ export default function DevicePairing({
  <div className="flex items-center justify-between mb-2">
  <div className="flex items-center gap-3">
  <Users className="text-accent-500" size={20} />
- <span className="text-sm font-black dark:text-white uppercase tracking-widest">
+ <span className="text-sm font-black dark:text-white">
  
  {t('auto.rodzina_parowanie', { defaultValue: 'Rodzina / Parowanie' })}
  </span>
@@ -344,7 +344,7 @@ export default function DevicePairing({
       <button
         onClick={() => handleRoleChange('master')}
         className={cn(
-          "flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-full transition-all",
+          "flex-1 py-2 text-[10px] font-black rounded-full transition-all",
           localRole === 'master' ? "bg-accent-500 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
         )}
       >
@@ -353,7 +353,7 @@ export default function DevicePairing({
       <button
         onClick={() => handleRoleChange('admin')}
         className={cn(
-          "flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-full transition-all",
+          "flex-1 py-2 text-[10px] font-black rounded-full transition-all",
           localRole === 'admin' ? "bg-rose-500 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
         )}
       >
@@ -362,7 +362,7 @@ export default function DevicePairing({
       <button
         onClick={() => handleRoleChange('follower')}
         className={cn(
-          "flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-full transition-all",
+          "flex-1 py-2 text-[10px] font-black rounded-full transition-all",
           localRole === 'follower' ? "bg-emerald-500 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
         )}
       >
@@ -442,7 +442,7 @@ export default function DevicePairing({
   {linkedUid && (
     <button
       onClick={handleUnlink}
-      className="w-full bg-rose-50 dark:bg-rose-500/10 text-rose-500 border border-rose-100 dark:border-rose-900/50 rounded-2xl p-4 flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-widest active:scale-95 transition-all mb-4 shadow-sm"
+      className="w-full bg-rose-50 dark:bg-rose-500/10 text-rose-500 border border-rose-100 dark:border-rose-900/50 rounded-2xl p-4 flex items-center justify-center gap-2 text-[11px] font-black active:scale-95 transition-all mb-4 shadow-sm"
     >
       <Unlink size={16} /> {t('auto.odłącz_konto', { defaultValue: "Odłącz Konto" })}
     </button>
@@ -565,7 +565,7 @@ export default function DevicePairing({
  <ShieldCheck size={18} />
  </div>
  <div className="text-left">
- <h3 className="text-sm font-black dark:text-white uppercase tracking-wider">
+ <h3 className="text-sm font-black dark:text-white">
  {t('auto.kontrola_rodzicielska', { defaultValue: 'Kontrola Rodzicielska' })}
  </h3>
  <p className="text-[10px] text-slate-500 font-medium">
@@ -805,7 +805,7 @@ export default function DevicePairing({
  <button
  onClick={() => handleImportText()}
  disabled={isBlocked}
- className={`w-full mt-4 flex items-center justify-center gap-2 rounded-2xl py-4 font-black text-[12px] uppercase tracking-widest transition-all shadow-lg ${isBlocked ? "bg-slate-300 text-slate-500 dark:text-slate-400 cursor-not-allowed" : "bg-accent-600 text-white hover:bg-accent-500 active:scale-95 cursor-pointer"}`}
+ className={`w-full mt-4 flex items-center justify-center gap-2 rounded-2xl py-4 font-black text-[12px] transition-all shadow-lg ${isBlocked ? "bg-slate-300 text-slate-500 dark:text-slate-400 cursor-not-allowed" : "bg-accent-600 text-white hover:bg-accent-500 active:scale-95 cursor-pointer"}`}
  >
  {isBlocked ? "Blokada czasowa..." : i18n.t('auto.polacz_konta', { defaultValue: i18n.t('auto.polacz_konta', { defaultValue: "Połącz Konta" }) })}
  </button>
@@ -913,7 +913,7 @@ function QrScanner({ onResult }: { onResult: (res: string) => void }) {
  return (
  <div className="w-full h-full bg-slate-900 flex flex-col items-center justify-center p-6 text-center">
  <X className="text-rose-500 mb-2" size={32} />
- <p className="text-[10px] font-bold text-white uppercase tracking-widest">
+ <p className="text-[10px] font-bold text-white">
  
  {t('auto.brak_dostępu_do_aparatu', { defaultValue: i18n.t('auto.brak_dostepu_do_aparatu', { defaultValue: "Brak dostępu do aparatu" }) })}
  </p>
@@ -950,7 +950,7 @@ function QrScanner({ onResult }: { onResult: (res: string) => void }) {
 
  {hasPermission === null && (
  <div className="absolute inset-0 bg-slate-900 flex items-center justify-center">
- <p className="text-[10px] font-black text-white uppercase tracking-widest animate-pulse">
+ <p className="text-[10px] font-black text-white animate-pulse">
  
  {t('auto.inicjalizacja_aparatu', { defaultValue: 'Inicjalizacja aparatu...' })}
  </p>

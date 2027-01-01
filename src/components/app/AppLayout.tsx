@@ -381,7 +381,7 @@ export function AppLayout({
                   >
                     <ArrowLeft size={16} strokeWidth={2.5} />
                     <Home size={15} strokeWidth={2.3} className="sm:hidden" />
-                    <span className="hidden sm:inline text-[11px] font-black uppercase tracking-wider">Pulpit</span>
+                    <span className="hidden sm:inline text-[11px] font-black">Pulpit</span>
                   </button>
                 ) : (
                   <button
@@ -415,7 +415,7 @@ export function AppLayout({
                       <span className="w-1.5 h-1.5 rounded-full bg-accent-500 animate-pulse" />
                       <span>v{APP_VERSION}</span>
                       {IS_BETA_CHANNEL && (
-                        <span className="px-1 py-0.2 text-[6.5px] font-black uppercase tracking-wider rounded bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/35">
+                        <span className="px-1 py-0.2 text-[6.5px] font-black rounded bg-amber-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/35">
                           BETA
                         </span>
                       )}

@@ -240,7 +240,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-xl bg-accent-500/12 text-accent-600 dark:text-accent-400 shrink-0">
               <Merge size={13} />
             </span>
-            <span className="text-[10px] font-black uppercase tracking-widest text-accent-600 dark:text-accent-400">
+            <span className="text-[10px] font-black text-accent-600 dark:text-accent-400">
               {t('auto.oczekujący_posiłek', { defaultValue: i18n.t('auto.oczekujacy_posilek', { defaultValue: "Oczekujący Posiłek" }) })}
             </span>
           </div>
@@ -283,7 +283,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
           {/* Real Recent Products (fallback to starter AI chips when empty) */}
           {searchQuery.trim().length === 0 && (
             <div className="flex flex-col gap-1.5 w-full mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+              <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 flex items-center gap-1">
                 <Sparkles size={11} className="text-accent-500" />
                 {recentProducts.length > 0
                   ? t('auto.unlinked_recent_label', { defaultValue: "Ostatnie produkty:" })
@@ -326,7 +326,7 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
           {/* Search Results from Local Food Database */}
           {searchResults.length > 0 && (
             <div className="flex flex-col gap-1.5 w-full mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <span className="text-[10px] font-black text-slate-400 dark:text-slate-500">
                 {t('auto.unlinked_from_db', { defaultValue: "Z bazy produktów:" })}
               </span>
               {searchResults.map(p => {
@@ -380,14 +380,14 @@ Odpowiedz WYŁĄCZNIE czystym formatem JSON (bez \`\`\`json):
         <div className="flex items-center gap-2 w-full pt-1">
           <button
             onClick={onAddCarbs}
-            className="flex-1 bg-accent-500 hover:bg-accent-600 text-white font-black text-[11px] uppercase tracking-widest py-3 px-4 rounded-2xl flex justify-center items-center gap-2 transition-all active:scale-95 shadow-sm cursor-pointer"
+            className="flex-1 bg-accent-500 hover:bg-accent-600 text-white font-black text-[11px] py-3 px-4 rounded-2xl flex justify-center items-center gap-2 transition-all active:scale-95 shadow-sm cursor-pointer"
           >
             <Plus size={16} />
             {t('auto.ułóż_posiłek_na_talerzu', { defaultValue: i18n.t('auto.uloz_posilek_na_talerzu', { defaultValue: "Talerz (Ręcznie)" }) })}
           </button>
           <button
             onClick={() => handleDismiss(latestUnlinked.id)}
-            className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-[11px] uppercase tracking-wider rounded-2xl transition-all active:scale-95 cursor-pointer"
+            className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-[11px] rounded-2xl transition-all active:scale-95 cursor-pointer"
           >
             {t('auto.unlinked_skip', { defaultValue: "Pomiń" })}
           </button>

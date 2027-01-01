@@ -676,7 +676,7 @@ export default function GlikoSenseNutriView({ logs, ecoMode = false, onAddToPlat
       <div className="w-full overflow-x-auto rounded-2xl bg-white/95 dark:bg-slate-900/90 shadow-sm">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[10px] font-black text-slate-500 dark:text-slate-400">
               <th className="py-3 px-3">{t('auto.nutri_col_meal', { defaultValue: 'Posiłek' })}</th>
               <th className="py-3 px-3 text-center">{t('auto.nutri_col_last', { defaultValue: 'Ostatnio' })}</th>
               <th className="py-3 px-3 text-center">{t('auto.nutri_col_entries', { defaultValue: 'Wpisy' })}</th>
@@ -776,7 +776,7 @@ export default function GlikoSenseNutriView({ logs, ecoMode = false, onAddToPlat
               <GlikoSenseIcon size={26} isAnalyzing={true} />
             </div>
             <div>
-              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md text-[9px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-0.5 border border-white/20">
+              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md text-[9px] font-black text-slate-800 dark:text-slate-200 mb-0.5 border border-white/20">
                 <Flame size={11} className={isGoodTolerance ? "text-emerald-500" : "text-amber-500"} />
                 {t('auto.nutri_badge', { defaultValue: 'GlikoSense Odżywianie' })}
               </div>
@@ -866,7 +866,7 @@ export default function GlikoSenseNutriView({ logs, ecoMode = false, onAddToPlat
                 <TrendingUp size={16} className="text-amber-600 dark:text-amber-400" />
               </div>
               <div>
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
+                <h3 className="text-xs font-black text-slate-900 dark:text-slate-100">
                   {t('auto.nutri_summary_title', { defaultValue: 'Wzorce ze wszystkich posiłków' })}
                 </h3>
                 <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
@@ -885,7 +885,7 @@ export default function GlikoSenseNutriView({ logs, ecoMode = false, onAddToPlat
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             {spikeSummary.highestSlot && (
               <div className="bg-amber-500/10 rounded-[1.5rem] p-3 flex flex-col justify-between gap-1 min-w-0">
-                <span className="text-[9.5px] font-black uppercase tracking-wider text-amber-700/80 dark:text-amber-300/80 leading-tight">
+                <span className="text-[9.5px] font-black text-amber-700/80 dark:text-amber-300/80 leading-tight">
                   {t('auto.nutri_summary_highest_slot', { defaultValue: 'Najwyższe szczyty' })}
                 </span>
                 <span className="text-sm font-black text-amber-600 dark:text-amber-400 truncate">
@@ -901,7 +901,7 @@ export default function GlikoSenseNutriView({ logs, ecoMode = false, onAddToPlat
 
             {spikeSummary.calmestSlot && (
               <div className="bg-emerald-500/10 rounded-[1.5rem] p-3 flex flex-col justify-between gap-1 min-w-0">
-                <span className="text-[9.5px] font-black uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80 leading-tight">
+                <span className="text-[9.5px] font-black text-emerald-700/80 dark:text-emerald-300/80 leading-tight">
                   {t('auto.nutri_summary_calmest_slot', { defaultValue: 'Najstabilniejsza pora' })}
                 </span>
                 <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 truncate">
@@ -917,7 +917,7 @@ export default function GlikoSenseNutriView({ logs, ecoMode = false, onAddToPlat
 
             {spikeSummary.carbsInsight && (
               <div className="bg-sky-500/10 rounded-[1.5rem] p-3 flex flex-col justify-between gap-1 min-w-0">
-                <span className="text-[9.5px] font-black uppercase tracking-wider text-sky-700/80 dark:text-sky-300/80 leading-tight">
+                <span className="text-[9.5px] font-black text-sky-700/80 dark:text-sky-300/80 leading-tight">
                   {t('auto.nutri_summary_carbs', { defaultValue: 'Porcje ≥40g W vs <40g' })}
                 </span>
                 <span className="text-sm font-black text-sky-600 dark:text-sky-400 tabular-nums leading-tight">
@@ -934,7 +934,7 @@ export default function GlikoSenseNutriView({ logs, ecoMode = false, onAddToPlat
 
             {spikeSummary.wbtInsight && (
               <div className="bg-indigo-500/10 rounded-[1.5rem] p-3 flex flex-col justify-between gap-1 min-w-0">
-                <span className="text-[9.5px] font-black uppercase tracking-wider text-indigo-700/80 dark:text-indigo-300/80 leading-tight">
+                <span className="text-[9.5px] font-black text-indigo-700/80 dark:text-indigo-300/80 leading-tight">
                   {t('auto.nutri_summary_wbt', { defaultValue: 'Wyższe WBT (≥1.5) vs niższe' })}
                 </span>
                 <span className="text-sm font-black text-slate-800 dark:text-slate-100 tabular-nums leading-tight">

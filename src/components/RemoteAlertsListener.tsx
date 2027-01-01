@@ -111,7 +111,7 @@ export default function RemoteAlertsListener({ }: { user?: any }) {
  {getAlertIcon(activeAlert.type)}
  </div>
  
- <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-500 mb-4">
+ <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-black text-slate-500 mb-4">
  
  {t('auto.wiadomość_z', { defaultValue: i18n.t('auto.wiadomosc_z', { defaultValue: "Wiadomość z:" }) })} {activeAlert.senderDevice}
  </span>

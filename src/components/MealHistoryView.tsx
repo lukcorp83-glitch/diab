@@ -341,7 +341,7 @@ export default function MealHistoryView({ user, settings, onMergeToLog, hasItems
         style={cureStaggerDelay(220, !settings?.ecoMode).style}
         className={cn("flex flex-col gap-2 mb-4 px-2", cureStaggerDelay(220, !settings?.ecoMode).className)}
       >
-        <h3 className="text-[11px] font-black uppercase tracking-widest text-slate-400">{t('meal_history.section_title', { defaultValue: 'Historia Twoich posiłków' })}</h3>
+        <h3 className="text-[11px] font-black text-slate-400">{t('meal_history.section_title', { defaultValue: 'Historia Twoich posiłków' })}</h3>
         <FilterChips
           options={filterOptions}
           selectedId={activeFilter}

@@ -494,7 +494,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                       <Bell size={18} className="text-accent-500" />
                     </div>
                     <div>
-                      <h2 className="font-black text-sm uppercase tracking-widest font-display text-slate-900 dark:text-white">
+                      <h2 className="font-black text-sm font-display text-slate-900 dark:text-white">
                         {t('auto.centrum_powiadomien', { defaultValue: 'Centrum Powiadomień' })}
                       </h2>
                       {unreadCount > 0 && activeTab === 'list' && (
@@ -566,7 +566,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                       {notifications.length === 0 ? (
                         <div className="flex flex-col items-center justify-center p-10 mt-4 mx-2 bg-white/60 dark:bg-slate-900/40 rounded-[2rem] border border-slate-200/60 dark:border-white/[0.07] backdrop-blur-sm">
                           <EmptyStateIllustration variant="notifications" className="w-16 h-16 rounded-2xl mb-3" />
-                          <p className="text-[11px] font-black text-accent-500 uppercase tracking-widest text-center">
+                          <p className="text-[11px] font-black text-accent-500 text-center">
                             {t('auto.brak_powiadomień', { defaultValue: 'Brak powiadomień' })}
                           </p>
                           <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 mt-1 text-center max-w-[200px]">
@@ -705,7 +705,7 @@ export default function NotificationCenter({ userSettings, theme, setUserSetting
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 px-1">
+                      <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 px-1">
                         {t('notif.categories_title')}
                       </p>
 

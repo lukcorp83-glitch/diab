@@ -212,7 +212,7 @@ export default function DietScoreWidget({ activeDiet, settings, user: propUser, 
  </div>
  </div>
  <div className="flex-1">
- <h3 className="text-xs font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-1.5 mb-1">
+ <h3 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5 mb-1">
  <Award size={14} className="text-indigo-500" />
  {t('auto.zgodność_compliance', { defaultValue: i18n.t('auto.zgodnosc_compliance', { defaultValue: "Zgodność (Compliance)" }) })}
  </h3>

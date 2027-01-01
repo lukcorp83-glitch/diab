@@ -45,7 +45,7 @@ export default function QuickStatusPopup({ isOpen, onClose, lastGlucose, iob }: 
  <div className="flex items-center gap-3">
  <Logo className="w-10 h-10" />
  <div>
- <h3 className="text-sm font-black uppercase tracking-widest dark:text-white">{t('auto.stan_systemu', { defaultValue: 'Stan Systemu' })}</h3>
+ <h3 className="text-sm font-black dark:text-white">{t('auto.stan_systemu', { defaultValue: 'Stan Systemu' })}</h3>
  <p className="text-[10px] font-bold text-accent-500">{t('auto.glikocontrol_ai_v', { defaultValue: 'GlikoControl AI v' })}{CURRENT_VERSION}</p>
  </div>
  </div>
@@ -61,7 +61,7 @@ export default function QuickStatusPopup({ isOpen, onClose, lastGlucose, iob }: 
  <div className="p-4 rounded-[1.8rem] bg-accent-500/10 border border-accent-500/20">
  <div className="flex items-center gap-2 mb-1 text-accent-500">
  <Activity size={14} />
- <span className="text-[10px] font-black uppercase tracking-wider">{t('auto.glikemia', { defaultValue: 'Glikemia' })}</span>
+ <span className="text-[10px] font-black">{t('auto.glikemia', { defaultValue: 'Glikemia' })}</span>
  </div>
  <p className="text-2xl font-black tracking-tighter dark:text-white tabular-nums">
  {lastGlucose !== null ? <AnimatedNumber value={lastGlucose} /> : '--'} <span className="text-xs text-slate-500">{t('auto.mg_dl', { defaultValue: 'mg/dL' })}</span>
@@ -71,7 +71,7 @@ export default function QuickStatusPopup({ isOpen, onClose, lastGlucose, iob }: 
  <div className="p-4 rounded-[1.8rem] bg-indigo-500/10 border border-indigo-500/20">
  <div className="flex items-center gap-2 mb-1 text-indigo-500">
  <Droplets size={14} />
- <span className="text-[10px] font-black uppercase tracking-wider">{t('auto.aktywna_iob', { defaultValue: 'Aktywna (IOB)' })}</span>
+ <span className="text-[10px] font-black">{t('auto.aktywna_iob', { defaultValue: 'Aktywna (IOB)' })}</span>
  </div>
  <p className="text-2xl font-black tracking-tighter dark:text-white tabular-nums">
  {iob.toFixed(1)} <span className="text-xs text-slate-500">j</span>
@@ -122,7 +122,7 @@ function StatusItem({ icon, label, value, status }: { icon: any, label: string, 
  <div className="flex items-center justify-between p-3 px-4 rounded-2xl bg-white/5 border border-black/5 dark:border-white/5 glass-target">
  <div className="flex items-center gap-3">
  {icon}
- <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{label}</span>
+ <span className="text-[10px] font-bold text-slate-500">{label}</span>
  </div>
  <span className={cn(
  "text-[10px] font-black",

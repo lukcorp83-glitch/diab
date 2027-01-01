@@ -472,7 +472,7 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
         </button>
         <div className="flex-1 min-w-0">
           <h2 className="text-lg font-black dark:text-white leading-none">{t('auto.osiągnięcia', { defaultValue: 'Osiągnięcia' })}</h2>
-          <p className="text-[10px] font-black text-accent-500 uppercase tracking-widest mt-1">
+          <p className="text-[10px] font-black text-accent-500 mt-1">
             {t('auto.odblokowano', { defaultValue: 'Odblokowano:' })} {unlockedCount} / {achievements.length}
           </p>
         </div>
@@ -555,7 +555,7 @@ export default function Achievements({ user: propUser, setTab, petData: propPetD
                         className={cn('h-full rounded-full', acc.barColor)}
                       />
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 tabular-nums">
+                    <span className="text-[10px] font-black text-slate-400 tabular-nums">
                       {acc.unlocked ? `${acc.max}/${acc.max}` : `${Math.floor(acc.progress)}/${acc.max}`}
                     </span>
                   </div>

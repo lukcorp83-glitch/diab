@@ -321,7 +321,7 @@ const TrainingChart = ({ user, startTime, endTime, startSugar, endSugar }: { use
  return (
  <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/5">
  <div className="flex items-center justify-between mb-2">
- <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{t('auto.przebieg_glikemii', { defaultValue: 'Przebieg Glikemii' })}</span>
+ <span className="text-[9px] font-black text-slate-400">{t('auto.przebieg_glikemii', { defaultValue: 'Przebieg Glikemii' })}</span>
  <div className="flex items-center gap-1">
  {isRising && <TrendingUp size={12} className="text-rose-500" />}
  {isFalling && <TrendingDown size={12} className="text-emerald-500" />}
@@ -688,7 +688,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  <div className="flex justify-center items-center gap-6 text-slate-500 dark:text-slate-400">
  <div className="flex flex-col items-center">
- <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{t('auto.czas', { defaultValue: 'Czas' })}</span>
+ <span className="text-[10px] font-black opacity-60">{t('auto.czas', { defaultValue: 'Czas' })}</span>
  <span className="text-lg font-black text-slate-700 dark:text-slate-200 tabular-nums">
  {activeTraining.startTime ? `${Math.max(0, Math.floor((nowTick - activeTraining.startTime) / 60000))}m` : `${activeTraining.duration}m`}
  </span>
@@ -696,7 +696,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  <div className="w-px h-8 bg-slate-200 dark:bg-white/10" />
  <div className="flex flex-col items-center">
- <span className="text-[10px] font-black uppercase tracking-widest opacity-60">{t('auto.intensywność', { defaultValue: i18n.t('auto.intensywnosc', { defaultValue: "Intensywność" }) })}</span>
+ <span className="text-[10px] font-black opacity-60">{t('auto.intensywność', { defaultValue: i18n.t('auto.intensywnosc', { defaultValue: "Intensywność" }) })}</span>
  <span className="text-lg font-black text-slate-700 dark:text-slate-200 capitalize">
  {activeTraining.intensity === 'low' ? 'Lekka' : activeTraining.intensity === 'medium' ? i18n.t('auto.srednia', { defaultValue: i18n.t('auto.srednia', { defaultValue: "Średnia" }) }) : 'Wysoka'}
  </span>
@@ -704,7 +704,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  </div>
  <button
  onClick={handleEndTraining}
- className="w-full sm:w-auto sm:px-10 mx-auto bg-rose-500 text-white rounded-full py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-rose-500/20 active:scale-95 transition-transform flex items-center justify-center"
+ className="w-full sm:w-auto sm:px-10 mx-auto bg-rose-500 text-white rounded-full py-4 font-black text-sm shadow-xl shadow-rose-500/20 active:scale-95 transition-transform flex items-center justify-center"
  >
  
  {t('auto.zakończ_trening', { defaultValue: i18n.t('auto.zakoncz_trening', { defaultValue: "Zakończ trening" }) })}
@@ -776,15 +776,15 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  <div className="flex gap-2">
  <button
  onClick={() => { Haptics.light(); setIntensity('low'); }}
- className={cn("flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0", intensity === 'low' ? "bg-amber-100 text-amber-700 dark:bg-amber-900/35 dark:text-amber-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
+ className={cn("flex-1 py-2 rounded-xl text-xs font-black transition-all border-0", intensity === 'low' ? "bg-amber-100 text-amber-700 dark:bg-amber-900/35 dark:text-amber-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
  >{t('auto.lekka', { defaultValue: 'Lekka' })}</button>
  <button
  onClick={() => { Haptics.light(); setIntensity('medium'); }}
- className={cn("flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0", intensity === 'medium' ? "bg-orange-100 text-orange-700 dark:bg-orange-900/35 dark:text-orange-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
+ className={cn("flex-1 py-2 rounded-xl text-xs font-black transition-all border-0", intensity === 'medium' ? "bg-orange-100 text-orange-700 dark:bg-orange-900/35 dark:text-orange-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
  >{t('auto.umiarkowana', { defaultValue: 'Umiarkowana' })}</button>
  <button
  onClick={() => { Haptics.light(); setIntensity('high'); }}
- className={cn("flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0", intensity === 'high' ? "bg-rose-100 text-rose-700 dark:bg-rose-900/35 dark:text-rose-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
+ className={cn("flex-1 py-2 rounded-xl text-xs font-black transition-all border-0", intensity === 'high' ? "bg-rose-100 text-rose-700 dark:bg-rose-900/35 dark:text-rose-300 shadow-xs" : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-500")}
  >{t('auto.wysoka', { defaultValue: 'Wysoka' })}</button>
  </div>
  </div>
@@ -809,7 +809,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
 
  <button
  onClick={handleStartTraining}
- className="w-full bg-emerald-500 text-white rounded-full py-4 font-black uppercase tracking-widest text-sm shadow-xl shadow-emerald-500/20 active:scale-95 transition-transform flex items-center justify-center gap-2 cursor-pointer"
+ className="w-full bg-emerald-500 text-white rounded-full py-4 font-black text-sm shadow-xl shadow-emerald-500/20 active:scale-95 transition-transform flex items-center justify-center gap-2 cursor-pointer"
  >
  <Play size={18} fill="currentColor" /> {t('auto.rozpocznij_trening', { defaultValue: 'Rozpocznij trening' })}
  </button>
@@ -926,7 +926,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  Haptics.light();
  setSelectedSportInfo(null);
  }}
- className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20 transition-all active:scale-95 uppercase tracking-wider cursor-pointer"
+ className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20 transition-all active:scale-95 cursor-pointer"
  >
  <ArrowLeft size={16} />
  <span>{t('auto.wroc_do_listy', { defaultValue: "Wróć do dyscyplin" })}</span>

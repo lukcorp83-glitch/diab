@@ -91,7 +91,7 @@ export default function GlikoGarden({ onHarvest }: GlikoGardenProps) {
             <Flower2 size={16} className="text-emerald-500" />
             {t('auto.ogród_tir', { defaultValue: i18n.t('auto.ogrod_tir', { defaultValue: 'Ogród TIR' }) })}
           </h4>
-          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+          <p className="text-[10px] text-slate-500 font-bold">
             {t('auto.garden_subtitle', { defaultValue: 'Zbieraj plony na darmowe przekąski dla Gliko' })}
           </p>
         </div>
@@ -142,7 +142,7 @@ export default function GlikoGarden({ onHarvest }: GlikoGardenProps) {
                   disabled={isHarvested}
                   onClick={() => handleHarvest(plant)}
                   className={cn(
-                    'w-full py-2 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 transition-all',
+                    'w-full py-2 rounded-xl text-[10px] font-black flex items-center justify-center gap-1 transition-all',
                     isHarvested
                       ? 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 cursor-default'
                       : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm active:scale-95 cursor-pointer'

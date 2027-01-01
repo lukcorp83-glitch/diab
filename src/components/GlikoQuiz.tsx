@@ -265,7 +265,7 @@ export default function GlikoQuiz({
  <p className="text-accent-500 font-black text-lg mb-6">{t('auto.twój_wynik', { defaultValue: i18n.t('auto.twoj_wynik', { defaultValue: "Twój wynik:" }) })} {score}/{sessionQuestions.length}</p>
  
  <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-6 mb-8 border border-slate-100 dark:border-slate-800 glass-target">
- <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">{t('auto.twoje_nagrody', { defaultValue: 'Twoje nagrody:' })}</p>
+ <p className="text-[10px] font-black text-slate-400 mb-4">{t('auto.twoje_nagrody', { defaultValue: 'Twoje nagrody:' })}</p>
  <div className="flex justify-center gap-8">
  <div className="flex flex-col items-center gap-1">
  <div className="w-12 h-12 bg-amber-100 dark:bg-amber-500/10 rounded-full flex items-center justify-center text-amber-600 mb-1">
@@ -286,7 +286,7 @@ export default function GlikoQuiz({
 
  <button
  onClick={handleFinish}
- className="w-full bg-accent-500 hover:bg-accent-600 text-white font-black py-4 rounded-2xl uppercase tracking-widest text-sm shadow-lg shadow-accent-500/25 active:scale-95 transition-all flex items-center justify-center gap-2"
+ className="w-full bg-accent-500 hover:bg-accent-600 text-white font-black py-4 rounded-2xl text-sm shadow-lg shadow-accent-500/25 active:scale-95 transition-all flex items-center justify-center gap-2"
  >
  <Check size={20} /> {t('auto.zakończ_i_odbierz_nagrody', { defaultValue: i18n.t('auto.zakoncz_i_odbierz_nagrody', { defaultValue: "Zakończ i odbierz nagrody" }) })}
  </button>
@@ -382,7 +382,7 @@ export default function GlikoQuiz({
            setShowHint(true);
          }}
          className={cn(
-           'text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-all',
+           'text-[10px] font-black px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-all',
            hintsLeft > 0
              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 cursor-pointer'
              : 'bg-slate-100 text-slate-400 dark:bg-slate-800 cursor-not-allowed'
@@ -428,13 +428,13 @@ export default function GlikoQuiz({
  <div className="flex items-start gap-4 mb-4">
  <div className="text-2xl mt-1">{isCorrect ? '🌟' : '💡'}</div>
  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
- <span className="font-black text-accent-500 uppercase tracking-widest block mb-1">{t('auto.gliko_mówi', { defaultValue: i18n.t('auto.gliko_mowi', { defaultValue: "Gliko mówi:" }) })}</span>
+ <span className="font-black text-accent-500 block mb-1">{t('auto.gliko_mówi', { defaultValue: i18n.t('auto.gliko_mowi', { defaultValue: "Gliko mówi:" }) })}</span>
  {quiz.explanation}
  </p>
  </div>
  <button
  onClick={next}
- className="w-full bg-accent-500 text-white font-black py-4 rounded-2xl uppercase tracking-widest text-xs active:scale-95 transition-all shadow-md shadow-accent-500/20"
+ className="w-full bg-accent-500 text-white font-black py-4 rounded-2xl text-xs active:scale-95 transition-all shadow-md shadow-accent-500/20"
  >
  {currentIdx === sessionQuestions.length - 1 ? "Zobacz wynik" : i18n.t('auto.nastepne_pytanie', { defaultValue: i18n.t('auto.nastepne_pytanie', { defaultValue: "Następne pytanie" }) })}
  </button>

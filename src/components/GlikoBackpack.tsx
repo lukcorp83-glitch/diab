@@ -88,7 +88,7 @@ export default function GlikoBackpack() {
  <h3 className="font-black text-sm dark:text-white flex items-center gap-2">
  <ShoppingBag size={16} className="text-indigo-500" /> {t('auto.rzut_plecakiem', { defaultValue: 'Rzut Plecakiem' })}
  </h3>
- <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{t('auto.traf_do_szafki_w_odpowiednim_momenc', { defaultValue: 'Traf do szafki w odpowiednim momencie' })}</p>
+ <p className="text-[10px] text-slate-500 font-bold">{t('auto.traf_do_szafki_w_odpowiednim_momenc', { defaultValue: 'Traf do szafki w odpowiednim momencie' })}</p>
  </div>
  <div className="flex items-center gap-3">
  <div className="text-[10px] font-black bg-white dark:bg-slate-800 px-3 py-1 rounded-full shadow-sm text-indigo-600">
@@ -109,7 +109,7 @@ export default function GlikoBackpack() {
  <p className="text-xs text-slate-500 mb-6 font-medium max-w-[200px]">{t('auto.wyceluj_i_rzuć_plecakiem_prosto_do_', { defaultValue: i18n.t('auto.wyceluj_i_rzuc_plecakiem', { defaultValue: "Wyceluj i rzuć plecakiem prosto do szkolnej szafki!" }) })}</p>
  <button 
  onClick={startMiniGame} 
- className="bg-indigo-500 hover:bg-indigo-600 text-white font-black text-xs px-8 py-3 rounded-2xl transition-all hover:scale-105 active:scale-95 shadow-lg shadow-indigo-500/20 uppercase tracking-widest"
+ className="bg-indigo-500 hover:bg-accent-500 text-white font-black text-xs px-8 py-3 rounded-2xl transition-all hover:scale-105 active:scale-95 shadow-lg shadow-indigo-500/20"
  >
  
  {t('auto.zagraj', { defaultValue: 'ZAGRAJ' })}
@@ -168,7 +168,7 @@ export default function GlikoBackpack() {
  </div>
  <button 
  onClick={() => setGameState('idle')} 
- className="bg-slate-800 dark:bg-white dark:text-slate-900 text-white px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest hover:scale-105 transition-transform"
+ className="bg-slate-800 dark:bg-white dark:text-slate-900 text-white px-6 py-2 rounded-full text-[10px] font-black hover:scale-105 transition-transform"
  >
  
  {t('auto.graj_ponownie', { defaultValue: 'Graj Ponownie' })}

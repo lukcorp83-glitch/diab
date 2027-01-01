@@ -302,7 +302,7 @@ export default function GlikoAssistant({
                 {assistantName}
               </h3>
               <div className="flex items-center flex-wrap gap-1.5 mt-0.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 dark:bg-indigo-500/20 px-2 py-0.5 rounded-full border border-indigo-500/20 shadow-sm flex items-center gap-1">
+                <span className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 dark:bg-indigo-500/20 px-2 py-0.5 rounded-full border border-indigo-500/20 shadow-sm flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   ⚡ {formatGeminiModelName(activeAiModel)}
                 </span>
@@ -442,8 +442,8 @@ export default function GlikoAssistant({
  }
  }}
  className={cn(
- "mt-3 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all",
- "bg-indigo-500 hover:bg-indigo-600 text-white shadow-md active:scale-95"
+ "mt-3 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all",
+ "bg-indigo-500 hover:bg-accent-500 text-white shadow-md active:scale-95"
  )}
  >
  {t('auto.przejdz_do', { defaultValue: 'Przejdź do:' })}{' '}
@@ -470,7 +470,7 @@ export default function GlikoAssistant({
  isChild ? <Sparkles size={10} className="text-amber-400 animate-pulse" /> : <Zap size={10} className="text-accent-400" />
  )}
  <p className={cn(
- "text-[9px] opacity-40 font-black uppercase tracking-widest",
+ "text-[9px] opacity-40 font-black",
  !isChild && "font-mono opacity-60"
  )}>
  {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: !isChild ? '2-digit' : undefined })}
@@ -509,7 +509,7 @@ export default function GlikoAssistant({
  key={`suggestion-${i}`}
  onClick={() => handleSend(s)}
  className={cn(
- "whitespace-nowrap px-4 py-3 rounded-full text-[10px] uppercase tracking-wider flex items-center gap-2 shrink-0 transition-all",
+ "whitespace-nowrap px-4 py-3 rounded-full text-[10px] flex items-center gap-2 shrink-0 transition-all",
  "bg-white/95 dark:bg-slate-800/95 text-slate-700 dark:text-slate-200 font-black hover:bg-white dark:hover:bg-slate-800 "
  )}
  >

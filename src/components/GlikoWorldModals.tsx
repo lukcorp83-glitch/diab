@@ -198,7 +198,7 @@ export function GlikoExpeditionsView({
       {!activeExpedition && onEquipGear && (
         <div className="p-3 rounded-2xl bg-[#efe4ce] dark:bg-slate-800/75 border-2 border-amber-800/20 dark:border-white/10 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-950 dark:text-slate-200">
+            <span className="text-[10px] font-black text-amber-950 dark:text-slate-200">
               {t('pet_v2.equip_for_expedition', { defaultValue: 'Przedmiot na wyprawę (max 1)' })}
             </span>
             {activeGear && (
@@ -278,7 +278,7 @@ export function GlikoExpeditionsView({
                 {activeDef.icon}
               </motion.div>
               <div>
-                <span className="text-[9px] font-black uppercase tracking-widest text-accent-500 block">
+                <span className="text-[9px] font-black text-accent-500 block">
                   {isReady
                     ? t('pet_world.expedition_returned', { name: petName, defaultValue: `${petName} wrócił z wyprawy!` })
                     : t('pet_world.expedition_in_progress', { name: petName, defaultValue: `${petName} w drodze` })}
@@ -313,7 +313,7 @@ export function GlikoExpeditionsView({
             <button
               type="button"
               onClick={onWalkBoost}
-              className="w-full py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+              className="w-full py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 font-black text-[10px] flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer"
             >
               <span>🚶</span>
               <span>{t('pet_v2.walk_boost_btn', { defaultValue: 'Dodaj spacer (-15 min szybciej!)' })}</span>
@@ -324,7 +324,7 @@ export function GlikoExpeditionsView({
             <button
               type="button"
               onClick={() => onClaim(activeDef)}
-              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer"
+              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer"
             >
               <Gift size={15} />
               {t('pet_world.expedition_claim', {
@@ -429,7 +429,7 @@ export function GlikoExpeditionsView({
                   disabled={Boolean(activeExpedition) || isLevelLocked}
                   onClick={() => onStart(exp)}
                   className={cn(
-                    'px-3.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1',
+                    'px-3.5 py-1.5 rounded-xl text-[10px] font-black transition-all flex items-center gap-1',
                     activeExpedition || isLevelLocked
                       ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
                       : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm active:scale-95 cursor-pointer'

@@ -212,12 +212,12 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <TrendingUp size={18} />
  </div>
  <div>
- <h3 className="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">{t('auto.trend_miesięczny', { defaultValue: i18n.t('auto.trend_miesieczny', { defaultValue: "Trend Miesięczny" }) })}</h3>
+ <h3 className="text-xs font-black text-slate-800 dark:text-white">{t('auto.trend_miesięczny', { defaultValue: i18n.t('auto.trend_miesieczny', { defaultValue: "Trend Miesięczny" }) })}</h3>
  <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500">{t('auto.średni_dobowy_poziom_cukru_mg_dl', { defaultValue: i18n.t('auto.sredni_dobowy_poziom_cukr', { defaultValue: "Średni dobowy poziom cukru i rozkład TIR" }) })}</p>
  </div>
  </div>
 
- <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase tracking-wider border border-slate-200 dark:border-slate-700/60">
+ <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-black border border-slate-200 dark:border-slate-700/60">
  <span className={cn(
  "w-2 h-2 rounded-full",
  stats30d.tir >= 70 ? "bg-emerald-500" : stats30d.tir >= 50 ? "bg-amber-500" : "bg-rose-500"
@@ -278,7 +278,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  const d = payload[0].payload;
  return (
  <div className="bg-slate-900/95 dark:bg-slate-800/95 text-white p-3 rounded-2xl shadow-xl border border-slate-700/50 text-[11px] space-y-1.5 min-w-[140px]">
- <div className="font-black text-slate-300 text-[10px] uppercase tracking-wider pb-1 border-b border-white/10">
+ <div className="font-black text-slate-300 text-[10px] pb-1 border-b border-white/10">
  {d.fullDate}
  </div>
  <div className="flex items-baseline justify-between gap-3">
@@ -406,7 +406,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <GlikoSenseIcon size={20} isAnalyzing={loading} />
  </div>
  <div>
- <h2 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">{t('auto.raport', { defaultValue: 'Raport' })}</h2>
+ <h2 className="text-sm font-black text-slate-800 dark:text-white">{t('auto.raport', { defaultValue: 'Raport' })}</h2>
  <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500">{t('auto.inteligentna_analiza_glikemii', { defaultValue: 'Inteligentna analiza glikemii' })}</p>
  </div>
  </div>
@@ -416,7 +416,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <button
  disabled={loading}
  onClick={() => generateReport('master')}
- className="w-full bg-accent-600 hover:bg-accent-500 active:scale-[0.98] text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
+ className="w-full bg-accent-600 hover:bg-accent-500 active:scale-[0.98] text-white py-4 rounded-2xl font-black text-xs flex items-center justify-center gap-2.5 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
  >
  {loading ? <Loader2 className="animate-spin" size={18} /> : <GlikoSenseIcon size={18} isAnalyzing={true} className="text-white" />}
  <span>{t('auto.wygeneruj_raport_kompletny', { defaultValue: 'Wygeneruj Raport Kompletny' })}</span>
@@ -426,7 +426,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <button
  disabled={loading}
  onClick={() => generateReport('day')}
- className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border-0 shadow-xs disabled:opacity-50 transition-all cursor-pointer"
+ className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] flex items-center justify-center gap-2 border-0 shadow-xs disabled:opacity-50 transition-all cursor-pointer"
  >
  <Calendar size={15} className="text-accent-500" />
  {t('auto.raport_dzienny', { defaultValue: 'Raport Dzienny' })}
@@ -434,7 +434,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
 
  <button
  onClick={() => setShowAGP(true)}
- className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border-0 shadow-xs transition-all cursor-pointer"
+ className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] flex items-center justify-center gap-2 border-0 shadow-xs transition-all cursor-pointer"
  >
  <Activity size={15} className="text-emerald-500" />
  {t('auto.wykres_agp_kliniczny', { defaultValue: 'Wykres AGP (profil dobowy)' })}
@@ -443,7 +443,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <button
  disabled={loading}
  onClick={() => setTab && setTab('insulin_detective')}
- className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border-0 shadow-xs disabled:opacity-50 transition-all cursor-pointer"
+ className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] flex items-center justify-center gap-2 border-0 shadow-xs disabled:opacity-50 transition-all cursor-pointer"
  >
  <AlertTriangle size={15} className="text-rose-500" />
  {t('auto.insulina_nie_działa', { defaultValue: i18n.t('auto.insulina_nie_dziala', { defaultValue: "Insulina nie działa?" }) })}
@@ -452,7 +452,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <button
  disabled={loading}
  onClick={() => setTab && setTab('travel')}
- className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 border-0 shadow-xs disabled:opacity-50 transition-all cursor-pointer"
+ className="bg-slate-100/85 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-[0.98] text-slate-800 dark:text-slate-200 py-3.5 px-4 rounded-2xl font-black text-[10px] flex items-center justify-center gap-2 border-0 shadow-xs disabled:opacity-50 transition-all cursor-pointer"
  >
  <Plane size={15} className="text-sky-500" />
  {t('auto.jet_lag_mode', { defaultValue: 'Asystent Podróży' })}
@@ -461,7 +461,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  
  <p className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-tight text-center">{t('auto.analiza_obejmuje_trendy_posiłki_wzo', { defaultValue: i18n.t('auto.analiza_obejmuje_trendy_p', { defaultValue: "Analiza obejmuje: trendy, posiłki, wzorce i hba1c" }) })}</p>
  <div className="p-3 bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl border-0">
- <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 text-center uppercase tracking-wider leading-relaxed">
+ <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 text-center leading-relaxed">
  {t('ai_medical_disclaimer', { defaultValue: "Uwaga: O zmianie dawek insuliny decyduje lekarz." })}
  </p>
  </div>
@@ -469,7 +469,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  </div>
 
  <div className="space-y-4">
- <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">{t('auto.historia_raportów', { defaultValue: i18n.t('auto.historia_raportow', { defaultValue: "Historia Raportów" }) })}</h3>
+ <h3 className="text-[10px] font-black text-slate-400 px-2">{t('auto.historia_raportów', { defaultValue: i18n.t('auto.historia_raportow', { defaultValue: "Historia Raportów" }) })}</h3>
  <div className="space-y-2 md:grid md:grid-cols-2 lg:grid-cols-1 md:gap-2.5 md:space-y-0">
  {reports.map((report) => (
  <SwipeableItem
@@ -486,10 +486,10 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-5 sm:p-6 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.58)] transition-colors cursor-pointer glass-target" onClick={() => setActiveReport(activeReport === report.id ? null : report.id)}>
  <div className="flex justify-between items-center">
  <div className="flex flex-col">
- <span className="text-[9px] font-black text-accent-600 dark:text-accent-400 uppercase tracking-widest">{report.type}</span>
+ <span className="text-[9px] font-black text-accent-600 dark:text-accent-400">{report.type}</span>
  <span className="text-[8px] font-bold text-slate-400">{new Date(report.timestamp).toLocaleString()}</span>
  </div>
- <div className="bg-accent-50 dark:bg-accent-900/30 text-accent-600 dark:text-accent-400 p-2 rounded-xl text-[10px] font-black uppercase tracking-widest">
+ <div className="bg-accent-50 dark:bg-accent-900/30 text-accent-600 dark:text-accent-400 p-2 rounded-xl text-[10px] font-black">
  {activeReport === report.id ? 'Ukryj' : i18n.t('auto.podglad', { defaultValue: i18n.t('auto.podglad', { defaultValue: "Podgląd" }) })}
  </div>
  </div>
@@ -517,7 +517,7 @@ export default function AiReports({ settings, setTab}: { user?: any, settings?: 
  {reports.length === 0 && !loading && (
  <div className="md:col-span-2 lg:col-span-1 flex flex-col items-center justify-center py-12 bg-white/95 dark:bg-slate-900/75 rounded-[2rem] border-0 shadow-sm">
  <EmptyStateIllustration variant="reports" className="mb-4" />
- <p className="text-[11px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest text-center">
+ <p className="text-[11px] font-black text-indigo-500 dark:text-indigo-400 text-center">
  
  {t('auto.brak_raportów', { defaultValue: i18n.t('auto.brak_raportow', { defaultValue: "Brak raportów" }) })}
  </p>

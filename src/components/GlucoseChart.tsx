@@ -1918,7 +1918,7 @@ export default function GlucoseChart({
          className="bg-slate-100/90 dark:bg-slate-800/80 px-2.5 py-1 rounded-full border-0 shadow-xs flex items-center gap-1.5"
        >
          <div className="w-2 h-2 rounded-full border-2 border-accent-500 border-t-transparent animate-spin" />
-         <span className="text-[9px] font-black uppercase tracking-wider text-accent-500 dark:text-accent-400">{t('auto.glikosense_myśli', { defaultValue: i18n.t('auto.glikosense_mysli', { defaultValue: "GlikoSense myśli..." }) })}</span>
+         <span className="text-[9px] font-black text-accent-500 dark:text-accent-400">{t('auto.glikosense_myśli', { defaultValue: i18n.t('auto.glikosense_mysli', { defaultValue: "GlikoSense myśli..." }) })}</span>
        </motion.div>
      )}
    </AnimatePresence>
@@ -1987,7 +1987,7 @@ export default function GlucoseChart({
  </div>
  <div className="flex items-center justify-center">
  <span className={cn(
- "text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full inline-block",
+ "text-[9px] font-bold px-2 py-0.5 rounded-full inline-block",
  crosshair.data.glucose < targetMin
  ? "bg-rose-500/20 text-rose-300"
  : crosshair.data.glucose > targetMax
@@ -2028,7 +2028,7 @@ export default function GlucoseChart({
          <span className="text-[9px] font-bold opacity-80">(±{matchedRec.errorMgDl})</span>
        )}
        {matchedRec.source === 'hindsight' && (
-         <span className="text-[8px] font-black uppercase tracking-wider opacity-70" title="Test wsteczny">WST.</span>
+         <span className="text-[8px] font-black opacity-70" title="Test wsteczny">WST.</span>
        )}
      </div>
    );
@@ -2057,7 +2057,7 @@ export default function GlucoseChart({
        <span className="text-[10px] font-bold">{t('chart.basal', { defaultValue: 'Baza' })}:</span>
        <span className="text-xs font-black">{Number(b.rate).toFixed(3).replace(/\.?0+$/, '') || '0'} {t('auto.j_h', { defaultValue: 'j/h' })}</span>
        {b.isTemp && (
-         <span className="text-[8px] uppercase tracking-wider px-1 py-0.5 bg-sky-500/30 rounded text-sky-200 font-black">
+         <span className="text-[8px] px-1 py-0.5 bg-sky-500/30 rounded text-sky-200 font-black">
            {t('chart.temp', { defaultValue: 'Tymcz.' })}
          </span>
        )}

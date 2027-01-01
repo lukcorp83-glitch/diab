@@ -75,7 +75,7 @@ export default function InsulinDetectiveAlert({}: InsulinDetectiveAlertProps) {
               <AlertCircle size={20} />
             </div>
  <div>
- <h3 className="text-sm font-black dark:text-white uppercase tracking-wider mb-1 flex items-center gap-2">
+ <h3 className="text-sm font-black dark:text-white mb-1 flex items-center gap-2">
  
  {t('auto.glikosense_anomaly_warning', { defaultValue: 'GlikoSense Anomaly Warning' })}
  </h3>
@@ -96,7 +96,7 @@ export default function InsulinDetectiveAlert({}: InsulinDetectiveAlertProps) {
  </button>
  <button
  onClick={() => setShowSurvey(true)}
- className="px-5 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-rose-500/25 active:scale-95 transition-all flex items-center justify-center gap-2 w-full md:w-auto"
+ className="px-5 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-2xl font-black text-xs shadow-lg shadow-rose-500/25 active:scale-95 transition-all flex items-center justify-center gap-2 w-full md:w-auto"
  >
  <Search size={16} />
  

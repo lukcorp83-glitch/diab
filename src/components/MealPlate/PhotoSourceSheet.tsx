@@ -68,7 +68,7 @@ export default function PhotoSourceSheet({
           }}
           className="group p-4 rounded-3xl bg-gradient-to-br from-indigo-500/12 via-cyan-500/8 to-transparent border border-indigo-500/25 hover:border-indigo-500/50 text-left transition-all active:scale-[0.97] cursor-pointer space-y-2.5"
         >
-          <div className="w-11 h-11 rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-500/25 flex items-center justify-center group-hover:scale-105 transition-transform">
+          <div className="w-11 h-11 rounded-2xl bg-accent-500 text-white shadow-md shadow-indigo-500/25 flex items-center justify-center group-hover:scale-105 transition-transform">
             <Camera size={22} />
           </div>
           <div>

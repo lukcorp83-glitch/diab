@@ -181,14 +181,14 @@ export default function TrainingWidget({
           <div className="p-1.5 bg-emerald-500/10 rounded-xl border-0 text-emerald-500">
             <Footprints size={14} className={cn(hasActiveTraining && "animate-pulse")} />
           </div>
-          <span className="text-[9px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300">
+          <span className="text-[9px] font-black text-slate-600 dark:text-slate-300">
             {t('auto.aktywnosc', { defaultValue: 'Aktywność & Trening' })}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
           {hasActiveTraining ? (
-            <span className="text-[8px] font-black uppercase tracking-widest py-0.5 px-2 rounded-full border text-rose-500 bg-rose-500/10 border-rose-500/20 animate-pulse">
+            <span className="text-[8px] font-black py-0.5 px-2 rounded-full border text-rose-500 bg-rose-500/10 border-rose-500/20 animate-pulse">
               {t('auto.live_trening', { defaultValue: 'LIVE' })}
             </span>
           ) : (
@@ -253,7 +253,7 @@ export default function TrainingWidget({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[8px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="text-[8px] font-black text-emerald-600 dark:text-emerald-400">
                   Ustal dzienny cel:
                 </span>
                 <button type="button" onClick={() => setEditMode('none')} className="text-slate-400 hover:text-slate-600">
@@ -321,7 +321,7 @@ export default function TrainingWidget({
                   <span className={cn("font-black tracking-tight text-slate-800 dark:text-white leading-none", isCompact ? "text-xl" : "text-2xl sm:text-3xl")}>
                     {steps !== null ? steps.toLocaleString() : "---"}
                   </span>
-                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                  <span className="text-[9px] font-bold text-slate-400">
                     {t('auto.krokow', { defaultValue: 'kroków' })}
                   </span>
                 </button>
@@ -401,7 +401,7 @@ export default function TrainingWidget({
       {/* Dostępne dyscypliny w dużym kafelku 2x2 */}
       {isBig && !hasActiveTraining && editMode === 'none' && (
         <div className="border-t border-slate-100 dark:border-white/5 pt-2.5 mt-2 z-10">
-          <p className="text-[8px] uppercase tracking-wider text-slate-400 font-black mb-1 text-left">
+          <p className="text-[8px] text-slate-400 font-black mb-1 text-left">
             {t('auto.dostępne_dyscypliny', { defaultValue: 'SZYBKI WYBÓR DYSCYPLINY:' })}
           </p>
           <div className="flex flex-wrap gap-1">

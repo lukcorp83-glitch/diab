@@ -183,12 +183,12 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  <div className="flex flex-col">
  <h2 className="text-xl font-black uppercase tracking-tight text-slate-900 dark:text-white">{t('auto.zarządzanie_dietą', { defaultValue: i18n.t('auto.zarzadzanie_dieta', { defaultValue: "Zarządzanie Dietą" }) })}</h2>
- <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{activeDietData.name}</p>
+ <p className="text-[10px] font-bold text-slate-500">{activeDietData.name}</p>
  </div>
  </div>
  <button
  onClick={() => toggleDiet(activeDietData.id)}
- className="w-full sm:w-auto px-6 py-2.5 rounded-full font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+ className="w-full sm:w-auto px-6 py-2.5 rounded-full font-black text-[10px] flex items-center justify-center gap-2 transition-all active:scale-95 shadow-sm bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer"
  >
  <X size={15} />
  {t('auto.zrezygnuj_z_diety', { defaultValue: 'Zrezygnuj z diety' })}
@@ -207,11 +207,11 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  >
  <div className="bg-slate-100/80 dark:bg-slate-800/60 rounded-2xl p-4 border-0 flex flex-col items-center justify-center text-center glass-target">
  <span className="text-2xl font-black text-slate-900 dark:text-white mb-1">{daysActive}</span>
- <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{t('auto.dni_na_diecie', { defaultValue: 'Dni na diecie' })}</span>
+ <span className="text-[9px] font-black text-slate-500">{t('auto.dni_na_diecie', { defaultValue: 'Dni na diecie' })}</span>
  </div>
  <div className="bg-slate-100/80 dark:bg-slate-800/60 rounded-2xl p-4 border-0 flex flex-col items-center justify-center text-center glass-target">
  <span className="text-2xl font-black text-slate-900 dark:text-white mb-1">{consumedCalories}</span>
- <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{t('auto.kcal_dzis', { defaultValue: 'Kcal dziś' })}</span>
+ <span className="text-[9px] font-black text-slate-500">{t('auto.kcal_dzis', { defaultValue: 'Kcal dziś' })}</span>
  </div>
  <button 
  onClick={() => {
@@ -221,7 +221,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  className="bg-sky-50/90 dark:bg-sky-900/20 hover:bg-sky-100 dark:hover:bg-sky-900/40 active:scale-95 transition-all rounded-2xl p-4 border-0 flex flex-col items-center justify-center text-center group cursor-pointer"
  >
  <Utensils size={20} className="text-sky-500 mb-2 group-hover:scale-110 transition-transform" />
- <span className="text-[9px] font-black uppercase tracking-widest text-sky-600 dark:text-sky-400">{t('auto.talerz_i_baza', { defaultValue: 'Talerz i Baza' })}</span>
+ <span className="text-[9px] font-black text-sky-600 dark:text-sky-400">{t('auto.talerz_i_baza', { defaultValue: 'Talerz i Baza' })}</span>
  </button>
  </div>
 
@@ -229,7 +229,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
    style={cureStaggerDelay(200, motionEnabled).style}
    className={cureStaggerDelay(200, motionEnabled).className}
  >
- <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 dark:text-white mb-2">{t('auto.twój_cel_na_dziś', { defaultValue: i18n.t('auto.twoj_cel_na_dzis', { defaultValue: "Twój cel na dziś" }) })}</h3>
+ <h3 className="text-sm font-black text-slate-900 dark:text-white mb-2">{t('auto.twój_cel_na_dziś', { defaultValue: i18n.t('auto.twoj_cel_na_dzis', { defaultValue: "Twój cel na dziś" }) })}</h3>
  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
  {activeDietData.description}
  </p>
@@ -239,7 +239,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
    style={cureStaggerDelay(260, motionEnabled).style}
    className={cn("bg-slate-100/80 dark:bg-slate-800/60 rounded-2xl p-4 border-0 glass-target", cureStaggerDelay(260, motionEnabled).className)}
  >
- <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3 flex items-center gap-2">
+ <h4 className="text-[10px] font-black text-slate-500 mb-3 flex items-center gap-2">
  <div className="w-1.5 h-1.5 rounded-full bg-slate-300" />
  
  {t('auto.główne_zasady', { defaultValue: i18n.t('auto.glowne_zasady', { defaultValue: "Główne Zasady" }) })}
@@ -261,7 +261,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  style={cureStaggerDelay(320, motionEnabled).style}
  className={cn("bg-indigo-50/90 dark:bg-indigo-900/20 rounded-2xl p-4 border-0 cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-900/40 active:scale-[0.98] transition-all", cureStaggerDelay(320, motionEnabled).className)}
  >
- <h4 className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
+ <h4 className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
  <Info size={12} /> {t('auto.wsparcie_gliko_ai', { defaultValue: 'Wsparcie Gliko AI' })}
  </h4>
  <p className="text-xs font-medium text-indigo-900 dark:text-indigo-200 leading-relaxed">
@@ -325,7 +325,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </button>
  <div className="flex flex-col">
  <h2 className="text-xl font-black uppercase tracking-tight text-slate-900 dark:text-white">{selectedDiet.name}</h2>
- <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('auto.katalog_diet', { defaultValue: 'Katalog Diet' })}</p>
+ <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">{t('auto.katalog_diet', { defaultValue: 'Katalog Diet' })}</p>
  </div>
  </div>
 
@@ -355,7 +355,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
    style={cureStaggerDelay(200, motionEnabled).style}
    className={cn("lg:col-span-6 min-w-0", cureStaggerDelay(200, motionEnabled).className)}
  >
- <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+ <h3 className="text-xs font-black text-slate-400 mb-3 flex items-center gap-2">
  <div className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
  
  {t('auto.zasady', { defaultValue: 'Zasady' })}
@@ -378,7 +378,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
    style={cureStaggerDelay(260, motionEnabled).style}
    className={cn("bg-emerald-50/90 dark:bg-emerald-950/30 rounded-2xl p-4 border-0", cureStaggerDelay(260, motionEnabled).className)}
  >
- <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-2">{t('auto.zalety_dla_diabetyka', { defaultValue: 'Zalety dla Diabetyka' })}</h3>
+ <h3 className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 mb-2">{t('auto.zalety_dla_diabetyka', { defaultValue: 'Zalety dla Diabetyka' })}</h3>
  <ul className="space-y-1">
  {selectedDiet.pros.map((p, i) => (
  <li key={i} className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-start gap-2">
@@ -392,7 +392,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
    style={cureStaggerDelay(310, motionEnabled).style}
    className={cn("bg-rose-50/90 dark:bg-rose-950/30 rounded-2xl p-4 border-0", cureStaggerDelay(310, motionEnabled).className)}
  >
- <h3 className="text-[10px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-400 mb-2">{t('auto.wady_pułapki', { defaultValue: i18n.t('auto.wady_pulapki', { defaultValue: "Wady / Pułapki" }) })}</h3>
+ <h3 className="text-[10px] font-black text-rose-600 dark:text-rose-400 mb-2">{t('auto.wady_pułapki', { defaultValue: i18n.t('auto.wady_pulapki', { defaultValue: "Wady / Pułapki" }) })}</h3>
  <ul className="space-y-1">
  {selectedDiet.cons.map((p, i) => (
  <li key={i} className="text-xs font-semibold text-rose-800 dark:text-rose-300 flex items-start gap-2">
@@ -407,7 +407,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
    style={cureStaggerDelay(360, motionEnabled).style}
    className={cn("bg-indigo-50/90 dark:bg-indigo-950/30 rounded-2xl p-4 border-0", cureStaggerDelay(360, motionEnabled).className)}
  >
- <h3 className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
+ <h3 className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
  <Info size={12} />
  
  {t('auto.porada_glikocontrol', { defaultValue: 'Porada GlikoControl' })}
@@ -423,7 +423,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  >
  <button
  onClick={() => toggleDiet(selectedDiet.id)}
- className="w-full sm:w-auto sm:px-8 py-3.5 rounded-full font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md bg-indigo-600 text-white hover:bg-indigo-500 shadow-indigo-600/20 cursor-pointer"
+ className="w-full sm:w-auto sm:px-8 py-3.5 rounded-full font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md bg-accent-500 text-white hover:bg-accent-600 shadow-indigo-600/20 cursor-pointer"
  >
  <>
  <Check size={16} />
@@ -447,14 +447,14 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
    className={cn("space-y-1 shrink-0", cureStaggerDelay(40, !settings?.ecoMode).className)}
  >
  <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white uppercase font-display">{t('auto.diety_nawyki', { defaultValue: 'Diety & Nawyki' })}</h2>
- <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">{t('auto.pomysły_na_zbilansowane_żywienie', { defaultValue: i18n.t('auto.pomysly_na_zbilansowane_z', { defaultValue: "Pomysły na zbilansowane żywienie" }) })}</p>
+ <p className="text-xs font-bold text-slate-500 dark:text-slate-400">{t('auto.pomysły_na_zbilansowane_żywienie', { defaultValue: i18n.t('auto.pomysly_na_zbilansowane_z', { defaultValue: "Pomysły na zbilansowane żywienie" }) })}</p>
  </div>
 
  <div
    style={cureStaggerDelay(110, !settings?.ecoMode).style}
    className={cn("bg-indigo-50/90 dark:bg-indigo-900/20 rounded-[2rem] p-4 sm:px-5 border border-indigo-100 dark:border-indigo-800/30 lg:max-w-xl", cureStaggerDelay(110, !settings?.ecoMode).className)}
  >
- <h3 className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-1">{t('auto.pamiętaj', { defaultValue: i18n.t('auto.pamietaj', { defaultValue: "Pamiętaj!" }) })}</h3>
+ <h3 className="text-xs font-black text-indigo-600 dark:text-indigo-400 mb-1">{t('auto.pamiętaj', { defaultValue: i18n.t('auto.pamietaj', { defaultValue: "Pamiętaj!" }) })}</h3>
  <p className="text-[11px] font-medium text-indigo-900 dark:text-indigo-200 leading-relaxed">
  
  {t('auto.nie_ma_jednej_idealnej_diety_dla_ka', { defaultValue: i18n.t('auto.nie_ma_jednej_idealnej_di', { defaultValue: "Nie ma jednej idealnej diety dla każdego diabetyka. Reakcja na węglowodany, tłuszcze i białko jest indywidualna. Zawsze modyfikuj dawki insuliny z głową i w porozumieniu z lekarzem prowadzącym." }) })}
@@ -490,7 +490,7 @@ export function Diets({ user, setTab, settings, logs = [] }: DietsProps) {
  </div>
  <div className="flex-1">
  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight">{diet.name}</h3>
- <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-0.5 line-clamp-1">{diet.description}</p>
+ <p className="text-[10px] font-bold text-slate-500 mt-0.5 line-clamp-1">{diet.description}</p>
  </div>
  </div>
  ))}

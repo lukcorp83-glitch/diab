@@ -390,7 +390,7 @@ export const ProductSearch = ({
           <div className="flex items-center gap-3">
             <Loader2 size={20} className="animate-spin text-white shrink-0" />
             <div className="flex flex-col">
-              <span className="text-xs font-black uppercase tracking-wider">{t('auto.ps_ai_analyzing', { defaultValue: 'Aparat AI Analizuje Posiłek' })}</span>
+              <span className="text-xs font-black">{t('auto.ps_ai_analyzing', { defaultValue: 'Aparat AI Analizuje Posiłek' })}</span>
               <span className="text-[11px] font-bold text-indigo-100">{t('auto.ps_ai_analyzing_sub', { defaultValue: 'Rozpoznawanie produktów i przeliczanie węgli...' })}</span>
             </div>
           </div>
@@ -429,20 +429,20 @@ export const ProductSearch = ({
         >
           <button onClick={startScanner} className="snap-start shrink-0 flex items-center gap-2 bg-slate-100/85 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl hover:text-accent-500 transition-all active:scale-95">
             <Barcode size={18} strokeWidth={2.5} className="text-accent-500" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('meal.barcode_scanner', { defaultValue: 'Kody EAN' })}</span>
+            <span className="text-[10px] font-black text-slate-700 dark:text-white">{t('meal.barcode_scanner', { defaultValue: 'Kody EAN' })}</span>
           </button>
 
           <button onClick={startCameraAnalysis} className="snap-start shrink-0 flex items-center gap-2 bg-slate-100/85 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl hover:text-accent-500 transition-all active:scale-95">
             {isAnalyzing ? <Loader2 size={18} className="animate-spin text-rose-500" /> : <Camera size={18} strokeWidth={2.5} className="text-accent-500" />}
             <div className="flex flex-col text-left">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white leading-tight">{t('meal.ai_camera', { defaultValue: 'Aparat AI' })}</span>
+              <span className="text-[10px] font-black text-slate-700 dark:text-white leading-tight">{t('meal.ai_camera', { defaultValue: 'Aparat AI' })}</span>
               <span className="text-[7.5px] font-bold text-indigo-500 dark:text-indigo-400 leading-none mt-0.5">Talerz • Menu • Etykieta</span>
             </div>
           </button>
 
           <button onClick={startVoiceSearch} className="snap-start shrink-0 flex items-center gap-2 bg-slate-100/85 dark:bg-slate-800/80 px-4 py-2.5 rounded-2xl hover:text-accent-500 transition-all active:scale-95">
             <Mic size={18} strokeWidth={2.5} className={isListening ? "text-rose-500 animate-pulse" : "text-accent-500"} />
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-white">{t('meal.voice_search', { defaultValue: 'Głosowe' })}</span>
+            <span className="text-[10px] font-black text-slate-700 dark:text-white">{t('meal.voice_search', { defaultValue: 'Głosowe' })}</span>
           </button>
         </div>
       </div>
@@ -453,7 +453,7 @@ export const ProductSearch = ({
       >
         {searchTerm.trim() ? (
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest px-2 mb-2">Wyniki wyszukiwania</h3>
+            <h3 className="text-xs font-black text-slate-400 px-2 mb-2">Wyniki wyszukiwania</h3>
           </div>
         ) : null}
 
@@ -583,7 +583,7 @@ export const ProductSearch = ({
                   }
                 }}
                 className={cn(
-                  "shrink-0 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border active:scale-95 cursor-pointer",
+                  "shrink-0 px-3 py-1.5 rounded-xl text-[10px] font-black transition-all flex items-center gap-1.5 border active:scale-95 cursor-pointer",
                   activeNutrientFilter === f.id
                     ? "bg-accent-500 text-white border-accent-600 shadow-sm"
                     : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700/60"
@@ -620,7 +620,7 @@ export const ProductSearch = ({
 
         {safeOnlineResults.length > 0 && (
           <div className="space-y-3 mb-6">
-            <h3 className="text-xs font-black text-accent-500 uppercase tracking-widest px-2">Baza Online (FatSecret / OpenFoodFacts)</h3>
+            <h3 className="text-xs font-black text-accent-500 px-2">Baza Online (FatSecret / OpenFoodFacts)</h3>
             {onlineResults.map((p, i) => {
               const isFav = favoriteKeys.has(p.id || p.name) || Boolean(p.isFavorite);
               return (
@@ -632,14 +632,14 @@ export const ProductSearch = ({
                         {getDietBadge(p, currentActiveDiet)}
                         <div className="flex gap-1">
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
+                            "text-[9px] font-black px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               p.gi <= 55 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 p.gi <= 69 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
                                   "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400"
                           )}>IG: {p.gi ?? '?'}</span>
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
+                            "text-[9px] font-black px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               ((p.gi * (p.carbs || 0)) / 100) <= 10 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 ((p.gi * (p.carbs || 0)) / 100) <= 19 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
@@ -647,7 +647,7 @@ export const ProductSearch = ({
                           )}>{t('auto.ps_gl_short', { defaultValue: 'ŁG' })}: {p.gi !== undefined && p.gi !== null ? ((p.gi * (p.carbs || 0)) / 100).toFixed(1) : '?'}</span>
                         </div>
                       </div>
-                      <div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                      <div className="text-[9px] font-bold text-slate-400 flex items-center gap-2">
                         <span>{p.carbs}g {t('auto.ps_carbs_short', { defaultValue: 'Węgle' })}</span>
                         <span>{p.protein}g {t('auto.ps_protein_short', { defaultValue: 'Białko' })}</span>
                         <span>{p.fat}g {t('auto.ps_fat_short', { defaultValue: 'Tłuszcz' })}</span>
@@ -684,7 +684,7 @@ export const ProductSearch = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between px-2">
               {searchTerm.trim() ? (
-                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">
+                <h3 className="text-xs font-black text-slate-400">
                   Lokalna Baza ({browseResults.length})
                 </h3>
               ) : (
@@ -726,14 +726,14 @@ export const ProductSearch = ({
                         {getDietBadge(p, currentActiveDiet)}
                         <div className="flex gap-1">
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
+                            "text-[9px] font-black px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               p.gi <= 55 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 p.gi <= 69 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
                                   "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400"
                           )}>IG: {p.gi ?? '?'}</span>
                           <span className={cn(
-                            "text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full",
+                            "text-[9px] font-black px-1.5 py-0.5 rounded-full",
                             p.gi === undefined || p.gi === null ? "bg-slate-100 text-slate-500 dark:bg-slate-700/50 dark:text-slate-400" :
                               ((p.gi * (p.carbs || 0)) / 100) <= 10 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400" :
                                 ((p.gi * (p.carbs || 0)) / 100) <= 19 ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400" :
@@ -741,7 +741,7 @@ export const ProductSearch = ({
                           )}>{t('auto.ps_gl_short', { defaultValue: 'ŁG' })}: {p.gi !== undefined && p.gi !== null ? ((p.gi * (p.carbs || 0)) / 100).toFixed(1) : '?'}</span>
                         </div>
                       </div>
-                      <div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 flex items-center gap-2">
+                      <div className="text-[9px] font-bold text-slate-400 mt-0.5 flex items-center gap-2">
                         <span>
                           {t('meal.carbs_long', { defaultValue: i18n.t('auto.wegle', { defaultValue: "Węgle:" }) })}{" "}
                           {Number(p.carbs || 0).toFixed(1)}g

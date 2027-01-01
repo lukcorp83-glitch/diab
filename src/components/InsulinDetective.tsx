@@ -114,7 +114,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  </h2>
  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
  <div className="space-y-2">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-1.5">
+ <label className="text-[10px] font-black text-slate-400 ml-1 flex items-center gap-1.5">
  <Clock size={12} /> {t('auto.fiolka_pen_wkłucie_od_kiedy', { defaultValue: i18n.t('auto.fiolka_pen_wklucie_od_kie', { defaultValue: "Fiolka / pen / wkłucie od kiedy?" }) })}
  </label>
  <input
@@ -127,7 +127,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  </div>
  
  <div className="space-y-2">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-1.5">
+ <label className="text-[10px] font-black text-slate-400 ml-1 flex items-center gap-1.5">
  <Thermometer size={12} /> {t('auto.przegrzana_insulina_30_c', { defaultValue: 'Przegrzana insulina (≥30°C)?' })}
  </label>
  <input
@@ -140,7 +140,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  </div>
 
  <div className="space-y-2">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-1.5">
+ <label className="text-[10px] font-black text-slate-400 ml-1 flex items-center gap-1.5">
  <Syringe size={12} /> {t('auto.ile_dawek_korekcyjnych_podano', { defaultValue: 'Ile dawek korekcyjnych podano?' })}
  </label>
  <input
@@ -153,7 +153,7 @@ export default function InsulinDetective({ onClose }: InsulinDetectiveProps) {
  </div>
 
  <div className="space-y-2">
- <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-1.5">
+ <label className="text-[10px] font-black text-slate-400 ml-1 flex items-center gap-1.5">
  <Activity size={12} /> {t('auto.aktualny_poziom_cukru_mg_dl', { defaultValue: 'Aktualny poziom cukru (mg/dl)' })}
  </label>
  <input

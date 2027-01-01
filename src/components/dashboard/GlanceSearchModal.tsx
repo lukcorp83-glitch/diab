@@ -248,7 +248,7 @@ export default function GlanceSearchModal({ isOpen, onClose, setTab }: GlanceSea
                 type="button"
                 onClick={onClose}
                 aria-label={t('auto.zamknij', { defaultValue: 'Zamknij' })}
-                className="px-3 h-8 rounded-full bg-slate-200/80 dark:bg-slate-700/80 text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+                className="px-3 h-8 rounded-full bg-slate-200/80 dark:bg-slate-700/80 text-[10px] font-black text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
               >
                 {t('auto.zamknij', { defaultValue: 'Zamknij' })}
               </button>
@@ -257,7 +257,7 @@ export default function GlanceSearchModal({ isOpen, onClose, setTab }: GlanceSea
             {/* Ostatnio wybierane miejsca (max 4 pigułki) */}
             {!query.trim() && recentItems.length > 0 && (
               <div className="px-4 pt-3 pb-1 shrink-0">
-                <div className="flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2 px-1">
+                <div className="flex items-center gap-1.5 text-[9.5px] font-black text-slate-400 dark:text-slate-500 mb-2 px-1">
                   <Clock size={11} />
                   <span>{t('glance_search.recent_title', { defaultValue: isPl ? 'Ostatnie' : 'Recent' })}</span>
                 </div>
@@ -278,7 +278,7 @@ export default function GlanceSearchModal({ isOpen, onClose, setTab }: GlanceSea
 
             {/* Nagłówek listy */}
             <div className="px-5 pt-3 pb-1 flex items-center justify-between shrink-0">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+              <span className="text-[10px] font-black text-slate-400 dark:text-slate-500">
                 {query.trim()
                   ? t('glance_search.results_count', { count: results.length, defaultValue: `Wyniki (${results.length})` })
                   : t('glance_search.popular_title', { defaultValue: 'Popularne miejsca' })}
@@ -303,7 +303,7 @@ export default function GlanceSearchModal({ isOpen, onClose, setTab }: GlanceSea
                   <div className="w-12 h-12 rounded-2xl bg-slate-200/80 dark:bg-slate-700/70 text-slate-400 flex items-center justify-center mb-2.5">
                     <SearchX size={22} />
                   </div>
-                  <p className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  <p className="text-xs font-black text-slate-700 dark:text-slate-200">
                     {t('glance_search.no_results', { defaultValue: 'Brak wyników' })}
                   </p>
                   <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1">

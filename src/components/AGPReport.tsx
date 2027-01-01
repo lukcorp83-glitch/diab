@@ -280,7 +280,7 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  
  {/* Kontrolki */}
  <div className="bg-white/90 dark:bg-white/[0.04] border-0 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] rounded-[1.75rem] p-3.5 flex flex-wrap gap-3 items-center justify-between">
- <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 text-xs font-black uppercase tracking-wider">
+ <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 text-xs font-black">
  <Calendar size={15} className="text-accent-500" />
  {t('auto.zakres_analizy', { defaultValue: 'Zakres analizy' })}
  </div>
@@ -429,14 +429,14 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  <AlertTriangle size={20} />
  <span>{t('auto.niedocukrzenia_hipo', { defaultValue: 'Niedocukrzenia (Hipo)' })}</span>
  </div>
- <div className="bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
+ <div className="bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 px-3 py-1 rounded-full text-[10px] font-black">
  {daysBack} {t('auto.dni', { defaultValue: 'Dni' })}
  </div>
  </div>
  
  <div className="flex items-baseline gap-2 mb-1">
  <span className="text-4xl font-black text-rose-700 dark:text-rose-500 leading-none tracking-tighter">{incidentStats.hypos}</span>
- <span className="text-xs font-bold text-rose-600/70 uppercase tracking-widest">{t('auto.incydentów', { defaultValue: 'Incydentów' })}</span>
+ <span className="text-xs font-bold text-rose-600/70">{t('auto.incydentów', { defaultValue: 'Incydentów' })}</span>
  </div>
  
  <p className="text-sm font-medium text-rose-800/80 dark:text-rose-300/80 mb-4">
@@ -458,14 +458,14 @@ export default function AGPReport({ settings, onClose, theme }: AGPReportProps) 
  <ActivitySquare size={20} />
  <span>{t('auto.przecukrzenia_hiper', { defaultValue: 'Przecukrzenia (Hiper)' })}</span>
  </div>
- <div className="bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
+ <div className="bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full text-[10px] font-black">
  {daysBack} {t('auto.dni', { defaultValue: 'Dni' })}
  </div>
  </div>
  
  <div className="flex items-baseline gap-2 mb-1">
  <span className="text-4xl font-black text-orange-700 dark:text-orange-500 leading-none tracking-tighter">{incidentStats.hypers}</span>
- <span className="text-xs font-bold text-orange-600/70 uppercase tracking-widest">{t('auto.incydentów', { defaultValue: 'Incydentów' })}</span>
+ <span className="text-xs font-bold text-orange-600/70">{t('auto.incydentów', { defaultValue: 'Incydentów' })}</span>
  </div>
  
  <p className="text-sm font-medium text-orange-800/80 dark:text-orange-300/80 mb-4">

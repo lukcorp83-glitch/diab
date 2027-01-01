@@ -227,7 +227,7 @@ export default function AiMealVerificationModal({
           {/* Górna belka modalu */}
           <div className="pt-5 px-6 pb-4 border-b border-slate-100 dark:border-white/5 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
-              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/20">
+              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/20">
                 <CureIcon size={14} />
                 {t('camera.verification_badge', { defaultValue: 'Cure • Weryfikacja' })}
               </span>
@@ -264,7 +264,7 @@ export default function AiMealVerificationModal({
               )}
               
               <div className="flex-1 min-w-0 space-y-1">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
+                <label className="text-[10px] font-black text-slate-400 block">
                   {t('camera.detected_meal_name', { defaultValue: 'Rozpoznana potrawa:' })}
                 </label>
                 <div className="relative">
@@ -294,22 +294,22 @@ export default function AiMealVerificationModal({
               className="grid grid-cols-4 gap-2"
             >
               <div className="bg-emerald-500/10 dark:bg-emerald-500/15 border-0 p-2.5 rounded-2xl text-center">
-                <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">{t('auto.ps_carbs_short', { defaultValue: 'Węgle' })}</span>
+                <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 block">{t('auto.ps_carbs_short', { defaultValue: 'Węgle' })}</span>
                 <span className="text-base font-black text-emerald-700 dark:text-emerald-300 leading-tight block">{Math.round(totalCarbs * 10) / 10}g</span>
                 <span className="text-[9px] font-mono font-bold text-emerald-600/80 dark:text-emerald-400/80">{totalWW} WW</span>
               </div>
               <div className="bg-blue-500/10 dark:bg-blue-500/15 border-0 p-2.5 rounded-2xl text-center">
-                <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">{t('auto.ps_protein_short', { defaultValue: 'Białko' })}</span>
+                <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 block">{t('auto.ps_protein_short', { defaultValue: 'Białko' })}</span>
                 <span className="text-base font-black text-blue-700 dark:text-blue-300 leading-tight block">{Math.round(totalProtein * 10) / 10}g</span>
                 <span className="text-[9px] font-mono font-bold text-blue-500">{(totalProtein * 4).toFixed(0)} kcal</span>
               </div>
               <div className="bg-amber-500/10 dark:bg-amber-500/15 border-0 p-2.5 rounded-2xl text-center">
-                <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider block">{t('auto.ps_fat_short', { defaultValue: 'Tłuszcz' })}</span>
+                <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 block">{t('auto.ps_fat_short', { defaultValue: 'Tłuszcz' })}</span>
                 <span className="text-base font-black text-amber-700 dark:text-amber-300 leading-tight block">{Math.round(totalFat * 10) / 10}g</span>
                 <span className="text-[9px] font-mono font-bold text-amber-600/80 dark:text-amber-400/80">{totalWBT} WBT</span>
               </div>
               <div className="bg-purple-500/10 dark:bg-purple-500/15 border-0 p-2.5 rounded-2xl text-center">
-                <span className="text-[9px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider block">{t('auto.aim_energy', { defaultValue: 'Energia' })}</span>
+                <span className="text-[9px] font-bold text-purple-600 dark:text-purple-400 block">{t('auto.aim_energy', { defaultValue: 'Energia' })}</span>
                 <span className="text-base font-black text-purple-700 dark:text-purple-300 leading-tight block">{totalKcal}</span>
                 <span className="text-[9px] font-mono font-bold text-purple-500">IG: {weightedGI}</span>
               </div>
@@ -402,7 +402,7 @@ export default function AiMealVerificationModal({
                       type="button"
                       onClick={handleReanalyzeWithCorrection}
                       disabled={isReanalyzing || !correctionHint.trim()}
-                      className="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer shrink-0"
+                      className="px-4 py-2.5 rounded-2xl bg-accent-500 hover:bg-accent-600 disabled:opacity-50 text-white font-black text-[11px] flex items-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer shrink-0"
                     >
                       <RefreshCw size={13} className={isReanalyzing ? "animate-spin" : ""} />
                       <span>{isReanalyzing ? t('camera.analyzing', { defaultValue: 'Analizuję...' }) : t('camera.reanalyze_btn', { defaultValue: 'Przelicz' })}</span>
@@ -419,7 +419,7 @@ export default function AiMealVerificationModal({
             {/* Lista rozpoznanych składników z możliwością edycji wagi lub usunięcia */}
             <div className="space-y-2">
               <div className="flex items-center justify-between px-1">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <span className="text-[10px] font-black text-slate-400">
                   {t('camera.ingredients_list_title', { defaultValue: 'Składniki dania (do edycji):' })}
                 </span>
                 <span className="text-[10px] font-bold text-slate-400 font-mono">
@@ -494,7 +494,7 @@ export default function AiMealVerificationModal({
             <button
               type="button"
               onClick={() => { Haptics.light(); onRetakePhoto(); }}
-              className="flex-1 py-3.5 px-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-black text-[11px] uppercase tracking-wider border-0 shadow-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+              className="flex-1 py-3.5 px-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-black text-[11px] border-0 shadow-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
             >
               <Camera size={15} />
               <span>{t('camera.retake_photo', { defaultValue: 'Nowe foto' })}</span>
@@ -503,7 +503,7 @@ export default function AiMealVerificationModal({
             <button
               type="button"
               onClick={handleConfirmAndAddToPlate}
-              className="flex-[2] py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer font-display"
+              className="flex-[2] py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer font-display"
               id="ai-meal-confirm-btn"
             >
               <Check size={16} />

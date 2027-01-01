@@ -55,7 +55,7 @@ export default function PetAdventureModal({
           type="button"
           onClick={() => setTab('quiz')}
           className={cn(
-            'flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-all',
+            'flex-1 py-2 rounded-lg text-[10px] font-black flex items-center justify-center gap-1 cursor-pointer transition-all',
             tab === 'quiz' ? 'bg-white dark:bg-slate-700 text-rose-500 shadow-sm' : 'text-slate-500'
           )}
         >
@@ -65,7 +65,7 @@ export default function PetAdventureModal({
           type="button"
           onClick={() => setTab('games')}
           className={cn(
-            'flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-all',
+            'flex-1 py-2 rounded-lg text-[10px] font-black flex items-center justify-center gap-1 cursor-pointer transition-all',
             tab === 'games' ? 'bg-white dark:bg-slate-700 text-accent-500 shadow-sm' : 'text-slate-500'
           )}
         >
@@ -75,7 +75,7 @@ export default function PetAdventureModal({
           type="button"
           onClick={() => setTab('expeditions')}
           className={cn(
-            'flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-all',
+            'flex-1 py-2 rounded-lg text-[10px] font-black flex items-center justify-center gap-1 cursor-pointer transition-all',
             tab === 'expeditions' ? 'bg-white dark:bg-slate-700 text-sky-500 shadow-sm' : 'text-slate-500'
           )}
         >

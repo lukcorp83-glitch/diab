@@ -74,7 +74,7 @@ export default function DailyTirWidget({ settings }: DailyTirWidgetProps) {
     <div className="w-full h-full flex flex-col p-4 relative group justify-between">
       {/* Header */}
       <div className="flex items-center justify-between mb-1">
-        <h3 className="text-[10px] font-black text-slate-500/70 dark:text-slate-400/70 uppercase tracking-widest flex items-center gap-1.5">
+        <h3 className="text-[10px] font-black text-slate-500/70 dark:text-slate-400/70 flex items-center gap-1.5">
           <Target size={12} className="text-emerald-500" />
           <span>{t('auto.dzienny_tir', { defaultValue: 'Dzienny TIR' })}</span>
         </h3>
@@ -129,7 +129,7 @@ export default function DailyTirWidget({ settings }: DailyTirWidgetProps) {
           >
             {tir}%
           </motion.span>
-          <span className="text-[8px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mt-0.5">
+          <span className="text-[8px] font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
             {t('auto.w_normie', { defaultValue: 'W normie' })}
           </span>
         </div>

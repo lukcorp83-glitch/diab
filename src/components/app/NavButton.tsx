@@ -53,7 +53,7 @@ export function NavButton({
       </motion.div>
       <motion.span
         animate={{ opacity: active ? 1 : 0.7 }}
-        className="text-[7px] font-black uppercase tracking-widest mt-0.5 select-none pointer-events-none"
+        className="text-[7px] font-black mt-0.5 select-none pointer-events-none"
       >
         {label}
       </motion.span>

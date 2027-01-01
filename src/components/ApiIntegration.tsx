@@ -223,7 +223,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  <div className="flex items-center gap-3 mb-2">
  <Network className="text-indigo-500" size={24} />
  <div>
- <h3 className="text-xs font-black dark:text-white uppercase tracking-widest">{t('auto.wbudowany_serwer_glikocontrol', { defaultValue: 'Wbudowany Serwer GlikoControl' })}</h3>
+ <h3 className="text-xs font-black dark:text-white">{t('auto.wbudowany_serwer_glikocontrol', { defaultValue: 'Wbudowany Serwer GlikoControl' })}</h3>
  <p className="text-[10px] text-slate-500 font-medium">{t('auto.połącz_z_xdrip_modowanym_carelink_j', { defaultValue: i18n.t('auto.polacz_z_xdrip_modowanym', { defaultValue: "Połącz z xDrip+ / modowanym Carelink / Juggluco" }) })}</p>
  </div>
  </div>
@@ -246,7 +246,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
    </div>
    <button 
      onClick={copyXdripUrlToClipboard}
-     className="p-2.5 px-3 bg-indigo-500 hover:bg-indigo-600 text-white transition-all font-bold text-[10px] flex items-center gap-1 uppercase tracking-wider shrink-0"
+     className="p-2.5 px-3 bg-indigo-500 hover:bg-accent-500 text-white transition-all font-bold text-[10px] flex items-center gap-1 shrink-0"
    >
      {xdripCopied ? <CheckCircle2 size={14} className="text-white"/> : <Copy size={14}/>}
      {xdripCopied ? t('auto.api_copied', { defaultValue: "Skopiowano" }) : t('auto.api_copy', { defaultValue: "Kopiuj" })}
@@ -265,7 +265,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  </div>
  <button 
  onClick={copyUrlToClipboard}
- className="p-3 text-accent-500 hover:text-accent-600 hover:bg-accent-50 dark:hover:bg-accent-900/30 transition-all font-bold text-[10px] flex items-center gap-1 uppercase tracking-wider"
+ className="p-3 text-accent-500 hover:text-accent-600 hover:bg-accent-50 dark:hover:bg-accent-900/30 transition-all font-bold text-[10px] flex items-center gap-1"
  >
  {urlCopied ? <CheckCircle2 size={14} className="text-emerald-500"/> : <Copy size={14}/>}
  {urlCopied ? "Skopiowano" : "Kopiuj"}
@@ -283,7 +283,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  />
  <button 
  onClick={copyToClipboard}
- className="p-3 text-accent-500 hover:text-accent-600 hover:bg-accent-50 dark:hover:bg-accent-900/30 transition-all font-bold text-[10px] flex items-center gap-1 uppercase tracking-wider"
+ className="p-3 text-accent-500 hover:text-accent-600 hover:bg-accent-50 dark:hover:bg-accent-900/30 transition-all font-bold text-[10px] flex items-center gap-1"
  >
  {copied ? <CheckCircle2 size={14} className="text-emerald-500"/> : <Copy size={14}/>}
  {copied ? "Skopiowano" : "Kopiuj"}
@@ -306,7 +306,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  <button 
  onClick={handleGenerate}
  disabled={loading}
- className="w-full bg-indigo-500 text-white py-4 rounded-xl font-black text-[11px] hover:bg-indigo-600 active:scale-95 transition-all shadow-xl shadow-indigo-500/20 uppercase tracking-widest mt-2"
+ className="w-full bg-indigo-500 text-white py-4 rounded-xl font-black text-[11px] hover:bg-accent-500 active:scale-95 transition-all shadow-xl shadow-indigo-500/20 mt-2"
  >
  {loading ? "Generowanie..." : i18n.t('auto.wygeneruj_dostep_dla_xdrip', { defaultValue: i18n.t('auto.wygeneruj_dostep_dla_xdri', { defaultValue: "Wygeneruj Dostęp Dla xDrip+" }) })}
  </button>
@@ -323,7 +323,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
         <Radio className="text-amber-500 animate-pulse" size={24} />
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-xs font-black dark:text-white uppercase tracking-widest">
+            <h3 className="text-xs font-black dark:text-white">
               {t('auto.xdrip_nadawanie_lokalne', { defaultValue: 'xDrip+ Nadawanie Lokalne (Broadcast)' })}
             </h3>
             <span className="text-[8px] bg-amber-500/20 text-amber-700 dark:text-amber-300 font-black px-1.5 py-0.5 rounded-md uppercase">
@@ -363,7 +363,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0 text-slate-400">
-          <span className="text-[9px] font-bold uppercase tracking-wider">{showXdripGuide ? 'Zwiń' : 'Rozwiń'}</span>
+          <span className="text-[9px] font-bold">{showXdripGuide ? 'Zwiń' : 'Rozwiń'}</span>
           {showXdripGuide ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </div>
       </button>
@@ -413,7 +413,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
  <div className="flex items-center gap-3 mb-2">
  <BellRing className="text-emerald-500" size={24} />
  <div>
- <h3 className="text-xs font-black dark:text-white uppercase tracking-widest">{t('auto.nasłuchiwanie_powiadomień', { defaultValue: i18n.t('auto.nasluchiwanie_powiadomien', { defaultValue: "Nasłuchiwanie Powiadomień" }) })}</h3>
+ <h3 className="text-xs font-black dark:text-white">{t('auto.nasłuchiwanie_powiadomień', { defaultValue: i18n.t('auto.nasluchiwanie_powiadomien', { defaultValue: "Nasłuchiwanie Powiadomień" }) })}</h3>
  <p className="text-[10px] text-slate-500 font-medium">{t('auto.lokalny_odczyt_z_minimed_mobile_xdr', { defaultValue: 'Lokalny odczyt z Minimed Mobile / xDrip' })}</p>
  </div>
  </div>
@@ -447,7 +447,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
         </span>
       </div>
       <div className="flex items-center gap-1 shrink-0 text-slate-400">
-        <span className="text-[9px] font-bold uppercase tracking-wider">{showGuide ? 'Zwiń' : 'Rozwiń'}</span>
+        <span className="text-[9px] font-bold">{showGuide ? 'Zwiń' : 'Rozwiń'}</span>
         {showGuide ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
       </div>
     </button>
@@ -512,7 +512,7 @@ export default function ApiIntegration({ user: propUser, mode = 'all' }: { user?
 
  {notificationEnabled && (
  <div className="mt-2 bg-white/75 dark:bg-slate-900/65 p-4 rounded-2xl border-0 shadow-xs">
- <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center justify-between">
+ <h4 className="text-[10px] font-black text-slate-500 dark:text-slate-400 mb-3 flex items-center justify-between">
  <span>{t('auto.dziennik_powiadomień_na_żywo', { defaultValue: i18n.t('auto.dziennik_powiadomien_na_z', { defaultValue: "Dziennik Powiadomień (Na Żywo)" }) })}</span>
  {debugLogs.length > 0 && (
  <span className="text-[8px] bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full animate-pulse">{t('auto.aktywny', { defaultValue: 'Aktywny' })}</span>

@@ -1833,7 +1833,7 @@ export default function MealPlate({
  
   <div className="grid grid-cols-12 gap-2.5">
   <div className="col-span-7 bg-slate-100/85 dark:bg-slate-800/75 rounded-[1.5rem] p-3.5 flex flex-col justify-between">
-  <div className="text-[9px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-widest mb-2">
+  <div className="text-[9px] text-slate-500 dark:text-slate-400 font-black mb-2">
   {t('meal.estimated_macros', { defaultValue: 'Szacowane Makro' })}
   </div>
   <div className="text-sm font-black text-slate-800 dark:text-white flex items-center gap-1.5 flex-wrap">
@@ -1846,7 +1846,7 @@ export default function MealPlate({
   </div>
   </div>
   <div className="col-span-5 bg-emerald-500/10 rounded-[1.5rem] p-3.5 flex flex-col items-center justify-center text-center">
-  <div className="text-[9px] text-emerald-700/80 dark:text-emerald-400 font-black uppercase tracking-wider mb-1">
+  <div className="text-[9px] text-emerald-700/80 dark:text-emerald-400 font-black mb-1">
   {t('meal.absorption_end', { defaultValue: i18n.t('auto.koniec_wchlaniania', { defaultValue: "Koniec wchłaniania" }) })}
   </div>
   <div className="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-none">
@@ -1871,7 +1871,7 @@ export default function MealPlate({
   <div className="mt-6 pt-4 border-t border-slate-200/50 dark:border-slate-800">
   <div className="flex justify-between items-center mb-4">
   <div>
-  <h4 className="font-bold text-slate-800 dark:text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
+  <h4 className="font-bold text-slate-800 dark:text-white text-xs flex items-center gap-1.5">
   <Zap size={14} className="text-accent-500" />
   {t('meal.active_profile_title', { defaultValue: i18n.t('auto.profil_aktywnego_posilku_i_', { defaultValue: "Profil Aktywnego Posiłku i Bolusa" }) })}
   </h4>

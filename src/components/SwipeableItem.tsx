@@ -120,7 +120,7 @@ export default function SwipeableItem({
  <motion.div style={{ opacity }} className="h-full flex items-center justify-end min-w-[220px] px-4">
  {showConfirm && !noConfirm ? (
  <div className="flex items-center justify-end gap-2 w-[180px]">
- <span className="text-white font-black text-xs uppercase tracking-wider">{t('auto.pewny', { defaultValue: 'Pewny?' })}</span>
+ <span className="text-white font-black text-xs">{t('auto.pewny', { defaultValue: 'Pewny?' })}</span>
  <button 
  onClick={handleCancelClick}
  className="bg-white/20 p-2 rounded-full text-white active:scale-95 transition-all w-8 h-8 flex items-center justify-center cursor-pointer ml-1"

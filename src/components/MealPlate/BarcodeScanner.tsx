@@ -157,7 +157,7 @@ export const MealScanner = forwardRef(({ onResult, onCancel }: { onResult: (res:
     return (
       <div className="w-full h-full bg-slate-900 flex flex-col items-center justify-center p-6 text-center">
         <X className="text-rose-500 mb-2" size={32} />
-        <p className="text-[10px] font-bold text-white uppercase tracking-widest">
+        <p className="text-[10px] font-bold text-white">
           {i18n.t('meal.camera_no_access', { defaultValue: i18n.t('auto.brak_dostepu_do_aparatu', { defaultValue: "Brak dostępu do aparatu" }) })}
         </p>
       </div>
@@ -203,7 +203,7 @@ export const MealScanner = forwardRef(({ onResult, onCancel }: { onResult: (res:
 
       {hasPermission === null && (
         <div className="absolute inset-0 bg-slate-900 flex items-center justify-center">
-          <p className="text-[10px] font-black text-white uppercase tracking-widest animate-pulse">
+          <p className="text-[10px] font-black text-white animate-pulse">
             {i18n.t('meal.camera_loading', { defaultValue: i18n.t('auto.ladowanie', { defaultValue: "Ładowanie..." }) })}
           </p>
         </div>

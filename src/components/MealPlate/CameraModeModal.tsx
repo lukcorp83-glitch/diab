@@ -134,7 +134,7 @@ export default function CameraModeModal({
       id: 'menu',
       label: 'Menu',
       icon: <BookOpen size={11} />,
-      activeClass: 'bg-indigo-600 text-white border-indigo-600',
+      activeClass: 'bg-accent-500 text-white border-indigo-600',
     },
     {
       id: 'label',
@@ -211,7 +211,7 @@ export default function CameraModeModal({
                   <span className="text-sm font-black text-slate-900 dark:text-white leading-tight">
                     {mode.title}
                   </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
                     {mode.badge}
                   </span>
                 </div>
@@ -336,7 +336,7 @@ export default function CameraModeModal({
                     <button
                       type="button"
                       onClick={() => handleResume(scan)}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[10px] uppercase tracking-wider shadow-sm active:scale-95 transition-all shrink-0 cursor-pointer flex items-center gap-1 font-display"
+                      className="px-3 py-1.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-black text-[10px] shadow-sm active:scale-95 transition-all shrink-0 cursor-pointer flex items-center gap-1 font-display"
                     >
                       <span>{t('camera.resume_btn', { defaultValue: 'Wznów' })}</span>
                       <ChevronRight size={12} />

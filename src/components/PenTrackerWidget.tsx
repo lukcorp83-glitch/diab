@@ -97,7 +97,7 @@ export function PenTrackerWidget({ settings }: PenTrackerWidgetProps) {
  <button 
  onClick={handleRefill} 
  title={t('auto.rozpocznij_nowego_pena_z_zapasow', { defaultValue: 'Rozpocznij nowego pena z zapasów' })}
- className={cn("px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors border shadow-sm", settings.glassmorphismEnabled ? "bg-white/30 dark:bg-white/5 border-white/20 dark:border-white/10" : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700")}
+ className={cn("px-3 py-1.5 rounded-xl text-[9px] font-black text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors border shadow-sm", settings.glassmorphismEnabled ? "bg-white/30 dark:bg-white/5 border-white/20 dark:border-white/10" : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700")}
  >
  {t('auto.nastepny_pen', { defaultValue: 'Następny pen' })}
  </button>
@@ -111,7 +111,7 @@ export function PenTrackerWidget({ settings }: PenTrackerWidgetProps) {
  <span className="text-xs font-bold text-slate-400 mb-0.5">j</span>
  </div>
 
- <p className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate mb-3">
+ <p className="text-[9px] font-black text-slate-400 truncate mb-3">
  {t('auto.zostalo_jednostek_w_penie', { defaultValue: 'Zostało {{units}}j', units: currentUnits })}
  </p>
 
@@ -125,11 +125,11 @@ export function PenTrackerWidget({ settings }: PenTrackerWidgetProps) {
  </div>
 
  <div className="flex justify-between items-center mt-2">
- <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+ <span className="text-[8px] font-bold text-slate-400 flex items-center gap-1">
  {isLow ? <AlertCircle size={8} className="text-rose-500 animate-pulse" /> : null}
  {t('auto.ilosc_penow', { defaultValue: 'Sztuki' })}: {penCount}
  </span>
- <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{penCapacity} MAX</span>
+ <span className="text-[8px] font-bold text-slate-400">{penCapacity} MAX</span>
  </div>
  </div>
  </motion.div>

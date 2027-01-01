@@ -301,7 +301,7 @@ export default function EntryLogger({
             <Syringe size={18} className="text-accent-500" />
             {t('bolus.title', { defaultValue: 'Rejestracja Dawki Insuliny' })}
           </h1>
-          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+          <p className="text-[10px] text-slate-500 font-bold">
             {t('bolus.subtitle', { defaultValue: 'Wpisz podane jednostki' })}
           </p>
         </div>
@@ -328,7 +328,7 @@ export default function EntryLogger({
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[9px] font-black uppercase tracking-wider">{t('bolus.current_sugar', { defaultValue: 'Aktualny cukier' })}</span>
+            <span className="text-[9px] font-black">{t('bolus.current_sugar', { defaultValue: 'Aktualny cukier' })}</span>
             <Droplets size={14} className="text-rose-500" />
           </div>
           <div className="flex items-baseline gap-1 mt-2">
@@ -348,7 +348,7 @@ export default function EntryLogger({
 
         <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[9px] font-black uppercase tracking-wider">{t('bolus.active_insulin', { defaultValue: 'Aktywna insulina' })}</span>
+            <span className="text-[9px] font-black">{t('bolus.active_insulin', { defaultValue: 'Aktywna insulina' })}</span>
             <Clock size={14} className="text-indigo-500" />
           </div>
           <div className="flex items-baseline gap-1 mt-2">
@@ -366,7 +366,7 @@ export default function EntryLogger({
       {/* GŁÓWNA KARTA: Wprowadzanie Dawki */}
       <div className="bg-white/95 dark:bg-slate-900/75 rounded-[2rem] p-6 flex flex-col items-center justify-center text-center space-y-4 relative overflow-hidden shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] border-0">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-black uppercase tracking-widest text-accent-500">
+          <span className="text-[11px] font-black text-accent-500">
             {t('bolus.dose_label', { defaultValue: 'Podana dawka insuliny' })}
           </span>
         </div>
@@ -459,7 +459,7 @@ export default function EntryLogger({
 
       {/* Typ / Kategoria bolusa */}
       <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 space-y-3">
-        <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block text-left">
+        <label className="text-[10px] font-black text-slate-400 block text-left">
           {t('bolus.entry_type', { defaultValue: 'Rodzaj podania' })}
         </label>
         <div className="grid grid-cols-3 gap-2">
@@ -506,7 +506,7 @@ export default function EntryLogger({
             className={cn(
               "py-2.5 px-2 rounded-2xl text-xs font-black transition-all flex flex-col items-center justify-center gap-1 border",
               bolusType === "baza"
-                ? "bg-indigo-600 text-white border-indigo-700 shadow-md shadow-indigo-600/20"
+                ? "bg-accent-500 text-white border-indigo-700 shadow-md shadow-indigo-600/20"
                 : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-100 dark:hover:bg-white/10"
             )}
           >
@@ -529,7 +529,7 @@ export default function EntryLogger({
       {/* Czas podania i Sugerowany Stoper Pre-Bolus */}
       <div className="bg-white/95 dark:bg-slate-900/75 border-0 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-[1.75rem] p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <label className="text-[10px] font-black text-slate-400 flex items-center gap-1.5">
             <Calendar size={13} />
             {t('bolus.entry_date_time', { defaultValue: 'Data i godzina podania' })}
           </label>
@@ -578,7 +578,7 @@ export default function EntryLogger({
       <button
         onClick={handleSave}
         disabled={saving || (parseFloat(doseInput) <= 0 && parseFloat(bg) <= 0)}
-        className="w-full py-4 bg-accent-500 hover:bg-accent-600 active:scale-95 disabled:opacity-40 text-white rounded-[2rem] font-black text-sm uppercase tracking-widest shadow-xl shadow-accent-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
+        className="w-full py-4 bg-accent-500 hover:bg-accent-600 active:scale-95 disabled:opacity-40 text-white rounded-[2rem] font-black text-sm shadow-xl shadow-accent-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
       >
         {saving ? (
           <>

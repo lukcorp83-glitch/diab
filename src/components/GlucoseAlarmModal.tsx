@@ -77,7 +77,7 @@ export function GlucoseAlarmModal() {
                 {isLow ? <AlertTriangle size={28} /> : <TrendingUp size={28} />}
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest bg-white/20 px-2.5 py-0.5 rounded-full">
+                <span className="text-[10px] font-black bg-white/20 px-2.5 py-0.5 rounded-full">
                   {isLow ? (isChildMode ? '🚨 NISKI CUKIER' : '🚨 KRYTYCZNY NISKI CUKIER') : '📈 WYSOKI CUKIER'}
                 </span>
                 <h2 className="text-2xl font-black tracking-tight leading-none mt-1">
@@ -107,7 +107,7 @@ export function GlucoseAlarmModal() {
 
           <button
             onClick={handleStopAudio}
-            className="w-full py-3.5 px-4 rounded-2xl bg-white text-slate-900 font-black text-sm uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer"
+            className="w-full py-3.5 px-4 rounded-2xl bg-white text-slate-900 font-black text-sm shadow-lg flex items-center justify-center gap-2 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer"
           >
             <VolumeX size={20} className="text-rose-600 shrink-0" />
             <span>{t('auto.alm_mute', { defaultValue: '🔕 WYCISZ ALARM' })} ({isLow ? '15 MIN' : '30 MIN'})</span>

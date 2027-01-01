@@ -55,7 +55,7 @@ export default function RemoteAlertSender({ user: propUser }: { user?: any } = {
  <div className="flex flex-col gap-3 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 glass-target mt-4">
  <div className="flex items-center gap-2 mb-1">
  <Send className="text-indigo-500" size={20} />
- <span className="text-sm font-black dark:text-white uppercase tracking-widest text-indigo-500">{t('auto.gliko_family', { defaultValue: 'Gliko Family' })}</span>
+ <span className="text-sm font-black dark:text-white text-indigo-500">{t('auto.gliko_family', { defaultValue: 'Gliko Family' })}</span>
  </div>
  <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mb-2">
  

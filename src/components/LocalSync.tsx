@@ -221,14 +221,14 @@ export default function LocalSync({
  <button 
  onClick={handleExport}
  disabled={loading}
- className="bg-emerald-500 text-white rounded-xl p-3 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all"
+ className="bg-emerald-500 text-white rounded-xl p-3 flex items-center justify-center gap-2 text-[10px] font-black active:scale-95 transition-all"
  >
  {loading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} 
  
  {t('auto.zapisz_plik', { defaultValue: 'Zapisz Plik' })}
  </button>
  
- <label className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl p-3 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all cursor-pointer">
+ <label className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl p-3 flex items-center justify-center gap-2 text-[10px] font-black active:scale-95 transition-all cursor-pointer">
  {loading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} 
  
  {t('auto.wgraj_plik', { defaultValue: 'Wgraj Plik' })}
@@ -245,7 +245,7 @@ export default function LocalSync({
  type="button"
  onClick={handleExportTrainingData}
  disabled={loading}
- className="mt-1 w-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 rounded-xl p-2.5 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
+ className="mt-1 w-full bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 rounded-xl p-2.5 flex items-center justify-center gap-2 text-[10px] font-black active:scale-95 transition-all cursor-pointer"
  >
  {loading ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
  {t('local_sync.export_training_btn', { defaultValue: 'Eksportuj dane treningowe AI (JSON)' })}

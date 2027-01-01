@@ -141,7 +141,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
         <div className="w-10 h-10 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 flex items-center justify-center text-amber-500 mb-2 group-hover:scale-110 transition-transform">
           <Utensils size={20} />
         </div>
-        <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-white mb-1">
+        <h4 className="text-[11px] font-black text-slate-800 dark:text-white mb-1">
           {t("auto.brak_zapisanych_posilkow", { defaultValue: "Brak Zapisanych Posiłków" })}
         </h4>
         <span className="text-[9px] text-slate-400 dark:text-slate-500 font-bold max-w-[200px]">
@@ -231,7 +231,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                 <div>
                   {/* Tag Diety / Posiłku i Przycisk Przepisu */}
                   <div className="flex items-center justify-between gap-1 mb-1.5 pointer-events-none">
-                    <span className="text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 truncate max-w-[120px] border border-sky-200/40 dark:border-sky-800/40">
+                    <span className="text-[8px] font-black px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 truncate max-w-[120px] border border-sky-200/40 dark:border-sky-800/40">
                       {meal.dietName ? `${t("auto.dieta_prefix", { defaultValue: "Dieta: " })}${meal.dietName}` : t("auto.gotowe_danie", { defaultValue: "Gotowe Danie" })}
                     </span>
                     {meal.recipe && (
@@ -252,7 +252,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                 </div>
 
                 {/* Pigułki makroskładników */}
-                <div className="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800/60 text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 pointer-events-none">
+                <div className="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800/60 text-[9px] font-black text-slate-500 dark:text-slate-400 pointer-events-none">
                   <div className="flex items-center gap-1.5">
                     <span className="text-amber-600 dark:text-amber-400">{t("auto.w_skrot", { defaultValue: "W" })}: {Number(carbs).toFixed(0)}g</span>
                     <span>•</span>
@@ -293,7 +293,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
             >
               <div className="flex justify-between items-start mb-4 shrink-0">
                 <div>
-                  <span className="text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider bg-sky-100 dark:bg-sky-900/60 text-sky-600 dark:text-sky-400">
+                  <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-600 dark:text-sky-400">
                     {selectedRecipe.dietName ? `${t("auto.dieta_prefix", { defaultValue: "Dieta: " })}${selectedRecipe.dietName}` : t("auto.przepis", { defaultValue: "Przepis" })}
                   </span>
                   <h3 className="font-black text-lg text-slate-900 dark:text-white mt-1">
@@ -316,7 +316,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                 )}
 
                 <div className="p-3.5 bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl border-0 shadow-xs">
-                  <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
+                  <h4 className="text-[10px] font-black text-slate-400 mb-1">
                     {t("auto.makroskladniki", { defaultValue: "Makroskładniki" })}
                   </h4>
                   <div className="flex justify-between text-xs font-black text-slate-700 dark:text-slate-200">
@@ -328,7 +328,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                 </div>
 
                 <div>
-                  <h4 className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
+                  <h4 className="text-[10px] font-black text-slate-400 mb-2">
                     {t("auto.sposob_przygotowania", { defaultValue: "Sposób Przygotowania" })}
                   </h4>
                   <div className="text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed bg-slate-100/75 dark:bg-slate-800/45 p-4 rounded-2xl border-0">
@@ -344,7 +344,7 @@ export const SavedMealsWidget: React.FC<SavedMealsWidgetProps> = ({
                     setSelectedRecipe(null);
                     handleAddToPlate(recipe);
                   }}
-                  className="w-full py-3.5 bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg hover:shadow-sky-500/25 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3.5 bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black text-xs rounded-2xl shadow-lg hover:shadow-sky-500/25 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Utensils size={15} />
                   {t("auto.wrzuc_ten_posilek_na_talerz", { defaultValue: "Wrzuć ten posiłek na Talerz" })}

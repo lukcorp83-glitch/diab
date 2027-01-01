@@ -109,7 +109,7 @@ export default function GlikoSkyHigher() {
  <h3 className="font-black text-sm dark:text-white flex items-center gap-2">
  <Zap size={16} className="text-sky-500" /> {t('auto.sky_higher', { defaultValue: 'Sky Higher' })}
  </h3>
- <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{t('auto.leć_wysoko_nad_chmurami_cukru', { defaultValue: i18n.t('auto.lec_wysoko_nad_chmurami_c', { defaultValue: "Leć wysoko nad chmurami cukru" }) })}</p>
+ <p className="text-[10px] text-slate-500 font-bold">{t('auto.leć_wysoko_nad_chmurami_cukru', { defaultValue: i18n.t('auto.lec_wysoko_nad_chmurami_c', { defaultValue: "Leć wysoko nad chmurami cukru" }) })}</p>
  </div>
  <div className="flex items-center gap-3">
  <div className="text-[10px] font-black bg-white dark:bg-slate-800 px-3 py-1 rounded-full shadow-sm text-sky-600">
@@ -165,7 +165,7 @@ export default function GlikoSkyHigher() {
  initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 flex flex-col items-center justify-center bg-sky-600/20 backdrop-blur-sm"
  >
  <Plane size={48} className="text-white mb-4 animate-bounce" />
- <p className="text-white font-black text-xs uppercase tracking-widest bg-sky-600 px-6 py-2 rounded-full">
+ <p className="text-white font-black text-xs bg-sky-600 px-6 py-2 rounded-full">
  
  {t('auto.kliknij_aby_wystartować', { defaultValue: i18n.t('auto.kliknij_aby_wystartowac', { defaultValue: "Kliknij aby wystartować" }) })}
  </p>
@@ -181,7 +181,7 @@ export default function GlikoSkyHigher() {
  <p className="text-white/80 font-bold text-xs mb-6 uppercase">{t('auto.punkty', { defaultValue: 'Punkty:' })} {score}</p>
  <button 
  onClick={(e) => { e.stopPropagation(); startGame(); }}
- className="bg-white text-rose-600 px-8 py-3 rounded-full font-black text-xs uppercase tracking-widest flex items-center gap-2 hover:scale-105 transition-transform"
+ className="bg-white text-rose-600 px-8 py-3 rounded-full font-black text-xs flex items-center gap-2 hover:scale-105 transition-transform"
  >
  <RotateCcw size={16} /> {t('auto.ponów_próbę', { defaultValue: i18n.t('auto.ponow_probe', { defaultValue: "Ponów próbę" }) })}
  </button>

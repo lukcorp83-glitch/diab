@@ -245,7 +245,7 @@ export default function TutorialView({ setTab, onComplete, settings, initialSubT
  </p>
  <button 
  onClick={() => setShowTutorial(true)}
- className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full font-black text-[10px] uppercase tracking-widest shadow-lg shadow-indigo-500/25 active:scale-95 transition-all cursor-pointer"
+ className="px-6 py-3 bg-accent-500 hover:bg-accent-600 text-white rounded-full font-black text-[10px] shadow-lg shadow-indigo-500/25 active:scale-95 transition-all cursor-pointer"
  >
  
  {t('auto.odtwórz_samouczek', { defaultValue: i18n.t('auto.odtworz_samouczek', { defaultValue: "Odtwórz Samouczek" }) })}

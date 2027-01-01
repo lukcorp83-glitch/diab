@@ -155,11 +155,11 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
                 <Flame size={18} />
               </div>
               <div>
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">{t('auto.diet_ketone_title', { defaultValue: 'Dziennik Ketonów (Beta-Hydroxybutyrate)' })}</h4>
+                <h4 className="text-xs font-black text-slate-900 dark:text-white">{t('auto.diet_ketone_title', { defaultValue: 'Dziennik Ketonów (Beta-Hydroxybutyrate)' })}</h4>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('auto.diet_ketone_sub', { defaultValue: 'Wskaźnik Ketozy Odżywczej (mmol/L)' })}</p>
               </div>
             </div>
-            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
+            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black ${
               latestKetone === null
                 ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 : isOptimalKeto
@@ -211,7 +211,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
         <div className="bg-slate-100/85 dark:bg-slate-800/60 rounded-2xl p-4 border-0 shadow-xs glass-target space-y-3">
           <div className="flex items-center gap-2">
             <ShieldCheck size={18} className="text-red-500" />
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">{t('auto.diet_wbt_title', { defaultValue: 'Kalkulator WBT i Okno Wchłaniania' })}</h4>
+            <h4 className="text-xs font-black text-slate-900 dark:text-white">{t('auto.diet_wbt_title', { defaultValue: 'Kalkulator WBT i Okno Wchłaniania' })}</h4>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs">
@@ -265,7 +265,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
               <Utensils size={18} />
             </div>
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">{t('auto.diet_plate_title', { defaultValue: 'Rozkład makroskładników dzisiaj' })}</h4>
+              <h4 className="text-xs font-black text-slate-900 dark:text-white">{t('auto.diet_plate_title', { defaultValue: 'Rozkład makroskładników dzisiaj' })}</h4>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('auto.diet_plate_goal', { defaultValue: 'Udział energii z W / B / T (zasada talerza: ½ warzyw, ¼ białka, ¼ węgli złożonych)' })}</p>
             </div>
           </div>
@@ -280,15 +280,15 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
           <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
             <div className="bg-white/90 dark:bg-slate-900/85 p-2 rounded-xl border-0 shadow-xs">
               <span className="text-amber-600 dark:text-amber-400 font-black block">{todayCarbs}g ({carbPct}%)</span>
-              <span className="text-[9px] text-slate-400 uppercase tracking-widest">{t('auto.diet_carbs_short', { defaultValue: 'Węgle' })}</span>
+              <span className="text-[9px] text-slate-400">{t('auto.diet_carbs_short', { defaultValue: 'Węgle' })}</span>
             </div>
             <div className="bg-white/90 dark:bg-slate-900/85 p-2 rounded-xl border-0 shadow-xs">
               <span className="text-sky-600 dark:text-sky-400 font-black block">{todayProtein}g ({proteinPct}%)</span>
-              <span className="text-[9px] text-slate-400 uppercase tracking-widest">{t('auto.diet_protein_full', { defaultValue: 'Białko' })}</span>
+              <span className="text-[9px] text-slate-400">{t('auto.diet_protein_full', { defaultValue: 'Białko' })}</span>
             </div>
             <div className="bg-white/90 dark:bg-slate-900/85 p-2 rounded-xl border-0 shadow-xs">
               <span className="text-rose-600 dark:text-rose-400 font-black block">{todayFat}g ({fatPct}%)</span>
-              <span className="text-[9px] text-slate-400 uppercase tracking-widest">{t('auto.diet_fat_short', { defaultValue: 'Tłuszcz' })}</span>
+              <span className="text-[9px] text-slate-400">{t('auto.diet_fat_short', { defaultValue: 'Tłuszcz' })}</span>
             </div>
           </div>
         </div>
@@ -309,7 +309,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
                 <Clock size={18} />
               </div>
               <div>
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">{t('auto.diet_if_title', { defaultValue: 'Licznik Postu Przerywanego (16/8)' })}</h4>
+                <h4 className="text-xs font-black text-slate-900 dark:text-white">{t('auto.diet_if_title', { defaultValue: 'Licznik Postu Przerywanego (16/8)' })}</h4>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('auto.diet_if_sub', { defaultValue: 'Status Okna Żywieniowego' })}</p>
               </div>
             </div>
@@ -320,7 +320,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
                 updateIfState({ ...ifState, isFasting: nextFast });
                 toast.success(nextFast ? t('auto.diet_if_toast_fast', { defaultValue: 'Rozpoczęto post (16h)' }) : t('auto.diet_if_toast_eat', { defaultValue: 'Rozpoczęto okno jedzenia (8h)' }));
               }}
-              className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all active:scale-95 shrink-0 whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-full text-[10px] font-black transition-all active:scale-95 shrink-0 whitespace-nowrap ${
                 ifState.isFasting
                   ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
                   : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
@@ -369,7 +369,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
               <Heart size={18} />
             </div>
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">{t('auto.diet_dash_title', { defaultValue: 'Licznik Błonnika (DASH)' })}</h4>
+              <h4 className="text-xs font-black text-slate-900 dark:text-white">{t('auto.diet_dash_title', { defaultValue: 'Licznik Błonnika (DASH)' })}</h4>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('auto.diet_dash_sub', { defaultValue: 'Zapisany błonnik w dzisiejszym dzienniku' })}</p>
             </div>
           </div>
@@ -406,7 +406,7 @@ export function DietSpecificWidgets({ activeDietId, settings, logs = [] }: DietS
               <AlertTriangle size={18} />
             </div>
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">{t('auto.diet_gf_title', { defaultValue: 'Wskaźnik Indeksu Zamienników Gluten-Free' })}</h4>
+              <h4 className="text-xs font-black text-slate-900 dark:text-white">{t('auto.diet_gf_title', { defaultValue: 'Wskaźnik Indeksu Zamienników Gluten-Free' })}</h4>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('auto.diet_gf_sub', { defaultValue: 'Porównanie Mąk o Wysokim i Niskim GI' })}</p>
             </div>
           </div>
