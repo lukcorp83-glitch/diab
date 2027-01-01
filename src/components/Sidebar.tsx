@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { motion, AnimatePresence, useDragControls } from 'motion/react';
 import {
   Utensils,
   Settings,
@@ -60,6 +60,20 @@ export default function Sidebar({
   settings,
 }: SidebarProps) {
   const { t, i18n } = useTranslation();
+  const dragControls = useDragControls();
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const isFollower = Boolean(settings?.followerMode);
   const logs = useLogsStore((state) => state.logs);
   const showInfusionTile = !isFollower && (!settings?.treatmentMode || settings.treatmentMode === 'pump');
@@ -237,15 +251,40 @@ export default function Sidebar({
           />
 
           <motion.div
-            initial={{ x: '-100%', opacity: 0.9 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: '-100%', opacity: 0.9 }}
-            transition={{ type: 'spring', damping: 32, stiffness: 360, mass: 0.8 }}
+            initial={isMobile ? { y: '100%', opacity: 0.95 } : { x: '-100%', opacity: 0.9 }}
+            animate={isMobile ? { y: 0, opacity: 1 } : { x: 0, opacity: 1 }}
+            exit={isMobile ? { y: '100%', opacity: 0.95 } : { x: '-100%', opacity: 0.9 }}
+            transition={{ type: 'spring', damping: 32, stiffness: 340, mass: 0.85 }}
+            drag={isMobile ? 'y' : false}
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.04, bottom: 0.55 }}
+            onDragEnd={(_e, info) => {
+              if (isMobile && (info.offset.y > 85 || info.velocity.y > 420)) {
+                Haptics.light();
+                onClose();
+              }
+            }}
             className={cn(
-              'gpu-layer will-change-transform fixed top-0 left-0 bottom-0 w-[86%] max-w-sm z-[110] flex flex-col p-6 pt-safe pb-safe shadow-2xl overflow-y-auto rounded-r-[2.5rem] bg-white dark:bg-[var(--app-bg-dark,#0f172a)]'
+              'gpu-layer will-change-transform fixed z-[110] flex flex-col shadow-2xl bg-white dark:bg-[var(--app-bg-dark,#0f172a)]',
+              isMobile
+                ? 'left-0 right-0 bottom-0 max-h-[86dvh] rounded-t-[2.25rem] pb-safe overflow-hidden'
+                : 'top-0 left-0 bottom-0 w-[86%] max-w-sm p-6 pt-safe pb-safe overflow-y-auto rounded-r-[2.5rem]'
             )}
           >
-            <div className="flex items-center justify-between mb-5 pb-3">
+            {isMobile && (
+              <div
+                onPointerDown={(e) => dragControls.start(e)}
+                className="flex justify-center pt-3 pb-2 shrink-0 touch-none cursor-grab active:cursor-grabbing"
+                aria-hidden="true"
+              >
+                <div className="w-12 h-1.5 rounded-full bg-slate-300/80 dark:bg-slate-600/80" />
+              </div>
+            )}
+
+            <div className={cn('flex flex-col flex-1 min-h-0', isMobile && 'px-5 pb-5 overflow-y-auto custom-scrollbar')}>
+            <div className={cn('flex items-center justify-between mb-4 pb-2', isMobile && 'pt-1')}>
               <div className="flex items-center gap-3">
                 <Logo className="w-10 h-10 rounded-2xl shadow-lg shadow-accent-600/20" />
                 <div>
@@ -496,6 +535,7 @@ export default function Sidebar({
                   {t('sidebar.open_group')}
                 </button>
               </div>
+            </div>
             </div>
           </motion.div>
         </>

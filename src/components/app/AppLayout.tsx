@@ -494,6 +494,30 @@ export function AppLayout({
           settings={userSettings}
         />
 
+        {/* Dyskretny boczny uchwyt w stylu Samsung Edge do otwierania menu jedną ręką (tylko mobile) */}
+        {!isShortcutMode && !isSidebarOpen && !isKeyboardOpen && (
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label={t('nav.more', { defaultValue: 'Menu' })}
+            title={t('nav.more', { defaultValue: 'Menu' })}
+            onClick={() => {
+              Haptics.light();
+              setIsSidebarOpen(true);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                Haptics.light();
+                setIsSidebarOpen(true);
+              }
+            }}
+            className="md:hidden fixed right-0 top-[56%] -translate-y-1/2 z-[45] w-6 h-24 flex items-center justify-end pr-0.5 cursor-pointer select-none group active:scale-95 transition-transform"
+          >
+            <span className="w-1.5 h-16 rounded-full bg-slate-500/35 dark:bg-slate-300/30 group-hover:bg-accent-500/70 group-active:bg-accent-500 backdrop-blur-sm transition-colors shadow-xs" />
+          </div>
+        )}
+
         {/* Main Content */}
         <main
           ref={mainRef}
