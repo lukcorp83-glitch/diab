@@ -133,7 +133,7 @@ export default function PlatePuzzle() {
 
  <button 
  onClick={nextMeal}
- className="w-full py-4 bg-slate-800 dark:bg-white dark:text-slate-900 text-white rounded-2xl font-black text-xs flex items-center justify-center gap-2 group transition-all"
+ className="w-full py-3.5 bg-accent-500 hover:bg-accent-600 text-white rounded-full font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
  >
  
  {t('auto.następny_talerz', { defaultValue: i18n.t('auto.nastepny_talerz', { defaultValue: "Następny Talerz" }) })} <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />

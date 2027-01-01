@@ -122,7 +122,7 @@ export default function CameraModeModal({
     {
       id: 'all',
       label: isEn ? `All (${allScans.length})` : `Wszystkie (${allScans.length})`,
-      activeClass: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent',
+      activeClass: 'bg-accent-500 text-white border-transparent',
     },
     {
       id: 'plate',

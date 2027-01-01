@@ -272,7 +272,7 @@ export default function CureNowCard({
                     }
                     onAction(focus.actionTab!);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-black flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-accent-500/15 hover:bg-accent-500/25 text-accent-700 dark:text-accent-300 text-[10.5px] font-bold flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                 >
                   <span>{focus.actionLabel}</span>
                   <ChevronRight size={12} />

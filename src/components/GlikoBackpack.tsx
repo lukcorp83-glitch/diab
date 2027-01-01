@@ -168,7 +168,7 @@ export default function GlikoBackpack() {
  </div>
  <button 
  onClick={() => setGameState('idle')} 
- className="bg-slate-800 dark:bg-white dark:text-slate-900 text-white px-6 py-2 rounded-full text-[10px] font-black hover:scale-105 transition-transform"
+ className="bg-accent-500 hover:bg-accent-600 text-white px-6 py-2 rounded-full text-[11px] font-bold active:scale-95 transition-all cursor-pointer"
  >
  
  {t('auto.graj_ponownie', { defaultValue: 'Graj Ponownie' })}

@@ -497,7 +497,7 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
 
   <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-4 no-scrollbar">
   {[
-    { id: "all", label: t('auto.wszystkie', { defaultValue: 'Wszystkie' }), activeBg: "bg-slate-800 dark:bg-white", activeText: "text-white dark:text-slate-900" },
+    { id: "all", label: t('auto.wszystkie', { defaultValue: 'Wszystkie' }), activeBg: "bg-accent-500", activeText: "text-white" },
     { id: "glucose", label: t('auto.tylko_glukoza', { defaultValue: 'Tylko Glukoza' }), activeBg: "bg-indigo-500", activeText: "text-white" },
     { id: "treatment", label: t('auto.posiłki_i_leki', { defaultValue: i18n.t('auto.posilki_i_leki', { defaultValue: "Posiłki i Leki" }) }), activeBg: "bg-amber-500", activeText: "text-white" },
     { id: "equipment", label: t('auto.osprzet', { defaultValue: 'Wymiany Osprzętu' }), icon: <Droplets size={12} />, activeBg: "bg-teal-600", activeText: "text-white" },

@@ -2387,7 +2387,7 @@ export default function Profile({
  <button
  type="button"
  onClick={saveShortcut}
- className="flex-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-3 rounded-full font-bold text-xs active:scale-95 transition-all shadow-sm cursor-pointer"
+ className="flex-1 bg-accent-500 hover:bg-accent-600 text-white py-3 rounded-full font-bold text-xs active:scale-95 transition-all shadow-sm cursor-pointer"
  >
  {newShortcut.id ? t('auto.prof_save_changes', { defaultValue: "Zapisz zmiany" }) : i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: i18n.t('auto.zatwierdz_i_dodaj', { defaultValue: "Zatwierdź i dodaj" }) })}
  </button>

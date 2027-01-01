@@ -754,7 +754,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "flex flex-col items-center justify-center gap-2 p-4 rounded-2xl transition-all border",
  settings.theme === t.id ||
  (!settings.theme && t.id === "light")
- ? "bg-slate-900 border-slate-900 text-white shadow-xl dark:bg-white dark:border-white dark:text-slate-900"
+ ? "bg-accent-500/15 border-0 text-accent-700 dark:text-accent-200 ring-1 ring-accent-500/35 shadow-xs"
  : "bg-white border-transparent text-slate-400 hover:bg-slate-50 dark:bg-slate-800",
  )}
  >
@@ -802,7 +802,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  "py-4 rounded-2xl border transition-all text-left px-5",
  (!settings.bgOption && option.id === "default") ||
  settings.bgOption === option.id
- ? "bg-slate-900 border-slate-900 text-white dark:bg-white dark:border-white dark:text-slate-900"
+ ? "bg-accent-500/15 border-0 text-accent-700 dark:text-accent-200 ring-1 ring-accent-500/35"
  : "bg-white border-transparent text-slate-400 dark:bg-slate-800",
  )}
  >

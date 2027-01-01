@@ -405,7 +405,7 @@ export default function MealBattleModal({
                     onClick={() => setFilterType('all')}
                     className={cn(
                       "px-2 py-1 rounded-lg transition-colors cursor-pointer",
-                      filterType === 'all' ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black" : "bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300"
+                      filterType === 'all' ? "bg-accent-500 text-white font-bold" : "bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300"
                     )}
                   >
                     Wszystkie

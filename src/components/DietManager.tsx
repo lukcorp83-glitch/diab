@@ -282,7 +282,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  
  <button
  onClick={saveTdeeAndAllergies}
- className="w-full py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full font-bold text-sm active:scale-95 transition-all cursor-pointer shadow-xs"
+ className="w-full py-3 bg-accent-500 hover:bg-accent-600 text-white rounded-full font-bold text-sm active:scale-95 transition-all cursor-pointer shadow-xs"
  >
  
  {t('auto.zapisz_i_kontynuuj', { defaultValue: 'Zapisz i kontynuuj' })}
@@ -496,7 +496,7 @@ export default function DietManager({ user, settings, activeDietData }: DietMana
  }}
  className={`flex-1 py-1.5 rounded-full text-[9px] font-black transition-all active:scale-95 cursor-pointer ${
  singleMealType === type 
- ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm' 
+ ? 'bg-accent-500 text-white shadow-sm' 
  : 'bg-white/90 dark:bg-slate-800/90 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700'
  }`}
  >

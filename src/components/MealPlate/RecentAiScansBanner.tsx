@@ -270,7 +270,7 @@ export default function RecentAiScansBanner({
                       className={cn(
                         'px-2.5 py-1 rounded-full text-[10px] font-black border shrink-0 transition-all cursor-pointer',
                         activeFilter === 'all'
-                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent'
+                          ? 'bg-accent-500 text-white border-transparent'
                           : 'bg-white/70 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700/70',
                       )}
                     >
