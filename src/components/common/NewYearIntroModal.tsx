@@ -12,12 +12,16 @@ interface NewYearIntroModalProps {
   onClose: () => void;
 }
 
+const ACT1_DURATION_MS = 3000;
+
 const SLIDE_DURATIONS = [
-  { key: 'title', startMs: 4400, endMs: 5650 },
-  { key: 'fast', startMs: 5700, endMs: 6950 },
-  { key: 'motion', startMs: 7000, endMs: 8250 },
-  { key: 'calm', startMs: 8300, endMs: 9550 },
+  { key: 'title', startMs: 3450, endMs: 5150 },
+  { key: 'fast', startMs: 5250, endMs: 6950 },
+  { key: 'motion', startMs: 7050, endMs: 8750 },
+  { key: 'calm', startMs: 8850, endMs: 10550 },
 ] as const;
+
+const FINALE_MS = 10700;
 
 export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModalProps) {
   const { i18n } = useTranslation();
@@ -41,7 +45,7 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
     if (!isOpen) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
 
-    timers.push(setTimeout(() => setPhase('act2'), 4000));
+    timers.push(setTimeout(() => setPhase('act2'), ACT1_DURATION_MS));
     SLIDE_DURATIONS.forEach(({ key, startMs, endMs }) => {
       timers.push(setTimeout(() => setActiveSlide(key), startMs));
       timers.push(setTimeout(() => setActiveSlide((curr) => (curr === key ? null : curr)), endMs));
@@ -49,7 +53,7 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
     timers.push(setTimeout(() => {
       setActiveSlide(null);
       setPhase('finale');
-    }, 9650));
+    }, FINALE_MS));
 
     return () => {
       timers.forEach(clearTimeout);
@@ -104,6 +108,33 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl"
             />
+
+            {/* Subtelny pasek postępu (jak Stories) pokazujący, że po życzeniach jest część o nowym UI */}
+            <div className="absolute top-4 left-5 right-24 z-30 flex items-center gap-1.5" aria-hidden="true">
+              {['act1', 'title', 'fast', 'motion', 'calm'].map((seg, idx) => {
+                const currentIdx =
+                  phase === 'finale'
+                    ? 5
+                    : phase === 'act1'
+                    ? 0
+                    : activeSlide
+                    ? ['title', 'fast', 'motion', 'calm'].indexOf(activeSlide) + 1
+                    : 1;
+                const isDone = idx < currentIdx;
+                const isCurrent = idx === currentIdx;
+                const durSec = idx === 0 ? ACT1_DURATION_MS / 1000 : 1.7;
+                return (
+                  <div key={`${seg}-${runKey}`} className="h-1 flex-1 rounded-full bg-white/15 overflow-hidden">
+                    <motion.div
+                      initial={{ width: isDone ? '100%' : '0%' }}
+                      animate={{ width: isDone || isCurrent ? '100%' : '0%' }}
+                      transition={isCurrent ? { duration: durSec, ease: 'linear' } : { duration: 0.2 }}
+                      className="h-full rounded-full bg-emerald-300/85"
+                    />
+                  </div>
+                );
+              })}
+            </div>
 
             {/* Top Skip / Close button */}
             <button
@@ -264,7 +295,7 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
                           animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.48, ease: CURE_EASE } }}
                           className="flex flex-col items-center gap-4"
                         >
-                          <div className="px-3.5 py-1 rounded-full bg-white/[0.08] text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300">
+                          <div className="px-3.5 py-1 rounded-full bg-white/[0.08] text-[10px] font-bold text-emerald-300">
                             GlikoControl • 2027
                           </div>
                           <h3 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-emerald-200 via-sky-200 to-indigo-200 bg-clip-text text-transparent">
