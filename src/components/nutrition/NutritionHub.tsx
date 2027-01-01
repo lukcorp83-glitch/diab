@@ -112,7 +112,7 @@ export default function NutritionHub({
       {/* Pływający górny przełącznik zakładek (Segmented Control) */}
       <div className="sticky top-0 z-40 px-2 sm:px-4 pt-2.5 sm:pt-4 pb-2 sm:pb-3 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 transition-colors">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-1 sm:gap-2">
-          <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-white/[0.06] rounded-2xl w-full">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-white/[0.06] rounded-2xl w-full overflow-x-auto no-scrollbar">
             {tabs.map((tab) => {
               const isActive = activeSubTab === tab.id;
               return (
@@ -120,7 +120,7 @@ export default function NutritionHub({
                   key={tab.id}
                   onClick={() => handleTabChange(tab.id)}
                   className={cn(
-                    "relative flex-1 py-2 sm:py-2.5 px-1 sm:px-3 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-tight sm:tracking-wider flex items-center justify-center gap-1 sm:gap-1.5 transition-all duration-300 cursor-pointer select-none min-w-0",
+                    "relative flex-1 min-w-fit py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-extrabold tracking-normal flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 transition-all duration-300 cursor-pointer select-none whitespace-nowrap",
                     isActive
                       ? "text-slate-900 dark:text-white shadow-md shadow-slate-900/5 dark:shadow-black/40"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -129,17 +129,25 @@ export default function NutritionHub({
                   {isActive && (
                     <motion.div
                       layoutId="nutrition-tab-indicator"
-                      className="absolute inset-0 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/80 dark:border-slate-700/80 -z-10"
+                      className="absolute inset-0 bg-white dark:bg-slate-800 rounded-xl shadow-sm -z-10"
                       transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
                     />
                   )}
-                  <span className={cn("transition-transform duration-300 shrink-0", isActive ? "scale-110 text-sky-500 dark:text-sky-400" : "")}>
+                  <span className={cn("transition-transform duration-300 shrink-0 relative inline-flex items-center", isActive ? "scale-110 text-sky-500 dark:text-sky-400" : "")}>
                     {tab.icon}
+                    {tab.badge && (
+                      <span className={cn(
+                        "sm:hidden absolute -top-1.5 -right-2 inline-flex items-center justify-center min-w-[13px] h-[13px] px-0.5 rounded-full text-[8px] font-black leading-none shadow-sm",
+                        isActive ? "bg-sky-500 text-white" : "bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                      )}>
+                        {tab.badge}
+                      </span>
+                    )}
                   </span>
-                  <span className="truncate leading-tight text-center">{tab.label}</span>
+                  <span className="leading-tight text-center whitespace-nowrap">{tab.label}</span>
                   {tab.badge && (
                     <span className={cn(
-                      "inline-flex items-center justify-center min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-black leading-none shrink-0 ml-0.5 shadow-sm",
+                      "hidden sm:inline-flex items-center justify-center min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-black leading-none shrink-0 ml-0.5 shadow-sm",
                       isActive ? "bg-sky-500 text-white" : "bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
                     )}>
                       {tab.badge}

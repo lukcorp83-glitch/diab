@@ -52,7 +52,7 @@ export default function SegmentedButton<T extends string | number>({
               }
             }}
             className={cn(
-              "relative z-10 flex-1 min-w-0 flex items-center justify-center rounded-full transition-colors duration-200 font-black text-center uppercase tracking-tight active:scale-[0.97]",
+              "relative z-10 flex-1 min-w-0 flex items-center justify-center rounded-full transition-colors duration-200 font-extrabold text-center tracking-normal active:scale-[0.97]",
               isCompactMulti ? "flex-col sm:flex-row gap-0.5 sm:gap-1.5" : "gap-1.5",
               size === 'sm' ? "py-2 px-1.5 sm:px-2.5 text-[9.5px] sm:text-[10px]" : "py-2.5 px-2 sm:px-3 text-[10px] sm:text-[11px]",
               isSelected

@@ -1629,10 +1629,10 @@ export default function MealPlate({
          Haptics.medium();
          setTab("database");
        }}
-       className="group w-full px-4 py-2.5 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-full font-black text-[10px] uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+       className="group w-full px-3.5 py-2.5 bg-accent-600 hover:bg-accent-700 active:scale-95 transition-all text-white rounded-full font-extrabold text-xs tracking-normal inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer whitespace-nowrap"
      >
-       <Database size={13} className="group-hover:rotate-12 transition-transform shrink-0" />
-       <span className="truncate">{t('meal.browse_ingredients', { defaultValue: i18n.t('auto.przegladaj_skladniki', { defaultValue: "Przeglądaj Składniki" }) })}</span>
+       <Database size={14} className="group-hover:rotate-12 transition-transform shrink-0" />
+       <span>{t('meal.open_database', { defaultValue: 'Otwórz bazę' })}</span>
      </button>
    </div>
 
