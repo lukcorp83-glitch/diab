@@ -14,10 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.1.6';
+export const CURRENT_VERSION = '7.1.7';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7107: VersionEntry = {
+  version: "7.1.7",
+  date: "2027-01-01",
+  title: "Szybka wyszukiwarka, szybsza Historia i Dziennik, mądrzejsza ocena wkłucia oraz 2027",
+  changes: [
+    "Dodaliśmy wyszukiwarkę w pasku «W skrócie» (z ostatnimi miejscami, podświetlaniem wyników, obsługą klawiatury i przełącznikiem w Ustawieniach) oraz kafelki stanu wkłucia i refundacji w menu bocznym",
+    "W Historii posiłków pojawił się szybki przycisk «Sam bolus», ukryliśmy puste posiłki 0 g na wykresie, w Historii i Dzienniku oraz przyspieszyliśmy ładowanie obu list",
+    "Ocena stanu wkłucia uwzględnia teraz Twój ustawiony czas wymiany, serie częstych korekt, mikrokorekty z pompy, realny spadek odczytów oraz porównanie z wcześniejszym okresem",
+    "Naprawiliśmy płynne zamykanie okien potwierdzeń, czatu i powiadomień, wyłączyliśmy ciągłe mruganie ikony talerza przy wchłanianiu, dopasowaliśmy kolory kart osprzętu do Apteczki i uzupełniliśmy komunikaty po zakończeniu odliczania",
+    "Dodaliśmy lekkie okno powitalne na Nowy Rok 2027 w stylu Gliko UI 2.1"
+  ]
+};
 
 const ENTRY_7106: VersionEntry = {
   version: "7.1.6",
@@ -68,31 +81,18 @@ const ENTRY_7103: VersionEntry = {
   ]
 };
 
-const ENTRY_7102: VersionEntry = {
-  version: "7.1.2",
-  date: "2026-12-28",
-  title: "Pastelowe motywy, poświata na Pulpicie, płynniejsze szkło i synchronizacja diet",
-  changes: [
-    "Na Pulpicie 2.1 pojawiła się delikatna pastelowa poświata zmieniająca ton zależnie od odczytu (wyłączana w trybie czerni OLED)",
-    "Złagodziliśmy automatyczne kolory motywów na komputerach i w przeglądarce do spokojniejszej pastelowej palety",
-    "Odchudziliśmy efekty rozmycia szkła, zamieniliśmy ostatnie kółka ładowania na animację fali oraz ujednoliciliśmy okna potwierdzeń i powiadomienia",
-    "Plany posiłków, pomiary ketonów i okno postu przerywanego synchronizują się teraz przez chmurę między urządzeniami",
-    "Nazwy sportów zmieniają się na żywo po przełączeniu języka, a angielskie słownictwo diabetologiczne i opisy edukacyjne zostały doprecyzowane"
-  ]
-};
-
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7107,
   ENTRY_7106,
   ENTRY_7105,
   ENTRY_7104,
-  ENTRY_7103,
-  ENTRY_7102
+  ENTRY_7103
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7107,
   ENTRY_7106,
   ENTRY_7105,
   ENTRY_7104,
-  ENTRY_7103,
-  ENTRY_7102
+  ENTRY_7103
 ];
