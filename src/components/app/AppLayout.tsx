@@ -391,7 +391,7 @@ export function AppLayout({
                       Haptics.medium();
                       setIsSidebarOpen(true);
                     }}
-                    className="p-2.5 -ml-2 rounded-2xl bg-slate-50 dark:bg-slate-900/50 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border border-transparent dark:border-slate-800 shadow-sm active:scale-90"
+                    className="hidden md:flex p-2.5 -ml-2 rounded-2xl bg-slate-50 dark:bg-slate-900/50 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border border-transparent dark:border-slate-800 shadow-sm active:scale-90"
                   >
                     <Menu size={20} strokeWidth={2.5} />
                   </button>
