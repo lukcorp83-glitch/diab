@@ -8,7 +8,6 @@ import { cn, getEffectiveUid } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { cureBentoDirectional } from '../lib/cureMotion';
 import SegmentedButton from './common/SegmentedButton';
-import BottomSheet from './common/BottomSheet';
 import { db } from '../lib/firebase';
 import { doc, setDoc, collection, addDoc, serverTimestamp, query, orderBy, limit, deleteDoc, getDocs } from 'firebase/firestore';
 import { useQueryClient } from '@tanstack/react-query';
@@ -920,127 +919,113 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  transition={{ duration: 0.12 }}
  className="space-y-4"
  >
- <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+ <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 items-stretch">
  <div
    style={cureBentoDirectional('scale', 0, motionEnabled).style}
    className={cn("col-span-full mb-1", cureBentoDirectional('scale', 0, motionEnabled).className)}
  >
  <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
- {t('auto.rozmaite_wysiłki_fizyczne_mają_różn', { defaultValue: i18n.t('auto.rozmaite_wysilki_fizyczne', { defaultValue: "Rozmaite wysiłki fizyczne mają różny wpływ na poziom glukozy. Wybierz dyscyplinę, aby zobaczyć szczegóły." }) })}
+ {t('auto.rozmaite_wysiłki_fizyczne_mają_różn', { defaultValue: i18n.t('auto.rozmaite_wysilki_fizyczne', { defaultValue: "Rozmaite wysiłki fizyczne mają różny wpływ na poziom glukozy. Wybierz dyscyplinę, aby rozwinąć szczegóły." }) })}
  </p>
  </div>
 
  {sportsList.map((sport, idx) => {
  const Icon = sport.icon;
+ const isExpanded = selectedSportInfo === sport.id;
  const colDir = idx % 2 === 0 ? 'left' : 'right';
- const anim = cureBentoDirectional(colDir, 70 + (idx % 3) * 55 + Math.floor(idx / 3) * 65, motionEnabled);
- const isFeatured = idx === 0;
+ const anim = cureBentoDirectional(colDir, 50 + (idx % 3) * 45 + Math.floor(idx / 3) * 55, motionEnabled);
  return (
- <div
+ <motion.div
  key={sport.id}
+ layout
  role="button"
  tabIndex={0}
  onClick={() => {
  Haptics.light();
- setSelectedSportInfo(sport.id);
+ setSelectedSportInfo(isExpanded ? null : sport.id);
  }}
  onKeyDown={(e) => {
  if (e.key === 'Enter' || e.key === ' ') {
  e.preventDefault();
  Haptics.light();
- setSelectedSportInfo(sport.id);
+ setSelectedSportInfo(isExpanded ? null : sport.id);
  }
+ }}
+ transition={{
+ layout: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
  }}
  style={anim.style}
  className={cn(
- "p-3.5 sm:p-4 rounded-[1.5rem] border-0 cursor-pointer group transition-all duration-300 active:scale-[0.97] flex flex-col justify-between gap-2.5 min-h-[116px] sm:min-h-[132px]",
- isFeatured && "col-span-2 lg:col-span-1",
- isGlassmorphic
+ "p-3.5 sm:p-4 rounded-[1.5rem] border-0 cursor-pointer group transition-colors duration-200 flex flex-col justify-between gap-2.5 overflow-hidden",
+ isExpanded
+ ? "col-span-2 lg:col-span-2 bg-white dark:bg-slate-900 shadow-sm ring-1 ring-slate-200/80 dark:ring-white/10"
+ : isGlassmorphic
  ? "bg-white/45 dark:bg-white/5 hover:bg-white/65 dark:hover:bg-white/10"
  : "bg-slate-100/85 dark:bg-slate-800/55 hover:bg-slate-200/70 dark:hover:bg-slate-800/80",
  anim.className
  )}
  >
- <div className="flex items-start justify-between gap-2">
+ <motion.div layout="position" className="flex items-start justify-between gap-2">
  <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", sport.bg, sport.color)}>
  <Icon size={20} />
  </div>
- <span className={cn("text-[9.5px] font-bold px-2 py-0.5 rounded-full truncate max-w-[120px] sm:max-w-[140px]", sport.bg, sport.color)}>
+ <span className={cn("text-[9.5px] font-bold px-2.5 py-0.5 rounded-full truncate max-w-[130px] sm:max-w-[160px]", sport.bg, sport.color)}>
  {sport.effect}
  </span>
- </div>
- <div className="min-w-0">
- <h3 className="font-bold text-[13px] sm:text-sm text-slate-800 dark:text-white leading-tight truncate">
+ </motion.div>
+
+ <motion.div layout="position" className="min-w-0">
+ <div className="flex items-center justify-between gap-2">
+ <h3 className={cn("font-bold text-slate-800 dark:text-white leading-tight truncate", isExpanded ? "text-base sm:text-lg" : "text-[13px] sm:text-sm")}>
  {sport.name}
  </h3>
- <p className={cn("text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-1 line-clamp-2", isFeatured ? "block" : "hidden md:block")}>
+ {isExpanded && (
+ <span className="text-[10px] font-bold text-slate-400 shrink-0">
+ {t('auto.zwin', { defaultValue: 'Zwiń' })}
+ </span>
+ )}
+ </div>
+
+ {/* Na PC/tablecie opis widoczny od razu; na telefonie pojawia się po rozwinięciu */}
+ <p className={cn(
+ "text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-1.5",
+ isExpanded ? "block" : "hidden md:line-clamp-3"
+ )}>
  {sport.description}
  </p>
- </div>
- </div>
- );
- })}
- </div>
+ </motion.div>
 
- <BottomSheet
- isOpen={Boolean(selectedSportInfo)}
- onClose={() => setSelectedSportInfo(null)}
- maxWidthClass="max-w-lg"
- variant="surface"
+ <AnimatePresence initial={false}>
+ {isExpanded && (
+ <motion.div
+ key={`tips-${sport.id}`}
+ initial={{ opacity: 0, height: 0 }}
+ animate={{ opacity: 1, height: 'auto', transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] } }}
+ exit={{ opacity: 0, height: 0, transition: { duration: 0.24, ease: [0.32, 0.72, 0, 1] } }}
+ className="overflow-hidden"
  >
- {(() => {
- const sport = sportsList.find(s => s.id === selectedSportInfo);
- if (!sport) return null;
- const Icon = sport.icon;
- return (
- <div className="space-y-4 max-h-[75dvh] overflow-y-auto custom-scrollbar pr-1">
- <div className="flex items-center justify-between gap-3">
- <div className="flex items-center gap-3.5 min-w-0">
- <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shrink-0", sport.bg, sport.color)}>
- <Icon size={24} />
- </div>
- <div className="min-w-0">
- <h3 className="text-lg font-black text-slate-800 dark:text-white leading-tight truncate">{sport.name}</h3>
- <span className={cn("text-xs font-bold mt-0.5 block", sport.color)}>{sport.effect}</span>
- </div>
- </div>
- <button
- type="button"
- onClick={() => setSelectedSportInfo(null)}
- className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer"
- >
- <X size={16} />
- </button>
- </div>
-
- <div className="p-4 rounded-[1.5rem] bg-slate-100/85 dark:bg-slate-800/55">
- <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
- {t('auto.mechanizm_działania', { defaultValue: i18n.t('auto.mechanizm_dzialania', { defaultValue: "Mechanizm działania" }) })}
- </h4>
- <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
- {sport.description}
- </p>
- </div>
-
- <div className={cn("p-4 rounded-[1.5rem]", sport.bg)}>
- <h4 className={cn("text-xs font-bold mb-2.5", sport.color)}>
+ <div className={cn("mt-2 p-3.5 rounded-[1.25rem]", sport.bg)}>
+ <h4 className={cn("text-[11px] font-bold mb-2", sport.color)}>
  {t('auto.praktyczne_wskazówki', { defaultValue: i18n.t('auto.praktyczne_wskazowki', { defaultValue: "Praktyczne wskazówki" }) })}
  </h4>
- <ul className="space-y-2.5">
- {sport.tips.map((tip, idx) => (
- <li key={idx} className="flex items-start gap-2.5">
+ <ul className="space-y-2">
+ {sport.tips.map((tip, tipIdx) => (
+ <li key={tipIdx} className="flex items-start gap-2">
  <div className={cn("w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-white/85 dark:bg-slate-900/70", sport.color)}>
- <span className="text-[10px] font-bold">{idx + 1}</span>
+ <span className="text-[10px] font-bold">{tipIdx + 1}</span>
  </div>
- <span className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 leading-snug">{tip}</span>
+ <span className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-snug">{tip}</span>
  </li>
  ))}
  </ul>
  </div>
- </div>
+ </motion.div>
+ )}
+ </AnimatePresence>
+ </motion.div>
  );
- })()}
- </BottomSheet>
+ })}
+ </div>
  </motion.div>
  )}
  </AnimatePresence>
