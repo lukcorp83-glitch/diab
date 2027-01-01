@@ -436,8 +436,8 @@ const saveInventoryItem = async () => {
    return (
      <div className="space-y-4">
        <div className="flex items-center justify-between mb-2">
-         <h4 className="text-xs font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-2">
-           <Box size={14} className="text-rose-500" />
+         <h4 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-2">
+           <Box size={14} className="text-accent-500" />
            {newInventoryItem.id
              ? i18n.t('auto.edytuj_sprzet', { defaultValue: "Edytuj Sprzęt" })
              : i18n.t('auto.nowy_sprzet', { defaultValue: "Nowy Sprzęt" })}
@@ -453,7 +453,7 @@ const saveInventoryItem = async () => {
 
        <div className="space-y-4">
          <div className="space-y-1">
-           <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+           <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
              {t('auto.nazwa', { defaultValue: 'Nazwa' })}
            </label>
            <input
@@ -472,7 +472,7 @@ const saveInventoryItem = async () => {
 
          <div className="grid grid-cols-2 gap-4 items-end">
            <div className="space-y-1">
-             <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+             <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
                {t('auto.ilość', { defaultValue: "Ilość" })}
              </label>
              <input
@@ -488,7 +488,7 @@ const saveInventoryItem = async () => {
              />
            </div>
            <div className="space-y-1">
-             <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+             <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
                {t('auto.jednostka', { defaultValue: 'Jednostka' })}
              </label>
              <input
@@ -508,7 +508,7 @@ const saveInventoryItem = async () => {
 
          <div className="grid grid-cols-2 gap-4 items-end">
            <div className="space-y-1 relative">
-             <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+             <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
                {t('auto.kategoria', { defaultValue: 'Kategoria' })}
              </label>
              <div className="relative">
@@ -538,7 +538,7 @@ const saveInventoryItem = async () => {
              </div>
            </div>
            <div className="space-y-1">
-             <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+             <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
                {t('auto.ostrzeżenie_poniżej_ilosc', { defaultValue: "Alert (poniżej)" })}
              </label>
              <input
@@ -556,7 +556,7 @@ const saveInventoryItem = async () => {
          </div>
 
          <div className="space-y-1">
-           <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+           <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
              {t('auto.kod_kreskowy_ean_upc', { defaultValue: 'Kod kreskowy (EAN/UPC)' })}
            </label>
            <div className="flex gap-2">
@@ -584,7 +584,7 @@ const saveInventoryItem = async () => {
 
          {newInventoryItem.category === "insulin" && (
            <div className="space-y-1">
-             <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+             <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
                {t('auto.dzienne_zapotrzebowanie_oczekiwane_', { defaultValue: "Dzienne zapotrzebowanie (oczekiwane spożycie, np. j.)" })}
              </label>
              <input
@@ -605,7 +605,7 @@ const saveInventoryItem = async () => {
          {newInventoryItem.category === "reservoirs" && (
            <div className="space-y-1.5">
              <div className="flex items-center justify-between">
-               <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+               <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
                  {t('auto.pojemnosc_zbiorniczka_jednostki', { defaultValue: 'Pojemność zbiorniczka (Jednostki U)' })}
                </label>
                <div className="flex items-center gap-1">
@@ -620,10 +620,10 @@ const saveInventoryItem = async () => {
                        });
                      }}
                      className={cn(
-                       "px-2.5 py-0.5 rounded-full text-[8px] font-black transition-all active:scale-95 cursor-pointer",
+                       "px-2.5 py-0.5 rounded-full text-[9px] font-bold transition-all active:scale-95 cursor-pointer",
                        (newInventoryItem.reservoirCapacity || 300) === preset
-                         ? "bg-purple-600 text-white shadow-sm"
-                         : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
+                         ? "bg-accent-500 text-white shadow-xs"
+                         : "bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-500/15"
                      )}
                    >
                      {preset}U
@@ -641,14 +641,14 @@ const saveInventoryItem = async () => {
                    reservoirCapacity: e.target.value ? Number(e.target.value) : null,
                  })
                }
-               className="w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-purple-500/20 transition-all"
+               className="w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
              />
            </div>
          )}
 
          {newInventoryItem.category === "pens" && (
            <div className="space-y-1">
-             <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+             <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
                {t('auto.pojemnosc_pena_w_jednostkach', { defaultValue: 'Pojemność pojedynczego pena (w jednostkach)' })}
              </label>
              <input
@@ -667,7 +667,7 @@ const saveInventoryItem = async () => {
          )}
 
          <div className="space-y-1">
-           <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+           <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
              {t('auto.krótka_data_ważności_opcjonalnie', { defaultValue: "Krótka data ważności (Opcjonalnie)" })}
            </label>
            <label className="relative w-full h-11 bg-white dark:bg-slate-900 px-4 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all">
@@ -696,12 +696,12 @@ const saveInventoryItem = async () => {
            </label>
          </div>
 
-         <div className="p-4 rounded-[1.75rem] bg-indigo-500/10 border-0 shadow-xs space-y-2.5">
+         <div className="p-4 rounded-[1.5rem] bg-slate-100/80 dark:bg-slate-800/55 border-0 shadow-xs space-y-2.5">
            <div className="flex items-center justify-between">
              <div className="flex items-center gap-2">
-               <FileText size={14} className="text-indigo-400" />
+               <FileText size={14} className="text-accent-500" />
                <div>
-                 <p className="text-[10px] font-black uppercase tracking-wider text-indigo-400">
+                 <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
                    {t('inventory.reimbursement_item_title', { defaultValue: 'Zlecenie / Refundacja' })}
                  </p>
                  <p className="text-[8px] text-slate-400 font-medium">
@@ -719,18 +719,18 @@ const saveInventoryItem = async () => {
                    reimbursementEndDate: e.target.checked ? (newInventoryItem.reimbursementEndDate || "") : undefined
                  })
                }
-               className="w-4 h-4 accent-indigo-500 rounded cursor-pointer"
+               className="w-4 h-4 accent-accent-500 rounded cursor-pointer"
              />
            </div>
 
            {newInventoryItem.isReimbursed && (
-             <div className="space-y-2 pt-1 border-t border-indigo-500/10">
+             <div className="space-y-2.5 pt-1">
                <div className="space-y-1">
-                 <label className="text-[7px] font-black text-indigo-300 uppercase tracking-widest ml-1">
+                 <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
                    {t('inventory.reimbursement_end_date', { defaultValue: 'Koniec ważności zlecenia / refundacji:' })}
                  </label>
-                 <label className="relative w-full h-10 bg-white dark:bg-slate-900 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-indigo-500/30 transition-all">
-                   <Calendar size={12} className="text-indigo-400 shrink-0" />
+                 <label className="relative w-full h-10 bg-white dark:bg-slate-900 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all">
+                   <Calendar size={12} className="text-accent-500 shrink-0" />
                    <span className={cn("font-bold text-xs truncate tabular-nums", newInventoryItem.reimbursementEndDate ? "text-slate-800 dark:text-white" : "text-slate-400")}>
                      {newInventoryItem.reimbursementEndDate
                        ? new Date(newInventoryItem.reimbursementEndDate).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL')
@@ -757,7 +757,7 @@ const saveInventoryItem = async () => {
 
                {/* Szybki wybór cyklu: +1m, +3m, +6m dla konkretnego sprzętu */}
                <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                 <span className="text-[8px] font-black uppercase tracking-wider text-indigo-300">
+                 <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400">
                    {t('inventory.reimbursement_quick_add', { defaultValue: 'Cykl zlecenia:' })}
                  </span>
                  {[1, 3, 6].map((months) => (
@@ -776,7 +776,7 @@ const saveInventoryItem = async () => {
                          reimbursementClaimedTranches: 1
                        });
                      }}
-                     className="text-[8px] font-black px-2.5 py-0.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-500 dark:text-indigo-300 border border-indigo-500/20 transition-all cursor-pointer"
+                     className="text-[9.5px] font-bold px-2.5 py-0.5 rounded-full bg-accent-500/12 hover:bg-accent-500/20 active:scale-95 text-accent-700 dark:text-accent-300 border-0 transition-all cursor-pointer"
                    >
                      +{months} mies.
                    </button>
@@ -784,9 +784,9 @@ const saveInventoryItem = async () => {
                </div>
 
                {/* Licznik transz dla tego przedmiotu w formularzu */}
-               <div className="pt-1.5 border-t border-indigo-500/10 flex items-center justify-between gap-2">
+               <div className="pt-1.5 flex items-center justify-between gap-2">
                  <div>
-                   <p className="text-[8px] font-black uppercase tracking-wider text-indigo-300">
+                   <p className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400">
                      {t('inventory.reimbursement_tranches_title', { defaultValue: 'Odebrane transze w aptece:' })}
                    </p>
                    <p className="text-[8px] text-slate-400">
@@ -816,10 +816,10 @@ const saveInventoryItem = async () => {
                            });
                          }}
                          className={cn(
-                           "w-7 h-7 rounded-full font-black text-[9px] flex items-center justify-center border transition-all active:scale-95 cursor-pointer",
+                           "w-7 h-7 rounded-full font-black text-[9px] flex items-center justify-center border-0 transition-all active:scale-95 cursor-pointer",
                            isClaimed
-                             ? "bg-indigo-500 text-white border-indigo-400 shadow-sm shadow-indigo-500/20"
-                             : "bg-white/5 text-slate-400 border-white/10 hover:border-indigo-500/40"
+                             ? "bg-accent-500 text-white shadow-xs"
+                             : "bg-white/70 dark:bg-slate-900/60 text-slate-400 hover:bg-accent-500/15"
                          )}
                        >
                          {isClaimed ? <Check size={10} strokeWidth={3} /> : trancheNum}
@@ -836,7 +836,7 @@ const saveInventoryItem = async () => {
        <button
          type="button"
          onClick={saveInventoryItem}
-         className="w-full h-12 bg-accent-600 hover:bg-accent-500 text-white rounded-full font-black text-[11px] uppercase tracking-wider shadow-md shadow-accent-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+         className="w-full h-11 bg-accent-500 hover:bg-accent-600 text-white rounded-full font-bold text-xs shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
        >
          <CheckCircle2 size={14} />
          {newInventoryItem.id
@@ -864,7 +864,7 @@ const saveInventoryItem = async () => {
               <RefreshCw size={17} />
             </div>
             <div className="text-left min-w-0">
-              <h3 className="text-xs font-black dark:text-white uppercase tracking-tight truncate">
+              <h3 className="text-xs font-black dark:text-white truncate">
                 {t('auto.inteligentne_wykrywanie_wymian', { defaultValue: 'Inteligentne wykrywanie wymian' })}
               </h3>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium leading-snug line-clamp-2">
@@ -909,7 +909,7 @@ const saveInventoryItem = async () => {
  {t('auto.zapasy', { defaultValue: 'Zapasy' })}
  </span>
  </h3>
- <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+ <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
  
  {t('auto.sprzęt_insulina', { defaultValue: i18n.t('auto.sprzet_insulina', { defaultValue: "Sprzęt & Insulina" }) })}
  </p>
@@ -937,7 +937,7 @@ const saveInventoryItem = async () => {
    return (
      <div className="flex flex-wrap items-center gap-2">
        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 pl-3 pr-1.5 py-1.5 rounded-full">
-         <span className="text-[9px] font-black uppercase tracking-wider text-slate-400">Szt.:</span>
+         <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Szt.:</span>
          <input
            type="number"
            min={1}
@@ -955,7 +955,7 @@ const saveInventoryItem = async () => {
          <button
            type="button"
            onClick={() => askQuickAdd('infusion_sets', t('auto.inv_cat_sites', { defaultValue: 'Wkłucia' }))}
-           className="px-3.5 py-2.5 rounded-full bg-teal-500/12 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+           className="px-3.5 py-2 rounded-full bg-teal-500/12 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-bold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
          >
            <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_sites_gen', { defaultValue: 'Wkłuć' })}
          </button>
@@ -963,7 +963,7 @@ const saveInventoryItem = async () => {
        <button
          type="button"
          onClick={() => askQuickAdd('sensors', 'Sensory CGM')}
-         className="px-3.5 py-2.5 rounded-full bg-sky-500/12 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+         className="px-3.5 py-2 rounded-full bg-violet-500/12 hover:bg-violet-500/20 text-violet-600 dark:text-violet-300 text-[10px] font-bold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
        >
          <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_sensors_gen', { defaultValue: 'Sensorów' })}
        </button>
@@ -971,7 +971,7 @@ const saveInventoryItem = async () => {
          <button
            type="button"
            onClick={() => askQuickAdd('reservoirs', 'Zbiorniczki')}
-           className="px-3.5 py-2.5 rounded-full bg-purple-500/12 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+           className="px-3.5 py-2 rounded-full bg-purple-500/12 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 text-[10px] font-bold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer"
          >
            <Plus size={12} /> +{parsedQuickQty} {t('auto.inv_cat_reservoirs_gen', { defaultValue: 'Zbiorniczków' })}
          </button>
@@ -1056,12 +1056,12 @@ const saveInventoryItem = async () => {
           {t('auto.kategoria', { defaultValue: 'Kategoria:' })} {getCategoryLabel(item.category)}
         </p>
         {item.category === "pens" && item.penCapacity && (
-          <p className="text-[10px] font-bold mt-0.5 uppercase tracking-widest text-indigo-500">
+          <p className="text-[10px] font-bold mt-0.5 text-indigo-500">
             {t('auto.pojemnosc', { defaultValue: 'Pojemność:' })} {item.penCapacity} j.
           </p>
         )}
         {item.category === "reservoirs" && (item.capacity || settings?.reservoirCapacityUnits) && (
-          <p className="text-[10px] font-bold mt-0.5 uppercase tracking-widest text-purple-500">
+          <p className="text-[10px] font-bold mt-0.5 text-purple-500">
             {t('auto.pojemnosc', { defaultValue: 'Pojemność:' })} {item.capacity || settings?.reservoirCapacityUnits} j.
           </p>
         )}
@@ -1069,7 +1069,7 @@ const saveInventoryItem = async () => {
     );
   })()}
  {item.expiryDate && (
- <p className="text-[9px] font-bold mt-1 uppercase tracking-widest flex items-center gap-1 text-amber-600 dark:text-amber-500">
+ <p className="text-[9.5px] font-bold mt-1 flex items-center gap-1 text-amber-600 dark:text-amber-400">
  <Calendar size={10} /> {t('auto.data_ważn', { defaultValue: i18n.t('auto.data_wazn', { defaultValue: "Data ważn:" }) })} {item.expiryDate}
  </p>
  )}
@@ -1089,13 +1089,13 @@ const saveInventoryItem = async () => {
      <div className="mt-1 space-y-0.5">
        <div className="flex items-center justify-between gap-1 flex-wrap">
          <p className={cn(
-           "text-[9px] font-bold uppercase tracking-widest flex items-center gap-1 flex-wrap",
-           diffDays <= 30 ? "text-indigo-600 dark:text-indigo-400 font-black animate-pulse" : "text-slate-400"
+           "text-[9.5px] font-bold flex items-center gap-1 flex-wrap",
+           diffDays <= 30 ? "text-accent-600 dark:text-accent-400 animate-pulse" : "text-slate-500 dark:text-slate-400"
          )}>
            <FileText size={10} /> {t('inventory.reimbursement_badge', { defaultValue: 'Zlecenie do:' })} {item.reimbursementEndDate}
            <span className={cn(
              "text-[8px] px-1.5 py-0.2 rounded-full font-mono",
-             diffDays <= 7 ? "bg-rose-500/20 text-rose-500 font-black animate-pulse" : "bg-indigo-500/10 text-indigo-500"
+             diffDays <= 7 ? "bg-rose-500/20 text-rose-500 font-black animate-pulse" : "bg-accent-500/12 text-accent-600 dark:text-accent-300"
            )}>
              {diffDays > 0 ? `${diffDays}d` : t('inventory.reimbursement_expired', { defaultValue: 'Wygasło' })}
            </span>
@@ -1137,7 +1137,7 @@ const saveInventoryItem = async () => {
        </div>
      {Boolean(item.reimbursementTotalTranches && item.reimbursementTotalTranches > 1) && (
        <div className="flex items-center gap-1 mt-0.5">
-         <span className="text-[8px] text-slate-400 font-bold uppercase tracking-wider mr-0.5">
+         <span className="text-[9px] text-slate-500 dark:text-slate-400 font-bold mr-0.5">
            {t('inventory.tranches_short', { defaultValue: 'Transze:' })}
          </span>
          {Array.from({ length: item.reimbursementTotalTranches || 3 }).map((_, idx) => {
@@ -1166,10 +1166,10 @@ const saveInventoryItem = async () => {
                }}
                title={`Transza ${trancheNum} z ${item.reimbursementTotalTranches}`}
                className={cn(
-                 "w-5 h-5 rounded-full font-black text-[7px] flex items-center justify-center border transition-all active:scale-95 cursor-pointer",
+                 "w-5 h-5 rounded-full font-black text-[7px] flex items-center justify-center border-0 transition-all active:scale-95 cursor-pointer",
                  isClaimed
-                   ? "bg-indigo-500 text-white border-indigo-400 shadow-2xs"
-                   : "bg-white/10 dark:bg-slate-900 text-slate-400 border-slate-300 dark:border-slate-700"
+                   ? "bg-accent-500 text-white shadow-2xs"
+                   : "bg-slate-200/70 dark:bg-slate-700/70 text-slate-500 dark:text-slate-400"
                )}
              >
                {isClaimed ? <Check size={8} strokeWidth={3} /> : trancheNum}
@@ -1208,13 +1208,13 @@ const saveInventoryItem = async () => {
  </span>
  </h3>
  {item.quantity <= item.lowStockThreshold && (
- <span className="text-[7px] bg-rose-500 text-white font-black px-1.5 py-0.5 rounded-full uppercase tracking-widest animate-pulse mt-1">
+ <span className="text-[9px] bg-rose-500 text-white font-bold px-2 py-0.5 rounded-full animate-pulse mt-1">
  
  {t('auto.mało', { defaultValue: i18n.t('auto.malo', { defaultValue: "Mało!" }) })}
  </span>
  )}
  {item.dailyDose && item.dailyDose > 0 && (
- <span className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest mt-1.5">
+ <span className="text-[9.5px] text-slate-500 dark:text-slate-400 font-bold mt-1.5">
  ~{Math.floor(item.quantity / item.dailyDose)} {t('auto.dni', { defaultValue: 'dni' })}
  </span>
  )}
@@ -1330,7 +1330,7 @@ const saveInventoryItem = async () => {
        className="overflow-hidden pt-3 relative z-10"
      >
        <div className="flex items-center gap-2 bg-slate-100/90 dark:bg-slate-900/70 p-2 rounded-full">
-         <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 pl-1 shrink-0">
+         <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 pl-1 shrink-0">
            Dodaj szt.:
          </span>
          <input
@@ -1355,7 +1355,7 @@ const saveInventoryItem = async () => {
              }
              setCustomRestockId(null);
            }}
-           className="flex-1 py-2 px-4 rounded-full bg-accent-500 hover:bg-accent-600 text-white text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
+           className="flex-1 py-2 px-4 rounded-full bg-accent-500 hover:bg-accent-600 text-white text-[11px] font-bold active:scale-95 transition-all cursor-pointer"
          >
            {t('auto.inv_merge_btn', { defaultValue: 'Połącz ze stanem' })}
          </button>
@@ -1398,13 +1398,13 @@ const saveInventoryItem = async () => {
      category: "other",
    });
  }}
- className="flex-1 h-12 bg-accent-500/12 dark:bg-slate-800/70 text-accent-600 dark:text-accent-300 rounded-full text-[10px] font-black uppercase tracking-wider border-2 border-dashed border-accent-500/30 hover:bg-accent-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+ className="flex-1 h-11 bg-accent-500/15 text-accent-700 dark:text-accent-300 rounded-full text-xs font-bold hover:bg-accent-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
  >
  <Plus size={16} /> {t('auto.dodaj_ręcznie', { defaultValue: i18n.t('auto.dodaj_recznie', { defaultValue: "Dodaj ręcznie" }) })}
  </button>
  <button
  onClick={() => setShowBarcodeScanner(true)}
- className="flex-1 h-12 bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 rounded-full text-[10px] font-black uppercase tracking-wider hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+ className="flex-1 h-11 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 rounded-full text-xs font-bold hover:bg-slate-200/80 dark:hover:bg-slate-700/80 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
  >
  <Camera size={16} /> {t('auto.skanuj_kod', { defaultValue: 'Skanuj Kod' })}
  </button>
@@ -1431,15 +1431,15 @@ const saveInventoryItem = async () => {
  {/* Globalne zlecenie na zaopatrzenie / refundacja NFZ */}
  <div
    style={cureBentoDirectional('left', 280, !settings?.ecoMode).style}
-   className={cn("p-4 sm:p-5 rounded-[2rem] bg-indigo-500/10 border-0 shadow-xs space-y-3", cureBentoDirectional('left', 280, !settings?.ecoMode).className)}
+   className={cn("p-4 sm:p-5 rounded-[1.75rem] bg-slate-100/80 dark:bg-slate-800/55 border-0 shadow-xs space-y-3", cureBentoDirectional('left', 280, !settings?.ecoMode).className)}
  >
    <div className="flex items-center justify-between">
      <div className="flex items-center gap-2.5">
-       <div className="w-9 h-9 bg-indigo-500/20 text-indigo-400 rounded-full flex items-center justify-center shrink-0">
+       <div className="w-9 h-9 bg-accent-500/15 text-accent-600 dark:text-accent-400 rounded-full flex items-center justify-center shrink-0">
          <FileText size={16} />
        </div>
        <div>
-         <h4 className="text-xs font-black dark:text-white uppercase tracking-wider">
+         <h4 className="text-xs font-black dark:text-white">
            {t('inventory.reimbursement_global_title', { defaultValue: 'Zlecenie na zaopatrzenie (Refundacja)' })}
          </h4>
          <p className="text-[10px] text-slate-400 font-medium">
@@ -1452,10 +1452,10 @@ const saveInventoryItem = async () => {
          const daysLeft = Math.ceil((new Date(settings.reimbursementEndDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
          return (
            <span className={cn(
-             "text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border",
+             "text-[9.5px] font-bold px-2.5 py-0.5 rounded-full border-0",
              daysLeft <= 30
-               ? "bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse"
-               : "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"
+               ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 animate-pulse"
+               : "bg-accent-500/15 text-accent-700 dark:text-accent-300"
            )}>
              {daysLeft > 0 
                ? (daysLeft === 1 
@@ -1503,7 +1503,7 @@ const saveInventoryItem = async () => {
              });
            }}
            title={t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}
-           className="flex items-center gap-1 text-[9px] font-bold text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 rounded-full border border-rose-500/20 transition-all cursor-pointer active:scale-95"
+           className="flex items-center gap-1 text-[9.5px] font-bold text-rose-500 hover:text-rose-600 bg-rose-500/10 hover:bg-rose-500/20 px-2.5 py-1 rounded-full transition-all cursor-pointer active:scale-95"
          >
            <Trash size={11} />
            <span>{t('inventory.reimbursement_clear_btn', { defaultValue: 'Usuń zlecenie' })}</span>
@@ -1512,13 +1512,13 @@ const saveInventoryItem = async () => {
      </div>
    </div>
 
-   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-indigo-500/10">
+   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
      <div>
-       <label className="text-[8px] font-black uppercase tracking-wider text-indigo-300 block mb-1">
+       <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
          {t('inventory.reimbursement_end_date_label', { defaultValue: 'Koniec okresu refundacji:' })}
        </label>
-       <label className="relative w-full h-10 bg-white dark:bg-slate-900 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-indigo-500/30 transition-all">
-         <Calendar size={13} className="text-indigo-400 shrink-0" />
+       <label className="relative w-full h-10 bg-white dark:bg-slate-900 px-3.5 rounded-full flex items-center gap-2 cursor-pointer overflow-hidden focus-within:ring-2 ring-accent-500/30 transition-all">
+         <Calendar size={13} className="text-accent-500 shrink-0" />
          <span className={cn("font-bold text-xs truncate tabular-nums", settings.reimbursementEndDate ? "text-slate-800 dark:text-white" : "text-slate-400")}>
            {settings.reimbursementEndDate
              ? new Date(settings.reimbursementEndDate).toLocaleDateString(i18n.language?.startsWith('en') ? 'en-US' : 'pl-PL')
@@ -1547,7 +1547,7 @@ const saveInventoryItem = async () => {
      </div>
 
      <div>
-       <label className="text-[8px] font-black uppercase tracking-wider text-indigo-300 block mb-1">
+       <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
          {t('inventory.reimbursement_notes_label', { defaultValue: 'Notatka / Nr zlecenia:' })}
        </label>
        <input
@@ -1563,15 +1563,15 @@ const saveInventoryItem = async () => {
              queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
            }
          }}
-         className="w-full h-10 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-indigo-500/30 transition-all"
+         className="w-full h-10 bg-white dark:bg-slate-900 px-4 rounded-full font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
        />
      </div>
    </div>
 
    {/* Szybki wybór cyklu: 1 mies., 3 mies., 6 mies. & Dodaj do kalendarza */}
-   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-500/10">
+   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
      <div className="flex items-center gap-1.5 flex-wrap">
-       <span className="text-[8px] font-black uppercase tracking-wider text-indigo-300">
+       <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400">
          {t('inventory.reimbursement_quick_add', { defaultValue: 'Cykl zlecenia:' })}
        </span>
        {[1, 3, 6].map((months) => (
@@ -1600,7 +1600,7 @@ const saveInventoryItem = async () => {
              }
              toast.success(t('inventory.reimbursement_set_toast', { defaultValue: `Ustawiono zlecenie na +${months} mies. (do ${dateStr})`, months, date: dateStr }));
            }}
-           className="text-[9px] font-black px-3 py-1 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-600 dark:text-indigo-300 transition-all cursor-pointer"
+           className="text-[9.5px] font-bold px-3 py-1 rounded-full bg-accent-500/12 hover:bg-accent-500/20 active:scale-95 text-accent-700 dark:text-accent-300 transition-all cursor-pointer"
          >
            +{months} {months === 1 ? 'mies.' : 'mies.'}
          </button>
@@ -1628,18 +1628,18 @@ const saveInventoryItem = async () => {
              toast.error(t('auto.inv_cal_export_err', { defaultValue: 'Błąd eksportu do kalendarza' }));
            }
          }}
-         className="flex items-center gap-1.5 text-[9px] font-black px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/60 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-200 transition-all cursor-pointer"
+         className="flex items-center gap-1.5 text-[9.5px] font-bold px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/60 hover:bg-accent-500/15 text-accent-700 dark:text-accent-300 transition-all cursor-pointer"
        >
-         <CalendarPlus size={11} className="text-indigo-400" />
+         <CalendarPlus size={11} className="text-accent-500" />
          {t('inventory.add_to_calendar', { defaultValue: 'Dodaj do Kalendarza' })}
        </button>
      )}
    </div>
 
    {/* Licznik pobranych transz w aptece */}
-   <div className="pt-2 border-t border-indigo-500/10 flex flex-wrap items-center justify-between gap-2">
+   <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
      <div>
-       <p className="text-[8px] font-black uppercase tracking-wider text-indigo-300">
+       <p className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400">
          {t('inventory.reimbursement_tranches_title', { defaultValue: 'Odebrane transze w aptece:' })}
        </p>
        <p className="text-[9px] text-slate-400 font-medium">
@@ -1674,8 +1674,8 @@ const saveInventoryItem = async () => {
              className={cn(
                "w-8 h-8 rounded-full font-black text-[10px] flex items-center justify-center transition-all active:scale-95 cursor-pointer",
                isClaimed
-                 ? "bg-indigo-500 text-white border-indigo-400 shadow-sm shadow-indigo-500/20"
-                 : "bg-white/5 text-slate-400 border-white/10 hover:border-indigo-500/40"
+                 ? "bg-accent-500 text-white shadow-xs"
+                 : "bg-white/70 dark:bg-slate-900/60 text-slate-400 hover:bg-accent-500/15"
              )}
            >
              {isClaimed ? <Check size={12} strokeWidth={3} /> : trancheNum}

@@ -410,15 +410,15 @@ const saveInventoryItem = async () => {
     )}
   >
     <div className="flex items-center gap-2.5">
-      <div className="p-2.5 bg-indigo-500/10 text-indigo-500 rounded-2xl">
+      <div className="p-2.5 bg-accent-500/12 text-accent-600 dark:text-accent-400 rounded-2xl">
         <Droplets size={20} />
       </div>
       <div>
-        <h3 className="text-xs font-black dark:text-white uppercase tracking-wider leading-tight">
-          {t('auto.rodzaj_stosowanej_insuliny', { defaultValue: 'Rodzaje i Typ Stosowanej Insuliny' })}
+        <h3 className="text-xs font-black dark:text-white leading-tight">
+          {t('auto.rodzaj_stosowanej_insuliny', { defaultValue: 'Rodzaje i typ stosowanej insuliny' })}
         </h3>
-        <p className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
-          {t('auto.rodzaj_stosowanej_insuliny_opis', { defaultValue: 'Konfiguracja tempa wchłaniania dla Kalkulatora Bolusa i Stopera Pre-Bolus' })}
+        <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+          {t('auto.rodzaj_stosowanej_insuliny_opis', { defaultValue: 'Konfiguracja tempa wchłaniania dla Stopera Pre-Bolus' })}
         </p>
       </div>
     </div>
@@ -459,19 +459,19 @@ const saveInventoryItem = async () => {
               toast.success(`${ins.category}`);
             }}
             className={cn(
-              "p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2",
+              "p-3.5 rounded-[1.5rem] border-0 text-left transition-all flex flex-col justify-between gap-2 cursor-pointer",
               isSelected 
-                ? "bg-indigo-600 text-white border-indigo-600 shadow-md scale-[1.01]" 
-                : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-transparent hover:bg-indigo-500/10"
+                ? "bg-accent-500/15 dark:bg-accent-500/20 text-accent-700 dark:text-accent-200 ring-1 ring-accent-500/35" 
+                : "bg-slate-100/80 dark:bg-slate-800/55 text-slate-700 dark:text-slate-300 hover:bg-accent-500/10"
             )}
           >
             <div>
               <span className="text-[11px] font-black leading-tight block">{ins.category}</span>
-              <span className={cn("text-[9.5px] font-bold leading-tight block mt-1", isSelected ? "text-indigo-100" : "text-slate-800 dark:text-slate-200")}>
+              <span className={cn("text-[9.5px] font-bold leading-tight block mt-1", isSelected ? "text-accent-700/90 dark:text-accent-200/90" : "text-slate-800 dark:text-slate-200")}>
                 {ins.meds}
               </span>
             </div>
-            <span className={cn("text-[8.5px] font-semibold mt-0.5 block opacity-90", isSelected ? "text-indigo-200" : "text-slate-400 dark:text-slate-500")}>
+            <span className={cn("text-[8.5px] font-semibold mt-0.5 block opacity-90", isSelected ? "text-accent-600/80 dark:text-accent-300/80" : "text-slate-400 dark:text-slate-500")}>
               {ins.timeInfo}
             </span>
           </button>
@@ -491,7 +491,7 @@ const saveInventoryItem = async () => {
  )}
  >
  <div className="flex items-center gap-3 mb-1">
- <div className="p-2.5 bg-teal-500/10 text-teal-600 rounded-2xl">
+ <div className="p-2.5 bg-accent-500/12 text-accent-600 dark:text-accent-400 rounded-2xl">
  <Pill size={20} />
  </div>
  <div className="text-left">
@@ -499,7 +499,7 @@ const saveInventoryItem = async () => {
  
  {t('auto.twoje_leki', { defaultValue: 'Twoje Leki' })}
  </h3>
- <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+ <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
  
  {t('auto.harmonogram', { defaultValue: 'Harmonogram' })}
  </p>
@@ -527,10 +527,10 @@ const saveInventoryItem = async () => {
  <div className="flex items-center gap-4">
  <div
  className={cn(
- "w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner transition-colors",
+ "w-12 h-12 rounded-2xl flex items-center justify-center transition-colors",
  med.active
- ? "bg-teal-500/10 text-teal-600"
- : "bg-slate-200 text-slate-400",
+ ? "bg-accent-500/12 text-accent-600 dark:text-accent-400"
+ : "bg-slate-200 text-slate-400 dark:bg-slate-700",
  )}
  >
  <Pill size={24} />
@@ -546,9 +546,9 @@ const saveInventoryItem = async () => {
  {med.reminders.map((r, i) => (
  <span
  key={`med-rem-${med.id}-${i}`}
- className="flex items-center gap-1.5 text-[9px] font-black bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 px-2.5 py-1 rounded-2xl shadow-sm"
+ className="flex items-center gap-1.5 text-[9px] font-bold bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 px-2.5 py-1 rounded-full shadow-xs"
  >
- <Bell size={10} className="text-teal-500" />
+ <Bell size={10} className="text-accent-500" />
  {r}
  </span>
  ))}
@@ -582,10 +582,10 @@ const saveInventoryItem = async () => {
  queryClient.invalidateQueries({ queryKey: ['userSettings', getEffectiveUid(user)] });
  }}
  className={cn(
- "text-[8px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full shadow-sm active:scale-95 transition-all",
+ "text-[10px] font-bold px-3 py-1 rounded-full active:scale-95 transition-all cursor-pointer",
  med.active
- ? "bg-teal-500 text-white"
- : "bg-slate-200 text-slate-400 dark:bg-slate-700",
+ ? "bg-accent-500 text-white"
+ : "bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-300",
  )}
  >
  {med.active ? "Aktywny" : "Pauza"}
@@ -604,19 +604,19 @@ const saveInventoryItem = async () => {
        </div>
        <span
          className={cn(
-           "text-[8.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0",
+           "text-[9.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0",
            med.aiData.sugarImpact === 'lowers'
-             ? 'bg-blue-500/12 text-blue-600 dark:text-blue-400'
+             ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400'
              : med.aiData.sugarImpact === 'raises'
              ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
              : 'bg-slate-500/12 text-slate-600 dark:text-slate-300'
          )}
        >
          {med.aiData.sugarImpact === 'lowers'
-           ? t('auto.obniza_cukier', { defaultValue: 'OBNIŻA CUKIER' })
+           ? t('auto.obniza_cukier', { defaultValue: 'Obniża cukier' })
            : med.aiData.sugarImpact === 'raises'
-           ? t('auto.podnosi_cukier', { defaultValue: 'PODNOSI CUKIER' })
-           : t('auto.neutralny', { defaultValue: 'NEUTRALNY' })}
+           ? t('auto.podnosi_cukier', { defaultValue: 'Podnosi cukier' })
+           : t('auto.neutralny', { defaultValue: 'Neutralny' })}
        </span>
      </div>
      {med.aiData.interactions && (
@@ -625,7 +625,7 @@ const saveInventoryItem = async () => {
        </p>
      )}
      <p className="text-[9px] text-slate-400 dark:text-slate-500 italic pt-1.5 flex items-center gap-1.5">
-       <Info size={11} className="shrink-0 text-teal-500" />
+       <Info size={11} className="shrink-0 text-accent-500" />
        <span>{t('medication_ai_disclaimer', { defaultValue: 'Informacja edukacyjna: Skonsultuj się z lekarzem lub farmaceutą.' })}</span>
      </p>
    </div>
@@ -637,13 +637,13 @@ const saveInventoryItem = async () => {
         if (!runout) return null;
         return (
           <div className={cn(
-            "mt-3 p-2.5 rounded-2xl border flex items-center justify-between text-[9.5px]",
+            "mt-3 p-3 rounded-[1.25rem] border-0 flex items-center justify-between text-[9.5px]",
             runout.isLowStock 
-              ? "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400"
-              : "bg-teal-500/5 border-teal-500/15 text-slate-700 dark:text-slate-300"
+              ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+              : "bg-accent-500/10 text-slate-700 dark:text-slate-300"
           )}>
             <div className="flex items-center gap-2">
-              <Package size={13} className={runout.isLowStock ? "text-rose-500 shrink-0" : "text-teal-500 shrink-0"} />
+              <Package size={13} className={runout.isLowStock ? "text-rose-500 shrink-0" : "text-accent-500 shrink-0"} />
               <div>
                 <span className="font-bold">
                   {t('auto.zapas_etykieta', { defaultValue: 'Zapas:' })} <strong className="font-black text-slate-900 dark:text-white">{med.stockQuantity} szt.</strong>
@@ -661,7 +661,7 @@ const saveInventoryItem = async () => {
 
               if (isTakenToday) {
                 return (
-                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[8.5px] font-black uppercase tracking-wider shrink-0 ml-2 border border-emerald-500/20">
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-[9.5px] font-bold shrink-0 ml-2">
                     <CheckCircle2 size={11} />
                     <span>{t('auto.zazyto_dzisiaj', { defaultValue: 'Zażyto' })}</span>
                   </div>
@@ -674,10 +674,10 @@ const saveInventoryItem = async () => {
                   onClick={() => takeMedicationDose(med)}
                   title={t('auto.zazyj_dawke', { defaultValue: 'Zażyj dawkę' })}
                   className={cn(
-                    "px-2.5 py-1 rounded-xl text-[8.5px] font-black uppercase tracking-wider transition-all active:scale-95 flex items-center gap-1 shadow-sm shrink-0 ml-2",
+                    "px-3 py-1 rounded-full text-[9.5px] font-bold transition-all active:scale-95 flex items-center gap-1 shrink-0 ml-2 cursor-pointer",
                     runout.isLowStock
-                      ? "bg-rose-600 text-white hover:bg-rose-700"
-                      : "bg-teal-600 text-white hover:bg-teal-700"
+                      ? "bg-rose-500 text-white hover:bg-rose-600"
+                      : "bg-accent-500 text-white hover:opacity-90"
                   )}
                 >
                   <Check size={10} />
@@ -719,7 +719,7 @@ const saveInventoryItem = async () => {
             expiryDate: med.expiryDate || "",
           });
         }}
-        className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-teal-50 hover:text-teal-600 dark:hover:bg-teal-900/30 transition-all active:scale-95"
+        className="flex items-center gap-1 px-3 py-1 text-[10px] font-bold rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-accent-500/12 hover:text-accent-600 dark:hover:text-accent-300 transition-all active:scale-95 cursor-pointer"
       >
         <Edit2 size={11} />
         <span>{t('auto.edytuj', { defaultValue: 'Edytuj' })}</span>
@@ -730,7 +730,7 @@ const saveInventoryItem = async () => {
           Haptics.medium();
           setMedToDelete({ id: med.id, name: med.name });
         }}
-        className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-all border border-rose-200 dark:border-rose-900/40 active:scale-95"
+        className="flex items-center gap-1 px-3 py-1 text-[10px] font-bold rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-all active:scale-95 cursor-pointer"
       >
         <Trash size={11} />
         <span>{t('auto.usun', { defaultValue: 'Usuń' })}</span>
@@ -756,13 +756,13 @@ const saveInventoryItem = async () => {
      expiryDate: "",
      })
      }
-     className="w-full sm:w-auto px-5 py-3 bg-teal-500/12 dark:bg-slate-800/70 text-teal-700 dark:text-teal-300 rounded-full text-[10px] font-black uppercase tracking-[0.16em] hover:bg-teal-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+     className="w-full sm:w-auto px-5 py-2.5 bg-accent-500/15 hover:bg-accent-500/25 text-accent-700 dark:text-accent-300 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
      >
      <Plus size={15} /> {t('auto.dodaj_nowy_lek', { defaultValue: 'Dodaj nowy lek' })}
      </button>
      <button
      onClick={() => setShowBarcodeScanner(true)}
-     className="w-full sm:w-auto px-5 py-3 bg-indigo-500/12 dark:bg-slate-800/70 text-indigo-700 dark:text-indigo-300 rounded-full text-[10px] font-black uppercase tracking-[0.16em] hover:bg-indigo-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+     className="w-full sm:w-auto px-5 py-2.5 bg-slate-100/80 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 rounded-full text-xs font-bold hover:bg-slate-200/80 dark:hover:bg-slate-700/80 transition-all flex items-center justify-center gap-2 cursor-pointer"
      >
      <Camera size={15} /> {t('auto.skanuj_kod', { defaultValue: 'Skanuj Kod' })}
      </button>
@@ -782,7 +782,7 @@ const saveInventoryItem = async () => {
  )}
  >
  <div className="flex items-center justify-between">
- <h4 className="text-[9px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-widest px-1">
+ <h4 className="text-xs font-bold text-slate-600 dark:text-slate-300 px-1">
  
  {t('auto.konfiguracja', { defaultValue: 'Konfiguracja' })}
  </h4>
@@ -796,7 +796,7 @@ const saveInventoryItem = async () => {
 
   <div className="grid grid-cols-2 gap-3">
     <div className="space-y-1">
-      <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+      <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
         {t('auto.nazwa', { defaultValue: 'Nazwa' })}
       </label>
       <input
@@ -813,7 +813,7 @@ const saveInventoryItem = async () => {
             aiData: existingAi || newMedication.aiData
           });
         }}
-        className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
+        className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/25 transition-all"
       />
       <datalist id="medication-dict">
         {Object.keys(settings.customDrugDictionary || {}).map(k => <option key={k} value={k} />)}
@@ -821,7 +821,7 @@ const saveInventoryItem = async () => {
     </div>
 
     <div className="space-y-1">
-      <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+      <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
         {t('auto.dawka', { defaultValue: 'Dawka' })}
       </label>
       <input
@@ -834,7 +834,7 @@ const saveInventoryItem = async () => {
             dosage: e.target.value,
           })
         }
-        className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
+        className="w-full bg-white dark:bg-slate-900 p-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/25 transition-all"
       />
     </div>
   </div>
@@ -846,9 +846,9 @@ const saveInventoryItem = async () => {
         type="button"
         onClick={analyzeDrug} 
         disabled={isAnalyzingDrug} 
-        className="w-full text-xs bg-teal-500/10 text-teal-600 dark:text-teal-400 p-3 rounded-2xl font-black border border-teal-500/20 flex items-center justify-center gap-2 hover:bg-teal-500/20 transition-all active:scale-95"
+        className="w-full text-xs bg-accent-500/12 text-accent-700 dark:text-accent-300 py-2.5 px-4 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-accent-500/20 transition-all active:scale-95 cursor-pointer"
       >
-        {isAnalyzingDrug ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} className="text-teal-500" />}
+        {isAnalyzingDrug ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} className="text-accent-500" />}
         <span>{t('auto.przeanalizuj_lek_z_ai', { defaultValue: "Przeanalizuj lek z AI" })}</span>
       </button>
     </div>
@@ -857,7 +857,7 @@ const saveInventoryItem = async () => {
   {newMedication.aiData && (
     <div className="w-full p-3.5 bg-white/85 dark:bg-slate-900/75 border-0 rounded-2xl text-[10.5px] text-slate-600 dark:text-slate-300 leading-relaxed shadow-sm space-y-2">
       <div className="flex items-center justify-between pb-2">
-        <div className="flex items-center gap-1.5 font-black text-teal-600 dark:text-teal-400">
+        <div className="flex items-center gap-1.5 font-black text-accent-600 dark:text-accent-400">
           <Sparkles size={13} />
           <span>{t('auto.analiza_farmakologiczna_ai', { defaultValue: "Analiza AI Gemini" })}</span>
         </div>
@@ -905,8 +905,8 @@ const saveInventoryItem = async () => {
       </div>
 
       {/* Notka medyczna MDR / Responsible AI */}
-      <div className="pt-2 border-t border-teal-500/10 flex items-start gap-1.5 text-[9.5px] text-teal-700/80 dark:text-teal-300/80">
-        <Info size={12} className="shrink-0 mt-0.5 text-teal-500" />
+      <div className="pt-2 flex items-start gap-1.5 text-[9.5px] text-slate-500 dark:text-slate-400">
+        <Info size={12} className="shrink-0 mt-0.5 text-accent-500" />
         <p className="leading-snug">
           {t('medication_ai_disclaimer', { defaultValue: 'Informacja edukacyjna: Analiza AI ma charakter pomocniczy. Zawsze skonsultuj się z lekarzem lub farmaceutą przed zażyciem leku lub zmianą dawkowania.' })}
         </p>
@@ -917,15 +917,15 @@ const saveInventoryItem = async () => {
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  <div className="space-y-2">
  <div className="flex items-center justify-between">
- <label className="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5 ml-1">
- <Bell size={12} className="text-teal-500" />
+ <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 ml-1">
+ <Bell size={12} className="text-accent-500" />
  {t('auto.przypomnienia', { defaultValue: 'Przypomnienia' })}
  </label>
  </div>
 
  {/* Szybkie schematy 1-Click */}
  <div className="space-y-1.5">
- <div className="flex items-center justify-between text-[8px] font-bold text-slate-400 uppercase tracking-wider px-1">
+ <div className="flex items-center justify-between text-[9.5px] font-semibold text-slate-400 px-1">
  <span>{t('auto.szybkie_szablony', { defaultValue: 'Szybkie pory:' })}</span>
  </div>
  <div className="flex flex-wrap gap-1.5">
@@ -950,10 +950,10 @@ const saveInventoryItem = async () => {
  }
  }}
  className={cn(
- "px-2.5 py-1 rounded-xl text-[9px] font-bold transition-all border flex items-center gap-1 active:scale-95",
+ "px-3 py-1 rounded-full text-[10px] font-bold transition-all border-0 flex items-center gap-1 active:scale-95 cursor-pointer",
  isAlreadyAdded
- ? "bg-teal-500 text-white border-teal-500 shadow-sm"
- : "bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-transparent hover:bg-teal-500/10"
+ ? "bg-accent-500 text-white shadow-xs"
+ : "bg-slate-200/60 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-accent-500/12"
  )}
  >
  <span>{isAlreadyAdded ? '✓' : '+'}</span>
@@ -977,7 +977,7 @@ const saveInventoryItem = async () => {
  Haptics.selection();
  setNewMedication({ ...newMedication, reminders: sch.times });
  }}
- className="px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-wider bg-slate-200/60 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-teal-500/20 hover:text-teal-600 dark:hover:text-teal-400 transition-all active:scale-95"
+ className="px-2.5 py-1 rounded-full text-[9.5px] font-bold bg-slate-200/60 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-accent-500/15 hover:text-accent-700 dark:hover:text-accent-300 transition-all active:scale-95 cursor-pointer"
  >
  ⚡ {sch.label}
  </button>
@@ -998,7 +998,7 @@ const saveInventoryItem = async () => {
  key={`new-med-rem-${idx}`}
  className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 rounded-xl py-1.5 px-2.5 shadow-sm"
  >
- <Clock size={12} className="text-teal-500 shrink-0" />
+ <Clock size={12} className="text-accent-500 shrink-0" />
  <input
  type="time"
  value={rem}
@@ -1043,7 +1043,7 @@ const saveInventoryItem = async () => {
  reminders: [...current, nextHour],
  });
  }}
- className="py-1.5 px-3 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 text-[9px] font-black uppercase tracking-wider border border-teal-200 dark:border-teal-800/50 flex items-center gap-1 hover:bg-teal-100 transition-all active:scale-95"
+ className="py-1.5 px-3 rounded-full bg-accent-500/12 text-accent-700 dark:text-accent-300 text-[10px] font-bold flex items-center gap-1 hover:bg-accent-500/20 transition-all active:scale-95 cursor-pointer"
  >
  <Plus size={12} /> {t('auto.dodaj_godzine', { defaultValue: 'Dodaj' })}
  </button>
@@ -1054,15 +1054,15 @@ const saveInventoryItem = async () => {
   {/* Sekcja Zapasy i Kalkulator Końca Tabletek */}
   <div className="p-4 bg-slate-100/85 dark:bg-slate-900/60 rounded-2xl border-0 shadow-xs space-y-3">
     <div className="flex items-center justify-between">
-      <label className="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-        <Package size={13} className="text-teal-500" />
+      <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+        <Package size={13} className="text-accent-500" />
         {t('auto.stan_zapasu_tabletek', { defaultValue: 'Stan zapasu i zużycie' })}
       </label>
     </div>
 
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
       <div className="space-y-1">
-        <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+        <label className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 ml-1">
           {t('auto.stan_zapasu_tabletek', { defaultValue: 'Ilość tabletek' })}
         </label>
         <input
@@ -1074,12 +1074,12 @@ const saveInventoryItem = async () => {
             const val = e.target.value === "" ? undefined : parseInt(e.target.value, 10);
             setNewMedication({ ...newMedication, stockQuantity: isNaN(val as any) ? undefined : val });
           }}
-          className="w-full bg-white dark:bg-slate-900 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20"
+          className="w-full bg-white dark:bg-slate-900 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/25"
         />
       </div>
 
       <div className="space-y-1">
-        <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+        <label className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 ml-1">
           {t('auto.tabletek_na_dawke', { defaultValue: 'Na 1 dawkę' })}
         </label>
         <input
@@ -1091,12 +1091,12 @@ const saveInventoryItem = async () => {
             const val = parseInt(e.target.value, 10);
             setNewMedication({ ...newMedication, pillsPerDose: isNaN(val) || val <= 0 ? 1 : val });
           }}
-          className="w-full bg-white dark:bg-slate-900 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20"
+          className="w-full bg-white dark:bg-slate-900 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/25"
         />
       </div>
 
       <div className="space-y-1 col-span-2 sm:col-span-1">
-        <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+        <label className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 ml-1">
           {t('auto.prog_ostrzezenia', { defaultValue: 'Próg alertu' })}
         </label>
         <input
@@ -1108,7 +1108,7 @@ const saveInventoryItem = async () => {
             const val = parseInt(e.target.value, 10);
             setNewMedication({ ...newMedication, stockThreshold: isNaN(val) ? 7 : val });
           }}
-          className="w-full bg-white dark:bg-slate-900 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-teal-500/20"
+          className="w-full bg-white dark:bg-slate-900 p-2.5 rounded-xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/25"
         />
       </div>
     </div>
@@ -1119,10 +1119,10 @@ const saveInventoryItem = async () => {
       if (!runout) return null;
       return (
         <div className={cn(
-          "p-2.5 rounded-xl border flex items-center gap-2 text-[10px] font-bold leading-tight mt-2",
+          "p-2.5 rounded-2xl border-0 flex items-center gap-2 text-[10px] font-bold leading-tight mt-2",
           runout.isLowStock
-            ? "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400"
-            : "bg-teal-500/10 border-teal-500/20 text-teal-700 dark:text-teal-300"
+            ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+            : "bg-accent-500/10 text-accent-700 dark:text-accent-300"
         )}>
           {runout.isLowStock ? <AlertTriangle size={14} className="shrink-0" /> : <CalendarDays size={14} className="shrink-0" />}
           <span>
@@ -1135,14 +1135,14 @@ const saveInventoryItem = async () => {
   </div>
 
  <div className="space-y-1">
- <label className="text-[7px] font-black text-slate-400 uppercase tracking-widest ml-1">
+ <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 ml-1">
  
  {t('auto.wygasa', { defaultValue: 'Wygasa' })}
  </label>
  <div className="relative">
  <Calendar
  size={12}
- className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-500"
+ className="absolute left-3 top-1/2 -translate-y-1/2 text-accent-500"
  />
  <input
  type="date"
@@ -1153,7 +1153,7 @@ const saveInventoryItem = async () => {
  expiryDate: e.target.value,
  })
  }
- className="w-full bg-white dark:bg-slate-900 py-3 pl-9 pr-3 rounded-2xl font-bold text-[10px] outline-none dark:text-white focus:ring-2 ring-teal-500/20 transition-all"
+ className="w-full bg-white dark:bg-slate-900 py-3 pl-9 pr-3 rounded-2xl font-bold text-xs outline-none dark:text-white focus:ring-2 ring-accent-500/25 transition-all"
  />
  </div>
  </div>
@@ -1162,7 +1162,7 @@ const saveInventoryItem = async () => {
  <button
  onClick={saveMedication}
  disabled={medLoading}
- className="w-full bg-teal-600 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-teal-600/20 active:scale-95 transition-all flex items-center justify-center gap-2"
+ className="w-full bg-accent-500 text-white py-3.5 rounded-full font-bold text-xs shadow-sm active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
  >
  {medLoading ? (
  <Loader2 size={14} className="animate-spin" />
