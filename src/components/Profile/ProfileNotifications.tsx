@@ -72,7 +72,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
    style={cureBentoDirectional('scale', 0, !settings?.ecoMode).style}
    className={cn("glass p-4 sm:p-6 rounded-[1.75rem] sm:rounded-[2.25rem] space-y-4", cureBentoDirectional('scale', 0, !settings?.ecoMode).className)}
  >
- <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">
+ <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 text-center">
  
  {t('auto.centrum_powiadomien', { defaultValue: "Centrum powiadomień" })}
  </h3>
@@ -85,7 +85,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  <div
    style={cureBentoDirectional('left', 60, !settings?.ecoMode).style}
    className={cn(
-     "flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border-0 min-w-0",
+     "flex items-center justify-between gap-2 p-3.5 bg-slate-100/80 dark:bg-slate-800/55 rounded-[1.5rem] border-0 min-w-0",
      cureBentoDirectional('left', 60, !settings?.ecoMode).className
    )}
  >
@@ -217,7 +217,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  <div
    style={cureBentoDirectional('scale', 120, !settings?.ecoMode).style}
    className={cn(
-     "flex items-center justify-between gap-2 p-3.5 bg-accent-50 dark:bg-slate-800/50 rounded-2xl border-0 min-w-0",
+     "flex items-center justify-between gap-2 p-3.5 bg-slate-100/80 dark:bg-slate-800/55 rounded-[1.5rem] border-0 min-w-0",
      cureBentoDirectional('scale', 120, !settings?.ecoMode).className
    )}
  >
@@ -300,7 +300,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   <div
     style={cureBentoDirectional('right', 180, !settings?.ecoMode).style}
     className={cn(
-      "p-3.5 bg-indigo-50/50 dark:bg-slate-800/60 rounded-2xl border-0 flex items-center justify-between gap-3 min-w-0",
+      "p-3.5 bg-slate-100/80 dark:bg-slate-800/55 rounded-[1.5rem] border-0 flex items-center justify-between gap-3 min-w-0",
       cureBentoDirectional('right', 180, !settings?.ecoMode).className
     )}
   >
@@ -320,7 +320,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         playLowGlucoseSound();
         toast.success(t('auto.notif_mp3_playing', { defaultValue: 'Odtwarzam testowy dźwięk!' }), { icon: '🔊' });
       }}
-      className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer"
+      className="px-3.5 py-1.5 bg-accent-500/15 hover:bg-accent-500/25 text-accent-700 dark:text-accent-300 rounded-full text-[11px] font-bold transition-all active:scale-95 shrink-0 cursor-pointer"
     >
       Test
     </button>
@@ -331,7 +331,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   <div
     style={cureBentoDirectional('left', 220, !settings?.ecoMode).style}
     className={cn(
-      "p-3.5 bg-sky-50/50 dark:bg-slate-800/60 rounded-2xl border-0 space-y-3 min-w-0",
+      "p-3.5 bg-slate-100/80 dark:bg-slate-800/55 rounded-[1.5rem] border-0 space-y-3 min-w-0",
       cureBentoDirectional('left', 220, !settings?.ecoMode).className
     )}
   >
@@ -349,7 +349,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
       </div>
       <PixelSwitch
         checked={voiceReadoutEnabled}
-        activeColor="bg-sky-500"
+        activeColor="bg-accent-500"
         onChange={async () => {
           const next = !voiceReadoutEnabled;
           setVoiceReadoutEnabled(next);
@@ -472,7 +472,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
             { icon: '🎧' }
           );
         }}
-        className="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-[9px] font-black uppercase tracking-wider shadow-sm transition-all active:scale-95 flex items-center gap-1"
+        className="px-2.5 py-1 bg-accent-500/15 hover:bg-accent-500/25 text-accent-700 dark:text-accent-300 rounded-full text-[10px] font-bold transition-all active:scale-95 flex items-center gap-1"
       >
         <Volume2 size={12} />
         {i18n.language && i18n.language.startsWith('en') ? 'Test voice' : 'Przetestuj głos'}
@@ -484,7 +484,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   <div
     style={cureBentoDirectional('right', 280, !settings?.ecoMode).style}
     className={cn(
-      "p-3.5 bg-violet-50/50 dark:bg-slate-800/60 rounded-2xl border-0 space-y-3 min-w-0",
+      "p-3.5 bg-slate-100/80 dark:bg-slate-800/55 rounded-[1.5rem] border-0 space-y-3 min-w-0",
       cureBentoDirectional('right', 280, !settings?.ecoMode).className
     )}
   >
@@ -502,7 +502,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
       </div>
       <PixelSwitch
         checked={Boolean(settings.discreetHapticsEnabled ?? (localStorage.getItem('discreet_haptics_enabled') === 'true'))}
-        activeColor="bg-violet-500"
+        activeColor="bg-accent-500"
         onChange={async () => {
           const currentVal = Boolean(settings.discreetHapticsEnabled ?? (localStorage.getItem('discreet_haptics_enabled') === 'true'));
           const nextVal = !currentVal;
@@ -543,7 +543,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <button
           type="button"
           onClick={() => { Haptics.discreetPattern('low'); toast(t('auto.notif_vibe_short', { defaultValue: '2× krótkie' }), { icon: '📳', duration: 1500 }); }}
-          className="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-accent-500/15 hover:bg-accent-500/25 text-accent-700 dark:text-accent-300 font-bold text-[10px] shrink-0 active:scale-95 transition-all"
         >
           Test 2×
         </button>
@@ -553,7 +553,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <button
           type="button"
           onClick={() => { Haptics.discreetPattern('high'); toast(t('auto.notif_vibe_long', { defaultValue: '1× długie' }), { icon: '📳', duration: 1500 }); }}
-          className="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-accent-500/15 hover:bg-accent-500/25 text-accent-700 dark:text-accent-300 font-bold text-[10px] shrink-0 active:scale-95 transition-all"
         >
           Test 1×
         </button>
@@ -563,7 +563,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
         <button
           type="button"
           onClick={() => { Haptics.discreetPattern('rapid_change'); toast('3× szybkie', { icon: '📳', duration: 1500 }); }}
-          className="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-black text-[9px] uppercase tracking-wider shrink-0 active:scale-95 transition-all"
+          className="px-2.5 py-1 rounded-full bg-accent-500/15 hover:bg-accent-500/25 text-accent-700 dark:text-accent-300 font-bold text-[10px] shrink-0 active:scale-95 transition-all"
         >
           Test 3×
         </button>
@@ -822,7 +822,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
 
  {settings.notificationsEnabled && (
  <div className="mt-6">
- <p className="text-[10px] font-black text-accent-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+ <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
  {t('auto.inteligentne_reguły_glikosense', { defaultValue: i18n.t('auto.inteligentne_reguly_gliko', { defaultValue: "Inteligentne reguły GlikoSense" }) })}
  </p>
  <div
@@ -890,14 +890,14 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   className={cn(
   "flex items-center justify-between gap-3 p-3 rounded-2xl border transition-all text-left cursor-pointer select-none active:scale-[0.98]",
   isActive
-  ? "bg-indigo-50/50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/20 shadow-sm"
+  ? "bg-accent-500/12 dark:bg-accent-500/15 shadow-sm"
   : "bg-slate-50 dark:bg-slate-900 border-transparent opacity-60 hover:opacity-100"
   )}
   >
   <div className="flex items-center gap-3 min-w-0 flex-1">
   <div className={cn(
   "w-8 h-8 rounded-xl flex items-center justify-center shrink-0",
-  isActive ? "bg-white dark:bg-indigo-500/20 shadow-sm" : "bg-slate-200 dark:bg-slate-800"
+  isActive ? "bg-white dark:bg-accent-500/20 shadow-sm" : "bg-slate-200 dark:bg-slate-800"
   )}>
   {pref.icon}
   </div>
@@ -916,7 +916,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
   <div onClick={(e) => e.stopPropagation()} className="shrink-0">
     <PixelSwitch
       checked={isActive}
-      activeColor="bg-indigo-500"
+      activeColor="bg-accent-500"
       onChange={async () => {
         Haptics.selection();
         const newPrefs = { ...prefs, [pref.id]: !isActive };
@@ -968,7 +968,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
 
  {settings.notificationsEnabled && Object.keys(learnedRules).length > 0 && (
  <div className="pl-12 mt-6 pt-6">
- <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+ <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
  <Bot size={12} /> {t('auto.odkryte_wzorce_wyuczone_przez', { defaultValue: "Odkryte Wzorce (Wyuczone przez GlikoSense)" })}
  </p>
  <div

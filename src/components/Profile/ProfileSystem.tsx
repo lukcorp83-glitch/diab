@@ -413,7 +413,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
           console.warn("Failed to open dream settings:", e);
         }
       }}
-      className="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-black uppercase tracking-wider transition-all border border-indigo-200 dark:border-indigo-500/20 active:scale-95 shrink-0"
+      className="px-3.5 py-2 rounded-full bg-accent-500/12 hover:bg-accent-500/20 text-accent-600 dark:text-accent-400 text-xs font-bold transition-all border-0 active:scale-95 shrink-0"
     >
       {t('auto.otworz_ustawienia', { defaultValue: "Ustawienia" })}
     </button>
@@ -1172,7 +1172,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
  ? "backdrop-blur-xl bg-white/20 dark:bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.15)] border-white/50 dark:border-white/10 ring-1 ring-white/30 dark:ring-white/10 ring-inset"
  : "bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700"
  )}>
- <h4 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest flex items-center gap-2">
+ <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-2">
  <FileJson size={12} />
  Baza Danych (Local DB)
  </h4>
@@ -1221,7 +1221,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
 
  {/* Maintenance Tools */}
  <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-3">
- <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center mb-2">
+ <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 text-center mb-2">
  
  {t('auto.administracja', { defaultValue: 'Administracja' })}
  </h3>
@@ -1524,7 +1524,7 @@ export default function ProfileSystem({ user, settings, setSettings, isIOS, push
         )}
       >
         <div className="flex items-center justify-between mb-6">
-          <h4 className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+          <h4 className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
             <History size={14} /> {t('auto.dziennik_aktualizacji', { defaultValue: 'Dziennik Aktualizacji' })}
           </h4>
           <button
