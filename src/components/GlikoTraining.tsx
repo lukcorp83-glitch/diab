@@ -748,15 +748,15 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  className={cn(
  "p-3 rounded-[1.5rem] border-0 text-left cursor-pointer transition-colors duration-200 flex flex-col gap-2 overflow-hidden",
  isSelected
- ? cn("col-span-2 sm:col-span-2 bg-white dark:bg-slate-900 ring-1 ring-emerald-500/35 shadow-sm")
- : "bg-slate-100/85 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800"
+ ? cn("col-span-2 sm:col-span-2 shadow-sm ring-1 ring-slate-200/80 dark:ring-white/10", sport.bg)
+ : "bg-slate-100/85 dark:bg-slate-800/55 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/80"
  )}
  >
  <motion.div layout="position" className="flex items-center justify-between gap-2">
- <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0", isSelected ? cn(sport.bg, sport.color) : "bg-white/70 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400")}>
+ <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-transform", isSelected ? "bg-white/85 dark:bg-slate-900/65" : sport.bg, sport.color)}>
  <Icon size={17} />
  </div>
- <span className={cn("text-[9px] font-bold px-2 py-0.5 rounded-full truncate max-w-[130px]", isSelected ? cn(sport.bg, sport.color) : "bg-white/60 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400")}>
+ <span className={cn("text-[9px] font-bold px-2 py-0.5 rounded-full truncate max-w-[130px]", isSelected ? "bg-white/80 dark:bg-slate-900/60" : sport.bg, sport.color)}>
  {sport.effect}
  </span>
  </motion.div>
@@ -780,7 +780,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  {sport.description}
  </p>
  {sport.tips?.length > 0 && (
- <ul className={cn("mt-2 p-2.5 rounded-2xl space-y-1.5", sport.bg)}>
+ <ul className="mt-2 p-2.5 rounded-2xl space-y-1.5 bg-white/75 dark:bg-slate-900/55">
  {sport.tips.slice(0, 2).map((tip, tipIdx) => (
  <li key={tipIdx} className="flex items-start gap-1.5 text-[10.5px] font-medium text-slate-700 dark:text-slate-200 leading-snug">
  <span className={cn("font-black shrink-0", sport.color)}>•</span>
