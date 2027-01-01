@@ -14,22 +14,22 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.1.7';
+export const CURRENT_VERSION = '7.1.2';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 
-const ENTRY_7107: VersionEntry = {
-  version: "7.1.7",
+const ENTRY_7102: VersionEntry = {
+  version: "7.1.2",
   date: "2027-01-01",
-  title: "Pełny Gliko UI 2.1, wygodne menu na telefonie, odświeżony Trening i szybsza wyszukiwarka",
+  title: "Pełny Gliko UI 2.1, szybszy Nightscout, wygodne menu na telefonie i odświeżony Trening",
   changes: [
-    "Dodaliśmy wyszukiwarkę w pasku «W skrócie» (z ostatnimi miejscami, podświetlaniem wyników, większymi ikonami lupy i głośnika na prawym końcu paska oraz przełącznikiem w Ustawieniach) i kafelki stanu wkłucia oraz refundacji w menu bocznym",
-    "Na telefonie menu otwiera się teraz jako wygodny panel dolny z uchwytem do ściągnięcia w dół i ma dyskretny boczny uchwyt na wysokości kciuka — bez kolizji z gestami Androida",
-    "Ujednoliciliśmy wygląd całej aplikacji (wszystkie zakładki Ustawień, Pulpit, Statystyki, Talerz, Diety i okna wyskakujące) do spokojnego stylu Gliko UI 2.1: bez wersalików, ucinanych etykiet, zbędnych gwiazdek i jaskrawych białych przycisków w trybie ciemnym oraz OLED",
-    "W sekcji Trening stonowaliśmy kolory dla trybu dziennego, połączyliśmy opisy i wskazówki z rozwijanymi pastelowymi kafelkami dyscyplin oraz usunęliśmy zbędną zakładkę Wiedza",
-    "W Historii posiłków dodaliśmy przycisk «Sam bolus», ukryliśmy puste posiłki 0 g i przyspieszyliśmy ładowanie list, a na Talerzu poprawiliśmy ramkę zdjęcia posiłku i etykiety",
-    "Ulepszyliśmy ocenę stanu wkłucia (czas wymiany, serie korekt, mikrokorekty, spadek odczytów), płynne zamykanie okien, kolory kart osprzętu, komunikaty po odliczaniu oraz płynne okno noworoczne 2027"
+    "Nowy, spójny styl Gliko UI 2.1 w całej aplikacji (Ustawienia, Pulpit, Statystyki, Talerz, Diety i okna wyskakujące) — normalna wielkość liter, brak ucinanych etykiet, zbędnych gwiazdek oraz białych bloków w trybie ciemnym i OLED",
+    "Wygodniejsze menu na telefonie jako panel dolny z uchwytem do ściągnięcia w dół i dyskretnym bocznym uchwytem po prawej stronie (bez kolizji z czatem i gestami Androida)",
+    "Szybka wyszukiwarka w pasku «W skrócie» (z ostatnimi miejscami, podświetlaniem wyników i większymi ikonami lupy oraz głośnika po prawej) oraz kafelki stanu wkłucia i refundacji w menu",
+    "Szybsze pobieranie odczytów z Nightscout dopasowane do czasu ostatniego pomiaru (także w widżetach Androida w nowym APK) oraz automatyczne uzupełnianie luk w danych",
+    "Odświeżony Trening: stonowane kolory, czas i start na górze na telefonie, rozwijane pastelowe kafelki dyscyplin z opisem i wskazówkami oraz inteligentne sortowanie najczęściej wybieranych sportów",
+    "Szybki przycisk «Sam bolus» w Historii posiłków, ukryte puste posiłki 0 g, ulepszona ocena stanu wkłucia, lista punktowana w oknie aktualizacji, zapamiętywanie pozycji ikony czatu i okno noworoczne 2027"
   ]
 };
 
@@ -83,7 +83,7 @@ const ENTRY_7103: VersionEntry = {
 };
 
 export const PWA_VERSIONS: VersionEntry[] = [
-  ENTRY_7107,
+  ENTRY_7102,
   ENTRY_7106,
   ENTRY_7105,
   ENTRY_7104,
@@ -91,7 +91,7 @@ export const PWA_VERSIONS: VersionEntry[] = [
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
-  ENTRY_7107,
+  ENTRY_7102,
   ENTRY_7106,
   ENTRY_7105,
   ENTRY_7104,
