@@ -161,7 +161,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
  weatherNeuralEnabled: true,
  glassmorphismEnabled: false,
  material3Enabled: false,
- treatmentMode: (localStorage.getItem("treatmentMode") as 'diet_only' | 'insulin' | 'pump') || 'insulin',
+ treatmentMode: ((typeof localStorage !== 'undefined' ? localStorage.getItem("treatmentMode") : null) as 'diet_only' | 'insulin' | 'pump') || 'insulin',
  floatingChatEnabled: true,
  customNavSlot: 'assistant',
 };

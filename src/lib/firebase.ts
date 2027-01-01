@@ -6,7 +6,7 @@ import {
   doc, 
   getDocFromServer 
 } from 'firebase/firestore';
-import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider } from 'firebase/auth';
 import { getMessaging, isSupported } from 'firebase/messaging';
 import { getAnalytics, isSupported as isAnalyticsSupported } from 'firebase/analytics';
 import firebaseConfig from '../../firebase-applet-config.json';
@@ -14,19 +14,22 @@ import { getApps, getApp, initializeApp } from 'firebase/app';
 import { Capacitor } from '@capacitor/core';
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+const isBrowser = typeof window !== 'undefined';
 
 // Inicjalizujemy autoryzację synchronicznie z wielopoziomową trwałością sesji (IndexedDB + localStorage fallback)
-// oraz resolverem dla okien popup/redirect Google Sign-In
-export const auth = initializeAuth(app, {
-  persistence: [indexedDBLocalPersistence, browserLocalPersistence],
-  popupRedirectResolver: browserPopupRedirectResolver
-});
+// oraz resolverem dla okien popup/redirect Google Sign-In (w Node/testach używamy lekkiego getAuth)
+export const auth = isBrowser
+  ? initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+      popupRedirectResolver: browserPopupRedirectResolver
+    })
+  : getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
 // Inicjalizacja Firestore z obsługą wielu kart (MultipleTabManager) oraz automatycznym fallbackiem Long Polling
 export const db = initializeFirestore(app, {
     ignoreUndefinedProperties: true,
-    localCache: Capacitor.isNativePlatform() 
+    localCache: Capacitor.isNativePlatform() || !isBrowser
       ? memoryLocalCache() 
       : persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
     ...(Capacitor.isNativePlatform()

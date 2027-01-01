@@ -1252,7 +1252,7 @@ export function detectScheduleDrift(
     if (ts > now || ts < twentyEightAgo) continue;
     const d = new Date(ts);
     const mins = d.getHours() * 60 + d.getMinutes();
-    if (mins < 4 * 60 || mins > 14 * 60) continue;
+    if (mins < 4 * 60 || mins > 16 * 60) continue;
     const dk = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
     const existing = firstMealByDay.get(dk);
     if (!existing || mins < existing.mins) {
