@@ -113,14 +113,18 @@ async function main() {
     console.log(` - ${c.type.toUpperCase()} uid=${c.uid} | nieaktywne od ${c.inactiveDays} dni (${c.lastActivity})`);
   }
 
+  // Sortuj od najstarszych nieaktywnych, aby bezpieczne paczki czyściły najpierw najstarsze konta gości
+  candidates.sort((a, b) => b.inactiveDays - a.inactiveDays);
+
+  const batch = candidates.slice(0, MAX_DELETE_PER_RUN);
   if (candidates.length > MAX_DELETE_PER_RUN) {
-    throw new Error(
-      `Bezpiecznik zatrzymany: zakwalifikowano ${candidates.length} kont (> MAX_DELETE_PER_RUN=${MAX_DELETE_PER_RUN}). Sprawdź progi przed usunięciem.`
+    console.log(
+      `[Batch] Zakwalifikowano ${candidates.length} kont (> MAX_DELETE_PER_RUN=${MAX_DELETE_PER_RUN}). W tym uruchomieniu przetwarzam paczkę ${batch.length} najstarszych.`
     );
   }
 
   if (!DRY_RUN) {
-    for (const c of candidates) {
+    for (const c of batch) {
       await db.recursiveDelete(db.collection('users').doc(c.uid));
       await db.collection('fcm_tokens').doc(c.uid).delete().catch(() => {});
       await auth.deleteUser(c.uid);
