@@ -22,13 +22,14 @@ export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
 const ENTRY_7107: VersionEntry = {
   version: "7.1.7",
   date: "2027-01-01",
-  title: "Szybka wyszukiwarka, szybsza Historia i Dziennik, mądrzejsza ocena wkłucia oraz 2027",
+  title: "Pełny Gliko UI 2.1, wygodne menu na telefonie, odświeżony Trening i szybsza wyszukiwarka",
   changes: [
-    "Dodaliśmy wyszukiwarkę w pasku «W skrócie» (z ostatnimi miejscami, podświetlaniem wyników, obsługą klawiatury i przełącznikiem w Ustawieniach) oraz kafelki stanu wkłucia i refundacji w menu bocznym",
-    "W Historii posiłków pojawił się szybki przycisk «Sam bolus», ukryliśmy puste posiłki 0 g na wykresie, w Historii i Dzienniku oraz przyspieszyliśmy ładowanie obu list",
-    "Ocena stanu wkłucia uwzględnia teraz Twój ustawiony czas wymiany, serie częstych korekt, mikrokorekty z pompy, realny spadek odczytów oraz porównanie z wcześniejszym okresem",
-    "Naprawiliśmy płynne zamykanie okien potwierdzeń, czatu i powiadomień, wyłączyliśmy ciągłe mruganie ikony talerza przy wchłanianiu, dopasowaliśmy kolory kart osprzętu do Apteczki i uzupełniliśmy komunikaty po zakończeniu odliczania",
-    "Dodaliśmy lekkie okno powitalne na Nowy Rok 2027 w stylu Gliko UI 2.1"
+    "Dodaliśmy wyszukiwarkę w pasku «W skrócie» (z ostatnimi miejscami, podświetlaniem wyników, większymi ikonami lupy i głośnika na prawym końcu paska oraz przełącznikiem w Ustawieniach) i kafelki stanu wkłucia oraz refundacji w menu bocznym",
+    "Na telefonie menu otwiera się teraz jako wygodny panel dolny z uchwytem do ściągnięcia w dół i ma dyskretny boczny uchwyt na wysokości kciuka — bez kolizji z gestami Androida",
+    "Ujednoliciliśmy wygląd całej aplikacji (wszystkie zakładki Ustawień, Pulpit, Statystyki, Talerz, Diety i okna wyskakujące) do spokojnego stylu Gliko UI 2.1: bez wersalików, ucinanych etykiet, zbędnych gwiazdek i jaskrawych białych przycisków w trybie ciemnym oraz OLED",
+    "W sekcji Trening stonowaliśmy kolory dla trybu dziennego, połączyliśmy opisy i wskazówki z rozwijanymi pastelowymi kafelkami dyscyplin oraz usunęliśmy zbędną zakładkę Wiedza",
+    "W Historii posiłków dodaliśmy przycisk «Sam bolus», ukryliśmy puste posiłki 0 g i przyspieszyliśmy ładowanie list, a na Talerzu poprawiliśmy ramkę zdjęcia posiłku i etykiety",
+    "Ulepszyliśmy ocenę stanu wkłucia (czas wymiany, serie korekt, mikrokorekty, spadek odczytów), płynne zamykanie okien, kolory kart osprzętu, komunikaty po odliczaniu oraz płynne okno noworoczne 2027"
   ]
 };
 
