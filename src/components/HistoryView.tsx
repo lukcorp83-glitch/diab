@@ -9,7 +9,7 @@ import BottomSheet from "./common/BottomSheet";
 import SegmentedButton from "./common/SegmentedButton";
 import EmptyStateIllustration from "./common/EmptyStateIllustration";
 
-const PAGE_SIZE = 40;
+const PAGE_SIZE = 25;
 import { LogEntry } from "../types";
 import {
  Activity,
@@ -64,7 +64,7 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
   const [listFilter, setListFilter] = useState<"all" | "glucose" | "treatment" | "equipment">(
     "treatment",
   );
-  const [dateRange, setDateRange] = useState<"today" | "7d" | "30d" | "all">("all");
+  const [dateRange, setDateRange] = useState<"today" | "7d" | "30d" | "all">("7d");
   const [searchQuery, setSearchQuery] = useState("");
   const deferredSearch = useDeferredValue(searchQuery.trim().toLowerCase());
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -112,6 +112,12 @@ export default function HistoryView({ user: propUser, onBack, settings, hideHead
         if (!isTreatment) return false;
       }
 
+      if (log.type === "meal" || (log.type as any) === "carbs") {
+        const c = Number((log as any).carbs ?? log.value ?? 0);
+        const p = Number((log as any).protein || 0);
+        const f = Number((log as any).fat || 0);
+        if (c <= 0 && p <= 0 && f <= 0) return false;
+      }
       if (minTs > 0) {
         const ts = new Date(log.timestamp).getTime();
         if (Number.isFinite(ts) && ts < minTs) return false;

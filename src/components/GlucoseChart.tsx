@@ -315,7 +315,12 @@ export default function GlucoseChart({
       } else if (l.type === 'bolus' || (l.type as any) === 'insulin') {
         bLogs.push({ ...l, timestamp: ts });
       } else if (l.type === 'meal') {
-        mLogs.push({ ...l, timestamp: ts });
+        const mealCarbs = Number((l as any).carbs ?? l.value ?? 0);
+        const mealProt = Number((l as any).protein || 0);
+        const mealFat = Number((l as any).fat || 0);
+        if (mealCarbs > 0 || mealProt > 0 || mealFat > 0) {
+          mLogs.push({ ...l, timestamp: ts });
+        }
       } else if (l.type === 'site_change') {
         siteLogs.push({ ...l, timestamp: ts });
       } else if (l.type === 'sensor_change') {

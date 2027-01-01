@@ -55,25 +55,38 @@ export default function MealHistoryView({ user, settings, onMergeToLog, hasItems
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const MEAL_PAGE_SIZE = 25;
   const [activeFilter, setActiveFilter] = useState<'all' | 'eaten' | 'pending' | 'bolus'>('all');
+  const [visibleCount, setVisibleCount] = useState(MEAL_PAGE_SIZE);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setVisibleCount(MEAL_PAGE_SIZE);
+  }, [activeFilter]);
+
+  const hasMealContent = useCallback((log: LogEntry) => {
+    if (log.type === "bolus" && log.linkedMeal) {
+      const c = Number(log.linkedMeal.carbs || 0);
+      const p = Number(log.linkedMeal.protein || 0);
+      const f = Number(log.linkedMeal.fat || 0);
+      return c > 0 || p > 0 || f > 0;
+    }
+    if (log.type === "meal" || log.type === "carbs") {
+      const c = Number((log as any).carbs ?? log.value ?? 0);
+      const p = Number((log as any).protein || 0);
+      const f = Number((log as any).fat || 0);
+      return c > 0 || p > 0 || f > 0;
+    }
+    return false;
+  }, []);
 
   const allMealLogs = useMemo(() => {
-    return logs.filter(log => {
-      if (log.type === "meal") return true;
-      if (log.type === "carbs") return true;
-      if (log.type === "bolus" && log.linkedMeal) {
-        const c = log.linkedMeal.carbs || 0;
-        const p = log.linkedMeal.protein || 0;
-        const f = log.linkedMeal.fat || 0;
-        return c > 0 || p > 0 || f > 0;
-      }
-      return false;
-    }).sort((a, b) => {
+    return logs.filter(hasMealContent).sort((a, b) => {
       const timeA = a.timestamp || a.createdAt || 0;
       const timeB = b.timestamp || b.createdAt || 0;
       return timeB - timeA;
     });
-  }, [logs]);
+  }, [logs, hasMealContent]);
 
   const PENDING_WINDOW_MS = 6 * 60 * 60 * 1000;
   const isPendingMeal = useCallback((log: LogEntry) => {
@@ -93,12 +106,42 @@ export default function MealHistoryView({ user, settings, onMergeToLog, hasItems
     });
   }, [allMealLogs, activeFilter, isPendingMeal]);
 
-  const filterOptions: FilterChipOption[] = useMemo(() => [
-    { id: 'all', label: t('auto.wszystkie', { defaultValue: 'Wszystkie' }), count: allMealLogs.length },
-    { id: 'eaten', label: t('auto.zjedzone', { defaultValue: 'Zjedzone' }), count: allMealLogs.filter(l => !isPendingMeal(l)).length },
-    { id: 'pending', label: t('auto.oczekujace', { defaultValue: 'Oczekujące' }), count: allMealLogs.filter(l => isPendingMeal(l)).length },
-    { id: 'bolus', label: t('auto.z_bolusem', { defaultValue: 'Z bolusem' }), count: allMealLogs.filter(l => Boolean((l as any).bolus || (l as any).units || l.type === 'bolus')).length },
-  ], [allMealLogs, t, isPendingMeal]);
+  const displayedMealLogs = useMemo(() => {
+    return mealLogs.slice(0, visibleCount);
+  }, [mealLogs, visibleCount]);
+
+  useEffect(() => {
+    if (!loadMoreRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setVisibleCount((prev) =>
+            prev < mealLogs.length ? Math.min(prev + MEAL_PAGE_SIZE, mealLogs.length) : prev
+          );
+        }
+      },
+      { rootMargin: '300px' }
+    );
+    observer.observe(loadMoreRef.current);
+    return () => observer.disconnect();
+  }, [mealLogs.length]);
+
+  const filterOptions: FilterChipOption[] = useMemo(() => {
+    let eaten = 0;
+    let pending = 0;
+    let withBolus = 0;
+    for (const l of allMealLogs) {
+      if (isPendingMeal(l)) pending++;
+      else eaten++;
+      if ((l as any).bolus || (l as any).units || l.type === 'bolus') withBolus++;
+    }
+    return [
+      { id: 'all', label: t('auto.wszystkie', { defaultValue: 'Wszystkie' }), count: allMealLogs.length },
+      { id: 'eaten', label: t('auto.zjedzone', { defaultValue: 'Zjedzone' }), count: eaten },
+      { id: 'pending', label: t('auto.oczekujace', { defaultValue: 'Oczekujące' }), count: pending },
+      { id: 'bolus', label: t('auto.z_bolusem', { defaultValue: 'Z bolusem' }), count: withBolus },
+    ];
+  }, [allMealLogs, t, isPendingMeal]);
 
   const confirmMarkAsEaten = async (logItem: LogEntry) => {
     Haptics.success();
@@ -262,14 +305,14 @@ export default function MealHistoryView({ user, settings, onMergeToLog, hasItems
         style={cureStaggerDelay(320, !settings?.ecoMode).style}
         className={cn("grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pixel-stretch-scroll", cureStaggerDelay(320, !settings?.ecoMode).className)}
       >
-        <AnimatePresence>
-          {mealLogs.map((log, idx) => (
+        <AnimatePresence initial={false}>
+          {displayedMealLogs.map((log, idx) => (
             <motion.div
               key={log.id || log.nsId || `meal-${log.timestamp || log.createdAt}`}
-              layout
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.2 }}
             >
               <SwipeableItem id={log.id || log.nsId || `unknown-${log.timestamp}`} onDelete={() => handleDelete(log)}>
                 <div
@@ -383,6 +426,21 @@ export default function MealHistoryView({ user, settings, onMergeToLog, hasItems
           ))}
         </AnimatePresence>
       </div>
+
+      {visibleCount < mealLogs.length && (
+        <div ref={loadMoreRef} className="flex justify-center pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              Haptics.light();
+              setVisibleCount((prev) => Math.min(prev + MEAL_PAGE_SIZE, mealLogs.length));
+            }}
+            className="px-5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black text-slate-700 dark:text-slate-200 transition-all active:scale-95 cursor-pointer"
+          >
+            {t('auto.pokaz_wiecej', { defaultValue: 'Pokaż więcej' })} ({mealLogs.length - visibleCount})
+          </button>
+        </div>
+      )}
 
       {/* Material 3 Expressive FAB */}
       <div className="fixed bottom-24 right-5 z-40">
