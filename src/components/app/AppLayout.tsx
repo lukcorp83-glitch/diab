@@ -43,7 +43,8 @@ import {
   ShoppingBag,
   BookOpen,
   Dumbbell,
-  Calculator
+  Calculator,
+  ChevronLeft,
 } from "lucide-react";
 import { doc, setDoc, addDoc, collection, serverTimestamp, query, onSnapshot } from "firebase/firestore";
 import { db } from "../../lib/firebase";
@@ -521,9 +522,11 @@ export function AppLayout({
                     setIsSidebarOpen(true);
                   }
                 }}
-                className="md:hidden fixed right-0 bottom-32 z-[90] w-7 h-24 flex items-center justify-end cursor-pointer select-none group"
+                className="md:hidden fixed right-0 bottom-32 z-[90] w-8 h-20 flex items-center justify-end cursor-pointer select-none group"
               >
-                <span className="w-2.5 h-20 rounded-l-full bg-slate-700/60 dark:bg-slate-200/55 group-hover:bg-accent-500 group-active:bg-accent-500 backdrop-blur-md transition-colors shadow-md" />
+                <span className="w-5 h-16 rounded-l-2xl bg-slate-800/65 dark:bg-slate-900/75 group-hover:bg-accent-500 group-active:bg-accent-500 text-white/90 dark:text-slate-100 ring-1 ring-white/25 dark:ring-white/15 backdrop-blur-md flex items-center justify-center transition-colors shadow-lg">
+                  <ChevronLeft size={14} strokeWidth={2.5} className="-ml-0.5 transition-transform group-hover:-translate-x-0.5" />
+                </span>
               </motion.div>
             )}
           </AnimatePresence>,
