@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Utensils,
@@ -18,10 +18,14 @@ import {
   BarChart2,
   Dumbbell,
   User,
+  Droplets,
+  FileText,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { APP_VERSION, IS_BETA_CHANNEL, FACEBOOK_GROUP_URL, FACEBOOK_GROUP_URL_EN } from '../constants';
 import { UserSettings } from '../types';
+import { useLogsStore } from '../stores/useLogsStore';
+import { InfusionAnalysisService } from '../services/infusionAnalysisService';
 import Logo from './Logo';
 import { Haptics } from '../lib/haptics';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +61,52 @@ export default function Sidebar({
 }: SidebarProps) {
   const { t, i18n } = useTranslation();
   const isFollower = Boolean(settings?.followerMode);
+  const logs = useLogsStore((state) => state.logs);
+  const showInfusionTile = !isFollower && (!settings?.treatmentMode || settings.treatmentMode === 'pump');
+
+  // Statystyka bieżącego wkłucia (liczona wyłącznie gdy menu jest otwarte)
+  const infusionSummary = useMemo(() => {
+    if (!isOpen || !showInfusionTile) return null;
+    try {
+      return InfusionAnalysisService.analyze(logs, settings).currentSite;
+    } catch {
+      return null;
+    }
+  }, [isOpen, showInfusionTile, logs, settings]);
+
+  // Najbliższy termin refundacji (tylko jeśli użytkownik ma ustawioną datę)
+  const reimbursementInfo = useMemo(() => {
+    if (!isOpen || !settings) return null;
+    const now = Date.now();
+    let bestDays: number | null = null;
+    let bestLabel = '';
+
+    if (settings.reimbursementEndDate) {
+      const ts = new Date(settings.reimbursementEndDate).getTime();
+      if (Number.isFinite(ts)) {
+        bestDays = Math.ceil((ts - now) / (1000 * 60 * 60 * 24));
+        bestLabel = settings.reimbursementNotes?.trim() || t('sidebar.reimbursement_label', { defaultValue: 'Refundacja' });
+      }
+    }
+
+    if (Array.isArray(settings.inventory)) {
+      for (const item of settings.inventory) {
+        if (item?.isReimbursed && item?.reimbursementEndDate) {
+          const ts = new Date(item.reimbursementEndDate).getTime();
+          if (Number.isFinite(ts)) {
+            const d = Math.ceil((ts - now) / (1000 * 60 * 60 * 24));
+            if (bestDays === null || d < bestDays) {
+              bestDays = d;
+              bestLabel = item.name || t('sidebar.reimbursement_label', { defaultValue: 'Refundacja' });
+            }
+          }
+        }
+      }
+    }
+
+    if (bestDays === null) return null;
+    return { daysLeft: bestDays, label: bestLabel };
+  }, [isOpen, settings, t]);
 
   const allCategories: SidebarTileItem[] = [
     {
@@ -244,6 +294,186 @@ export default function Sidebar({
                 </button>
               ))}
             </div>
+
+            {(infusionSummary || reimbursementInfo) && (
+              <div
+                className={cn(
+                  'grid gap-2 mt-3',
+                  infusionSummary && reimbursementInfo ? 'grid-cols-2' : 'grid-cols-1'
+                )}
+              >
+                {infusionSummary && (
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      Haptics.light();
+                      try { sessionStorage.setItem('gliko_devices_subtab', 'changes'); } catch {}
+                      changeTab('profile');
+                      onAction?.('devices');
+                      onClose();
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        Haptics.light();
+                        try { sessionStorage.setItem('gliko_devices_subtab', 'changes'); } catch {}
+                        changeTab('profile');
+                        onAction?.('devices');
+                        onClose();
+                      }
+                    }}
+                    className={cn(
+                      'p-3 rounded-[1.5rem] text-left transition-all active:scale-[0.97] cursor-pointer flex flex-col gap-2',
+                      infusionSummary.statusLevel === 'optimal' || infusionSummary.statusLevel === 'good'
+                        ? 'bg-emerald-500/10 dark:bg-emerald-500/12'
+                        : infusionSummary.statusLevel === 'degraded'
+                        ? 'bg-amber-500/12 dark:bg-amber-500/15'
+                        : 'bg-rose-500/12 dark:bg-rose-500/15'
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span
+                        className={cn(
+                          'w-7 h-7 rounded-xl flex items-center justify-center shrink-0',
+                          infusionSummary.statusLevel === 'optimal' || infusionSummary.statusLevel === 'good'
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            : infusionSummary.statusLevel === 'degraded'
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                        )}
+                      >
+                        <Droplets size={14} />
+                      </span>
+                      <span
+                        className={cn(
+                          'text-sm font-black tabular-nums',
+                          infusionSummary.statusLevel === 'optimal' || infusionSummary.statusLevel === 'good'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : infusionSummary.statusLevel === 'degraded'
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-rose-600 dark:text-rose-400'
+                        )}
+                      >
+                        {infusionSummary.currentEfficiency}%
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10.5px] font-black text-slate-800 dark:text-white leading-tight truncate">
+                        {t('sidebar.infusion_status', { defaultValue: 'Stan wkłucia' })}
+                      </p>
+                      <p className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {infusionSummary.statusLevel === 'optimal' && t('auto.stan_optymalny', { defaultValue: 'Świeże wkłucie' })}
+                        {infusionSummary.statusLevel === 'good' && t('auto.stan_dobry', { defaultValue: 'Stabilne odczyty' })}
+                        {infusionSummary.statusLevel === 'degraded' && t('auto.spadek_wchlaniania', { defaultValue: 'Wyższe odczyty' })}
+                        {infusionSummary.statusLevel === 'expired' && t('auto.wymagane_nowe', { defaultValue: 'Upłynął czas' })}
+                      </p>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-white/70 dark:bg-slate-900/60 overflow-hidden">
+                      <div
+                        className={cn(
+                          'h-full rounded-full transition-all duration-500',
+                          infusionSummary.statusLevel === 'optimal' || infusionSummary.statusLevel === 'good'
+                            ? 'bg-emerald-500'
+                            : infusionSummary.statusLevel === 'degraded'
+                            ? 'bg-amber-400'
+                            : 'bg-rose-500'
+                        )}
+                        style={{ width: `${Math.max(6, Math.min(100, infusionSummary.currentEfficiency))}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {reimbursementInfo && (
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      Haptics.light();
+                      try { sessionStorage.setItem('gliko_devices_subtab', 'inventory'); } catch {}
+                      changeTab('profile');
+                      onAction?.('devices');
+                      onClose();
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        Haptics.light();
+                        try { sessionStorage.setItem('gliko_devices_subtab', 'inventory'); } catch {}
+                        changeTab('profile');
+                        onAction?.('devices');
+                        onClose();
+                      }
+                    }}
+                    className={cn(
+                      'p-3 rounded-[1.5rem] text-left transition-all active:scale-[0.97] cursor-pointer flex flex-col gap-2',
+                      reimbursementInfo.daysLeft <= 14
+                        ? 'bg-rose-500/12 dark:bg-rose-500/15'
+                        : reimbursementInfo.daysLeft <= 30
+                        ? 'bg-amber-500/12 dark:bg-amber-500/15'
+                        : 'bg-indigo-500/10 dark:bg-indigo-500/12'
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span
+                        className={cn(
+                          'w-7 h-7 rounded-xl flex items-center justify-center shrink-0',
+                          reimbursementInfo.daysLeft <= 14
+                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                            : reimbursementInfo.daysLeft <= 30
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                            : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
+                        )}
+                      >
+                        <FileText size={14} />
+                      </span>
+                      <span
+                        className={cn(
+                          'text-sm font-black tabular-nums whitespace-nowrap',
+                          reimbursementInfo.daysLeft <= 14
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : reimbursementInfo.daysLeft <= 30
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-indigo-600 dark:text-indigo-400'
+                        )}
+                      >
+                        {reimbursementInfo.daysLeft < 0 ? '!' : `${reimbursementInfo.daysLeft}d`}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10.5px] font-black text-slate-800 dark:text-white leading-tight truncate">
+                        {t('sidebar.reimbursement_label', { defaultValue: 'Refundacja' })}
+                      </p>
+                      <p className="text-[9.5px] font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {reimbursementInfo.daysLeft < 0
+                          ? t('sidebar.reimbursement_expired', { defaultValue: 'Po terminie' })
+                          : reimbursementInfo.label}
+                      </p>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-white/70 dark:bg-slate-900/60 overflow-hidden">
+                      <div
+                        className={cn(
+                          'h-full rounded-full transition-all duration-500',
+                          reimbursementInfo.daysLeft <= 14
+                            ? 'bg-rose-500'
+                            : reimbursementInfo.daysLeft <= 30
+                            ? 'bg-amber-400'
+                            : 'bg-indigo-500'
+                        )}
+                        style={{
+                          width: `${
+                            reimbursementInfo.daysLeft <= 0
+                              ? 100
+                              : Math.max(8, Math.min(100, (reimbursementInfo.daysLeft / 90) * 100))
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="mt-auto pt-5">
               <div className="px-4 py-3 rounded-2xl bg-blue-500/10">
