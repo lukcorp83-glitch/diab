@@ -23,41 +23,44 @@ const SLIDE_DURATIONS = [
 
 const FINALE_MS = 15900;
 
-const BENTO_LAYOUTS: Record<string, string[]> = {
+const BENTO_LAYOUTS: Record<
+  string,
+  Array<{ left: string; top: string; width: string; height: string }>
+> = {
   title: [
-    'col-span-7 row-span-3',
-    'col-span-5 row-span-2',
-    'col-span-5 row-span-4',
-    'col-span-4 row-span-3',
-    'col-span-3 row-span-3',
+    { left: '0%', top: '0%', width: '57%', height: '48%' },
+    { left: '60%', top: '0%', width: '40%', height: '31%' },
+    { left: '60%', top: '34%', width: '40%', height: '66%' },
+    { left: '0%', top: '51%', width: '32%', height: '49%' },
+    { left: '35%', top: '51%', width: '22%', height: '49%' },
   ],
   fast: [
-    'col-span-5 row-span-2',
-    'col-span-7 row-span-3',
-    'col-span-4 row-span-4',
-    'col-span-4 row-span-3',
-    'col-span-4 row-span-3',
+    { left: '0%', top: '0%', width: '40%', height: '32%' },
+    { left: '43%', top: '0%', width: '57%', height: '48%' },
+    { left: '0%', top: '35%', width: '40%', height: '65%' },
+    { left: '43%', top: '51%', width: '27%', height: '49%' },
+    { left: '73%', top: '51%', width: '27%', height: '49%' },
   ],
   motion: [
-    'col-span-12 row-span-2',
-    'col-span-4 row-span-4',
-    'col-span-4 row-span-2',
-    'col-span-4 row-span-4',
-    'col-span-4 row-span-2',
+    { left: '0%', top: '0%', width: '100%', height: '30%' },
+    { left: '0%', top: '33%', width: '32%', height: '67%' },
+    { left: '35%', top: '33%', width: '30%', height: '32%' },
+    { left: '68%', top: '33%', width: '32%', height: '67%' },
+    { left: '35%', top: '68%', width: '30%', height: '32%' },
   ],
   calm: [
-    'col-span-4 row-span-4',
-    'col-span-8 row-span-2',
-    'col-span-4 row-span-2',
-    'col-span-4 row-span-2',
-    'col-span-12 row-span-2',
+    { left: '0%', top: '0%', width: '32%', height: '65%' },
+    { left: '35%', top: '0%', width: '65%', height: '31%' },
+    { left: '35%', top: '34%', width: '31%', height: '31%' },
+    { left: '69%', top: '34%', width: '31%', height: '31%' },
+    { left: '0%', top: '68%', width: '100%', height: '32%' },
   ],
   finale: [
-    'col-span-6 row-span-3',
-    'col-span-6 row-span-2',
-    'col-span-6 row-span-4',
-    'col-span-3 row-span-3',
-    'col-span-3 row-span-3',
+    { left: '0%', top: '0%', width: '48.5%', height: '48%' },
+    { left: '51.5%', top: '0%', width: '48.5%', height: '31%' },
+    { left: '51.5%', top: '34%', width: '48.5%', height: '66%' },
+    { left: '0%', top: '51%', width: '23%', height: '49%' },
+    { left: '26%', top: '51%', width: '22.5%', height: '49%' },
   ],
 };
 
@@ -277,21 +280,23 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
                   exit={{ opacity: 0 }}
                   className="relative w-full h-full flex items-center justify-center p-6"
                 >
-                  {/* Puste kafelki Bento płynnie zmieniające układ co slajd */}
-                  <div className="absolute inset-6 grid grid-cols-12 grid-rows-6 gap-3 pointer-events-none">
+                  {/* Puste kafelki Bento płynnie przesuwające się bez przeskoku siatki */}
+                  <div className="absolute inset-6 pointer-events-none">
                     {(BENTO_LAYOUTS[phase === 'finale' ? 'finale' : activeSlide || 'title'] || BENTO_LAYOUTS.title).map(
-                      (spanClass, idx) => (
+                      (rect, idx) => (
                         <motion.div
                           key={`bento-tile-${idx}`}
-                          layout
-                          initial={{ opacity: 0, scale: 0.92 }}
-                          animate={{ opacity: 1, scale: 1 }}
+                          initial={{ ...rect, opacity: 0, scale: 0.96 }}
+                          animate={{ ...rect, opacity: 1, scale: 1 }}
                           transition={{
-                            layout: { type: 'spring', stiffness: 120, damping: 20, mass: 0.95 },
-                            opacity: { duration: 0.7, delay: idx * 0.06, ease: CURE_EASE },
-                            scale: { duration: 0.7, delay: idx * 0.06, ease: CURE_EASE },
+                            left: { duration: 0.95, delay: idx * 0.04, ease: CURE_EASE },
+                            top: { duration: 0.95, delay: idx * 0.04, ease: CURE_EASE },
+                            width: { duration: 0.95, delay: idx * 0.04, ease: CURE_EASE },
+                            height: { duration: 0.95, delay: idx * 0.04, ease: CURE_EASE },
+                            opacity: { duration: 0.7, delay: idx * 0.05, ease: CURE_EASE },
+                            scale: { duration: 0.7, delay: idx * 0.05, ease: CURE_EASE },
                           }}
-                          className={cn('rounded-[1.75rem]', spanClass, BENTO_COLORS[idx])}
+                          className={cn('absolute rounded-[1.75rem] will-change-[left,top,width,height]', BENTO_COLORS[idx])}
                         />
                       )
                     )}
