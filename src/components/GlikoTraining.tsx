@@ -362,6 +362,17 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
   const { data: trainingHistory = [] } = useGlikoTraining(user);
 
+  // Inteligentne sortowanie: najczęściej wybierane dyscypliny zawsze na górze
+  const sortedSportsList = React.useMemo(() => {
+    if (!Array.isArray(trainingHistory) || trainingHistory.length === 0) return sportsList;
+    const counts: Record<string, number> = {};
+    for (const item of trainingHistory) {
+      const id = item?.sportId;
+      if (id) counts[id] = (counts[id] || 0) + 1;
+    }
+    return [...sportsList].sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
+  }, [sportsList, trainingHistory]);
+
  const [selectedSportLog, setSelectedSportLog] = useState<string | null>(null);
  const [duration, setDuration] = useState('30');
  const [intensity, setIntensity] = useState<'low' | 'medium' | 'high'>('medium');
@@ -724,7 +735,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  >
  <h3 className="text-sm font-black text-slate-800 dark:text-white">{t('auto.wybierz_dyscyplinę', { defaultValue: i18n.t('auto.wybierz_dyscypline', { defaultValue: "Wybierz dyscyplinę" }) })}</h3>
  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-stretch">
- {sportsList.map(sport => {
+ {sortedSportsList.map(sport => {
  const Icon = sport.icon;
  const isSelected = selectedSportLog === sport.id;
  return (
