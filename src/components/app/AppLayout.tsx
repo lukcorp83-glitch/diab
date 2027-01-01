@@ -667,7 +667,7 @@ export function AppLayout({
             containerStyle={{ top: 'max(env(safe-area-inset-top), 50px)' }}
             toastOptions={{
               className:
-                "glass-card !text-slate-900 dark:!text-white !border-black/5 dark:!border-white/10 !shadow-2xl !rounded-[1.5rem] !text-[10px] !font-black !uppercase !tracking-widest !font-display !pl-6 !pr-2 !py-2 flex items-center justify-between min-w-[300px]",
+                "glass-card !text-slate-900 dark:!text-white !border-0 !shadow-xl !rounded-full !text-xs !font-bold !font-display !pl-5 !pr-2.5 !py-2 flex items-center justify-between min-w-[280px]",
               duration: 4000,
               success: {
                 iconTheme: {
