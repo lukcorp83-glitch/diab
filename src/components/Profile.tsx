@@ -2407,7 +2407,7 @@ export default function Profile({
  >
  <div className="flex items-center gap-3 min-w-0">
  <div className="p-2.5 bg-amber-500 text-white rounded-2xl shadow-lg shadow-amber-500/20 shrink-0">
- <Sparkles size={18} />
+ <Zap size={18} />
  </div>
  <div className="text-left min-w-0">
  <h3 className="text-xs font-black dark:text-white uppercase tracking-tight leading-snug">
@@ -2485,7 +2485,6 @@ export default function Profile({
      cureBentoDirectional('scale', 0, !settings?.ecoMode).className
    )}
  >
- <Sparkles className="absolute -right-4 -bottom-4 w-24 h-24 opacity-20 rotate-12" />
  <div className="relative z-10 text-left">
  <div className="flex items-center justify-between mb-2">
  {editingName ? (

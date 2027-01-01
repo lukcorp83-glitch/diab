@@ -823,7 +823,7 @@ export default function ProfileNotifications({ user, settings, setSettings, isIO
  {settings.notificationsEnabled && (
  <div className="mt-6">
  <p className="text-[10px] font-black text-accent-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
- <Sparkles size={12} className="animate-pulse" /> {t('auto.inteligentne_reguły_glikosense', { defaultValue: i18n.t('auto.inteligentne_reguly_gliko', { defaultValue: "Inteligentne reguły GlikoSense" }) })}
+ {t('auto.inteligentne_reguły_glikosense', { defaultValue: i18n.t('auto.inteligentne_reguly_gliko', { defaultValue: "Inteligentne reguły GlikoSense" }) })}
  </p>
  <div
    style={cureBentoDirectional('left', 360, !settings?.ecoMode).style}

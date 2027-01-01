@@ -197,7 +197,7 @@ export default function UpdateModal() {
             <>
               <div className="flex items-center gap-3.5 mb-5 pr-8">
                 <div className="w-12 h-12 bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center shrink-0">
-                  <Sparkles size={22} />
+                  <Download size={22} />
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-lg font-black text-slate-900 dark:text-white leading-tight tracking-tight">

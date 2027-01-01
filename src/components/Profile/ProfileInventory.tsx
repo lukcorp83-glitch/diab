@@ -861,7 +861,7 @@ const saveInventoryItem = async () => {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 bg-accent-500/15 text-accent-500 rounded-full flex items-center justify-center shrink-0">
-              <Sparkles size={17} />
+              <RefreshCw size={17} />
             </div>
             <div className="text-left min-w-0">
               <h3 className="text-xs font-black dark:text-white uppercase tracking-tight truncate">

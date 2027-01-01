@@ -1794,7 +1794,7 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  >
  <div className="flex items-center gap-2.5 min-w-0 flex-1">
  <div className="p-1.5 bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-500 rounded-full shrink-0">
- <Sparkles size={16} />
+ <Activity size={16} />
  </div>
  <div className="flex items-center gap-2 min-w-0 flex-wrap">
  <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-tight">
