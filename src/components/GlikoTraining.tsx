@@ -8,6 +8,7 @@ import { cn, getEffectiveUid } from '../lib/utils';
 import { Haptics } from '../lib/haptics';
 import { cureBentoDirectional } from '../lib/cureMotion';
 import SegmentedButton from './common/SegmentedButton';
+import BottomSheet from './common/BottomSheet';
 import { db } from '../lib/firebase';
 import { doc, setDoc, collection, addDoc, serverTimestamp, query, orderBy, limit, deleteDoc, getDocs } from 'firebase/firestore';
 import { useQueryClient } from '@tanstack/react-query';
@@ -919,119 +920,127 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  transition={{ duration: 0.12 }}
  className="space-y-4"
  >
- {selectedSportInfo ? (
- <div className="space-y-6">
- <button 
+ <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+ <div
+   style={cureBentoDirectional('scale', 0, motionEnabled).style}
+   className={cn("col-span-full mb-1", cureBentoDirectional('scale', 0, motionEnabled).className)}
+ >
+ <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+ {t('auto.rozmaite_wysiłki_fizyczne_mają_różn', { defaultValue: i18n.t('auto.rozmaite_wysilki_fizyczne', { defaultValue: "Rozmaite wysiłki fizyczne mają różny wpływ na poziom glukozy. Wybierz dyscyplinę, aby zobaczyć szczegóły." }) })}
+ </p>
+ </div>
+
+ {sportsList.map((sport, idx) => {
+ const Icon = sport.icon;
+ const colDir = idx % 2 === 0 ? 'left' : 'right';
+ const anim = cureBentoDirectional(colDir, 70 + (idx % 3) * 55 + Math.floor(idx / 3) * 65, motionEnabled);
+ const isFeatured = idx === 0;
+ return (
+ <div
+ key={sport.id}
+ role="button"
+ tabIndex={0}
  onClick={() => {
  Haptics.light();
- setSelectedSportInfo(null);
+ setSelectedSportInfo(sport.id);
  }}
- className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/20 transition-all active:scale-95 cursor-pointer"
+ onKeyDown={(e) => {
+ if (e.key === 'Enter' || e.key === ' ') {
+ e.preventDefault();
+ Haptics.light();
+ setSelectedSportInfo(sport.id);
+ }
+ }}
+ style={anim.style}
+ className={cn(
+ "p-3.5 sm:p-4 rounded-[1.5rem] border-0 cursor-pointer group transition-all duration-300 active:scale-[0.97] flex flex-col justify-between gap-2.5 min-h-[116px] sm:min-h-[132px]",
+ isFeatured && "col-span-2 lg:col-span-1",
+ isGlassmorphic
+ ? "bg-white/45 dark:bg-white/5 hover:bg-white/65 dark:hover:bg-white/10"
+ : "bg-slate-100/85 dark:bg-slate-800/55 hover:bg-slate-200/70 dark:hover:bg-slate-800/80",
+ anim.className
+ )}
  >
- <ArrowLeft size={16} />
- <span>{t('auto.wroc_do_listy', { defaultValue: "Wróć do dyscyplin" })}</span>
- </button>
+ <div className="flex items-start justify-between gap-2">
+ <div className={cn("w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", sport.bg, sport.color)}>
+ <Icon size={20} />
+ </div>
+ <span className={cn("text-[9.5px] font-bold px-2 py-0.5 rounded-full truncate max-w-[120px] sm:max-w-[140px]", sport.bg, sport.color)}>
+ {sport.effect}
+ </span>
+ </div>
+ <div className="min-w-0">
+ <h3 className="font-bold text-[13px] sm:text-sm text-slate-800 dark:text-white leading-tight truncate">
+ {sport.name}
+ </h3>
+ <p className={cn("text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-1 line-clamp-2", isFeatured ? "block" : "hidden md:block")}>
+ {sport.description}
+ </p>
+ </div>
+ </div>
+ );
+ })}
+ </div>
 
+ <BottomSheet
+ isOpen={Boolean(selectedSportInfo)}
+ onClose={() => setSelectedSportInfo(null)}
+ maxWidthClass="max-w-lg"
+ variant="surface"
+ >
  {(() => {
  const sport = sportsList.find(s => s.id === selectedSportInfo);
  if (!sport) return null;
  const Icon = sport.icon;
- 
  return (
- <div>
- <div
-   style={cureBentoDirectional('scale', 0, motionEnabled).style}
-   className={cn("flex items-center gap-4 mb-6", cureBentoDirectional('scale', 0, motionEnabled).className)}
+ <div className="space-y-4 max-h-[75dvh] overflow-y-auto custom-scrollbar pr-1">
+ <div className="flex items-center justify-between gap-3">
+ <div className="flex items-center gap-3.5 min-w-0">
+ <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shrink-0", sport.bg, sport.color)}>
+ <Icon size={24} />
+ </div>
+ <div className="min-w-0">
+ <h3 className="text-lg font-black text-slate-800 dark:text-white leading-tight truncate">{sport.name}</h3>
+ <span className={cn("text-xs font-bold mt-0.5 block", sport.color)}>{sport.effect}</span>
+ </div>
+ </div>
+ <button
+ type="button"
+ onClick={() => setSelectedSportInfo(null)}
+ className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center shrink-0 active:scale-90 transition-transform cursor-pointer"
  >
- <div className={cn("p-4 rounded-3xl border-0 drop-shadow-md", sport.bg, sport.color, isGlassmorphic ? "backdrop-blur-md" : "")}>
- <Icon size={32} />
- </div>
- <div>
- <h3 className="text-2xl font-black text-slate-800 dark:text-white leading-tight">{sport.name}</h3>
- <span className={cn("text-sm font-bold mt-1 block", sport.color)}>{sport.effect}</span>
- </div>
+ <X size={16} />
+ </button>
  </div>
 
- <div className="space-y-6">
- <div
-   style={cureBentoDirectional('left', 110, motionEnabled).style}
-   className={cn("p-5 rounded-3xl", isGlassmorphic ? "bg-white/40 dark:bg-white/5" : "bg-slate-100/85 dark:bg-slate-800/60", cureBentoDirectional('left', 110, motionEnabled).className)}
- >
- <h4 className="text-[10px] font-black uppercase text-slate-500 mb-2 tracking-wider">{t('auto.mechanizm_działania', { defaultValue: i18n.t('auto.mechanizm_dzialania', { defaultValue: "Mechanizm Działania" }) })}</h4>
+ <div className="p-4 rounded-[1.5rem] bg-slate-100/85 dark:bg-slate-800/55">
+ <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+ {t('auto.mechanizm_działania', { defaultValue: i18n.t('auto.mechanizm_dzialania', { defaultValue: "Mechanizm działania" }) })}
+ </h4>
  <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
  {sport.description}
  </p>
  </div>
 
- <div
-   style={cureBentoDirectional('right', 200, motionEnabled).style}
-   className={cn("p-5 rounded-3xl border-0", sport.bg, cureBentoDirectional('right', 200, motionEnabled).className)}
- >
- <h4 className={cn("text-[10px] font-black uppercase mb-3 tracking-wider", sport.color)}>{t('auto.praktyczne_wskazówki', { defaultValue: i18n.t('auto.praktyczne_wskazowki', { defaultValue: "Praktyczne Wskazówki" }) })}</h4>
- <ul className="space-y-3">
+ <div className={cn("p-4 rounded-[1.5rem]", sport.bg)}>
+ <h4 className={cn("text-xs font-bold mb-2.5", sport.color)}>
+ {t('auto.praktyczne_wskazówki', { defaultValue: i18n.t('auto.praktyczne_wskazowki', { defaultValue: "Praktyczne wskazówki" }) })}
+ </h4>
+ <ul className="space-y-2.5">
  {sport.tips.map((tip, idx) => (
- <li key={idx} className="flex items-start gap-3">
- <div className={cn("w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 shadow-sm", sport.color, isGlassmorphic ? "bg-white/50 dark:bg-black/20" : "bg-white dark:bg-slate-800")}>
+ <li key={idx} className="flex items-start gap-2.5">
+ <div className={cn("w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-white/85 dark:bg-slate-900/70", sport.color)}>
  <span className="text-[10px] font-bold">{idx + 1}</span>
  </div>
- <span className={cn("text-sm font-semibold", sport.color)}>{tip}</span>
+ <span className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 leading-snug">{tip}</span>
  </li>
  ))}
  </ul>
  </div>
  </div>
- </div>
  );
  })()}
- </div>
- ) : (
- <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
- <div
-   style={cureBentoDirectional('scale', 0, motionEnabled).style}
-   className={cn("col-span-full mb-2", cureBentoDirectional('scale', 0, motionEnabled).className)}
- >
- <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
- 
- {t('auto.rozmaite_wysiłki_fizyczne_mają_różn', { defaultValue: i18n.t('auto.rozmaite_wysilki_fizyczne', { defaultValue: "Rozmaite wysiłki fizyczne mają różny wpływ na poziom glukozy. Wybierz dyscyplinę, aby dowiedzieć się na co uważać." }) })}
- </p>
- </div>
- 
- {sportsList.map((sport, idx) => {
- const Icon = sport.icon;
- const colDir = idx % 3 === 0 ? 'left' : idx % 3 === 2 ? 'right' : 'scale';
- const anim = cureBentoDirectional(colDir, 90 + (idx % 3) * 65 + Math.floor(idx / 3) * 80, motionEnabled);
- return (
- <div 
- key={sport.id}
- onClick={() => {
- Haptics.light();
- setSelectedSportInfo(sport.id);
- }}
- style={anim.style}
- className={cn(
- "p-4 rounded-3xl border-0 cursor-pointer group transition-all duration-300 hover:scale-[1.02] shadow-[0_8px_20px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_22px_-10px_rgba(0,0,0,0.45)]",
- isGlassmorphic ? "bg-white/40 dark:bg-white/5 hover:bg-white/60 dark:hover:bg-white/10" : "bg-white/95 dark:bg-slate-900/75 hover:bg-slate-100/90 dark:hover:bg-slate-800/80",
- anim.className
- )}
- >
- <div className="flex items-start gap-3">
- <div className={cn("p-2.5 rounded-2xl transition-colors drop-shadow-sm", sport.bg, sport.color, "group-hover:bg-opacity-20", isGlassmorphic ? "backdrop-blur-sm" : "")}>
- <Icon size={22} />
- </div>
- <div className="flex-1 mt-0.5">
- <h3 className="font-bold text-sm text-slate-800 dark:text-white leading-tight">{sport.name}</h3>
- <p className="text-[9px] font-black text-slate-400 uppercase tracking-wide mt-1 line-clamp-1">{sport.effect}</p>
- </div>
- <div className="mt-2 text-slate-300 dark:text-slate-600 transition-transform group-hover:translate-x-1">
- 
- {t('auto.rarr', { defaultValue: '→' })}
- </div>
- </div>
- </div>
- )
- })}
- </div>
- )}
+ </BottomSheet>
  </motion.div>
  )}
  </AnimatePresence>
