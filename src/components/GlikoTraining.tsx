@@ -720,28 +720,79 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
      cureBentoDirectional('left', 140, motionEnabled).className
    )}
  >
- <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-tight">{t('auto.wybierz_dyscyplinę', { defaultValue: i18n.t('auto.wybierz_dyscypline', { defaultValue: "Wybierz dyscyplinę" }) })}</h3>
- <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+ <h3 className="text-sm font-black text-slate-800 dark:text-white">{t('auto.wybierz_dyscyplinę', { defaultValue: i18n.t('auto.wybierz_dyscypline', { defaultValue: "Wybierz dyscyplinę" }) })}</h3>
+ <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-stretch">
  {sportsList.map(sport => {
  const Icon = sport.icon;
  const isSelected = selectedSportLog === sport.id;
  return (
- <button
+ <motion.div
  key={sport.id}
+ layout
+ role="button"
+ tabIndex={0}
  onClick={() => {
  Haptics.light();
  setSelectedSportLog(sport.id);
  }}
+ onKeyDown={(e) => {
+ if (e.key === 'Enter' || e.key === ' ') {
+ e.preventDefault();
+ Haptics.light();
+ setSelectedSportLog(sport.id);
+ }
+ }}
+ transition={{
+ layout: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+ }}
  className={cn(
- "flex items-center gap-3 p-3 rounded-2xl border-0 text-left transition-all shadow-xs",
- isSelected 
- ? "bg-emerald-500/15 ring-1 ring-emerald-500/30 text-emerald-600 dark:text-emerald-400 shadow-sm" 
- : "bg-slate-100/85 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800"
+ "p-3 rounded-[1.5rem] border-0 text-left cursor-pointer transition-colors duration-200 flex flex-col gap-2 overflow-hidden",
+ isSelected
+ ? cn("col-span-2 sm:col-span-2 bg-white dark:bg-slate-900 ring-1 ring-emerald-500/35 shadow-sm")
+ : "bg-slate-100/85 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800"
  )}
  >
- <Icon size={20} className={isSelected ? "text-emerald-500" : "text-slate-400"} />
- <span className="text-xs font-bold leading-tight">{sport.name}</span>
- </button>
+ <motion.div layout="position" className="flex items-center justify-between gap-2">
+ <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0", isSelected ? cn(sport.bg, sport.color) : "bg-white/70 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400")}>
+ <Icon size={17} />
+ </div>
+ <span className={cn("text-[9px] font-bold px-2 py-0.5 rounded-full truncate max-w-[130px]", isSelected ? cn(sport.bg, sport.color) : "bg-white/60 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400")}>
+ {sport.effect}
+ </span>
+ </motion.div>
+
+ <motion.div layout="position" className="min-w-0">
+ <span className={cn("font-bold leading-tight block truncate", isSelected ? "text-sm text-slate-900 dark:text-white" : "text-xs")}>
+ {sport.name}
+ </span>
+ </motion.div>
+
+ <AnimatePresence initial={false}>
+ {isSelected && (
+ <motion.div
+ key={`log-desc-${sport.id}`}
+ initial={{ opacity: 0, height: 0 }}
+ animate={{ opacity: 1, height: 'auto', transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] } }}
+ exit={{ opacity: 0, height: 0, transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
+ className="overflow-hidden"
+ >
+ <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed pt-0.5">
+ {sport.description}
+ </p>
+ {sport.tips?.length > 0 && (
+ <ul className={cn("mt-2 p-2.5 rounded-2xl space-y-1.5", sport.bg)}>
+ {sport.tips.slice(0, 2).map((tip, tipIdx) => (
+ <li key={tipIdx} className="flex items-start gap-1.5 text-[10.5px] font-medium text-slate-700 dark:text-slate-200 leading-snug">
+ <span className={cn("font-black shrink-0", sport.color)}>•</span>
+ <span>{tip}</span>
+ </li>
+ ))}
+ </ul>
+ )}
+ </motion.div>
+ )}
+ </AnimatePresence>
+ </motion.div>
  );
  })}
  </div>
