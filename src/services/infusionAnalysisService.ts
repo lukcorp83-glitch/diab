@@ -320,17 +320,25 @@ export class InfusionAnalysisService {
       let isEstimated = false;
 
       if (hasSamples) {
-        // Średnia ważona z zarejestrowanych dawek
-        const sumEff = samples.reduce((acc, s) => acc + s.efficiency, 0);
-        eff = Math.round(sumEff / samples.length);
+        // Średnia ważona: próbki z ostatnich 4h mają 2.5x większą wagę niż starsze,
+        // aby dobry poranek nie maskował świeżego problemu z wkłuciem.
+        const fourHoursAgoMs = now - 4 * 60 * 60 * 1000;
+        let weightedSum = 0;
+        let weightTotal = 0;
+        for (const s of samples) {
+          const w = s.timestamp >= fourHoursAgoMs ? 2.5 : 1.0;
+          weightedSum += s.efficiency * w;
+          weightTotal += w;
+        }
+        eff = weightTotal > 0 ? Math.round(weightedSum / weightTotal) : Math.round(samples.reduce((acc, s) => acc + s.efficiency, 0) / samples.length);
         isEstimated = false;
       } else {
-        // Szacunek z profilu glikemii doby
+        // Szacunek z profilu glikemii doby (bez sztucznej podłogi 80% przy długich wysokich odczytach)
         const dayGlucoses = b.glucoses;
         if (dayGlucoses.length >= 4) {
           const dayHighRatio = b.highs.length / dayGlucoses.length;
           const baselineEff = day === 1 ? 95 : day === 2 ? 88 : day === 3 ? 78 : 55;
-          eff = Math.max(35, Math.round(baselineEff - (dayHighRatio * 25)));
+          eff = Math.max(30, Math.round(baselineEff - (dayHighRatio * 55)));
           isEstimated = true;
         }
       }
@@ -409,37 +417,62 @@ export class InfusionAnalysisService {
       const timeSinceLatestMin = (now - Number(latestBolus.timestamp)) / 60000;
       const timeSinceFirstMin = (now - Number(firstBolus.timestamp)) / 60000;
       const totalCorrectionUnits = recentCorrectionsInWindow.reduce((sum, b) => sum + getInsulinVal(b), 0);
+      const microCount = recentCorrectionsInWindow.filter(b => getInsulinVal(b) > 0 && getInsulinVal(b) < 0.3).length;
+
+      // Wykrywanie serii korekt podawanych częściej niż co 65 min (bez resetowania zegara przez kolejną dawkę)
+      let hasRapidCorrectionStack = false;
+      for (let i = 1; i < recentCorrectionsInWindow.length; i++) {
+        const gapMin = (Number(recentCorrectionsInWindow[i].timestamp) - Number(recentCorrectionsInWindow[i - 1].timestamp)) / 60000;
+        if (gapMin > 0 && gapMin <= 65) {
+          hasRapidCorrectionStack = true;
+          break;
+        }
+      }
 
       const formatUnits = (val: number) => {
         const rounded = Math.round(val * 100) / 100;
         return rounded.toString().replace('.', ',');
       };
 
-      // Faza wniknięcia insuliny (< 60 min)
-      if (timeSinceLatestMin < 60) {
+      const isSingleFreshCorrection =
+        recentCorrectionsInWindow.length === 1 &&
+        totalCorrectionUnits < 1.5 &&
+        timeSinceLatestMin < 60;
+
+      // Pojedyncza korekta — nie psujemy wyniku, spokojnie czekamy na rozwinięcie działania
+      if (isSingleFreshCorrection) {
         occlusionStatus = 'pending_peak';
         const latestVal = getInsulinVal(latestBolus);
         riskMessage = `Zarejestrowano dawkę ${formatUnits(latestVal)}j (${Math.round(timeSinceLatestMin)} min temu). Insulina jest w fazie rozwijania działania (szczyt po ok. 60-90 min).`;
       }
-      // Faza po szczycie działania (> 75 min od ostatniej dawki, > 110 min od pierwszej)
-      else if ((recentCorrectionsInWindow.length >= 2 || totalCorrectionUnits >= 2.0) && timeSinceLatestMin >= 75 && timeSinceFirstMin >= 110) {
-        if (!isDroppingNow && latestGlucose >= 180) {
-          const firstBolusGEntry = recentGlucosesInWindow.find(g => Math.abs(Number(g.timestamp) - Number(firstBolus.timestamp)) < 25 * 60 * 1000);
-          const startG = firstBolusGEntry ? getGlucoseVal(firstBolusGEntry) : latestGlucose;
+      // Seria korekt (< 65 min odstępu) LUB zsumowane mikrokorekty z pompy (>= 1.5 j),
+      // oceniane od PIERWSZEJ korekty (>= 90 min), bez resetowania przez kolejne dawki!
+      else if (
+        (hasRapidCorrectionStack || recentCorrectionsInWindow.length >= 2 || totalCorrectionUnits >= 1.5) &&
+        timeSinceFirstMin >= 90
+      ) {
+        const firstBolusGEntry = recentGlucosesInWindow.find(g => Math.abs(Number(g.timestamp) - Number(firstBolus.timestamp)) < 25 * 60 * 1000);
+        const startG = firstBolusGEntry ? getGlucoseVal(firstBolusGEntry) : latestGlucose;
+        const hasRealDrop = isDroppingNow || latestGlucose < startG - 20;
 
-          if (latestGlucose >= startG - 12) {
-            // Jeśli niedawno był posiłek WBT, to prawdopodobnie opóźnione wchłanianie z żołądka, a nie zagięte wkłucie!
-            if (hasHeavyMealRecent) {
-              occlusionStatus = 'delayed_absorption';
-              riskMessage = `Glikemia ${latestGlucose} mg/dL utrzymuje się mimo dawek korekcyjnych (${formatUnits(totalCorrectionUnits)}j), prawdopodobnie z uwagi na przedłużone wchłanianie posiłku bogatego w tłuszcze/białka (efekt WBT).`;
-            } else {
-              isRiskDetected = true;
-              occlusionStatus = 'occlusion_risk';
-              recentFailedBolusCount = recentCorrectionsInWindow.length;
-              riskMessage = `Zarejestrowano łącznie ${formatUnits(totalCorrectionUnits)}j w ${recentCorrectionsInWindow.length} dawkach, od ostatniej minęło ${Math.round(timeSinceLatestMin)} min, a glikemia nie spada (${startG} ➔ ${latestGlucose} mg/dL). Sprawdź stan osprzętu lub kaniuli.`;
-            }
+        if (!hasRealDrop && latestGlucose >= 165 && latestGlucose >= startG - 12) {
+          const microNote = microCount >= 2 ? ` (w tym ${microCount} mikrokorekt z pompy)` : '';
+          // Jeśli niedawno był ciężki posiłek WBT, prawdopodobnie opóźnione wchłanianie
+          if (hasHeavyMealRecent) {
+            occlusionStatus = 'delayed_absorption';
+            riskMessage = `Odczyt ${latestGlucose} mg/dL utrzymuje się mimo korekt (${formatUnits(totalCorrectionUnits)}j${microNote}) — możliwy wpływ wolniejszego trawienia posiłku (WBT).`;
+          } else {
+            isRiskDetected = true;
+            occlusionStatus = 'occlusion_risk';
+            recentFailedBolusCount = recentCorrectionsInWindow.length;
+            riskMessage = `Zarejestrowano łącznie ${formatUnits(totalCorrectionUnits)}j w ${recentCorrectionsInWindow.length} korektach${microNote} przez ${Math.round(timeSinceFirstMin)} min, a odczyt nie spada (${startG} ➔ ${latestGlucose} mg/dL). Sprawdź stan wkłucia.`;
           }
         }
+      }
+      // Wczesna faza serii (< 90 min od pierwszej korekty)
+      else if (timeSinceFirstMin < 90 && !isDroppingNow) {
+        occlusionStatus = 'pending_peak';
+        riskMessage = `Trwa obserwacja po ${recentCorrectionsInWindow.length} korektach (${formatUnits(totalCorrectionUnits)}j, minęło ${Math.round(timeSinceFirstMin)} min od pierwszej).`;
       }
     }
 
@@ -470,10 +503,22 @@ export class InfusionAnalysisService {
       calculatedEfficiency = Math.min(calculatedEfficiency, 75);
     }
 
+    // Porównanie ostatnich 4h z wcześniejszym okresem tego samego wkłucia
+    const recentSamples = validSamples.filter(s => s.timestamp >= fourHoursAgo);
+    const earlierSamples = validSamples.filter(s => s.timestamp < fourHoursAgo);
+    let declinedVsEarlier: { earlierAvg: number; recentAvg: number } | null = null;
+    if (recentSamples.length >= 1 && earlierSamples.length >= 1) {
+      const recentAvg = Math.round(recentSamples.reduce((acc, s) => acc + s.efficiency, 0) / recentSamples.length);
+      const earlierAvg = Math.round(earlierSamples.reduce((acc, s) => acc + s.efficiency, 0) / earlierSamples.length);
+      if (earlierAvg - recentAvg >= 20) {
+        declinedVsEarlier = { earlierAvg, recentAvg };
+      }
+    }
+
     let statusLevel: 'optimal' | 'good' | 'degraded' | 'expired' = 'optimal';
     if (currentAgeHours > maxSiteHours || isRiskDetected) {
       statusLevel = isRiskDetected ? 'degraded' : 'expired';
-    } else if (calculatedEfficiency < 75 || currentAgeHours > degradedThresholdHours) {
+    } else if (calculatedEfficiency < 75 || currentAgeHours > degradedThresholdHours || declinedVsEarlier !== null) {
       statusLevel = 'degraded';
     } else if (currentAgeHours <= 24 && calculatedEfficiency >= 85) {
       statusLevel = 'optimal';
@@ -501,7 +546,11 @@ export class InfusionAnalysisService {
 
     let recommendation = 'Bieżące wkłucie założono ' + currentAgeHours + 'h temu. ';
     if (isRiskDetected) {
-      recommendation = '⚠️ Zauważono opóźnioną reakcję glikemii na zarejestrowaną dawkę insuliny. Sprawdź stan osprzętu lub kaniuli.';
+      recommendation = declinedVsEarlier
+        ? `⚠️ Wcześniej na tym wkłuciu odczyty spadały lepiej (śr. ${declinedVsEarlier.earlierAvg}% → ${declinedVsEarlier.recentAvg}%). ` + riskMessage
+        : '⚠️ ' + riskMessage;
+    } else if (declinedVsEarlier) {
+      recommendation += `Wcześniej na tym wkłuciu odczyty spadały lepiej (śr. ${declinedVsEarlier.earlierAvg}% → ${declinedVsEarlier.recentAvg}% w ostatnich 4h) — warto obserwować stan wkłucia.`;
     } else if (occlusionStatus === 'delayed_absorption') {
       recommendation += 'Utrzymujące się wartości mogą wynikać z powolnego trawienia posiłku (WBT). Monitoruj odczyty.';
     } else if (currentAgeHours <= 24) {
