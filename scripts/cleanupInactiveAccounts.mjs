@@ -1,4 +1,6 @@
-import admin from 'firebase-admin';
+import { initializeApp, cert } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
 
 const DRY_RUN = process.env.DRY_RUN !== 'false';
 const GUEST_INACTIVE_DAYS = Number(process.env.GUEST_INACTIVE_DAYS || 60);
@@ -59,12 +61,12 @@ async function main() {
     return;
   }
   const serviceAccount = getServiceAccount();
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
+  initializeApp({
+    credential: cert(serviceAccount),
   });
 
-  const auth = admin.auth();
-  const db = admin.firestore();
+  const auth = getAuth();
+  const db = getFirestore();
   const now = Date.now();
 
   const guestCutoffMs = now - GUEST_INACTIVE_DAYS * 24 * 60 * 60 * 1000;
