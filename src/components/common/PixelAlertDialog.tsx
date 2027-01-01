@@ -28,8 +28,6 @@ export const PixelAlertDialog: React.FC<PixelAlertDialogProps> = ({
   variant = 'primary',
   children
 }) => {
-  if (!isOpen) return null;
-
   const getVariantStyles = () => {
     switch (variant) {
       case 'danger':
