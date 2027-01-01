@@ -12,16 +12,62 @@ interface NewYearIntroModalProps {
   onClose: () => void;
 }
 
-const ACT1_DURATION_MS = 3800;
+const ACT1_DURATION_MS = 4500;
 
 const SLIDE_DURATIONS = [
-  { key: 'title', startMs: 4600, endMs: 7000 },
-  { key: 'fast', startMs: 7200, endMs: 9600 },
-  { key: 'motion', startMs: 9800, endMs: 12200 },
-  { key: 'calm', startMs: 12400, endMs: 14800 },
+  { key: 'title', startMs: 5300, endMs: 7700 },
+  { key: 'fast', startMs: 7900, endMs: 10300 },
+  { key: 'motion', startMs: 10500, endMs: 12900 },
+  { key: 'calm', startMs: 13100, endMs: 15500 },
 ] as const;
 
-const FINALE_MS = 15200;
+const FINALE_MS = 15900;
+
+const BENTO_LAYOUTS: Record<string, string[]> = {
+  title: [
+    'col-span-7 row-span-3',
+    'col-span-5 row-span-2',
+    'col-span-5 row-span-4',
+    'col-span-4 row-span-3',
+    'col-span-3 row-span-3',
+  ],
+  fast: [
+    'col-span-5 row-span-2',
+    'col-span-7 row-span-3',
+    'col-span-4 row-span-4',
+    'col-span-4 row-span-3',
+    'col-span-4 row-span-3',
+  ],
+  motion: [
+    'col-span-12 row-span-2',
+    'col-span-4 row-span-4',
+    'col-span-4 row-span-2',
+    'col-span-4 row-span-4',
+    'col-span-4 row-span-2',
+  ],
+  calm: [
+    'col-span-4 row-span-4',
+    'col-span-8 row-span-2',
+    'col-span-4 row-span-2',
+    'col-span-4 row-span-2',
+    'col-span-12 row-span-2',
+  ],
+  finale: [
+    'col-span-6 row-span-3',
+    'col-span-6 row-span-2',
+    'col-span-6 row-span-4',
+    'col-span-3 row-span-3',
+    'col-span-3 row-span-3',
+  ],
+};
+
+const BENTO_COLORS = [
+  'bg-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
+  'bg-emerald-500/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]',
+  'bg-indigo-500/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]',
+  'bg-sky-500/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]',
+  'bg-amber-500/[0.075] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]',
+];
 
 const SLIDE_META: Record<
   string,
@@ -153,19 +199,19 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
                   exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.65, ease: CURE_EASE } }}
                   className="relative w-full h-full flex flex-col items-center justify-center px-6 text-center"
                 >
-                  {/* Strzykawka lecąca w górę jak rakieta */}
+                  {/* Strzykawka lecąca w górę jak rakieta (dłuższy, płynny przelot) */}
                   <motion.div
-                    initial={{ y: 220, x: -34, scale: 0.85, opacity: 0, rotate: -45 }}
+                    initial={{ y: 230, x: -38, scale: 0.85, opacity: 0, rotate: -45 }}
                     animate={{
-                      y: [220, 40, -250],
-                      x: [-34, 0, 26],
-                      scale: [0.85, 1.15, 0.9],
-                      opacity: [0, 1, 0],
+                      y: [230, 48, -70, -260],
+                      x: [-38, -6, 12, 30],
+                      scale: [0.85, 1.15, 1.05, 0.92],
+                      opacity: [0, 1, 1, 0],
                       rotate: -45,
                     }}
                     transition={{
-                      duration: 1.85,
-                      times: [0, 0.48, 1],
+                      duration: 3.1,
+                      times: [0, 0.35, 0.72, 1],
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     className="pointer-events-none absolute z-20 flex flex-col items-center"
@@ -231,38 +277,24 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
                   exit={{ opacity: 0 }}
                   className="relative w-full h-full flex items-center justify-center p-6"
                 >
-                  {/* Puste kafelki Bento wjeżdżające z różnych stron */}
+                  {/* Puste kafelki Bento płynnie zmieniające układ co slajd */}
                   <div className="absolute inset-6 grid grid-cols-12 grid-rows-6 gap-3 pointer-events-none">
-                    <motion.div
-                      initial={{ opacity: 0, x: -24, scale: 0.94 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      transition={{ delay: 0.05, duration: 0.72, ease: CURE_EASE }}
-                      className="col-span-7 row-span-3 rounded-[1.75rem] bg-white/[0.045] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                    />
-                    <motion.div
-                      initial={{ opacity: 0, x: 24, scale: 0.94 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      transition={{ delay: 0.18, duration: 0.72, ease: CURE_EASE }}
-                      className="col-span-5 row-span-2 rounded-[1.75rem] bg-emerald-500/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
-                    />
-                    <motion.div
-                      initial={{ opacity: 0, x: 22, scale: 0.94 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      transition={{ delay: 0.3, duration: 0.72, ease: CURE_EASE }}
-                      className="col-span-5 row-span-4 rounded-[1.75rem] bg-indigo-500/[0.085] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
-                    />
-                    <motion.div
-                      initial={{ opacity: 0, y: 24, scale: 0.94 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ delay: 0.24, duration: 0.72, ease: CURE_EASE }}
-                      className="col-span-4 row-span-3 rounded-[1.75rem] bg-sky-500/[0.075] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
-                    />
-                    <motion.div
-                      initial={{ opacity: 0, y: 26, scale: 0.94 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ delay: 0.38, duration: 0.72, ease: CURE_EASE }}
-                      className="col-span-3 row-span-3 rounded-[1.75rem] bg-amber-500/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
-                    />
+                    {(BENTO_LAYOUTS[phase === 'finale' ? 'finale' : activeSlide || 'title'] || BENTO_LAYOUTS.title).map(
+                      (spanClass, idx) => (
+                        <motion.div
+                          key={`bento-tile-${idx}`}
+                          layout
+                          initial={{ opacity: 0, scale: 0.92 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{
+                            layout: { type: 'spring', stiffness: 120, damping: 20, mass: 0.95 },
+                            opacity: { duration: 0.7, delay: idx * 0.06, ease: CURE_EASE },
+                            scale: { duration: 0.7, delay: idx * 0.06, ease: CURE_EASE },
+                          }}
+                          className={cn('rounded-[1.75rem]', spanClass, BENTO_COLORS[idx])}
+                        />
+                      )
+                    )}
                   </div>
 
                   {/* Pojawiające się po sobie i znikające napisy z własną animacją i ikoną */}
