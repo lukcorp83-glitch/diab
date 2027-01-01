@@ -512,9 +512,9 @@ export function AppLayout({
                 setIsSidebarOpen(true);
               }
             }}
-            className="md:hidden fixed right-0 top-[56%] -translate-y-1/2 z-[45] w-6 h-24 flex items-center justify-end pr-0.5 cursor-pointer select-none group active:scale-95 transition-transform"
+            className="md:hidden fixed right-0 top-[56%] -translate-y-1/2 z-[55] w-7 h-24 flex items-center justify-end pr-0.5 cursor-pointer select-none group active:scale-95 transition-transform"
           >
-            <span className="w-1.5 h-16 rounded-full bg-slate-500/35 dark:bg-slate-300/30 group-hover:bg-accent-500/70 group-active:bg-accent-500 backdrop-blur-sm transition-colors shadow-xs" />
+            <span className="w-2 h-20 rounded-full bg-slate-600/45 dark:bg-slate-200/40 ring-1 ring-white/40 dark:ring-white/15 group-hover:bg-accent-500/80 group-active:bg-accent-500 backdrop-blur-sm transition-colors shadow-sm" />
           </div>
         )}
 
