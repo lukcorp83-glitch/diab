@@ -43,8 +43,7 @@ import {
  ShoppingBag,
  Coins,
  Star,
- Sparkles,
- Check,
+  Check,
  Calendar,
  CalendarDays,
  Clock,
@@ -597,8 +596,7 @@ const saveInventoryItem = async () => {
    <div className="mt-3 w-full bg-white/85 dark:bg-slate-900/70 p-3.5 rounded-2xl border-0 shadow-xs space-y-2 relative z-10 text-left">
      <div className="flex items-center justify-between gap-2 flex-wrap">
        <div className="flex items-center gap-1.5 min-w-0">
-         <Sparkles size={13} className="text-teal-500 shrink-0" />
-         <span className="text-[11px] font-black text-slate-800 dark:text-slate-100 truncate">
+                  <span className="text-[11px] font-black text-slate-800 dark:text-slate-100 truncate">
            {med.aiData.activeIngredient}
          </span>
        </div>
@@ -848,7 +846,7 @@ const saveInventoryItem = async () => {
         disabled={isAnalyzingDrug} 
         className="w-full text-xs bg-accent-500/12 text-accent-700 dark:text-accent-300 py-2.5 px-4 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-accent-500/20 transition-all active:scale-95 cursor-pointer"
       >
-        {isAnalyzingDrug ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} className="text-accent-500" />}
+        {isAnalyzingDrug ? <Loader2 size={14} className="animate-spin" /> : null}
         <span>{t('auto.przeanalizuj_lek_z_ai', { defaultValue: "Przeanalizuj lek z AI" })}</span>
       </button>
     </div>
@@ -858,8 +856,7 @@ const saveInventoryItem = async () => {
     <div className="w-full p-3.5 bg-white/85 dark:bg-slate-900/75 border-0 rounded-2xl text-[10.5px] text-slate-600 dark:text-slate-300 leading-relaxed shadow-sm space-y-2">
       <div className="flex items-center justify-between pb-2">
         <div className="flex items-center gap-1.5 font-black text-accent-600 dark:text-accent-400">
-          <Sparkles size={13} />
-          <span>{t('auto.analiza_farmakologiczna_ai', { defaultValue: "Analiza AI Gemini" })}</span>
+                    <span>{t('auto.analiza_farmakologiczna_ai', { defaultValue: "Analiza AI Gemini" })}</span>
         </div>
         <div className="flex items-center gap-1">
           <button

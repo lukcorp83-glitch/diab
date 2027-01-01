@@ -221,7 +221,7 @@ function TopPillHydration() {
   return (
     <div 
       onClick={addGlass}
-      className="relative overflow-hidden shrink-0 flex items-center bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 px-3 py-1.5 rounded-[1rem] text-[11px] font-black uppercase tracking-widest cursor-pointer active:scale-95 transition-all shadow-sm"
+      className="relative overflow-hidden shrink-0 flex items-center bg-sky-500/12 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer active:scale-95 transition-all"
     >
       <div className="absolute left-0 top-0 bottom-0 bg-blue-500/20 dark:bg-blue-500/30 transition-all duration-500" style={{ width: `${Math.min(100, (glasses / 8) * 100)}%` }} />
       <div className="relative z-10 flex items-center gap-1.5">
@@ -1124,7 +1124,7 @@ export default function Dashboard({
             <div className="absolute top-0 right-0 w-24 h-24 bg-violet-500/5 blur-[40px] -mr-12 -mt-12 pointer-events-none"></div>
             <div className="flex justify-between items-start w-full">
               <div className="p-1.5 bg-violet-500/10 rounded-xl border border-violet-500/20 text-violet-500"><Signal size={14} /></div>
-              <span className="text-[8px] font-black text-violet-500 uppercase tracking-widest bg-violet-500/5 py-1 px-2 rounded-full border border-violet-500/10">{t('auto.sensor', { defaultValue: 'Sensor' })}</span>
+              <span className="text-[9.5px] font-bold text-violet-500 bg-violet-500/10 py-0.5 px-2.5 rounded-full">{t('auto.sensor', { defaultValue: 'Sensor' })}</span>
             </div>
             <div className={isSensCompact ? "mt-2 w-full" : "mt-4 w-full"}>
               {(() => {
@@ -1212,7 +1212,7 @@ export default function Dashboard({
             <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-500/5 blur-[40px] -mr-12 -mt-12 pointer-events-none"></div>
             <div className="flex justify-between items-start w-full">
               <div className="p-1.5 bg-cyan-500/10 rounded-xl border border-cyan-500/20 text-cyan-500"><Droplets size={14} /></div>
-              <span className="text-[8px] font-black text-cyan-600 uppercase tracking-widest bg-cyan-500/5 py-1 px-2 rounded-full border border-cyan-500/10">{t('auto.wkłucie', { defaultValue: i18n.t('auto.wklucie', { defaultValue: "Wkłucie" }) })}</span>
+              <span className="text-[9.5px] font-bold text-teal-600 dark:text-teal-400 bg-teal-500/10 py-0.5 px-2.5 rounded-full">{t('auto.wkłucie', { defaultValue: i18n.t('auto.wklucie', { defaultValue: "Wkłucie" }) })}</span>
             </div>
             <div className={isInfCompact ? "mt-2 w-full" : "mt-4 w-full"}>
               {(() => {
@@ -1285,7 +1285,7 @@ export default function Dashboard({
                 <div className="rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white flex items-center justify-center shadow-lg shrink-0 w-11 h-11 animate-pulse shadow-indigo-500/30">
                   <Sparkles size={20} />
                 </div>
-                <span className="text-[9px] font-black text-slate-800 dark:text-white uppercase tracking-wider font-display shrink-0">{t('auto.asystent_ai', { defaultValue: 'Asystent AI' })}</span>
+                <span className="text-[10px] font-bold text-slate-800 dark:text-white font-display shrink-0">{t('auto.asystent_ai', { defaultValue: 'Asystent AI' })}</span>
               </div>
             </div>
           );
@@ -1303,7 +1303,7 @@ export default function Dashboard({
           >
             <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 rounded-[2.6rem] opacity-30 group-hover:opacity-60 blur-md transition duration-500"></div>
             <div className="relative glass p-5 flex items-center gap-4 overflow-hidden rounded-[2.5rem] border-0 h-full">
-              <div className={cn("rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center shadow-lg shrink-0", isAssCompact ? "w-10 h-10 animate-pulse" : "w-12 h-12")}>
+              <div className={cn("rounded-2xl bg-accent-500 text-white flex items-center justify-center shadow-sm shrink-0", isAssCompact ? "w-10 h-10 animate-pulse" : "w-12 h-12")}>
                 <Sparkles size={isAssCompact ? 20 : 24} className="animate-pulse" />
               </div>
               <div className="flex-1 min-w-0">
@@ -1407,7 +1407,7 @@ export default function Dashboard({
 
               <button
                 onClick={() => { if (!isEditingLayout) { Haptics.light(); setTab("ai"); } }}
-                className="w-full py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 rounded-xl text-[8px] font-black uppercase tracking-wider transition-all text-center"
+                className="w-full py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full text-[9.5px] font-bold transition-all text-center"
               >
                 {t('auto.wszystkie_analizy', { defaultValue: 'Wszystkie analizy ➡️' })}
               </button>
@@ -1425,7 +1425,7 @@ export default function Dashboard({
                   <GlikoSenseIcon size={14} isAnalyzing={true} />
                 </div>
                 <div className="flex-1 min-w-0 text-left">
-                  <p className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest leading-none mb-1 font-display">
+                  <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 leading-none mb-1 font-display">
                     {t('auto.zalecenia_glikosense', { defaultValue: 'Obserwacje GlikoSense' })}
                   </p>
                   <div className="space-y-1">
@@ -1526,7 +1526,7 @@ export default function Dashboard({
         if (!isInsulinMode) {
           return (
             <div className="glass-card w-full h-full flex flex-col items-center justify-center gap-2 min-h-[120px] opacity-60 cursor-default select-none">
-              <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 text-center">{t('auto.tryb_diety', { defaultValue: 'Tryb diety' })}</span>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 text-center">{t('auto.tryb_diety', { defaultValue: 'Tryb diety' })}</span>
             </div>
           );
         }
@@ -1611,7 +1611,7 @@ export default function Dashboard({
               setUseV2Layout(false);
             }}
             className={cn(
-              "relative px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-colors cursor-pointer",
+              "relative px-2.5 py-1 rounded-full text-[10px] font-bold transition-colors cursor-pointer",
               !useV2Layout ? "text-white" : "text-slate-500 dark:text-slate-400"
             )}
           >
@@ -1631,7 +1631,7 @@ export default function Dashboard({
               setUseV2Layout(true);
             }}
             className={cn(
-              "relative px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1",
+              "relative px-2.5 py-1 rounded-full text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1",
               useV2Layout ? "text-white" : "text-slate-500 dark:text-slate-400"
             )}
           >
@@ -1658,7 +1658,7 @@ export default function Dashboard({
                 Haptics.light();
                 useAppStore.getState().setShowBedsideClock(true);
               }}
-              className="px-3 py-1.5 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shrink-0 transition-all active:scale-95 cursor-pointer shadow-xs"
+              className="px-3 py-1.5 rounded-full bg-accent-500/12 hover:bg-accent-500/20 text-accent-700 dark:text-accent-300 text-[10px] font-bold flex items-center gap-1.5 shrink-0 transition-all active:scale-95 cursor-pointer"
               title={t('nightstand.open_title', { defaultValue: 'Włącz zegar nocny' })}
             >
               <MoonStar size={12} className="fill-indigo-500/20" />
@@ -1695,7 +1695,7 @@ export default function Dashboard({
                         useAppStore.getState().setInitialAction('devices');
                         setTab('profile');
                       }}
-                      className={`relative overflow-hidden shrink-0 flex items-center px-3 py-1.5 rounded-[1rem] border text-[11px] font-black uppercase tracking-wider shadow-sm transition-colors cursor-pointer active:scale-95 ${bgClass} ${colorClass}`}
+                      className={`relative overflow-hidden shrink-0 flex items-center px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer active:scale-95 ${bgClass} ${colorClass}`}
                     >
                      <div className={`absolute left-0 top-0 bottom-0 transition-all duration-500 ${fillClass}`} style={{ width: `${bat}%` }} />
                      <div className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
@@ -1732,7 +1732,7 @@ export default function Dashboard({
                         useAppStore.getState().setInitialAction('devices');
                         setTab('profile');
                       }}
-                      className={`relative overflow-hidden shrink-0 flex items-center px-3 py-1.5 rounded-[1rem] border text-[11px] font-black uppercase tracking-wider shadow-sm transition-colors cursor-pointer active:scale-95 ${bgClass} ${colorClass}`}
+                      className={`relative overflow-hidden shrink-0 flex items-center px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer active:scale-95 ${bgClass} ${colorClass}`}
                     >
                      <div className={`absolute left-0 top-0 bottom-0 transition-all duration-500 ${fillClass}`} style={{ width: `${percent}%` }} />
                      <div className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
@@ -1768,7 +1768,7 @@ export default function Dashboard({
                    try { sessionStorage.setItem('gliko_devices_subtab', 'inventory'); } catch {}
                     useAppStore.getState().setInitialAction('devices'); setTab('profile');
                  }}
-                 className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-[1rem] border text-[11px] font-black uppercase tracking-widest shadow-sm transition-colors cursor-pointer active:scale-95 ${bgClass} ${colorClass}`}
+                 className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer active:scale-95 ${bgClass} ${colorClass}`}
                >
                  {(item.category === 'cannulas' || item.category === 'infusion_sets') && <Droplets size={12} className={item.quantity <= threshold ? "text-rose-500" : "text-teal-500"} />}
                  {item.category === 'sensors' && <Signal size={12} className={item.quantity <= threshold ? "text-rose-500" : "text-violet-500"} />}
@@ -1809,7 +1809,7 @@ export default function Dashboard({
       <div className="relative flex items-center justify-center px-2 min-h-[40px]">
         <div className="absolute left-2 flex items-baseline gap-2 z-10 pointer-events-none">
           {isEditingLayout && (
-            <span className="animate-pulse px-2 py-0.5 bg-indigo-500/20 text-indigo-500 rounded-full text-[8px] font-black uppercase tracking-wider border border-indigo-500/25">{t('auto.tryb_edycji', { defaultValue: 'Tryb Edycji' })}</span>
+            <span className="animate-pulse px-2.5 py-0.5 bg-accent-500/15 text-accent-700 dark:text-accent-300 rounded-full text-[9.5px] font-bold">{t('auto.tryb_edycji', { defaultValue: 'Tryb edycji' })}</span>
           )}
         </div>
         <div className="flex items-center gap-2 relative z-20">
@@ -1823,9 +1823,9 @@ export default function Dashboard({
                 }
             }}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-2 rounded-2xl text-[9px] font-black uppercase tracking-widest border transition-all active:scale-95 glass-target select-none",
+              "flex items-center gap-1.5 px-3 py-2 rounded-full text-[10px] font-bold border-0 transition-all active:scale-95 glass-target select-none",
               isEditingLayout
-                ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/10"
+                ? "bg-accent-500 text-white shadow-sm"
                 : "bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-0"
             )}
             title={t('dashboard.customize_tiles', { defaultValue: 'Dostosuj kafelki pulpitu' })}
@@ -1838,7 +1838,7 @@ export default function Dashboard({
               href={nsUrl} 
               target="_blank" 
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-[9px] font-black uppercase tracking-widest border-0 active:scale-95 transition-all glass-target relative"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 text-[10px] font-bold border-0 active:scale-95 transition-all glass-target relative"
             >
               {syncStatus && (
                 <span className="relative flex h-2 w-2">
@@ -1858,7 +1858,7 @@ export default function Dashboard({
           )}
           <button 
             onClick={() => { Haptics.light(); setTab('chart'); }}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-accent-500/10 text-accent-600 text-[10px] font-black uppercase tracking-widest border border-accent-500/20 active:scale-95 transition-all shadow-xl shadow-accent-500/10"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-accent-500/15 text-accent-700 dark:text-accent-300 text-[10px] font-bold active:scale-95 transition-all"
           >
             <Activity size={12} />
             
@@ -1876,7 +1876,7 @@ export default function Dashboard({
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
               <LayoutGrid size={15} className="text-indigo-500" />
-              <h3 className="text-xs font-black uppercase tracking-wider dark:text-white">{t('auto.dostosowywanie_pulpitu', { defaultValue: 'Dostosowywanie pulpitu' })}</h3>
+              <h3 className="text-xs font-bold dark:text-white">{t('auto.dostosowywanie_pulpitu', { defaultValue: 'Dostosowywanie pulpitu' })}</h3>
             </div>
             <div className="flex gap-2">
               <button
@@ -1890,7 +1890,7 @@ export default function Dashboard({
                                             </button>
               <button
                 onClick={handleFinishEditing}
-                className="flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 text-[9px] font-black uppercase tracking-tight transition-all active:scale-95 shadow-md shadow-indigo-600/10"
+                className="flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-accent-500 text-white hover:bg-accent-600 text-[10px] font-bold transition-all active:scale-95 cursor-pointer"
               >
                 
                                               {t('auto.gotowe', { defaultValue: 'Gotowe' })}
@@ -1899,7 +1899,7 @@ export default function Dashboard({
           </div>
 
           <div className="space-y-2 pt-2">
-            <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block">{t('auto.dostępne_informacje', { defaultValue: 'Dostępne informacje (kliknij, aby pokazać lub ukryć):' })}</span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t('auto.dostępne_informacje', { defaultValue: 'Dostępne informacje (kliknij, aby pokazać lub ukryć):' })}</span>
             <div className="flex flex-wrap gap-1.5">
               {widgets.filter(w => isInsulinMode || !["pump", "site_rotation", "infusion_reminder", "quick_bolus", "sensor_reminder"].includes(w.id)).map(w => (
                 <button
@@ -1942,7 +1942,7 @@ export default function Dashboard({
             </div>
             <button
                onClick={() => { Haptics.light(); handleEndTraining(); }}
-               className="px-4 py-2 bg-rose-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-500/20 active:scale-95 transition-all hover:bg-rose-600"
+               className="px-4 py-2 bg-rose-500 text-white rounded-full text-[10px] font-bold active:scale-95 transition-all hover:bg-rose-600"
             >
                {t('auto.zakończ', { defaultValue: i18n.t('auto.zakoncz', { defaultValue: "Zakończ" }) })}
             </button>
@@ -1978,14 +1978,14 @@ export default function Dashboard({
         {widgets.filter(w => w.visible).length === 0 ? (
           <div className="col-span-2 py-12 px-6 text-center bg-slate-500/5 rounded-[2.5rem] border border-dashed border-slate-200 dark:border-white/5 flex flex-col items-center justify-center min-h-[220px]">
             <span className="text-3xl block mb-2">📭</span>
-            <h4 className="text-xs font-black uppercase tracking-wider dark:text-white">{t('auto.pulpit_jest_pusty', { defaultValue: 'Pulpit jest pusty' })}</h4>
+            <h4 className="text-xs font-bold dark:text-white">{t('auto.pulpit_jest_pusty', { defaultValue: 'Pulpit jest pusty' })}</h4>
             <p className="text-[10px] text-slate-500 max-w-[280px] mx-auto mt-1 leading-normal font-bold">
               
                                         {t('auto.ukryłeś_wszystkie_kafelki_ze_sceny_', { defaultValue: i18n.t('auto.ukryles_wszystkie_kafelki', { defaultValue: "Ukryłeś wszystkie kafelki ze sceny. Kliknij poniżej, aby natychmiast przywrócić domyślny układ całej aplikacji!" }) })}
                                       </p>
             <button
               onClick={resetWidgets}
-              className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[9px] font-black uppercase tracking-wider rounded-xl cursor-pointer active:scale-95 transition-all shadow-md flex items-center gap-1.5"
+              className="mt-4 px-4 py-2 bg-accent-500 hover:bg-accent-600 text-white text-[10px] font-bold rounded-full cursor-pointer active:scale-95 transition-all flex items-center gap-1.5"
             >
               <RotateCcw size={10} />
               
@@ -2096,7 +2096,7 @@ export default function Dashboard({
                <div className="absolute top-0 right-0 w-24 h-24 bg-violet-500/5 blur-[40px] -mr-12 -mt-12 pointer-events-none"></div>
                <div className="flex justify-between items-start">
                  <div className="p-2 bg-violet-500/10 rounded-xl border border-violet-500/20 text-violet-500"><Signal size={16} /></div>
-                 <span className="text-[8px] font-black text-violet-500 uppercase tracking-widest bg-violet-500/5 py-1 px-2.5 rounded-full border border-violet-500/10">{t('auto.sensor', { defaultValue: 'Sensor' })}</span>
+                 <span className="text-[9.5px] font-bold text-violet-500 bg-violet-500/10 py-0.5 px-2.5 rounded-full">{t('auto.sensor', { defaultValue: 'Sensor' })}</span>
                </div>
                <div className="mt-4">
                  {(() => {
@@ -2155,7 +2155,7 @@ export default function Dashboard({
                <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-500/5 blur-[40px] -mr-12 -mt-12 pointer-events-none"></div>
                <div className="flex justify-between items-start">
                  <div className="p-2 bg-cyan-500/10 rounded-xl border border-cyan-500/20 text-cyan-500"><Droplets size={16} /></div>
-                 <span className="text-[8px] font-black text-cyan-600 uppercase tracking-widest bg-cyan-500/5 py-1 px-2.5 rounded-full border border-cyan-500/10">{t('auto.wkłucie', { defaultValue: i18n.t('auto.wklucie', { defaultValue: "Wkłucie" }) })}</span>
+                 <span className="text-[9.5px] font-bold text-teal-600 dark:text-teal-400 bg-teal-500/10 py-0.5 px-2.5 rounded-full">{t('auto.wkłucie', { defaultValue: i18n.t('auto.wklucie', { defaultValue: "Wkłucie" }) })}</span>
                </div>
                <div className="mt-4">
                  {(() => {
@@ -2217,7 +2217,7 @@ export default function Dashboard({
         <div className="relative glass p-6 flex items-center gap-4 overflow-hidden rounded-[2.5rem] border-0">
           <div className={cn(
             "w-14 h-14 rounded-2xl text-white flex items-center justify-center shadow-lg transition-all duration-500 group-hover:scale-110 group-hover:rotate-3",
-            settings.childMode ? "bg-indigo-600 shadow-indigo-500/30" : "bg-slate-900 dark:bg-indigo-600"
+            settings.childMode ? "bg-accent-500" : "bg-slate-900 dark:bg-accent-500"
           )}>
             {settings.childMode ? <Sparkles size={28} className="animate-pulse" /> : <Cpu size={28} />}
           </div>
@@ -2255,7 +2255,7 @@ export default function Dashboard({
               <GlikoSenseIcon size={18} isAnalyzing={true} />
             </div>
             <div className="flex-1">
-              <p className="text-[9px] font-black text-accent-700 dark:text-accent-400 uppercase tracking-widest mb-1 font-display">
+              <p className="text-[10px] font-bold text-accent-700 dark:text-accent-400 mb-1 font-display">
                 
                                                       {t('auto.analiza_glikosense', { defaultValue: 'Analiza GlikoSense' })}
                                                     </p>
@@ -2340,7 +2340,7 @@ export default function Dashboard({
             <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner">
               <Droplet size={32} strokeWidth={2.5} />
             </div>
-            <span className="font-black text-[11px] uppercase tracking-widest font-display">{t('auto.pomiar', { defaultValue: 'Pomiar' })}</span>
+            <span className="font-bold text-xs font-display">{t('auto.pomiar', { defaultValue: 'Pomiar' })}</span>
           </button>
 
           {isInsulinMode && (
@@ -2359,7 +2359,7 @@ export default function Dashboard({
         {(recentGlucoseLogs?.length || 0) > 0 && (
           <motion.div className="space-y-3">
             <div className="flex justify-between items-center px-4">
-              <h3 className="text-[10px] font-black text-slate-500/60 uppercase tracking-widest flex items-center gap-2">
+              <h3 className="text-[10px] font-bold text-slate-500/70 flex items-center gap-2">
                 <div className="w-1 h-1 rounded-full bg-rose-500" />
                 
                                                       {t('auto.pomiary', { defaultValue: 'Pomiary' })}
@@ -2393,7 +2393,7 @@ export default function Dashboard({
         {(recentTreatmentLogs?.length || 0) > 0 && (
           <motion.div className="space-y-3">
             <div className="flex justify-between items-center px-4">
-              <h3 className="text-[10px] font-black text-slate-500/60 uppercase tracking-widest flex items-center gap-2">
+              <h3 className="text-[10px] font-bold text-slate-500/70 flex items-center gap-2">
                 <div className="w-1 h-1 rounded-full bg-amber-500" />
                 
                                                       {t('auto.leczenie_i_posilki', { defaultValue: 'Dawki i posiłki' })}

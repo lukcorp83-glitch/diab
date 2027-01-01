@@ -887,7 +887,7 @@ export default function DashboardV2({
                 )}
 
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                     mg/dL
                   </span>
                   <span className={cn('text-xs font-bold leading-tight', statusTone)}>
@@ -1051,7 +1051,7 @@ export default function DashboardV2({
                     Haptics.light();
                     setTab('profile');
                   }}
-                  className="px-4 py-2 rounded-full bg-accent-500 hover:bg-accent-600 text-white text-[11px] font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-accent-500 hover:bg-accent-600 text-white text-[11px] font-bold active:scale-95 transition-all cursor-pointer"
                 >
                   {i18n.t('dashboard_v2.connect_btn', { defaultValue: 'Połącz Nightscout / xDrip+' })}
                 </button>
@@ -1131,7 +1131,7 @@ export default function DashboardV2({
                     setShowQuickStreamModal(true);
                   }}
                   aria-label="Dodaj szybki wpis do strumienia"
-                  className="px-2.5 py-2 rounded-2xl bg-accent-500/12 hover:bg-accent-500/20 text-accent-600 dark:text-accent-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+                  className="px-3 py-1.5 rounded-full bg-accent-500/12 hover:bg-accent-500/20 text-accent-700 dark:text-accent-300 text-[10px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
                 >
                   <Plus size={13} />
                   <span>Wpis</span>
@@ -1502,7 +1502,7 @@ export default function DashboardV2({
                   <span className={cn('w-8 h-8 rounded-xl flex items-center justify-center', act.tone)}>
                     {act.icon}
                   </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider dark:text-white leading-none">
+                  <span className="text-[10px] font-bold dark:text-white leading-none">
                     {act.label}
                   </span>
                 </motion.button>
@@ -1610,7 +1610,7 @@ export default function DashboardV2({
                         <div className="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
                           <PumpIcon size={14} />
                         </div>
-                        <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                        <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 truncate">
                           Pompa
                         </span>
                       </div>
@@ -1666,7 +1666,7 @@ export default function DashboardV2({
                       >
                         <Radio size={13} />
                       </div>
-                      <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                      <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 truncate">
                         Sensor
                       </span>
                     </div>
@@ -1712,7 +1712,7 @@ export default function DashboardV2({
                         >
                           <Droplet size={13} />
                         </div>
-                        <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                        <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 truncate">
                           Wkłucie
                         </span>
                       </div>
@@ -1759,7 +1759,7 @@ export default function DashboardV2({
                       <div className="w-6 h-6 rounded-full bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
                         <Droplet size={13} />
                       </div>
-                      <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                      <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 truncate">
                         Woda
                       </span>
                     </div>
@@ -1819,7 +1819,7 @@ export default function DashboardV2({
                     <div className="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
                       <Footprints size={13} />
                     </div>
-                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                    <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 truncate">
                       Kroki
                     </span>
                   </div>
@@ -1846,7 +1846,7 @@ export default function DashboardV2({
                     <div className="w-6 h-6 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
                       <BarChart2 size={13} />
                     </div>
-                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                    <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 truncate">
                       Bilans
                     </span>
                   </div>
@@ -1872,7 +1872,7 @@ export default function DashboardV2({
                     <div className="w-6 h-6 rounded-full bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
                       <Dumbbell size={13} />
                     </div>
-                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
+                    <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 truncate">
                       Trening
                     </span>
                   </div>
@@ -1933,7 +1933,7 @@ export default function DashboardV2({
       >
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500">
+            <span className="text-[10px] font-bold text-emerald-500">
               Podsumowanie dzisiejsze
             </span>
             <h4 className="text-lg font-black dark:text-white mt-0.5">
@@ -1960,15 +1960,15 @@ export default function DashboardV2({
 
         <div className="grid grid-cols-3 gap-2">
           <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-center">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">Węgle</span>
+            <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 block">Węgle</span>
             <span className="text-sm font-black dark:text-white tabular-nums">{todaySummary.carbs}g</span>
           </div>
           <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-center">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">Insulina</span>
+            <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 block">Insulina</span>
             <span className="text-sm font-black text-accent-500 tabular-nums">{isInsulinMode ? `${todaySummary.insulin}j` : '—'}</span>
           </div>
           <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-center">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block">Aktywność</span>
+            <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 block">Aktywność</span>
             <span className="text-sm font-black dark:text-white tabular-nums">{todaySummary.activityMins}m</span>
           </div>
         </div>
@@ -1981,14 +1981,14 @@ export default function DashboardV2({
               useAppStore.getState().setInitialAction('stats');
               setTab('profile');
             }}
-            className="flex-1 py-3 rounded-2xl bg-accent-500 hover:bg-accent-600 text-white font-black text-xs uppercase tracking-wider cursor-pointer"
+            className="flex-1 py-3 rounded-full bg-accent-500 hover:bg-accent-600 text-white font-bold text-xs cursor-pointer"
           >
             {t('auto.v2_full_stats', { defaultValue: 'Pełne statystyki' })}
           </button>
           <button
             type="button"
             onClick={() => setShowTirSheet(false)}
-            className="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-xs uppercase tracking-wider cursor-pointer"
+            className="flex-1 py-3 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs cursor-pointer"
           >
             Zamknij
           </button>
@@ -2009,7 +2009,7 @@ export default function DashboardV2({
           <>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-accent-500">
+                <span className="text-[10px] font-bold text-accent-500">
                   {new Date(getTs(selectedEvent.timestamp)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 <h4 className="text-lg font-black dark:text-white mt-0.5">
@@ -2039,7 +2039,7 @@ export default function DashboardV2({
                     setSelectedEvent(null);
                     onEditLog(ev);
                   }}
-                  className="flex-1 py-3 rounded-2xl bg-accent-500 hover:bg-accent-600 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 py-3 rounded-full bg-accent-500 hover:bg-accent-600 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Edit3 size={14} />
                   Edytuj wpis
@@ -2054,7 +2054,7 @@ export default function DashboardV2({
                     window.dispatchEvent(new CustomEvent('localLogDelete', { detail: { id: ev.id, nsId: ev.nsId } }));
                     setSelectedEvent(null);
                   }}
-                  className="flex-1 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 py-3 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Trash2 size={14} />
                   {t('auto.v2_delete_entry', { defaultValue: 'Usuń wpis' })}
@@ -2063,7 +2063,7 @@ export default function DashboardV2({
               <button
                 type="button"
                 onClick={() => setSelectedEvent(null)}
-                className="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-xs uppercase tracking-wider cursor-pointer"
+                className="flex-1 py-3 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs cursor-pointer"
               >
                 Zamknij
               </button>
@@ -2159,14 +2159,14 @@ export default function DashboardV2({
               type="button"
               onClick={handleSaveQuickStreamEntry}
               disabled={quickStreamMode === 'note' && !quickNoteText.trim()}
-              className="flex-1 py-3 rounded-2xl bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white font-black text-xs uppercase tracking-wider cursor-pointer"
+              className="flex-1 py-3 rounded-full bg-accent-500 hover:bg-accent-600 disabled:opacity-40 text-white font-bold text-xs cursor-pointer"
             >
               Dodaj do strumienia
             </button>
             <button
               type="button"
               onClick={() => setShowQuickStreamModal(false)}
-              className="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-black text-xs uppercase tracking-wider cursor-pointer"
+              className="px-5 py-3 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs cursor-pointer"
             >
               Anuluj
             </button>

@@ -427,7 +427,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
             }}
             style={cureBentoDirectional('right', 80, motionEnabled).style}
             className={cn(
-              "px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider shadow-sm shadow-indigo-600/20 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shrink-0",
+              "px-4 py-2.5 rounded-full bg-accent-500 hover:bg-accent-600 text-white text-xs font-bold shadow-sm active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shrink-0",
               cureBentoDirectional('right', 80, motionEnabled).className
             )}
           >
@@ -456,7 +456,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 min-w-0">
                         <ActivitySquare size={14} className="shrink-0" />
-                        <span className="text-[9.5px] font-black uppercase tracking-wider truncate">
+                        <span className="text-[10px] font-bold truncate">
                           {t('auto.srednia_glikemia', { defaultValue: 'Średnia glikemia' })}
                         </span>
                       </div>
@@ -470,7 +470,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
 
                     <div className="mt-4 space-y-1.5">
                       <div className="flex items-center justify-between gap-1 text-teal-700 dark:text-teal-400">
-                        <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider truncate">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold truncate">
                           <CheckCircle2 size={12} className="shrink-0" />
                           TIR
                         </span>
@@ -497,7 +497,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                     <div className="bg-amber-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
                       <div className="flex items-center gap-1 text-amber-600 min-w-0">
                         <Utensils size={12} className="shrink-0" />
-                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.ww_short', { defaultValue: 'Węgl.' })}</span>
+                        <span className="text-[9px] font-bold truncate">{t('auto.ww_short', { defaultValue: 'Węgl.' })}</span>
                       </div>
                       <div>
                         <span className="text-sm sm:text-base font-black text-amber-700 dark:text-amber-400 leading-none block tabular-nums">
@@ -510,7 +510,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                     <div className="bg-indigo-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
                       <div className="flex items-center gap-1 text-indigo-600 dark:text-indigo-400 min-w-0">
                         <Syringe size={12} className="shrink-0" />
-                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.insulina', { defaultValue: 'Insulina' })}</span>
+                        <span className="text-[9px] font-bold truncate">{t('auto.insulina', { defaultValue: 'Insulina' })}</span>
                       </div>
                       <div>
                         <span className="text-sm sm:text-base font-black text-indigo-700 dark:text-indigo-400 leading-none block tabular-nums">
@@ -523,7 +523,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                     <div className="bg-rose-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0">
                       <div className="flex items-center gap-1 text-rose-600 dark:text-rose-400 min-w-0">
                         <AlertTriangle size={12} className="shrink-0" />
-                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.hipo', { defaultValue: 'Hipo' })}</span>
+                        <span className="text-[9px] font-bold truncate">{t('auto.hipo', { defaultValue: 'Hipo' })}</span>
                       </div>
                       <span className="text-lg font-black text-rose-700 dark:text-rose-400 leading-none tabular-nums">{month.hypos}</span>
                     </div>
@@ -531,7 +531,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                     <div className="bg-orange-500/12 rounded-[1.35rem] p-2.5 flex flex-col justify-between min-w-0">
                       <div className="flex items-center gap-1 text-orange-600 dark:text-orange-400 min-w-0">
                         <ActivitySquare size={12} className="shrink-0" />
-                        <span className="text-[8.5px] font-black uppercase tracking-wider truncate">{t('auto.hiper', { defaultValue: 'Hiper' })}</span>
+                        <span className="text-[9px] font-bold truncate">{t('auto.hiper', { defaultValue: 'Hiper' })}</span>
                       </div>
                       <span className="text-lg font-black text-orange-700 dark:text-orange-400 leading-none tabular-nums">{month.hypers}</span>
                     </div>
@@ -541,7 +541,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                 {/* Dolny rząd: wymiany osprzętu w pigułkach */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="bg-teal-500/10 rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 truncate">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-teal-600 dark:text-teal-400 truncate">
                       <Droplets size={13} className="shrink-0" />
                       {t('auto.wymiany_wkłuć', { defaultValue: i18n.t('auto.wymiany_wkluc', { defaultValue: "Wymiany wkłuć" }) })}
                     </span>
@@ -549,7 +549,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                   </div>
 
                   <div className="bg-indigo-500/10 rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 truncate">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-accent-600 dark:text-accent-400 truncate">
                       <Signal size={13} className="shrink-0" />
                       {t('auto.wymiany_sensorów', { defaultValue: i18n.t('auto.wymiany_sensorow', { defaultValue: "Wymiany sensorów" }) })}
                     </span>
@@ -818,7 +818,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-indigo-500">
+                    <p className="text-[10.5px] font-bold text-accent-500">
                       {t('auto.podsumowanie_dnia', { defaultValue: 'Podsumowanie dnia' })}
                     </p>
                     <h3 className="text-xl font-black text-slate-900 dark:text-white capitalize mt-0.5">
@@ -860,7 +860,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                   <div className="p-3.5 rounded-2xl bg-emerald-500/12 border-0">
                     <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 mb-1">
                       <ActivitySquare size={14} />
-                      <span className="text-[10px] font-bold uppercase tracking-wider">
+                      <span className="text-[10px] font-bold">
                         {t('auto.srednia_glikemia', { defaultValue: 'Średnia glikemia' })}
                       </span>
                     </div>
@@ -875,7 +875,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                   <div className="p-3.5 rounded-2xl bg-teal-500/12 border-0">
                     <div className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 mb-1">
                       <CheckCircle2 size={14} />
-                      <span className="text-[10px] font-bold uppercase tracking-wider">
+                      <span className="text-[10px] font-bold">
                         {t('auto.w_normie_tir', { defaultValue: 'W normie (TIR)' })}
                       </span>
                     </div>
@@ -894,7 +894,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                   <div className="p-3.5 rounded-2xl bg-amber-500/12 border-0">
                     <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 mb-1">
                       <Utensils size={14} />
-                      <span className="text-[10px] font-bold uppercase tracking-wider">
+                      <span className="text-[10px] font-bold">
                         {t('auto.węglowodany', { defaultValue: 'Węglowodany' })}
                       </span>
                     </div>
@@ -906,7 +906,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                   <div className="p-3.5 rounded-2xl bg-indigo-500/12 border-0">
                     <div className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 mb-1">
                       <Syringe size={14} />
-                      <span className="text-[10px] font-bold uppercase tracking-wider">
+                      <span className="text-[10px] font-bold">
                         {t('auto.insulina', { defaultValue: 'Insulina' })}
                       </span>
                     </div>
@@ -919,7 +919,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                 {/* Pasek TIR dnia */}
                 {selectedDay.stats.glucoseCount > 0 && (
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <div className="flex justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
                       <span>{t('auto.w_zakresie', { defaultValue: 'Czas w zakresie' })}</span>
                       <span className="text-emerald-600 dark:text-emerald-400">{selectedDay.stats.tir ?? 0}%</span>
                     </div>
@@ -973,7 +973,7 @@ export default function StatisticsView({ settings, onOpenDayLog }: StatisticsVie
                       setSelectedDay(null);
                       onOpenDayLog(dayKey);
                     }}
-                    className="w-full h-11 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-indigo-600/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-11 rounded-full bg-accent-500 hover:bg-accent-600 text-white font-bold text-xs shadow-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <History size={15} />
                     <span>{t('auto.stat_open_day_log', { defaultValue: 'Zobacz wpisy z tego dnia' })}</span>
