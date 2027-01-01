@@ -2218,10 +2218,10 @@ export function computeCureFocusList(input: CureFocusInput, limit: number = 4): 
               ? [
                   `Dziś do ${todayBase.hourLabel}: ${todayBase.todayTir}% w zakresie (średnia 7 dni: ${todayBase.baseTir}%)`,
                   `Dzisiaj o +${absDiff}% więcej odczytów w zakresie niż zwykle o tej porze`,
-                  `Rytm dnia do ${todayBase.hourLabel}: ${todayBase.todayTir}% wobec ${todayBase.baseTir}% z tygodnia`,
+                  `Rytm dnia do ${todayBase.hourLabel}: ${todayBase.todayTir}% wobec średniej ${todayBase.baseTir}% (7 dni)`,
                 ]
               : [
-                  `Dziś do ${todayBase.hourLabel}: ${todayBase.todayTir}% w zakresie (tydzień o tej porze: ${todayBase.baseTir}%)`,
+                  `Dziś do ${todayBase.hourLabel}: ${todayBase.todayTir}% w zakresie (średnia z 7 dni: ${todayBase.baseTir}%)`,
                   `Większa zmienność dzisiaj do ${todayBase.hourLabel}: ${todayBase.todayTir}% vs ${todayBase.baseTir}%`,
                   `Zestawienie dnia do ${todayBase.hourLabel}: różnica -${absDiff}% względem 7 dni`,
                 ],
