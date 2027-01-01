@@ -58,6 +58,7 @@ import QuickStatusPopup from "../QuickStatusPopup";
 const OnboardingTutorial = React.lazy(() => import("../OnboardingTutorial"));
 const PrivacyPopup = React.lazy(() => import("../PrivacyPopup"));
 const ChangelogPopup = React.lazy(() => import("../ChangelogPopup"));
+const NewYearIntroModal = React.lazy(() => import("../common/NewYearIntroModal"));
 const UpdateModal = React.lazy(() => import("../UpdateModal"));
 const BedsideClockModal = React.lazy(() => import("../BedsideClockModal"));
 import NotificationCenter from "../NotificationCenter";
@@ -210,6 +211,27 @@ export function AppLayout({
   React.useEffect(() => {
     setAvatarError(false);
   }, [photoUrl]);
+
+  const [showNewYearIntro, setShowNewYearIntro] = React.useState(false);
+  React.useEffect(() => {
+    const onOpenIntro = () => setShowNewYearIntro(true);
+    window.addEventListener('openNewYearIntro', onOpenIntro);
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    try {
+      const now = new Date();
+      const isJan2027 = now.getFullYear() === 2027 && now.getMonth() === 0;
+      const seen = localStorage.getItem('gliko_ny2027_seen') === '1';
+      if (isJan2027 && !seen && !showChangelog && !showPrivacyPopup) {
+        timer = setTimeout(() => setShowNewYearIntro(true), 700);
+      }
+    } catch {}
+
+    return () => {
+      window.removeEventListener('openNewYearIntro', onOpenIntro);
+      if (timer) clearTimeout(timer);
+    };
+  }, [showChangelog, showPrivacyPopup]);
 
   const userInitial = React.useMemo(() => {
     if (user?.displayName) return user.displayName.trim().charAt(0).toUpperCase();
@@ -689,6 +711,11 @@ export function AppLayout({
             onClose={() => setShowStatusPopup(false)}
             lastGlucose={lastGlucoseValue}
             iob={getEffectiveIOB(logs, pumpStatus, userSettings?.dia || 4)}
+          />
+
+          <NewYearIntroModal
+            isOpen={showNewYearIntro}
+            onClose={() => setShowNewYearIntro(false)}
           />
         </React.Suspense>
       </div>
