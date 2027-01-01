@@ -66,9 +66,9 @@ export const getSports = () => [
     id: 'bike',
     name: i18n.t('auto.jazda_na_rowerze', { defaultValue: 'Jazda na Rowerze' }),
     icon: Bike,
-    color: 'text-emerald-500',
+    color: 'text-emerald-700 dark:text-emerald-400',
     bg: 'bg-emerald-500/10',
-    border: 'border-emerald-500/20',
+    border: 'border-transparent',
     effect: i18n.t('auto.umiarkowany_spadek', { defaultValue: 'Umiarkowany spadek' }),
     description: i18n.t('auto.ciagly_wysilek_aerobowy_obniza', { defaultValue: i18n.t('auto.ciagly_wysilek_aerobowy_o', { defaultValue: "Ciągły wysiłek aerobowy obniża poziom glukozy, choć zazwyczaj nieco wolniej niż intensywne bieganie. Oczywiście zależy od intensywności (np. interwały mogą działać jak siłownia)." }) }),
     tips: [
@@ -80,9 +80,9 @@ export const getSports = () => [
     id: 'swim',
     name: i18n.t('auto.plywanie', { defaultValue: i18n.t('auto.plywanie', { defaultValue: "Pływanie" }) }),
     icon: Waves,
-    color: 'text-cyan-500',
-    bg: 'bg-cyan-500/10',
-    border: 'border-cyan-500/20',
+    color: 'text-sky-700 dark:text-sky-400',
+    bg: 'bg-sky-500/10',
+    border: 'border-transparent',
     effect: i18n.t('auto.szybki_spadek_cukru', { defaultValue: 'Szybki spadek cukru' }),
     description: i18n.t('auto.jeden_z_trudniejszych_do_kontr', { defaultValue: i18n.t('auto.jeden_z_trudniejszych_do', { defaultValue: "Jeden z trudniejszych do kontroli sportów. Zimna woda, opór i angażowanie wszystkich partii ciała powodują szybkie spalanie energii." }) }),
     tips: [
@@ -95,9 +95,9 @@ export const getSports = () => [
     id: 'mountain',
     name: i18n.t('auto.spacer_po_gorach', { defaultValue: i18n.t('auto.spacer_po_gorach', { defaultValue: "Spacer po górach" }) }),
     icon: Mountain,
-    color: 'text-amber-500',
+    color: 'text-amber-700 dark:text-amber-400',
     bg: 'bg-amber-500/10',
-    border: 'border-amber-500/20',
+    border: 'border-transparent',
     effect: i18n.t('auto.dlugotrwaly_spadek', { defaultValue: i18n.t('auto.dlugotrwaly_spadek', { defaultValue: "Długotrwały spadek" }) }),
     description: i18n.t('auto.wysilek_o_niskiej_do_sredniej', { defaultValue: i18n.t('auto.wysilek_o_niskiej_do_sred', { defaultValue: "Wysiłek o niskiej do średniej intensywności rozłożony na wiele godzin. Prowadzi do wyczerpania zapasów glikogenu wegetatywnego i nocnych spadków cukru." }) }),
     tips: [
@@ -110,9 +110,9 @@ export const getSports = () => [
     id: 'football',
     name: i18n.t('auto.pilka_nozna', { defaultValue: i18n.t('auto.pilka_nozna', { defaultValue: "Piłka Nożna" }) }),
     icon: CircleDot,
-    color: 'text-green-600',
-    bg: 'bg-green-500/10',
-    border: 'border-green-500/20',
+    color: 'text-emerald-700 dark:text-emerald-400',
+    bg: 'bg-emerald-500/10',
+    border: 'border-transparent',
     effect: i18n.t('auto.mieszany_spadek_wzrost', { defaultValue: 'Mieszany (spadek/wzrost)' }),
     description: i18n.t('auto.wysilek_interwalowy_sprinty_mo', { defaultValue: i18n.t('auto.wysilek_interwalowy_sprin', { defaultValue: "Wysiłek interwałowy. Sprinty mogą powodować wyrzuty adrenaliny (wzrosty), ale ogólny bilans często prowadzi do spadku cukru po meczu." }) }),
     tips: [
@@ -125,9 +125,9 @@ export const getSports = () => [
     id: 'basketball',
     name: i18n.t('auto.koszykowka', { defaultValue: i18n.t('auto.koszykowka', { defaultValue: "Koszykówka" }) }),
     icon: Target,
-    color: 'text-orange-600',
-    bg: 'bg-orange-500/10',
-    border: 'border-orange-500/20',
+    color: 'text-amber-700 dark:text-amber-400',
+    bg: 'bg-amber-500/10',
+    border: 'border-transparent',
     effect: i18n.t('auto.wysoka_intensywnosc', { defaultValue: i18n.t('auto.wysoka_intensywnosc', { defaultValue: "Wysoka intensywność" }) }),
     description: i18n.t('auto.dynamiczny_sport_z_duza_ilosci', { defaultValue: i18n.t('auto.dynamiczny_sport_z_duza_i', { defaultValue: "Dynamiczny sport z dużą ilością skoków i sprintów. Bardzo szybko zużywa zapasy energii." }) }),
     tips: [
@@ -139,9 +139,9 @@ export const getSports = () => [
     id: 'tennis',
     name: i18n.t('auto.tenis', { defaultValue: 'Tenis' }),
     icon: Zap,
-    color: 'text-lime-500',
-    bg: 'bg-lime-500/10',
-    border: 'border-lime-500/20',
+    color: 'text-teal-700 dark:text-teal-400',
+    bg: 'bg-teal-500/10',
+    border: 'border-transparent',
     effect: i18n.t('auto.dlugotrwaly_wysilek', { defaultValue: i18n.t('auto.dlugotrwaly_wysilek', { defaultValue: "Długotrwały wysiłek" }) }),
     description: i18n.t('auto.mecz_moze_trwac_od_godziny_do', { defaultValue: i18n.t('auto.mecz_moze_trwac_od_godzin', { defaultValue: "Mecz może trwać od godziny do trzech. Wymaga stałego dopływu energii i skupienia." }) }),
     tips: [
@@ -153,9 +153,9 @@ export const getSports = () => [
     id: 'yoga',
     name: i18n.t('auto.joga', { defaultValue: 'Joga / Pilates' }),
     icon: Sun,
-    color: 'text-purple-500',
-    bg: 'bg-purple-500/10',
-    border: 'border-purple-500/20',
+    color: 'text-violet-700 dark:text-violet-400',
+    bg: 'bg-violet-500/10',
+    border: 'border-transparent',
     effect: i18n.t('auto.stabilizacja_spadek', { defaultValue: 'Stabilizacja / Lekki spadek' }),
     description: i18n.t('auto.wysilek_statyczny_skupiony_na', { defaultValue: i18n.t('auto.wysilek_statyczny_skupion', { defaultValue: "Wysiłek statyczny, skupiony na oddechu i rozciąganiu. Zazwyczaj działa stabilizująco na poziom cukru." }) }),
     tips: [
@@ -675,14 +675,14 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  className="space-y-6"
  >
  {activeTraining ? (
- <div className="glass p-6 rounded-[2.5rem] border-0 shadow-[0_10px_24px_-10px_rgba(16,185,129,0.22)] bg-emerald-500/10 space-y-6 text-center">
- <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/40 relative">
- <Activity className="text-white animate-pulse" size={40} />
- <div className="absolute inset-0 rounded-full border-4 border-white/20 border-t-white animate-spin" />
+ <div className="p-6 rounded-[2.25rem] border-0 bg-emerald-500/10 dark:bg-emerald-500/12 space-y-6 text-center">
+ <div className="w-20 h-20 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 rounded-full flex items-center justify-center mx-auto relative">
+ <Activity className="animate-pulse" size={40} />
+ <div className="absolute inset-0 rounded-full border-4 border-emerald-500/20 border-t-emerald-600 dark:border-t-emerald-400 animate-spin" />
  </div>
  <div>
  <h3 className="text-xl font-black text-slate-800 dark:text-white uppercase tracking-tight">{t('auto.trwa_trening', { defaultValue: 'Trwa Trening' })}</h3>
- <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+ <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
  {sportsList.find(s => s.id === activeTraining.sportId)?.name || i18n.t('auto.aktywnosc', { defaultValue: i18n.t('auto.aktywnosc', { defaultValue: "Aktywność" }) })}
  </p>
  </div>
@@ -763,7 +763,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
  className={cn(
  "flex-1 py-3 rounded-2xl border-0 text-center transition-all font-bold text-sm shadow-xs",
  duration === mins 
- ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" 
+ ? "bg-emerald-600 text-white shadow-sm" 
  : "bg-slate-100/85 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700"
  )}
  >
@@ -809,7 +809,7 @@ export default function GlikoTraining({ isOpen, onClose, isGlassmorphic, user, s
 
  <button
  onClick={handleStartTraining}
- className="w-full bg-emerald-500 text-white rounded-full py-4 font-black text-sm shadow-xl shadow-emerald-500/20 active:scale-95 transition-transform flex items-center justify-center gap-2 cursor-pointer"
+ className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-full py-3.5 font-bold text-sm shadow-sm active:scale-95 transition-transform flex items-center justify-center gap-2 cursor-pointer"
  >
  <Play size={18} fill="currentColor" /> {t('auto.rozpocznij_trening', { defaultValue: 'Rozpocznij trening' })}
  </button>

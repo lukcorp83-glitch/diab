@@ -193,7 +193,7 @@ export default function TrainingWidget({
             </span>
           ) : (
             <div className="flex items-center gap-1">
-              <span className="text-[9px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 tabular-nums">
+              <span className="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full tabular-nums">
                 {progressPercent}%
               </span>
               <button
@@ -236,7 +236,7 @@ export default function TrainingWidget({
                 className="w-20 px-2 py-1 bg-white dark:bg-slate-800 border border-emerald-500/50 rounded-lg text-xs font-black text-slate-800 dark:text-white focus:outline-none"
                 autoFocus
               />
-              <button type="submit" className="p-1.5 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 active:scale-95">
+              <button type="submit" className="p-1.5 bg-emerald-600 text-white rounded-full hover:bg-emerald-700 active:scale-95">
                 <Check size={12} />
               </button>
               <button type="button" onClick={() => setEditMode('none')} className="p-1.5 bg-slate-200 dark:bg-slate-700 text-slate-400 rounded-lg active:scale-95">
@@ -253,7 +253,7 @@ export default function TrainingWidget({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[8px] font-black text-emerald-600 dark:text-emerald-400">
+                <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400">
                   Ustal dzienny cel:
                 </span>
                 <button type="button" onClick={() => setEditMode('none')} className="text-slate-400 hover:text-slate-600">
@@ -269,7 +269,7 @@ export default function TrainingWidget({
                     className={cn(
                       "px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-tight transition-all active:scale-90",
                       stepGoal === preset
-                        ? "bg-emerald-500 text-white"
+                        ? "bg-emerald-600 text-white"
                         : "bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
                     )}
                   >
@@ -293,7 +293,7 @@ export default function TrainingWidget({
                   placeholder="Inny cel..."
                   className="w-16 px-1.5 py-0.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-[9px] font-bold text-slate-800 dark:text-white focus:outline-none"
                 />
-                <button type="submit" className="px-2 py-0.5 bg-emerald-500 text-white rounded text-[8px] font-black uppercase">
+                <button type="submit" className="px-2.5 py-0.5 bg-emerald-600 text-white rounded-full text-[9px] font-bold">
                   Zapisz
                 </button>
               </form>
@@ -358,7 +358,7 @@ export default function TrainingWidget({
                   initial={{ width: 0 }}
                   animate={{ width: `${progressPercent}%` }}
                   transition={{ duration: 1, ease: 'easeOut' }}
-                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+                  className="h-full bg-emerald-600/85 dark:bg-emerald-400/85 rounded-full"
                 />
               </div>
             </motion.div>
