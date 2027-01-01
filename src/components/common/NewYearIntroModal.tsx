@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Syringe, X, ArrowRight, RotateCcw } from 'lucide-react';
+import { Syringe, ArrowRight, RotateCcw, Zap, Waves, Feather, Layers } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Haptics } from '../../lib/haptics';
 import { CURE_SPRING_SOFT, CURE_EASE } from '../../lib/cureMotion';
@@ -12,16 +12,51 @@ interface NewYearIntroModalProps {
   onClose: () => void;
 }
 
-const ACT1_DURATION_MS = 3000;
+const ACT1_DURATION_MS = 3800;
 
 const SLIDE_DURATIONS = [
-  { key: 'title', startMs: 3450, endMs: 5150 },
-  { key: 'fast', startMs: 5250, endMs: 6950 },
-  { key: 'motion', startMs: 7050, endMs: 8750 },
-  { key: 'calm', startMs: 8850, endMs: 10550 },
+  { key: 'title', startMs: 4600, endMs: 7000 },
+  { key: 'fast', startMs: 7200, endMs: 9600 },
+  { key: 'motion', startMs: 9800, endMs: 12200 },
+  { key: 'calm', startMs: 12400, endMs: 14800 },
 ] as const;
 
-const FINALE_MS = 10700;
+const FINALE_MS = 15200;
+
+const SLIDE_META: Record<
+  string,
+  {
+    icon: React.ReactNode;
+    accentBg: string;
+    initial: { opacity: number; y?: number; x?: number; scale?: number };
+    exit: { opacity: number; y?: number; x?: number; scale?: number };
+  }
+> = {
+  title: {
+    icon: <Layers size={28} className="text-emerald-200" />,
+    accentBg: 'bg-emerald-500/18 shadow-[0_0_32px_rgba(52,211,153,0.28)]',
+    initial: { opacity: 0, y: 22, scale: 0.92 },
+    exit: { opacity: 0, y: -18, scale: 0.96 },
+  },
+  fast: {
+    icon: <Zap size={28} className="text-amber-200" />,
+    accentBg: 'bg-amber-500/18 shadow-[0_0_32px_rgba(251,191,36,0.28)]',
+    initial: { opacity: 0, x: -28, scale: 0.94 },
+    exit: { opacity: 0, x: 24, scale: 0.96 },
+  },
+  motion: {
+    icon: <Waves size={28} className="text-sky-200" />,
+    accentBg: 'bg-sky-500/18 shadow-[0_0_32px_rgba(56,189,248,0.28)]',
+    initial: { opacity: 0, scale: 0.88, y: 14 },
+    exit: { opacity: 0, scale: 1.04, y: -10 },
+  },
+  calm: {
+    icon: <Feather size={28} className="text-indigo-200" />,
+    accentBg: 'bg-indigo-500/20 shadow-[0_0_32px_rgba(129,140,248,0.28)]',
+    initial: { opacity: 0, y: -20, scale: 0.94 },
+    exit: { opacity: 0, y: 18, scale: 0.96 },
+  },
+};
 
 export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModalProps) {
   const { i18n } = useTranslation();
@@ -109,51 +144,13 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
               className="pointer-events-none absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl"
             />
 
-            {/* Subtelny pasek postępu (jak Stories) pokazujący, że po życzeniach jest część o nowym UI */}
-            <div className="absolute top-4 left-5 right-24 z-30 flex items-center gap-1.5" aria-hidden="true">
-              {['act1', 'title', 'fast', 'motion', 'calm'].map((seg, idx) => {
-                const currentIdx =
-                  phase === 'finale'
-                    ? 5
-                    : phase === 'act1'
-                    ? 0
-                    : activeSlide
-                    ? ['title', 'fast', 'motion', 'calm'].indexOf(activeSlide) + 1
-                    : 1;
-                const isDone = idx < currentIdx;
-                const isCurrent = idx === currentIdx;
-                const durSec = idx === 0 ? ACT1_DURATION_MS / 1000 : 1.7;
-                return (
-                  <div key={`${seg}-${runKey}`} className="h-1 flex-1 rounded-full bg-white/15 overflow-hidden">
-                    <motion.div
-                      initial={{ width: isDone ? '100%' : '0%' }}
-                      animate={{ width: isDone || isCurrent ? '100%' : '0%' }}
-                      transition={isCurrent ? { duration: durSec, ease: 'linear' } : { duration: 0.2 }}
-                      className="h-full rounded-full bg-emerald-300/85"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Top Skip / Close button */}
-            <button
-              type="button"
-              onClick={handleClose}
-              aria-label={isPl ? 'Pomiń' : 'Skip'}
-              className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-[10px] font-black text-white/75 transition-all active:scale-95 cursor-pointer"
-            >
-              <span>{phase === 'finale' ? (isPl ? 'Zamknij' : 'Close') : (isPl ? 'Pomiń' : 'Skip')}</span>
-              <X size={13} />
-            </button>
-
             <AnimatePresence mode="wait">
               {phase === 'act1' && (
                 <motion.div
                   key={`act1-${runKey}`}
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.45, ease: CURE_EASE } }}
+                  animate={{ opacity: 1, transition: { duration: 0.55, ease: CURE_EASE } }}
+                  exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.65, ease: CURE_EASE } }}
                   className="relative w-full h-full flex flex-col items-center justify-center px-6 text-center"
                 >
                   {/* Strzykawka lecąca w górę jak rakieta */}
@@ -268,25 +265,39 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
                     />
                   </div>
 
-                  {/* Pojawiające się po sobie i znikające napisy */}
+                  {/* Pojawiające się po sobie i znikające napisy z własną animacją i ikoną */}
                   <div className="relative z-10 w-full flex flex-col items-center justify-center text-center px-4">
                     <AnimatePresence mode="wait">
-                      {phase === 'act2' && activeSlide && (
-                        <motion.h3
-                          key={activeSlide}
-                          initial={{ opacity: 0, y: 14, scale: 0.96 }}
-                          animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.42, ease: CURE_EASE } }}
-                          exit={{ opacity: 0, y: -12, scale: 0.97, transition: { duration: 0.32, ease: [0.32, 0.72, 0, 1] } }}
-                          className={cn(
-                            'text-2xl sm:text-3xl font-black tracking-tight leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]',
-                            activeSlide === 'title'
-                              ? 'bg-gradient-to-r from-emerald-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent'
-                              : 'text-white'
-                          )}
-                        >
-                          {slides[activeSlide]}
-                        </motion.h3>
-                      )}
+                      {phase === 'act2' && activeSlide && (() => {
+                        const meta = SLIDE_META[activeSlide];
+                        return (
+                          <motion.div
+                            key={activeSlide}
+                            initial={meta.initial}
+                            animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0.68, ease: CURE_EASE } }}
+                            exit={{ ...meta.exit, transition: { duration: 0.52, ease: [0.32, 0.72, 0, 1] } }}
+                            className="flex flex-col items-center gap-4"
+                          >
+                            <motion.div
+                              initial={{ scale: 0.6, rotate: -14, opacity: 0 }}
+                              animate={{ scale: 1, rotate: 0, opacity: 1, transition: { duration: 0.65, ease: CURE_EASE, delay: 0.08 } }}
+                              className={cn('w-16 h-16 rounded-[1.5rem] flex items-center justify-center', meta.accentBg)}
+                            >
+                              {meta.icon}
+                            </motion.div>
+                            <h3
+                              className={cn(
+                                'text-2xl sm:text-3xl font-black tracking-tight leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]',
+                                activeSlide === 'title'
+                                  ? 'bg-gradient-to-r from-emerald-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent'
+                                  : 'text-white'
+                              )}
+                            >
+                              {slides[activeSlide]}
+                            </h3>
+                          </motion.div>
+                        );
+                      })()}
 
                       {phase === 'finale' && (
                         <motion.div
