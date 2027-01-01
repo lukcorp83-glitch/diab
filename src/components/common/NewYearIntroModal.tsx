@@ -267,7 +267,7 @@ export default function NewYearIntroModal({ isOpen, onClose }: NewYearIntroModal
                     transition={{ delay: 1.65, duration: 0.6, ease: CURE_EASE }}
                     className="mt-2 text-sm font-semibold text-emerald-200/85"
                   >
-                    {isPl ? 'i spokojnych cukrów ✨' : 'and calm, steady readings ✨'}
+                    {isPl ? 'i spokojnych cukrów!' : 'and calm, steady readings!'}
                   </motion.p>
                 </motion.div>
               )}
