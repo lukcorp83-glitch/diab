@@ -14,10 +14,23 @@ export interface VersionEntry {
   changes: (string | ChangeEntry)[];
 }
 
-export const CURRENT_VERSION = '7.1.2';
+export const CURRENT_VERSION = '7.1.8-beta';
 
 import versionData from '../../version.json';
 export const CURRENT_OTA_REVISION = versionData.otaRevision || 0;
+
+const ENTRY_7108B: VersionEntry = {
+  version: "7.1.8-beta",
+  date: "2027-01-02",
+  title: "Czysty Pulpit 2.1, dokładniejszy czas w zakresie i odświeżone parowanie urządzeń",
+  changes: [
+    "Całkowite przejście na nowy Pulpit 2.1 — pożegnaliśmy stary widok klasyczny, przełącznik układów, dawny dolny pasek z przyciskiem «Więcej» i wybór czwartego przycisku w ustawieniach, dzięki czemu aplikacja jest lżejsza i szybsza",
+    "Dokładniejsze wyliczanie dziennego czasu w zakresie na pulpicie i w statystykach (odporne na zmianę dnia i powielone pomiary z tej samej minuty) oraz podgląd liczby uwzględnionych odczytów",
+    "Ostrzeżenie przed podwójnym wpisem wymiany wkłucia (< 6 godz.) lub sensora (< 12 godz.) w oknie potwierdzenia",
+    "Odświeżone i bezpieczniejsze parowanie urządzeń — spójny styl bez ostrych ramek, pewniejsze odłączanie konta, silniejsze kody dla nowych połączeń i dłuższa ważność parowania",
+    "Generalne porządki — usunięcie zbędnych elementów i nieużywanych dodatków dla sprawniejszego działania"
+  ]
+};
 
 const ENTRY_7102: VersionEntry = {
   version: "7.1.2",
@@ -83,17 +96,17 @@ const ENTRY_7103: VersionEntry = {
 };
 
 export const PWA_VERSIONS: VersionEntry[] = [
+  ENTRY_7108B,
   ENTRY_7102,
   ENTRY_7106,
   ENTRY_7105,
-  ENTRY_7104,
-  ENTRY_7103
+  ENTRY_7104
 ];
 
 export const APK_VERSIONS: VersionEntry[] = [
+  ENTRY_7108B,
   ENTRY_7102,
   ENTRY_7106,
   ENTRY_7105,
-  ENTRY_7104,
-  ENTRY_7103
+  ENTRY_7104
 ];
