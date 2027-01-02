@@ -692,20 +692,31 @@ export default function MLAnalysisWidget({ settings, user, setTab }: MLAnalysisW
  return days.map(day => {
  let tir = 0;
  let avg = 0;
- if (day.glucoseLogs.length > 0) {
- const inRange = day.glucoseLogs.filter(l => {
- const v = l.value || l.bg || 0;
+ // Deduplikacja odczytów po minucie, aby oba telefony liczyły dokładnie tę samą serię pomiarów
+ const seenMin = new Set<number>();
+ const uniqueVals: number[] = [];
+ for (const l of day.glucoseLogs) {
+   const v = Number(l.value ?? l.bg ?? (l as any).sgv ?? 0);
+   if (!Number.isFinite(v) || v <= 0) continue;
+   const ts = typeof l.timestamp === 'number' ? l.timestamp : new Date(l.timestamp).getTime();
+   if (Number.isFinite(ts) && ts > 0) {
+     const minBucket = Math.floor(ts / 60_000);
+     if (seenMin.has(minBucket)) continue;
+     seenMin.add(minBucket);
+   }
+   uniqueVals.push(v);
+ }
+ if (uniqueVals.length > 0) {
  const min = settings?.targetMin ?? 70;
  const max = settings?.targetMax ?? 180;
- return v >= min && v <= max;
- }).length;
- tir = Math.round((inRange / day.glucoseLogs.length) * 100);
- avg = Math.round(day.glucoseLogs.reduce((sum, l) => sum + (l.value || l.bg || 0), 0) / day.glucoseLogs.length);
+ const inRange = uniqueVals.filter(v => v >= min && v <= max).length;
+ tir = Math.round((inRange / uniqueVals.length) * 100);
+ avg = Math.round(uniqueVals.reduce((sum, v) => sum + v, 0) / uniqueVals.length);
  }
  return {
  label: day.label,
- tir: day.glucoseLogs.length > 0 ? tir : null,
- avg: day.glucoseLogs.length > 0 ? avg : null,
+ tir: uniqueVals.length > 0 ? tir : null,
+ avg: uniqueVals.length > 0 ? avg : null,
  bolus: day.bolusTotal
  };
  });

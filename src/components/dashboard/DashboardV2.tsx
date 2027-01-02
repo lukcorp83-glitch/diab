@@ -644,18 +644,28 @@ export default function DashboardV2({
     return best;
   }, [scrubPoint, timelineEvents]);
 
+  const tirDayKey = getLocalDateKey(new Date(now));
   const { todayAvgGlucose, todayTir } = useMemo(() => {
-    const startOfDay = new Date();
+    const startOfDay = new Date(now);
     startOfDay.setHours(0, 0, 0, 0);
     const todayStart = startOfDay.getTime();
-    const todayVals = (logs || [])
-      .filter((l) => (l.type === 'glucose' || (l.type as any) === 'sgv') && getTs(l.timestamp) >= todayStart)
-      .map((l) => Number(l.value || 0))
-      .filter((v) => Number.isFinite(v) && v > 0);
+    const seenMin = new Set<number>();
+    const todayVals: number[] = [];
+    for (const l of logs || []) {
+      if (l.type !== 'glucose' && (l.type as any) !== 'sgv') continue;
+      const ts = getTs(l.timestamp);
+      if (ts < todayStart) continue;
+      const v = Number((l as any).value ?? (l as any).bg ?? (l as any).sgv ?? 0);
+      if (!Number.isFinite(v) || v <= 0) continue;
+      const minBucket = Math.floor(ts / 60_000);
+      if (seenMin.has(minBucket)) continue;
+      seenMin.add(minBucket);
+      todayVals.push(v);
+    }
     if (todayVals.length === 0) {
       return {
         todayAvgGlucose: 0,
-        todayTir: { hasData: false, low: 0, inRange: 0, high: 0 },
+        todayTir: { hasData: false, low: 0, inRange: 0, high: 0, count: 0 },
       };
     }
     let lowCount = 0;
@@ -676,9 +686,10 @@ export default function DashboardV2({
         low: Math.round((lowCount / total) * 100),
         inRange: Math.round((inRangeCount / total) * 100),
         high: Math.round((highCount / total) * 100),
+        count: total,
       },
     };
-  }, [logs, targetMin, targetMax]);
+  }, [logs, targetMin, targetMax, tirDayKey]);
 
   const currentGlucose = lastG ? Math.round(Number(lastG.value || 0)) : null;
   const lastAgeMin = lastG ? Math.max(0, Math.round((now - getTs(lastG.timestamp)) / 60000)) : null;
@@ -1939,6 +1950,11 @@ export default function DashboardV2({
             <h4 className="text-lg font-black dark:text-white mt-0.5">
               Czas w zakresie (TIR) i bilans
             </h4>
+            {todayTir.hasData && (
+              <p className="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+                {t('auto.v2_tir_count', { count: todayTir.count, min: targetMin, max: targetMax, defaultValue: `Na podstawie ${todayTir.count} odczytów • zakres ${targetMin}–${targetMax}` })}
+              </p>
+            )}
           </div>
           <span className="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-black tabular-nums">
             {todayTir.hasData ? `${todayTir.inRange}%` : '—'}
