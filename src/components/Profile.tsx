@@ -3289,6 +3289,22 @@ export default function Profile({
  <p className="text-center text-slate-500 dark:text-slate-400 mb-6 text-sm font-medium">
  {t('auto.czy_wymieniasz_rowniez_zbiornicze', { defaultValue: 'Czy wymieniasz również zbiorniczek na insulinę?' })}
  </p>
+ {(() => {
+   const lastTs = Number(settings.infusionSetChangeDate || 0);
+   const diffMs = lastTs > 0 ? Date.now() - lastTs : Infinity;
+   if (diffMs >= 0 && diffMs < 6 * 60 * 60 * 1000) {
+     const mins = Math.max(1, Math.round(diffMs / 60000));
+     const agoLabel = mins >= 60 ? `${Math.round(mins / 60)} godz.` : `${mins} min`;
+     return (
+       <div className="mb-4 px-3.5 py-2.5 rounded-2xl bg-amber-500/12 text-amber-700 dark:text-amber-300 text-xs font-semibold text-center leading-snug">
+         {i18n.language?.startsWith('en')
+           ? `Heads up: last site change was logged ${mins >= 60 ? `${Math.round(mins / 60)}h` : `${mins} min`} ago.`
+           : `Uwaga: ostatnia wymiana wkłucia była zapisana ${agoLabel} temu.`}
+       </div>
+     );
+   }
+   return null;
+ })()}
  <div className="flex gap-3">
  <button onClick={() => handleInfusionReplacement(false)} disabled={isProcessingReplacement} className="flex-1 py-3.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
  {t('auto.nie', { defaultValue: 'Tylko wkłucie' })}
@@ -3735,6 +3751,22 @@ export default function Profile({
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-black text-slate-600 dark:text-slate-300 tabular-nums">
               <span>{t('auto.prof_sensor_confirm_stock', { count: sensorStock, defaultValue: `Stan w apteczce: ${sensorStock} szt.` })}</span>
             </div>
+            {(() => {
+              const lastTs = Number(settings.sensorChangeDate || 0);
+              const diffMs = lastTs > 0 ? Date.now() - lastTs : Infinity;
+              if (diffMs >= 0 && diffMs < 12 * 60 * 60 * 1000) {
+                const mins = Math.max(1, Math.round(diffMs / 60000));
+                const agoLabel = mins >= 60 ? `${Math.round(mins / 60)} godz.` : `${mins} min`;
+                return (
+                  <div className="mt-1 px-3.5 py-2.5 rounded-2xl bg-amber-500/12 text-amber-700 dark:text-amber-300 text-xs font-semibold text-center leading-snug">
+                    {i18n.language?.startsWith('en')
+                      ? `Heads up: last sensor change was logged ${mins >= 60 ? `${Math.round(mins / 60)}h` : `${mins} min`} ago.`
+                      : `Uwaga: ostatnia wymiana sensora była zapisana ${agoLabel} temu.`}
+                  </div>
+                );
+              }
+              return null;
+            })()}
           </div>
 
           <div className="flex gap-2.5 pt-1">
