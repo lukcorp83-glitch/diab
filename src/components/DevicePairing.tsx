@@ -345,7 +345,7 @@ export default function DevicePairing({
  </p>
 
  <div className="bg-slate-100/85 dark:bg-slate-800/65 border-0 p-2.5 rounded-2xl mb-4 flex flex-col gap-1.5">
-    <label className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 ml-1">
+    <label className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 ml-1">
       {t('auto.rola_tego_urządzenia', { defaultValue: "Rola tego urządzenia" })}
     </label>
     <div className="flex bg-white dark:bg-slate-900 rounded-full p-1 shadow-sm gap-1">
@@ -410,7 +410,7 @@ export default function DevicePairing({
           className="overflow-hidden flex flex-col gap-2.5 pt-2 text-[11px] text-slate-600 dark:text-slate-300"
         >
           {/* Sekcja 1: Rodzic & Dziecko */}
-          <div className="p-3 rounded-xl bg-white/95 dark:bg-slate-900/85 border-0 flex flex-col gap-1.5 shadow-sm">
+          <div className="p-3 rounded-[1.25rem] bg-white/90 dark:bg-slate-900/75 border-0 flex flex-col gap-1.5 shadow-xs">
             <span className="font-black text-slate-900 dark:text-white flex items-center gap-1.5 text-[11px]">
               👨‍👩‍👧 1. Rodzic i Dziecko (Ochrona PIN-em):
             </span>
@@ -422,7 +422,7 @@ export default function DevicePairing({
           </div>
 
           {/* Sekcja 2: Dorosły & Partner */}
-          <div className="p-3 rounded-xl bg-white/95 dark:bg-slate-900/85 border-0 flex flex-col gap-1.5 shadow-sm">
+          <div className="p-3 rounded-[1.25rem] bg-white/90 dark:bg-slate-900/75 border-0 flex flex-col gap-1.5 shadow-xs">
             <span className="font-black text-slate-900 dark:text-white flex items-center gap-1.5 text-[11px]">
               👫 2. Osoba Dorosła i Partner / Rodzina:
             </span>
@@ -434,7 +434,7 @@ export default function DevicePairing({
           </div>
 
           {/* Sekcja 3: Szkoła / Dziadkowie */}
-          <div className="p-3 rounded-xl bg-white/95 dark:bg-slate-900/85 border-0 flex flex-col gap-1.5 shadow-sm">
+          <div className="p-3 rounded-[1.25rem] bg-white/90 dark:bg-slate-900/75 border-0 flex flex-col gap-1.5 shadow-xs">
             <span className="font-black text-slate-900 dark:text-white flex items-center gap-1.5 text-[11px]">
               🏫 3. Szkoła, Nauczyciele, Dziadkowie:
             </span>
@@ -450,7 +450,7 @@ export default function DevicePairing({
   {linkedUid && (
     <button
       onClick={handleUnlink}
-      className="w-full bg-rose-50 dark:bg-rose-500/10 text-rose-500 border border-rose-100 dark:border-rose-900/50 rounded-2xl p-4 flex items-center justify-center gap-2 text-[11px] font-black active:scale-95 transition-all mb-4 shadow-sm"
+      className="w-full bg-rose-500/12 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-0 rounded-full py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-bold active:scale-95 transition-all mb-4 cursor-pointer"
     >
       <Unlink size={16} /> {t('auto.odłącz_konto', { defaultValue: "Odłącz Konto" })}
     </button>
@@ -460,13 +460,13 @@ export default function DevicePairing({
  <div className="flex gap-2">
  <button
  onClick={() => setShowExport(true)}
- className="flex-1 bg-accent-600 hover:bg-accent-500 text-white font-bold py-3 rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2"
+ className="flex-1 bg-accent-500 hover:bg-accent-600 text-white font-bold py-3 rounded-full transition-all shadow-sm flex items-center justify-center gap-2 text-xs cursor-pointer active:scale-95"
  >
  <Share2 size={16} /> {t('auto.udostępnij_qr', { defaultValue: i18n.t('auto.udostepnij_qr', { defaultValue: "Udostępnij QR" }) })}
  </button>
  <button
  onClick={() => setShowImport(true)}
- className="flex-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold py-3 rounded-2xl transition-all shadow-sm border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center justify-center gap-2"
+ className="flex-1 bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold py-3 rounded-full transition-all border-0 hover:bg-slate-200/80 dark:hover:bg-slate-700 flex items-center justify-center gap-2 text-xs cursor-pointer active:scale-95"
  >
  <Download size={16} /> {t('auto.zeskanuj_qr', { defaultValue: i18n.t('auto.zeskanuj_qr', { defaultValue: "Zeskanuj QR" }) })}
  </button>
@@ -475,7 +475,7 @@ export default function DevicePairing({
 
  {(wsDevices.length > 0 || linkedUid || groupCount > 0) && (
  <div className="mt-4 border-t border-slate-100 dark:border-slate-800/50 pt-4">
- <h4 className="text-[10px] font-black uppercase text-slate-500 mb-3 pl-1">
+ <h4 className="text-[10.5px] font-bold text-slate-500 mb-3 pl-1">
  {t('auto.lista_urządzeń', { defaultValue: 'Lista Urządzeń' })}
  </h4>
  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -541,7 +541,7 @@ export default function DevicePairing({
  <LinkIcon size={16} />
  </div>
  <div className="text-left">
- <h4 className="text-[11px] font-black text-slate-700 dark:text-slate-200 uppercase tracking-tight">
+ <h4 className="text-xs font-bold text-slate-700 dark:text-slate-200">
  
  {t('auto.blokada_terapii_dziecko', { defaultValue: 'Blokada edycji profilu (Dziecko)' })}
  </h4>
@@ -605,7 +605,7 @@ export default function DevicePairing({
  value={newPinInput}
  onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, ''))}
  placeholder="4 cyfry"
- className="w-20 px-2 py-1 text-center text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl"
+ className="w-20 px-2 py-1 text-center text-xs font-mono font-bold bg-white dark:bg-slate-900 border-0 rounded-full focus:ring-2 ring-accent-500/30 outline-none"
  />
           <button
             onClick={() => {
@@ -619,7 +619,7 @@ export default function DevicePairing({
                 toast.error(t('auto.pin_musi_miec_4_cyfry', { defaultValue: 'PIN musi mieć dokładnie 4 cyfry' }));
               }
             }}
-            className="px-2.5 py-1 bg-emerald-500 text-white text-[10px] font-bold rounded-xl active:scale-95"
+            className="px-3 py-1 bg-emerald-600 text-white text-[10px] font-bold rounded-full active:scale-95 cursor-pointer"
           >
             ✓
           </button>
@@ -643,7 +643,7 @@ export default function DevicePairing({
               setIsSettingPin(true);
             }
           }}
-          className="px-3 py-1.5 bg-accent-50 dark:bg-accent-500/10 text-accent-600 dark:text-accent-400 border border-accent-200/70 dark:border-accent-500/20 rounded-xl text-[10px] font-bold active:scale-95"
+          className="px-3.5 py-1.5 bg-accent-500/12 hover:bg-accent-500/20 text-accent-700 dark:text-accent-300 border-0 rounded-full text-[10.5px] font-bold active:scale-95 transition-all cursor-pointer"
         >
           {settings.parentalPin ? t('auto.zmien_pin', { defaultValue: 'Zmień PIN' }) : t('auto.ustaw_pin', { defaultValue: 'Ustaw PIN' })}
         </button>
@@ -759,7 +759,7 @@ export default function DevicePairing({
  <ModernQRCard value={qrPayload} />
  <button
  onClick={handleCopy}
- className="w-full flex items-center justify-center gap-2 py-4 bg-accent-600 hover:bg-accent-500 text-white rounded-2xl font-black text-[12px] uppercase active:scale-95 transition-all shadow-lg shadow-accent-600/20 cursor-pointer"
+ className="w-full flex items-center justify-center gap-2 py-3.5 bg-accent-500 hover:bg-accent-600 text-white rounded-full font-bold text-xs active:scale-95 transition-all shadow-sm cursor-pointer"
  >
  {copied ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
  {copied ? "Skopiowano!" : "Kopiuj jako tekst"}
@@ -800,12 +800,12 @@ export default function DevicePairing({
  </div>
 
  <div className="w-full">
- <p className="text-[10px] font-black uppercase text-slate-400 mb-3 pl-2">
+ <p className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mb-3 pl-2">
  
  {t('auto.albo_wklej_skopiowany_kod_tekstowy', { defaultValue: 'Albo wklej skopiowany kod tekstowy:' })}
  </p>
  <textarea
- className="w-full h-24 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 flex text-xs outline-none rounded-[2rem] dark:text-white focus:border-accent-500 transition-colors"
+ className="w-full h-24 bg-slate-100/85 dark:bg-slate-800/75 border-0 p-4 flex text-xs outline-none rounded-[1.5rem] dark:text-white focus:ring-2 ring-accent-500/30 transition-all"
  placeholder={t('auto.wklej_kod_parowania', { defaultValue: 'Wklej kod parowania...' })}
  value={importText}
  onChange={(e) => setImportText(e.target.value)}
