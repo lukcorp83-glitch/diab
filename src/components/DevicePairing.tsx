@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { UserSettings, ChildPermissions } from "../types";
-import { doc, getDoc, setDoc, serverTimestamp, collection, getDocs, Timestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, deleteDoc, serverTimestamp, collection, getDocs, Timestamp } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { ConnectedDevice } from "../hooks/useGlikoServer";
 import { useBackButton } from "../hooks/useBackButton";
@@ -168,7 +168,7 @@ export default function DevicePairing({
  if (d.exists() && d.data().syncSecret) {
  secret = d.data().syncSecret;
  } else {
- secret = Math.random().toString(36).substring(2, 12);
+ secret = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
  setDoc(docRef, { syncSecret: secret }, { merge: true });
  }
  setQrPayload(
@@ -193,10 +193,18 @@ export default function DevicePairing({
  setShowUnlinkConfirm(true);
  };
 
- const confirmUnlink = () => {
+ const confirmUnlink = async () => {
  setShowUnlinkConfirm(false);
+ const oldLinkedUid = linkedUid || localStorage.getItem("diacontrol_linked_uid");
+ if (user?.uid && oldLinkedUid) {
+   try {
+     await deleteDoc(doc(db, "users", oldLinkedUid, "linkRequests", user.uid));
+   } catch (err) {
+     console.warn("Could not delete linkRequest during unlink:", err);
+   }
+ }
  localStorage.removeItem("diacontrol_linked_uid");
- onUpdateSettings({ linkedUid: "", isLinkedAdmin: false });
+ await Promise.resolve(onUpdateSettings({ linkedUid: "", isLinkedAdmin: false }));
  window.location.reload();
  };
 
@@ -239,7 +247,7 @@ export default function DevicePairing({
  {
  syncSecret: parsed.syncSecret,
  createdAt: serverTimestamp(),
- expiresAt: Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
+ expiresAt: Timestamp.fromDate(new Date(Date.now() + 3650 * 24 * 60 * 60 * 1000)),
  },
  );
  } catch (err) {
@@ -263,7 +271,7 @@ export default function DevicePairing({
  settingsToUpdate.websocketUrl = parsed.settings.websocketUrl;
  }
  
- onUpdateSettings(settingsToUpdate);
+ await Promise.resolve(onUpdateSettings(settingsToUpdate));
  
  toast.success(i18n.t('auto.polaczono_pomyslnie_aplikacja', { defaultValue: i18n.t('auto.polaczono_pomyslnie_aplik', { defaultValue: "Połączono pomyślnie! Aplikacja zostanie przeładowana." }) }));
  setTimeout(() => window.location.reload(), 1200);
