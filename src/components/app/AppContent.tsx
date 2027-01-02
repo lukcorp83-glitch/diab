@@ -27,23 +27,6 @@ const InsulinDetective = React.lazy(TAB_LOADERS.insulin_detective);
 const Diets = React.lazy(TAB_LOADERS.diets);
 const JetLagMode = React.lazy(TAB_LOADERS.travel);
 
-function useIsDesktop(): boolean {
-  const [isDesktop, setIsDesktop] = React.useState<boolean>(() =>
-    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : false
-  );
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    setIsDesktop(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  return isDesktop;
-}
-
 import { CureViewFallback } from "../common/CureSkeleton";
 
 const TabLoadingFallback = () => <CureViewFallback />;
@@ -85,35 +68,6 @@ export const AppContent = (props: any) => {
   const rawSharedPlate = useMealPlateStore((state) => state.plate);
   const sharedPlate = Array.isArray(rawSharedPlate) ? rawSharedPlate : [];
   const setSharedPlate = useMealPlateStore((state) => state.setPlate);
-  const isDesktop = useIsDesktop();
-  const [useV2Layout, setUseV2Layout] = React.useState<boolean>(() => {
-    try {
-      return localStorage.getItem('gliko_dashboard_v2') === 'true';
-    } catch {
-      return false;
-    }
-  });
-  React.useEffect(() => {
-    const onV2Change = (e: Event) => {
-      const detail = (e as CustomEvent<boolean>).detail;
-      if (typeof detail === 'boolean') {
-        setUseV2Layout(detail);
-      } else {
-        try {
-          setUseV2Layout(localStorage.getItem('gliko_dashboard_v2') === 'true');
-        } catch {}
-      }
-    };
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === 'gliko_dashboard_v2') setUseV2Layout(e.newValue === 'true');
-    };
-    window.addEventListener('gliko_dashboard_v2_change', onV2Change);
-    window.addEventListener('storage', onStorage);
-    return () => {
-      window.removeEventListener('gliko_dashboard_v2_change', onV2Change);
-      window.removeEventListener('storage', onStorage);
-    };
-  }, []);
   const [hasMountedDashboard, setHasMountedDashboard] = React.useState(
     () => activeTab === "dashboard" || activeTab === "chart"
   );
@@ -138,61 +92,32 @@ export const AppContent = (props: any) => {
         {/* 1. Grupa 1: Wykres i Pulpit (utrzymujemy Pulpit w pamięci, by powrót był natychmiastowy) */}
         {hasMountedDashboard && (
           <div className={cn("w-full", !isDashboardGroupActive && "hidden")}>
-            {(!isDesktop || useV2Layout) ? (
-              <div className="w-full">
-                <div className={cn("w-full", activeTab !== "dashboard" && "hidden")}>
-                  <Dashboard
-                    setTab={changeTab}
-                    theme={theme}
-                    initialAction={initialAction}
-                    onClearInitialAction={() => setInitialAction(null)}
-                    onAction={(action) => setInitialAction(action)}
-                    pumpStatus={pumpStatus}
-                    nsUrl={nsUrl}
-                    nsSecret={nsSecret}
-                    petData={petData}
-                    syncStatus={syncStatus}
-                    settings={userSettings || DEFAULT_SETTINGS}
-                    isShortcutMode={isShortcutMode}
-                  />
-                </div>
-                {activeTab === "chart" && (
-                  <ChartFullView
-                    settings={userSettings || DEFAULT_SETTINGS}
-                    theme={theme}
-                    setTab={changeTab}
-                    pumpStatus={pumpStatus}
-                  />
-                )}
+            <div className="w-full">
+              <div className={cn("w-full", activeTab !== "dashboard" && "hidden")}>
+                <Dashboard
+                  setTab={changeTab}
+                  theme={theme}
+                  initialAction={initialAction}
+                  onClearInitialAction={() => setInitialAction(null)}
+                  onAction={(action) => setInitialAction(action)}
+                  pumpStatus={pumpStatus}
+                  nsUrl={nsUrl}
+                  nsSecret={nsSecret}
+                  petData={petData}
+                  syncStatus={syncStatus}
+                  settings={userSettings || DEFAULT_SETTINGS}
+                  isShortcutMode={isShortcutMode}
+                />
               </div>
-            ) : (
-              <div className="grid grid-cols-12 gap-6 w-full items-start">
-                <div className="col-span-12 xl:col-span-8">
-                  <ChartFullView
-                    settings={userSettings || DEFAULT_SETTINGS}
-                    theme={theme}
-                    setTab={changeTab}
-                    pumpStatus={pumpStatus}
-                  />
-                </div>
-                <div className="col-span-12 xl:col-span-4">
-                  <Dashboard
-                    setTab={changeTab}
-                    theme={theme}
-                    initialAction={initialAction}
-                    onClearInitialAction={() => setInitialAction(null)}
-                    onAction={(action) => setInitialAction(action)}
-                    pumpStatus={pumpStatus}
-                    nsUrl={nsUrl}
-                    nsSecret={nsSecret}
-                    petData={petData}
-                    syncStatus={syncStatus}
-                    settings={userSettings || DEFAULT_SETTINGS}
-                    isShortcutMode={isShortcutMode}
-                  />
-                </div>
-              </div>
-            )}
+              {activeTab === "chart" && (
+                <ChartFullView
+                  settings={userSettings || DEFAULT_SETTINGS}
+                  theme={theme}
+                  setTab={changeTab}
+                  pumpStatus={pumpStatus}
+                />
+              )}
+            </div>
           </div>
         )}
 

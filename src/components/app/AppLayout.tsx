@@ -20,7 +20,6 @@ import {
   CheckCircle2,
   X,
   TrendingUp,
-  LayoutDashboard,
   Utensils,
   Plus,
   Beaker,
@@ -31,7 +30,6 @@ import {
   MessageSquare,
   Zap,
   Globe,
-  Database,
   User,
   BarChart2,
   Pill,
@@ -65,12 +63,8 @@ const UpdateModal = React.lazy(() => import("../UpdateModal"));
 const BedsideClockModal = React.lazy(() => import("../BedsideClockModal"));
 import NotificationCenter from "../NotificationCenter";
 const NotebookManager = React.lazy(() => import("../NotebookManager"));
-import GlikoSenseIcon from "../GlikoSenseIcon";
-import { NavButton } from "./NavButton";
 import { DynamicActionCapsule } from "./DynamicActionCapsule";
 import { useMealPlateStore } from "../../stores/useMealPlateStore";
-import { resolveNavSlot, getNavSlotIcon } from "../../constants/navSlots";
-import { prefetchTab } from "../../lib/tabPrefetch";
 import { CURE_SPRING_SOFT } from "../../lib/cureMotion";
 import { CureSkeleton } from "../common/CureSkeleton";
 
@@ -146,64 +140,6 @@ export function AppLayout({
 
   const [shortcuts, setShortcuts] = React.useState<any[]>([]);
   const [avatarError, setAvatarError] = React.useState(false);
-
-  const currentNavSlot = React.useMemo(() => {
-    const slotId = userSettings?.customNavSlot || 'assistant';
-    return resolveNavSlot(slotId, !!userSettings?.childMode, userSettings?.treatmentMode || 'insulin');
-  }, [userSettings?.customNavSlot, userSettings?.childMode, userSettings?.treatmentMode]);
-
-  const isCustomSlotActive = React.useMemo(() => {
-    if (currentNavSlot.id === 'bedside_clock') return false;
-    if (currentNavSlot.category) {
-      return activeTab === 'profile' && profileCategory === currentNavSlot.category;
-    }
-    return activeTab === currentNavSlot.tab;
-  }, [currentNavSlot, activeTab, profileCategory]);
-
-  const isProfileTabActive = React.useMemo(() => {
-    if (activeTab !== 'profile') return false;
-    if (currentNavSlot.category && profileCategory === currentNavSlot.category) return false;
-    return true;
-  }, [activeTab, currentNavSlot.category, profileCategory]);
-
-  const handleCustomSlotClick = () => {
-    if (currentNavSlot.id === 'bedside_clock') {
-      setShowBedsideClock(true);
-      return;
-    }
-    if (currentNavSlot.category) {
-      setProfileCategory(currentNavSlot.category);
-      handleNavClick('profile');
-    } else {
-      setProfileCategory(null);
-      handleNavClick(currentNavSlot.tab);
-    }
-  };
-
-  const [isV2Nav, setIsV2Nav] = React.useState<boolean>(() => {
-    try {
-      return localStorage.getItem('gliko_dashboard_v2') === 'true';
-    } catch {
-      return false;
-    }
-  });
-  React.useEffect(() => {
-    const syncV2 = (e?: Event) => {
-      try {
-        if (e instanceof CustomEvent && typeof e.detail === 'boolean') {
-          setIsV2Nav(e.detail);
-        } else {
-          setIsV2Nav(localStorage.getItem('gliko_dashboard_v2') === 'true');
-        }
-      } catch {}
-    };
-    window.addEventListener('gliko_dashboard_v2_change', syncV2);
-    window.addEventListener('storage', syncV2);
-    return () => {
-      window.removeEventListener('gliko_dashboard_v2_change', syncV2);
-      window.removeEventListener('storage', syncV2);
-    };
-  }, []);
 
   const photoUrl = React.useMemo(() => {
     if (!user || user.isAnonymous) return null;
@@ -370,7 +306,7 @@ export function AppLayout({
           <header className="bg-white/40 dark:bg-slate-950/75 backdrop-blur-lg p-4 sticky top-0 z-40 border-b border-black/5 dark:border-white/5 pt-12 transition-colors">
             <div className="flex justify-between items-center max-w-md md:max-w-5xl lg:max-w-7xl mx-auto">
               <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
-                {isV2Nav && activeTab !== 'dashboard' ? (
+                {activeTab !== 'dashboard' ? (
                   <button
                     type="button"
                     onClick={() => {
@@ -551,45 +487,10 @@ export function AppLayout({
         {/* Navigation */}
         {!isShortcutMode && (
           <nav className={cn(
-            "fixed bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] left-4 right-4 z-50 transition-[transform,opacity] duration-300 select-none",
-            isV2Nav
-              ? "pointer-events-none"
-              : "glass backdrop-blur-xl border border-black/5 dark:border-white/10 rounded-[2rem] shadow-2xl",
+            "fixed bottom-[max(1rem,env(safe-area-inset-bottom,1rem))] left-4 right-4 z-50 transition-[transform,opacity] duration-300 select-none pointer-events-none",
             isKeyboardOpen ? "opacity-0 pointer-events-none translate-y-24" : "opacity-100 translate-y-0"
           )}>
-            <div className={cn(
-              "max-w-md md:max-w-5xl lg:max-w-7xl mx-auto flex items-center h-20 px-2 group relative",
-              isV2Nav ? "justify-center" : "justify-around"
-            )}>
-              {!isV2Nav && (
-                <>
-                  <NavButton
-                    active={activeTab === "chart"}
-                    onClick={() => handleNavClick("chart")}
-                    icon={<Activity />}
-                    label={t("nav.chart")}
-                    ecoMode={userSettings?.ecoMode}
-                  />
-                  <NavButton
-                    active={activeTab === "dashboard"}
-                    onClick={() => handleNavClick("dashboard")}
-                    icon={<LayoutDashboard />}
-                    label={t("nav.dashboard")}
-                    ecoMode={userSettings?.ecoMode}
-                  />
-                  {!userSettings?.followerMode && (
-                    <NavButton
-                      active={activeTab === "database"}
-                      onPointerDown={() => prefetchTab("database")}
-                      onClick={() => handleNavClick("database")}
-                      icon={<Database />}
-                      label={t("sidebar.sections.database", { defaultValue: "Baza" })}
-                      ecoMode={userSettings?.ecoMode}
-                    />
-                  )}
-                </>
-              )}
-              
+            <div className="max-w-md md:max-w-5xl lg:max-w-7xl mx-auto flex items-center justify-center h-20 px-2 group relative">
               {!userSettings?.followerMode && (
                   <DynamicActionCapsule 
                     lastGlucose={lastGlucoseValue ? Math.round(lastGlucoseValue) : null}
@@ -600,7 +501,7 @@ export function AppLayout({
                     getEffectiveIOB={getEffectiveIOB}
                     changeTab={changeTab}
                     user={user}
-                    v2Mode={isV2Nav}
+                    v2Mode={true}
                     onClickMain={() => {
                       Haptics.light();
                       handleNavClick("meal");
@@ -608,46 +509,6 @@ export function AppLayout({
                     onQuickAdd={handleQuickAdd}
                   />
                 )}
-
-              {!isV2Nav && (
-                <>
-                  {!userSettings?.followerMode && (
-                    <NavButton
-                      active={activeTab === "ai"}
-                      onPointerDown={() => prefetchTab("ai")}
-                      onClick={() => handleNavClick("ai")}
-                      icon={<GlikoSenseIcon size={24} isAnalyzing={activeTab === 'ai'} />}
-                      label={"GlikoSense"}
-                      ecoMode={userSettings?.ecoMode}
-                    />
-                  )}
-                  {!userSettings?.followerMode && (
-                    <NavButton
-                      active={isCustomSlotActive}
-                      onPointerDown={() => {
-                        if (currentNavSlot.id !== 'bedside_clock') {
-                          prefetchTab(currentNavSlot.category ? 'profile' : currentNavSlot.tab);
-                        }
-                      }}
-                      onClick={handleCustomSlotClick}
-                      icon={getNavSlotIcon(currentNavSlot.iconName, 22)}
-                      label={t(currentNavSlot.labelKey, { defaultValue: currentNavSlot.defaultLabel })}
-                      ecoMode={userSettings?.ecoMode}
-                    />
-                  )}
-                  <NavButton
-                    active={isProfileTabActive}
-                    onPointerDown={() => prefetchTab("profile")}
-                    onClick={() => {
-                      setProfileCategory(null);
-                      handleNavClick("profile");
-                    }}
-                    icon={<Menu />}
-                    label={t("nav.more")}
-                    ecoMode={userSettings?.ecoMode}
-                  />
-                </>
-              )}
             </div>
           </nav>
         )}

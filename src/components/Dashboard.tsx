@@ -474,12 +474,7 @@ export default function Dashboard({
     localStorage.setItem('glikosfera_layout_mode_v6', layoutMode);
   }, [layoutMode]);
 
-  const useV2Layout = true;
   useEffect(() => {
-    try {
-      localStorage.setItem('gliko_dashboard_v2', 'true');
-      window.dispatchEvent(new CustomEvent('gliko_dashboard_v2_change', { detail: true }));
-    } catch {}
     scrollMainToTop('auto');
     const rafId = window.requestAnimationFrame(() => scrollMainToTop('auto'));
     return () => window.cancelAnimationFrame(rafId);
