@@ -236,7 +236,6 @@ export interface UserSettings {
   } | null;
   treatmentMode?: 'diet_only' | 'insulin' | 'pump'; // Typ leczenia: dieta/tabletki, insulina, pompa
   floatingChatEnabled?: boolean; // Pływająca pigułka asystenta AI
-  customNavSlot?: string; // Identyfikator wybranej zakładki na 4. pozycji dolnego paska
   atAGlanceEnabled?: boolean; // Pasek «W skrócie» (Pixel At a Glance) na pulpicie
   glanceSearchEnabled?: boolean; // Ikona wyszukiwania w pasku «W skrócie»
   cureEnabled?: boolean; // Karta kontekstowa «Cure» na Pulpicie 2.0

@@ -163,5 +163,4 @@ export const DEFAULT_SETTINGS: UserSettings = {
  material3Enabled: false,
  treatmentMode: ((typeof localStorage !== 'undefined' ? localStorage.getItem("treatmentMode") : null) as 'diet_only' | 'insulin' | 'pump') || 'insulin',
  floatingChatEnabled: true,
- customNavSlot: 'assistant',
 };

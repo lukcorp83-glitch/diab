@@ -80,7 +80,6 @@ import GlikoSenseNeural from "./GlikoSenseNeural";
 import WeatherWidget from "./WeatherWidget";
 import DailyTirWidget from "./DailyTirWidget";
 import GlikoSenseIcon from "./GlikoSenseIcon";
-import DidYouKnowWidget from "./DidYouKnowWidget";
 const DashboardV2 = React.lazy(() => import('./dashboard/DashboardV2'));
 import { MLAnalyzer } from "../services/mlSugarAnalyzer";
 import { db } from "../lib/firebase";
@@ -465,15 +464,6 @@ export default function Dashboard({
     return loadedWidgets;
   });
 
-  const [layoutMode, setLayoutMode] = useState<"classic" | "grid">(() => {
-    const saved = localStorage.getItem('glikosfera_layout_mode_v6');
-    return (saved === "grid" || saved === "classic") ? saved : "grid";
-  });
-
-  useEffect(() => {
-    localStorage.setItem('glikosfera_layout_mode_v6', layoutMode);
-  }, [layoutMode]);
-
   useEffect(() => {
     scrollMainToTop('auto');
     const rafId = window.requestAnimationFrame(() => scrollMainToTop('auto'));
@@ -716,11 +706,8 @@ export default function Dashboard({
     localStorage.removeItem('glikocontrol_dashboard_widgets_v4');
     localStorage.removeItem('glikocontrol_dashboard_widgets_v3');
     localStorage.removeItem('glikocontrol_dashboard_widgets_v5');
-    localStorage.removeItem('glikosfera_layout_mode_v5');
     localStorage.setItem('glikocontrol_dashboard_widgets_v6', JSON.stringify(clonedDefault));
-    localStorage.setItem('glikosfera_layout_mode_v6', 'grid');
     setWidgets(clonedDefault);
-    setLayoutMode('grid');
     setMovingWidgetId(null);
     
     
