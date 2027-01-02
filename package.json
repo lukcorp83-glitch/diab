@@ -11,8 +11,6 @@
     "test:pet": "tsx --test tests/petWorld.test.ts",
     "test:core": "tsx --test tests/coreCalculations.test.ts",
     "preview": "vite preview",
-    "test:e2e": "playwright test",
-    "test:ui": "playwright test --ui",
     "deploy": "gh-pages -d dist",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
